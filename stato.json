@@ -3918,13 +3918,13 @@
    },
    "[\"hey there delilah\",\"plain white t's\"]": {
     "v": 1,
-    "s": 722,
+    "s": 790,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
    "m:2026-11|[\"hey there delilah\",\"plain white t's\"]": {
     "v": 1,
-    "s": 722,
+    "s": 790,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
@@ -8753,14 +8753,14 @@
     "a": "ModÃÂ "
    },
    "[\"lasciami\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 855,
+    "v": 4,
+    "s": 906,
     "t": "Lasciami",
     "a": "ModÃÂ "
    },
    "m:2026-11|[\"lasciami\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 855,
+    "v": 4,
+    "s": 906,
     "t": "Lasciami",
     "a": "ModÃÂ "
    },
@@ -9576,13 +9576,13 @@
    },
    "[\"lasciami\",\"modÃ \"]": {
     "v": 4,
-    "s": 906,
+    "s": 947,
     "t": "Lasciami",
     "a": "ModÃ "
    },
    "m:2026-11|[\"lasciami\",\"modÃ \"]": {
     "v": 4,
-    "s": 906,
+    "s": 947,
     "t": "Lasciami",
     "a": "ModÃ "
    },
@@ -10320,7 +10320,7 @@
    },
    "[\"con te partirò\",\"andrea bocelli\"]": {
     "v": 9,
-    "s": 576,
+    "s": 590,
     "t": "Con Te Partirò",
     "a": "Andrea Bocelli"
    },
@@ -10458,7 +10458,7 @@
    },
    "m:2026-11|[\"con te partirò\",\"andrea bocelli\"]": {
     "v": 8,
-    "s": 574,
+    "s": 588,
     "t": "Con Te Partirò",
     "a": "Andrea Bocelli"
    },
