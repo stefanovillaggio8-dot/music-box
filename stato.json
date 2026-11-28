@@ -2411,14 +2411,14 @@
     "a": "girl in red"
    },
    "[\"paraguai\",\"nayt, canova\"]": {
-    "v": 5,
-    "s": 473,
+    "v": 6,
+    "s": 487,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
    "m:2026-11|[\"paraguai\",\"nayt, canova\"]": {
-    "v": 5,
-    "s": 473,
+    "v": 6,
+    "s": 487,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
@@ -3204,13 +3204,13 @@
    },
    "[\"romantica\",\"ultimo\"]": {
     "v": 5,
-    "s": 456,
+    "s": 534,
     "t": "ROMANTICA",
     "a": "Ultimo"
    },
    "m:2026-11|[\"romantica\",\"ultimo\"]": {
     "v": 5,
-    "s": 456,
+    "s": 534,
     "t": "ROMANTICA",
     "a": "Ultimo"
    },
