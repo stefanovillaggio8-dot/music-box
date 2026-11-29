@@ -3534,13 +3534,13 @@
    },
    "[\"exit\",\"nayt\"]": {
     "v": 2,
-    "s": 466,
+    "s": 479,
     "t": "Exit",
     "a": "nayt"
    },
    "m:2026-11|[\"exit\",\"nayt\"]": {
     "v": 2,
-    "s": 466,
+    "s": 479,
     "t": "Exit",
     "a": "nayt"
    },
@@ -7728,13 +7728,13 @@
    },
    "[\"non ti dimentico\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 2,
-    "s": 434,
+    "s": 490,
     "t": "Non ti dimentico",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
    "m:2026-11|[\"non ti dimentico\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 2,
-    "s": 434,
+    "s": 490,
     "t": "Non ti dimentico",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -8339,14 +8339,14 @@
     "a": "GuÃÂÃÂ¨"
    },
    "[\"balÃÂÃÂ¹ - acoustic version\",\"tonypitony\"]": {
-    "v": 4,
-    "s": 487,
+    "v": 5,
+    "s": 524,
     "t": "BALÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
    "m:2026-11|[\"balÃÂÃÂ¹ - acoustic version\",\"tonypitony\"]": {
-    "v": 4,
-    "s": 487,
+    "v": 5,
+    "s": 524,
     "t": "BALÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
@@ -8550,13 +8550,13 @@
    },
    "[\"non ti dimentico\",\"modÃÂÃÂ \"]": {
     "v": 2,
-    "s": 490,
+    "s": 524,
     "t": "Non ti dimentico",
     "a": "ModÃÂÃÂ "
    },
    "m:2026-11|[\"non ti dimentico\",\"modÃÂÃÂ \"]": {
     "v": 2,
-    "s": 490,
+    "s": 524,
     "t": "Non ti dimentico",
     "a": "ModÃÂÃÂ "
    },
@@ -9162,13 +9162,13 @@
    },
    "[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
     "v": 5,
-    "s": 524,
+    "s": 552,
     "t": "BALÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
    "m:2026-11|[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
     "v": 5,
-    "s": 524,
+    "s": 552,
     "t": "BALÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
@@ -10841,14 +10841,14 @@
     "a": "Luchè, Da Blonde"
    },
    "[\"stella cadente\",\"modà\"]": {
-    "v": 4,
-    "s": 672,
+    "v": 5,
+    "s": 734,
     "t": "Stella Cadente",
     "a": "Modà"
    },
    "m:2026-11|[\"stella cadente\",\"modà\"]": {
-    "v": 4,
-    "s": 672,
+    "v": 5,
+    "s": 734,
     "t": "Stella Cadente",
     "a": "Modà"
    },
