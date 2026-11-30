@@ -1064,7 +1064,7 @@
    },
    "[\"davverodavvero\",\"artie 5ive\"]": {
     "v": 8,
-    "s": 478,
+    "s": 545,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -1586,7 +1586,7 @@
    },
    "m:2026-11|[\"davverodavvero\",\"artie 5ive\"]": {
     "v": 6,
-    "s": 452,
+    "s": 519,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -1814,13 +1814,13 @@
    },
    "[\"tuttok\",\"nayt, 3d\"]": {
     "v": 4,
-    "s": 394,
+    "s": 401,
     "t": "Tuttok",
     "a": "nayt, 3D"
    },
    "m:2026-11|[\"tuttok\",\"nayt, 3d\"]": {
     "v": 4,
-    "s": 394,
+    "s": 401,
     "t": "Tuttok",
     "a": "nayt, 3D"
    },
@@ -2840,13 +2840,13 @@
    },
    "[\"balÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
-    "s": 567,
+    "s": 624,
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "TonyPitony"
    },
    "m:2026-11|[\"balÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
     "v": 5,
-    "s": 567,
+    "s": 624,
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "TonyPitony"
    },
@@ -7573,14 +7573,14 @@
     "a": "Coez"
    },
    "[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 3,
-    "s": 733,
+    "v": 4,
+    "s": 787,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
    "m:2026-11|[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 3,
-    "s": 733,
+    "v": 4,
+    "s": 787,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -8396,13 +8396,13 @@
    },
    "[\"che dio mi benedica\",\"luchÃÂÃÂ¨\"]": {
     "v": 4,
-    "s": 787,
+    "s": 830,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂ¨"
    },
    "m:2026-11|[\"che dio mi benedica\",\"luchÃÂÃÂ¨\"]": {
     "v": 4,
-    "s": 787,
+    "s": 830,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -9620,13 +9620,13 @@
    },
    "[\"la musica non c'Ã¨\",\"coez\"]": {
     "v": 3,
-    "s": 841,
+    "s": 932,
     "t": "La musica non c'Ã¨",
     "a": "Coez"
    },
    "m:2026-11|[\"la musica non c'Ã¨\",\"coez\"]": {
     "v": 3,
-    "s": 841,
+    "s": 932,
     "t": "La musica non c'Ã¨",
     "a": "Coez"
    },
@@ -9650,13 +9650,13 @@
    },
    "[\"miami vice\",\"luchÃ¨, sfera ebbasta, simba la rue\"]": {
     "v": 4,
-    "s": 867,
+    "s": 976,
     "t": "Miami Vice",
     "a": "LuchÃ¨, Sfera Ebbasta, Simba La Rue"
    },
    "m:2026-11|[\"miami vice\",\"luchÃ¨, sfera ebbasta, simba la rue\"]": {
     "v": 4,
-    "s": 867,
+    "s": 976,
     "t": "Miami Vice",
     "a": "LuchÃ¨, Sfera Ebbasta, Simba La Rue"
    },
@@ -9686,25 +9686,25 @@
    },
    "[\"labirinto\",\"luchÃ¨\"]": {
     "v": 2,
-    "s": 597,
+    "s": 703,
     "t": "Labirinto",
     "a": "LuchÃ¨"
    },
    "m:2026-11|[\"labirinto\",\"luchÃ¨\"]": {
     "v": 2,
-    "s": 597,
+    "s": 703,
     "t": "Labirinto",
     "a": "LuchÃ¨"
    },
    "[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
-    "v": 0,
-    "s": 797,
+    "v": 1,
+    "s": 901,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
    "m:2026-11|[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
-    "v": 0,
-    "s": 797,
+    "v": 1,
+    "s": 901,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -9776,13 +9776,13 @@
    },
    "[\"mi @mio Ã¨ f@ke\",\"thasup\"]": {
     "v": 3,
-    "s": 289,
+    "s": 340,
     "t": "mi @mio Ã¨ f@ke",
     "a": "thasup"
    },
    "m:2026-11|[\"mi @mio Ã¨ f@ke\",\"thasup\"]": {
     "v": 3,
-    "s": 289,
+    "s": 340,
     "t": "mi @mio Ã¨ f@ke",
     "a": "thasup"
    },
@@ -9872,37 +9872,37 @@
    },
    "[\"torna da me\",\"luchÃ¨\"]": {
     "v": 2,
-    "s": 507,
+    "s": 602,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
    },
    "m:2026-11|[\"torna da me\",\"luchÃ¨\"]": {
     "v": 2,
-    "s": 507,
+    "s": 602,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
    },
    "[\"non abbiamo etÃ \",\"luchÃ¨\"]": {
-    "v": 2,
-    "s": 639,
+    "v": 3,
+    "s": 720,
     "t": "Non Abbiamo EtÃ ",
     "a": "LuchÃ¨"
    },
    "m:2026-11|[\"non abbiamo etÃ \",\"luchÃ¨\"]": {
-    "v": 2,
-    "s": 639,
+    "v": 3,
+    "s": 720,
     "t": "Non Abbiamo EtÃ ",
     "a": "LuchÃ¨"
    },
    "[\"arriverÃ \",\"modÃ \"]": {
-    "v": 2,
-    "s": 528,
+    "v": 3,
+    "s": 632,
     "t": "ArriverÃ ",
     "a": "ModÃ "
    },
    "m:2026-11|[\"arriverÃ \",\"modÃ \"]": {
-    "v": 2,
-    "s": 528,
+    "v": 3,
+    "s": 632,
     "t": "ArriverÃ ",
     "a": "ModÃ "
    },
@@ -9932,13 +9932,13 @@
    },
    "[\"g&v\",\"ivanbÃ¬\"]": {
     "v": 4,
-    "s": 360,
+    "s": 401,
     "t": "G&V",
     "a": "ivanBÃ¬"
    },
    "m:2026-11|[\"g&v\",\"ivanbÃ¬\"]": {
     "v": 4,
-    "s": 360,
+    "s": 401,
     "t": "G&V",
     "a": "ivanBÃ¬"
    },
@@ -9980,13 +9980,13 @@
    },
    "[\"balÃ¹ - acoustic version\",\"tonypitony\"]": {
     "v": 5,
-    "s": 552,
+    "s": 624,
     "t": "BALÃ - Acoustic Version",
     "a": "TonyPitony"
    },
    "m:2026-11|[\"balÃ¹ - acoustic version\",\"tonypitony\"]": {
     "v": 5,
-    "s": 552,
+    "s": 624,
     "t": "BALÃ - Acoustic Version",
     "a": "TonyPitony"
    },
@@ -10039,14 +10039,14 @@
     "a": "Coez"
    },
    "[\"che dio mi benedica\",\"luchÃ¨\"]": {
-    "v": 3,
-    "s": 733,
+    "v": 4,
+    "s": 830,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
    "m:2026-11|[\"che dio mi benedica\",\"luchÃ¨\"]": {
-    "v": 3,
-    "s": 733,
+    "v": 4,
+    "s": 830,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
@@ -10076,13 +10076,13 @@
    },
    "[\"scale\",\"night skinny, luchÃ¨\"]": {
     "v": 2,
-    "s": 378,
+    "s": 438,
     "t": "Scale",
     "a": "Night Skinny, LuchÃ¨"
    },
    "m:2026-11|[\"scale\",\"night skinny, luchÃ¨\"]": {
     "v": 2,
-    "s": 378,
+    "s": 438,
     "t": "Scale",
     "a": "Night Skinny, LuchÃ¨"
    },
@@ -10100,13 +10100,13 @@
    },
    "[\"fragile\",\"modÃ \"]": {
     "v": 1,
-    "s": 316,
+    "s": 421,
     "t": "fragile",
     "a": "ModÃ "
    },
    "m:2026-11|[\"fragile\",\"modÃ \"]": {
     "v": 1,
-    "s": 316,
+    "s": 421,
     "t": "fragile",
     "a": "ModÃ "
    },
@@ -10124,13 +10124,13 @@
    },
    "[\"le parole piÃ¹ grandi\",\"coez\"]": {
     "v": 2,
-    "s": 384,
+    "s": 481,
     "t": "Le parole piÃ¹ grandi",
     "a": "Coez"
    },
    "m:2026-11|[\"le parole piÃ¹ grandi\",\"coez\"]": {
     "v": 2,
-    "s": 384,
+    "s": 481,
     "t": "Le parole piÃ¹ grandi",
     "a": "Coez"
    },
@@ -10255,14 +10255,14 @@
     "a": "Fabrizio De AndrÃ©"
    },
    "[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
-    "v": 5,
-    "s": 427,
+    "v": 6,
+    "s": 428,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
    "m:2026-11|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
-    "v": 5,
-    "s": 427,
+    "v": 6,
+    "s": 428,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
@@ -14318,114 +14318,6 @@
     "t": "Voglio di piÃÂ¹",
     "a": "nayt, 3D"
    },
-   "[\"voglio di piÃÂÃÂ¹\",\"silent bob, sick budd\"]": {
-    "v": 0,
-    "s": 0,
-    "t": "Voglio Di PiÃÂÃÂ¹",
-    "a": "Silent Bob, Sick Budd"
-   },
-   "m:2026-11|[\"voglio di piÃÂÃÂ¹\",\"silent bob, sick budd\"]": {
-    "v": 0,
-    "s": 0,
-    "t": "Voglio Di PiÃÂÃÂ¹",
-    "a": "Silent Bob, Sick Budd"
-   },
-   "[\"chicchi di caffÃÂÃÂ¨\",\"tony boy\"]": {
-    "v": 0,
-    "s": 86,
-    "t": "Chicchi di caffÃÂÃÂ¨",
-    "a": "Tony Boy"
-   },
-   "m:2026-11|[\"chicchi di caffÃÂÃÂ¨\",\"tony boy\"]": {
-    "v": 0,
-    "s": 86,
-    "t": "Chicchi di caffÃÂÃÂ¨",
-    "a": "Tony Boy"
-   },
-   "[\"un uomo solo puÃÂÃÂ² cambiare il mondo\",\"praci, 22simba\"]": {
-    "v": 1,
-    "s": 35,
-    "t": "UN UOMO SOLO PUÃÂÃÂ CAMBIARE IL MONDO",
-    "a": "PRACI, 22simba"
-   },
-   "m:2026-11|[\"un uomo solo puÃÂÃÂ² cambiare il mondo\",\"praci, 22simba\"]": {
-    "v": 1,
-    "s": 35,
-    "t": "UN UOMO SOLO PUÃÂÃÂ CAMBIARE IL MONDO",
-    "a": "PRACI, 22simba"
-   },
-   "[\"morirÃÂÃÂÃÂÃÂ² da re\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 0,
-    "s": 54,
-    "t": "MorirÃÂÃÂÃÂÃÂ² da Re",
-    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
-   },
-   "m:2026-11|[\"morirÃÂÃÂÃÂÃÂ² da re\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 0,
-    "s": 54,
-    "t": "MorirÃÂÃÂÃÂÃÂ² da Re",
-    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
-   },
-   "[\"le luci della cittÃÂÃÂÃÂÃÂ \",\"coez\"]": {
-    "v": 0,
-    "s": 81,
-    "t": "Le luci della cittÃÂÃÂÃÂÃÂ ",
-    "a": "Coez"
-   },
-   "m:2026-11|[\"le luci della cittÃÂÃÂÃÂÃÂ \",\"coez\"]": {
-    "v": 0,
-    "s": 81,
-    "t": "Le luci della cittÃÂÃÂÃÂÃÂ ",
-    "a": "Coez"
-   },
-   "[\"arricchiti (feat. guÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 0,
-    "s": 46,
-    "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂ¨)",
-    "a": "22simba, GuÃÂÃÂÃÂÃÂ¨"
-   },
-   "m:2026-11|[\"arricchiti (feat. guÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 0,
-    "s": 46,
-    "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂ¨)",
-    "a": "22simba, GuÃÂÃÂÃÂÃÂ¨"
-   },
-   "[\"non mi riconosco ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
-    "v": 0,
-    "s": 66,
-    "t": "NON MI RICONOSCO ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & Salmo)",
-    "a": "MACE, centomilaicarie, Salmo"
-   },
-   "m:2026-11|[\"non mi riconosco ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
-    "v": 0,
-    "s": 66,
-    "t": "NON MI RICONOSCO ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & Salmo)",
-    "a": "MACE, centomilaicarie, Salmo"
-   },
-   "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 67,
-    "t": "Voglio di piÃ¹",
-    "a": "nayt, 3D"
-   },
-   "m:2026-11|[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 67,
-    "t": "Voglio di piÃ¹",
-    "a": "nayt, 3D"
-   },
-   "[\"voglio di piÃ¹\",\"silent bob, sick budd\"]": {
-    "v": 0,
-    "s": 0,
-    "t": "Voglio Di PiÃ¹",
-    "a": "Silent Bob, Sick Budd"
-   },
-   "m:2026-11|[\"voglio di piÃ¹\",\"silent bob, sick budd\"]": {
-    "v": 0,
-    "s": 0,
-    "t": "Voglio Di PiÃ¹",
-    "a": "Silent Bob, Sick Budd"
-   },
    "[\"voglio di piÃÂ¹\",\"silent bob, sick budd\"]": {
     "v": 0,
     "s": 0,
@@ -14438,29 +14330,17 @@
     "t": "Voglio Di PiÃÂ¹",
     "a": "Silent Bob, Sick Budd"
    },
-   "[\"chicchi di caffÃ¨\",\"tony boy\"]": {
+   "[\"voglio di piÃÂÃÂ¹\",\"silent bob, sick budd\"]": {
     "v": 0,
-    "s": 86,
-    "t": "Chicchi di caffÃ¨",
-    "a": "Tony Boy"
+    "s": 0,
+    "t": "Voglio Di PiÃÂÃÂ¹",
+    "a": "Silent Bob, Sick Budd"
    },
-   "m:2026-11|[\"chicchi di caffÃ¨\",\"tony boy\"]": {
+   "m:2026-11|[\"voglio di piÃÂÃÂ¹\",\"silent bob, sick budd\"]": {
     "v": 0,
-    "s": 86,
-    "t": "Chicchi di caffÃ¨",
-    "a": "Tony Boy"
-   },
-   "[\"un uomo solo puÃ² cambiare il mondo\",\"praci, 22simba\"]": {
-    "v": 1,
-    "s": 35,
-    "t": "UN UOMO SOLO PUÃ CAMBIARE IL MONDO",
-    "a": "PRACI, 22simba"
-   },
-   "m:2026-11|[\"un uomo solo puÃ² cambiare il mondo\",\"praci, 22simba\"]": {
-    "v": 1,
-    "s": 35,
-    "t": "UN UOMO SOLO PUÃ CAMBIARE IL MONDO",
-    "a": "PRACI, 22simba"
+    "s": 0,
+    "t": "Voglio Di PiÃÂÃÂ¹",
+    "a": "Silent Bob, Sick Budd"
    },
    "[\"chicchi di caffÃÂ¨\",\"tony boy\"]": {
     "v": 0,
@@ -14486,53 +14366,29 @@
     "t": "UN UOMO SOLO PUÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "[\"morirÃ² da re\",\"mÃ¥neskin\"]": {
+   "[\"chicchi di caffÃÂÃÂ¨\",\"tony boy\"]": {
     "v": 0,
-    "s": 54,
-    "t": "MorirÃ² da Re",
-    "a": "MÃ¥neskin"
+    "s": 86,
+    "t": "Chicchi di caffÃÂÃÂ¨",
+    "a": "Tony Boy"
    },
-   "m:2026-11|[\"morirÃ² da re\",\"mÃ¥neskin\"]": {
+   "m:2026-11|[\"chicchi di caffÃÂÃÂ¨\",\"tony boy\"]": {
     "v": 0,
-    "s": 54,
-    "t": "MorirÃ² da Re",
-    "a": "MÃ¥neskin"
+    "s": 86,
+    "t": "Chicchi di caffÃÂÃÂ¨",
+    "a": "Tony Boy"
    },
-   "[\"le luci della cittÃ \",\"coez\"]": {
-    "v": 0,
-    "s": 81,
-    "t": "Le luci della cittÃ ",
-    "a": "Coez"
+   "[\"un uomo solo puÃÂÃÂ² cambiare il mondo\",\"praci, 22simba\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "UN UOMO SOLO PUÃÂÃÂ CAMBIARE IL MONDO",
+    "a": "PRACI, 22simba"
    },
-   "m:2026-11|[\"le luci della cittÃ \",\"coez\"]": {
-    "v": 0,
-    "s": 81,
-    "t": "Le luci della cittÃ ",
-    "a": "Coez"
-   },
-   "[\"arricchiti (feat. guÃ¨)\",\"22simba, guÃ¨\"]": {
-    "v": 0,
-    "s": 46,
-    "t": "Arricchiti (feat. GuÃ¨)",
-    "a": "22simba, GuÃ¨"
-   },
-   "m:2026-11|[\"arricchiti (feat. guÃ¨)\",\"22simba, guÃ¨\"]": {
-    "v": 0,
-    "s": 46,
-    "t": "Arricchiti (feat. GuÃ¨)",
-    "a": "22simba, GuÃ¨"
-   },
-   "[\"non mi riconosco â  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
-    "v": 0,
-    "s": 66,
-    "t": "NON MI RICONOSCO â  (con centomilaicarie & Salmo)",
-    "a": "MACE, centomilaicarie, Salmo"
-   },
-   "m:2026-11|[\"non mi riconosco â  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
-    "v": 0,
-    "s": 66,
-    "t": "NON MI RICONOSCO â  (con centomilaicarie & Salmo)",
-    "a": "MACE, centomilaicarie, Salmo"
+   "m:2026-11|[\"un uomo solo puÃÂÃÂ² cambiare il mondo\",\"praci, 22simba\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "UN UOMO SOLO PUÃÂÃÂ CAMBIARE IL MONDO",
+    "a": "PRACI, 22simba"
    },
    "[\"morirÃÂ² da re\",\"mÃÂ¥neskin\"]": {
     "v": 0,
@@ -14630,6 +14486,54 @@
     "t": "NON MI RICONOSCO ÃÂ¢ÃÂÃÂ  (con centomilaicarie & Salmo)",
     "a": "MACE, centomilaicarie, Salmo"
    },
+   "[\"morirÃÂÃÂÃÂÃÂ² da re\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
+    "v": 0,
+    "s": 54,
+    "t": "MorirÃÂÃÂÃÂÃÂ² da Re",
+    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
+   },
+   "m:2026-11|[\"morirÃÂÃÂÃÂÃÂ² da re\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
+    "v": 0,
+    "s": 54,
+    "t": "MorirÃÂÃÂÃÂÃÂ² da Re",
+    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
+   },
+   "[\"le luci della cittÃÂÃÂÃÂÃÂ \",\"coez\"]": {
+    "v": 0,
+    "s": 81,
+    "t": "Le luci della cittÃÂÃÂÃÂÃÂ ",
+    "a": "Coez"
+   },
+   "m:2026-11|[\"le luci della cittÃÂÃÂÃÂÃÂ \",\"coez\"]": {
+    "v": 0,
+    "s": 81,
+    "t": "Le luci della cittÃÂÃÂÃÂÃÂ ",
+    "a": "Coez"
+   },
+   "[\"arricchiti (feat. guÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂ¨\"]": {
+    "v": 0,
+    "s": 46,
+    "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂ¨)",
+    "a": "22simba, GuÃÂÃÂÃÂÃÂ¨"
+   },
+   "m:2026-11|[\"arricchiti (feat. guÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂ¨\"]": {
+    "v": 0,
+    "s": 46,
+    "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂ¨)",
+    "a": "22simba, GuÃÂÃÂÃÂÃÂ¨"
+   },
+   "[\"non mi riconosco ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
+    "v": 0,
+    "s": 66,
+    "t": "NON MI RICONOSCO ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & Salmo)",
+    "a": "MACE, centomilaicarie, Salmo"
+   },
+   "m:2026-11|[\"non mi riconosco ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
+    "v": 0,
+    "s": 66,
+    "t": "NON MI RICONOSCO ÃÂÃÂ¢ÃÂÃÂÃÂÃÂ  (con centomilaicarie & Salmo)",
+    "a": "MACE, centomilaicarie, Salmo"
+   },
    "[\"ci nasci, ci muori\",\"nayt\"]": {
     "v": 0,
     "s": 26,
@@ -14642,6 +14546,18 @@
     "t": "Ci nasci, ci muori",
     "a": "nayt"
    },
+   "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 67,
+    "t": "Voglio di piÃ¹",
+    "a": "nayt, 3D"
+   },
+   "m:2026-11|[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 67,
+    "t": "Voglio di piÃ¹",
+    "a": "nayt, 3D"
+   },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 6,
@@ -14653,6 +14569,90 @@
     "s": 6,
     "t": "Voglio di più",
     "a": "nayt, 3D"
+   },
+   "[\"voglio di piÃ¹\",\"silent bob, sick budd\"]": {
+    "v": 0,
+    "s": 0,
+    "t": "Voglio Di PiÃ¹",
+    "a": "Silent Bob, Sick Budd"
+   },
+   "m:2026-11|[\"voglio di piÃ¹\",\"silent bob, sick budd\"]": {
+    "v": 0,
+    "s": 0,
+    "t": "Voglio Di PiÃ¹",
+    "a": "Silent Bob, Sick Budd"
+   },
+   "[\"chicchi di caffÃ¨\",\"tony boy\"]": {
+    "v": 0,
+    "s": 86,
+    "t": "Chicchi di caffÃ¨",
+    "a": "Tony Boy"
+   },
+   "m:2026-11|[\"chicchi di caffÃ¨\",\"tony boy\"]": {
+    "v": 0,
+    "s": 86,
+    "t": "Chicchi di caffÃ¨",
+    "a": "Tony Boy"
+   },
+   "[\"un uomo solo puÃ² cambiare il mondo\",\"praci, 22simba\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "UN UOMO SOLO PUÃ CAMBIARE IL MONDO",
+    "a": "PRACI, 22simba"
+   },
+   "m:2026-11|[\"un uomo solo puÃ² cambiare il mondo\",\"praci, 22simba\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "UN UOMO SOLO PUÃ CAMBIARE IL MONDO",
+    "a": "PRACI, 22simba"
+   },
+   "[\"morirÃ² da re\",\"mÃ¥neskin\"]": {
+    "v": 0,
+    "s": 54,
+    "t": "MorirÃ² da Re",
+    "a": "MÃ¥neskin"
+   },
+   "m:2026-11|[\"morirÃ² da re\",\"mÃ¥neskin\"]": {
+    "v": 0,
+    "s": 54,
+    "t": "MorirÃ² da Re",
+    "a": "MÃ¥neskin"
+   },
+   "[\"le luci della cittÃ \",\"coez\"]": {
+    "v": 0,
+    "s": 81,
+    "t": "Le luci della cittÃ ",
+    "a": "Coez"
+   },
+   "m:2026-11|[\"le luci della cittÃ \",\"coez\"]": {
+    "v": 0,
+    "s": 81,
+    "t": "Le luci della cittÃ ",
+    "a": "Coez"
+   },
+   "[\"arricchiti (feat. guÃ¨)\",\"22simba, guÃ¨\"]": {
+    "v": 0,
+    "s": 46,
+    "t": "Arricchiti (feat. GuÃ¨)",
+    "a": "22simba, GuÃ¨"
+   },
+   "m:2026-11|[\"arricchiti (feat. guÃ¨)\",\"22simba, guÃ¨\"]": {
+    "v": 0,
+    "s": 46,
+    "t": "Arricchiti (feat. GuÃ¨)",
+    "a": "22simba, GuÃ¨"
+   },
+   "[\"non mi riconosco â  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
+    "v": 0,
+    "s": 66,
+    "t": "NON MI RICONOSCO â  (con centomilaicarie & Salmo)",
+    "a": "MACE, centomilaicarie, Salmo"
+   },
+   "m:2026-11|[\"non mi riconosco â  (con centomilaicarie & salmo)\",\"mace, centomilaicarie, salmo\"]": {
+    "v": 0,
+    "s": 66,
+    "t": "NON MI RICONOSCO â  (con centomilaicarie & Salmo)",
+    "a": "MACE, centomilaicarie, Salmo"
    }
   },
   "Emanuele": {
