@@ -1244,7 +1244,7 @@
    },
    "[\"un mondo a parte (visual)\",\"jovanotti\"]": {
     "v": 4,
-    "s": 782,
+    "s": 792,
     "t": "Un mondo a parte (Visual)",
     "a": "Jovanotti"
    },
@@ -3313,8 +3313,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"striscia\",\"tonypitony\"]": {
-    "v": 3,
-    "s": 535,
+    "v": 4,
+    "s": 594,
     "t": "Striscia",
     "a": "TonyPitony"
    },
@@ -4602,6 +4602,18 @@
     "t": "La tua canzone",
     "a": "Coez"
    },
+   "m:2026-12|[\"sono ok\",\"xcarme\"]": {
+    "v": 1,
+    "s": 45,
+    "t": "Sono Ok",
+    "a": "XCarme"
+   },
+   "m:2026-12|[\"mi piacciono le nere\",\"tonypitony\"]": {
+    "v": 0,
+    "s": 87,
+    "t": "MI PIACCIONO LE NERE",
+    "a": "TonyPitony"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -4614,17 +4626,11 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"sono ok\",\"xcarme\"]": {
-    "v": 1,
-    "s": 45,
-    "t": "Sono Ok",
-    "a": "XCarme"
-   },
-   "m:2026-12|[\"mi piacciono le nere\",\"tonypitony\"]": {
+   "m:2026-12|[\"quanto forte ti pensavo\",\"madame\"]": {
     "v": 0,
     "s": 87,
-    "t": "MI PIACCIONO LE NERE",
-    "a": "TonyPitony"
+    "t": "QUANTO FORTE TI PENSAVO",
+    "a": "Madame"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5460,11 +5466,11 @@
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"quanto forte ti pensavo\",\"madame\"]": {
+   "m:2026-12|[\"mi manchi\",\"paky\"]": {
     "v": 0,
-    "s": 87,
-    "t": "QUANTO FORTE TI PENSAVO",
-    "a": "Madame"
+    "s": 71,
+    "t": "mi manchi",
+    "a": "paky"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6312,11 +6318,11 @@
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"mi manchi\",\"paky\"]": {
-    "v": 0,
-    "s": 71,
-    "t": "mi manchi",
-    "a": "paky"
+   "m:2026-12|[\"kid yugi x nuts - lil peep\",\"ferro di checov\"]": {
+    "v": 1,
+    "s": 84,
+    "t": "Kid Yugi x Nuts - Lil Peep",
+    "a": "Ferro di checov"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7164,11 +7170,11 @@
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"kid yugi x nuts - lil peep\",\"ferro di checov\"]": {
-    "v": 1,
-    "s": 84,
-    "t": "Kid Yugi x Nuts - Lil Peep",
-    "a": "Ferro di checov"
+   "m:2026-12|[\"sentire la musica\",\"kid yugi\"]": {
+    "v": 0,
+    "s": 92,
+    "t": "Sentire La Musica",
+    "a": "Kid Yugi"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8022,12 +8028,6 @@
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"sentire la musica\",\"kid yugi\"]": {
-    "v": 0,
-    "s": 92,
-    "t": "Sentire La Musica",
-    "a": "Kid Yugi"
-   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 653,
@@ -8143,8 +8143,8 @@
     "a": "ModÃÂÃÂ "
    },
    "[\"quel sorriso in volto\",\"modÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 688,
+    "v": 2,
+    "s": 756,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂ "
    },
@@ -8880,6 +8880,12 @@
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂ¨"
    },
+   "m:2026-12|[\"quel sorriso in volto\",\"modÃÂÃÂ \"]": {
+    "v": 1,
+    "s": 68,
+    "t": "Quel sorriso in volto",
+    "a": "ModÃÂÃÂ "
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
     "s": 653,
@@ -8996,7 +9002,7 @@
    },
    "[\"quel sorriso in volto\",\"modÃÂ \"]": {
     "v": 2,
-    "s": 756,
+    "s": 824,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
@@ -9734,9 +9740,15 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃÂ \"]": {
     "v": 1,
-    "s": 68,
+    "s": 136,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"un mondo a parte (visual)\",\"jovanotti\"]": {
+    "v": 0,
+    "s": 97,
+    "t": "Un mondo a parte (Visual)",
+    "a": "Jovanotti"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -10596,12 +10608,6 @@
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
-   "m:2026-12|[\"un mondo a parte (visual)\",\"jovanotti\"]": {
-    "v": 0,
-    "s": 87,
-    "t": "Un mondo a parte (Visual)",
-    "a": "Jovanotti"
-   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
     "s": 653,
@@ -11459,6 +11465,12 @@
     "s": 136,
     "t": "Quel sorriso in volto",
     "a": "Modà"
+   },
+   "m:2026-12|[\"striscia\",\"tonypitony\"]": {
+    "v": 1,
+    "s": 59,
+    "t": "Striscia",
+    "a": "TonyPitony"
    }
   },
   "Diego": {
