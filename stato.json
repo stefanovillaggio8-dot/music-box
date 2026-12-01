@@ -2762,7 +2762,7 @@
    },
    "[\"putt**a (from the netflix rap show \\\"nuova scena\\\")\",\"thyna, nuova scena\"]": {
     "v": 1,
-    "s": 551,
+    "s": 593,
     "t": "PUTT**A (From the Netflix Rap Show \"Nuova Scena\")",
     "a": "THYNA, Nuova Scena"
    },
@@ -4674,6 +4674,12 @@
     "t": "nuts",
     "a": "Lil Peep"
    },
+   "m:2026-12|[\"doom\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 60,
+    "t": "Doom",
+    "a": "nayt, 3D"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -4686,10 +4692,16 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"doom\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 60,
-    "t": "Doom",
+   "m:2026-12|[\"paraguai\",\"nayt, canova\"]": {
+    "v": 0,
+    "s": 64,
+    "t": "Paraguai",
+    "a": "nayt, Canova"
+   },
+   "m:2026-12|[\"lulu - acoustic version\",\"nayt, 3d\"]": {
+    "v": 0,
+    "s": 85,
+    "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
@@ -5537,18 +5549,6 @@
     "s": 94,
     "t": "Dove ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ sempre sole",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"paraguai\",\"nayt, canova\"]": {
-    "v": 0,
-    "s": 64,
-    "t": "Paraguai",
-    "a": "nayt, Canova"
-   },
-   "m:2026-12|[\"lulu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 0,
-    "s": 85,
-    "t": "Lulu - Acoustic Version",
-    "a": "nayt, 3D"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8689,8 +8689,8 @@
     "a": "ModÃÂÃÂ "
    },
    "[\"le luci della cittÃÂÃÂ \",\"coez\"]": {
-    "v": 5,
-    "s": 859,
+    "v": 6,
+    "s": 886,
     "t": "Le luci della cittÃÂÃÂ ",
     "a": "Coez"
    },
@@ -8993,6 +8993,12 @@
     "s": 94,
     "t": "Dove ÃÂÃÂ¨ sempre sole",
     "a": "ModÃÂÃÂ "
+   },
+   "m:2026-12|[\"le luci della cittÃÂÃÂ \",\"coez\"]": {
+    "v": 1,
+    "s": 26,
+    "t": "Le luci della cittÃÂÃÂ ",
+    "a": "Coez"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -9554,7 +9560,7 @@
    },
    "[\"le luci della cittÃÂ \",\"coez\"]": {
     "v": 6,
-    "s": 886,
+    "s": 932,
     "t": "Le luci della cittÃÂ ",
     "a": "Coez"
    },
@@ -9860,9 +9866,15 @@
    },
    "m:2026-12|[\"le luci della cittÃÂ \",\"coez\"]": {
     "v": 1,
-    "s": 26,
+    "s": 73,
     "t": "Le luci della cittÃÂ ",
     "a": "Coez"
+   },
+   "m:2026-12|[\"her\",\"jvke\"]": {
+    "v": 1,
+    "s": 83,
+    "t": "her",
+    "a": "JVKE"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -10734,11 +10746,11 @@
     "t": "Le luci della cittÃ ",
     "a": "Coez"
    },
-   "m:2026-12|[\"her\",\"jvke\"]": {
-    "v": 1,
-    "s": 83,
-    "t": "her",
-    "a": "JVKE"
+   "m:2026-12|[\"putt**a (from the netflix rap show \\\"nuova scena\\\")\",\"thyna, nuova scena\"]": {
+    "v": 0,
+    "s": 73,
+    "t": "PUTT**A (From the Netflix Rap Show \"Nuova Scena\")",
+    "a": "THYNA, Nuova Scena"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -10843,8 +10855,8 @@
     "a": "Modà"
    },
    "[\"lasciami\",\"modà\"]": {
-    "v": 4,
-    "s": 947,
+    "v": 5,
+    "s": 987,
     "t": "Lasciami",
     "a": "Modà"
    },
@@ -11610,11 +11622,11 @@
     "t": "Le luci della città",
     "a": "Coez"
    },
-   "m:2026-12|[\"putt**a (from the netflix rap show \\\"nuova scena\\\")\",\"thyna, nuova scena\"]": {
-    "v": 0,
-    "s": 31,
-    "t": "PUTT**A (From the Netflix Rap Show \"Nuova Scena\")",
-    "a": "THYNA, Nuova Scena"
+   "m:2026-12|[\"lasciami\",\"modà\"]": {
+    "v": 1,
+    "s": 40,
+    "t": "Lasciami",
+    "a": "Modà"
    }
   },
   "Diego": {
