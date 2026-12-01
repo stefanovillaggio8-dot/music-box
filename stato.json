@@ -6961,8 +6961,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "[\"le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"coez\"]": {
-    "v": 5,
-    "s": 859,
+    "v": 6,
+    "s": 886,
     "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ",
     "a": "Coez"
    },
@@ -7265,6 +7265,12 @@
     "s": 94,
     "t": "Dove ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ sempre sole",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
+   "m:2026-12|[\"le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"coez\"]": {
+    "v": 1,
+    "s": 26,
+    "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ",
+    "a": "Coez"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7826,7 +7832,7 @@
    },
    "[\"le luci della cittÃÂÃÂÃÂÃÂ \",\"coez\"]": {
     "v": 6,
-    "s": 886,
+    "s": 932,
     "t": "Le luci della cittÃÂÃÂÃÂÃÂ ",
     "a": "Coez"
    },
@@ -8132,9 +8138,15 @@
    },
    "m:2026-12|[\"le luci della cittÃÂÃÂÃÂÃÂ \",\"coez\"]": {
     "v": 1,
-    "s": 26,
+    "s": 73,
     "t": "Le luci della cittÃÂÃÂÃÂÃÂ ",
     "a": "Coez"
+   },
+   "m:2026-12|[\"her\",\"jvke\"]": {
+    "v": 1,
+    "s": 83,
+    "t": "her",
+    "a": "JVKE"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9006,11 +9018,11 @@
     "t": "Le luci della cittÃÂÃÂ ",
     "a": "Coez"
    },
-   "m:2026-12|[\"her\",\"jvke\"]": {
-    "v": 1,
-    "s": 83,
-    "t": "her",
-    "a": "JVKE"
+   "m:2026-12|[\"putt**a (from the netflix rap show \\\"nuova scena\\\")\",\"thyna, nuova scena\"]": {
+    "v": 0,
+    "s": 73,
+    "t": "PUTT**A (From the Netflix Rap Show \"Nuova Scena\")",
+    "a": "THYNA, Nuova Scena"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -9115,8 +9127,8 @@
     "a": "ModÃÂ "
    },
    "[\"lasciami\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 947,
+    "v": 5,
+    "s": 987,
     "t": "Lasciami",
     "a": "ModÃÂ "
    },
@@ -9882,11 +9894,11 @@
     "t": "Le luci della cittÃÂ ",
     "a": "Coez"
    },
-   "m:2026-12|[\"putt**a (from the netflix rap show \\\"nuova scena\\\")\",\"thyna, nuova scena\"]": {
-    "v": 0,
-    "s": 73,
-    "t": "PUTT**A (From the Netflix Rap Show \"Nuova Scena\")",
-    "a": "THYNA, Nuova Scena"
+   "m:2026-12|[\"lasciami\",\"modÃÂ \"]": {
+    "v": 1,
+    "s": 40,
+    "t": "Lasciami",
+    "a": "ModÃÂ "
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -9992,7 +10004,7 @@
    },
    "[\"lasciami\",\"modÃ \"]": {
     "v": 5,
-    "s": 987,
+    "s": 1033,
     "t": "Lasciami",
     "a": "ModÃ "
    },
@@ -10057,8 +10069,8 @@
     "a": "Andrea Bocelli"
    },
    "[\"e non c'Ã¨ mai una fine\",\"modÃ \"]": {
-    "v": 3,
-    "s": 625,
+    "v": 4,
+    "s": 646,
     "t": "E non c'Ã¨ mai una fine",
     "a": "ModÃ "
    },
@@ -10760,8 +10772,14 @@
    },
    "m:2026-12|[\"lasciami\",\"modÃ \"]": {
     "v": 1,
-    "s": 40,
+    "s": 86,
     "t": "Lasciami",
+    "a": "ModÃ "
+   },
+   "m:2026-12|[\"e non c'Ã¨ mai una fine\",\"modÃ \"]": {
+    "v": 1,
+    "s": 20,
+    "t": "E non c'Ã¨ mai una fine",
     "a": "ModÃ "
    },
    "[\"ventanni\",\"måneskin\"]": {
@@ -10934,7 +10952,7 @@
    },
    "[\"e non c'è mai una fine\",\"modà\"]": {
     "v": 4,
-    "s": 646,
+    "s": 708,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
@@ -11642,7 +11660,7 @@
    },
    "m:2026-12|[\"e non c'è mai una fine\",\"modà\"]": {
     "v": 1,
-    "s": 20,
+    "s": 83,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    }
