@@ -1352,7 +1352,7 @@
    },
    "[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 3,
-    "s": 482,
+    "s": 509,
     "t": "8 miliardi di persone",
     "a": "Frah Quintale"
    },
@@ -2318,7 +2318,7 @@
    },
    "[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 3,
-    "s": 1178,
+    "s": 1224,
     "t": "Buon Viaggio (Share The Love)",
     "a": "Cesare Cremonini"
    },
@@ -4728,6 +4728,18 @@
     "t": "Lilith",
     "a": "Kid Yugi"
    },
+   "m:2026-12|[\"silly cup\",\"thasup\"]": {
+    "v": 1,
+    "s": 62,
+    "t": "siLLy cUp",
+    "a": "thasup"
+   },
+   "m:2026-12|[\"cosa conta davvero\",\"nayt\"]": {
+    "v": 0,
+    "s": 75,
+    "t": "cosa conta davvero",
+    "a": "nayt"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -4740,16 +4752,10 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"silly cup\",\"thasup\"]": {
-    "v": 1,
-    "s": 62,
-    "t": "siLLy cUp",
-    "a": "thasup"
-   },
-   "m:2026-12|[\"cosa conta davvero\",\"nayt\"]": {
+   "m:2026-12|[\"essere noi\",\"nayt\"]": {
     "v": 0,
-    "s": 75,
-    "t": "cosa conta davvero",
+    "s": 79,
+    "t": "Essere noi",
     "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
@@ -5616,11 +5622,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"essere noi\",\"nayt\"]": {
-    "v": 0,
-    "s": 79,
-    "t": "Essere noi",
-    "a": "nayt"
+   "m:2026-12|[\"marte\",\"thasup\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "marte",
+    "a": "thasup"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6498,11 +6504,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"marte\",\"thasup\"]": {
+   "m:2026-12|[\"cosa mi manchi a fare\",\"calcutta\"]": {
     "v": 1,
-    "s": 58,
-    "t": "marte",
-    "a": "thasup"
+    "s": 79,
+    "t": "Cosa mi manchi a fare",
+    "a": "Calcutta"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7380,11 +7386,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"cosa mi manchi a fare\",\"calcutta\"]": {
+   "m:2026-12|[\"sogni appesi\",\"ultimo\"]": {
     "v": 1,
-    "s": 79,
-    "t": "Cosa mi manchi a fare",
-    "a": "Calcutta"
+    "s": 98,
+    "t": "Sogni Appesi",
+    "a": "Ultimo"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8268,12 +8274,6 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"sogni appesi\",\"ultimo\"]": {
-    "v": 1,
-    "s": 98,
-    "t": "Sogni Appesi",
-    "a": "Ultimo"
-   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 653,
@@ -9155,6 +9155,12 @@
     "s": 113,
     "t": "E non c'ÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂ "
+   },
+   "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
+    "v": 0,
+    "s": 79,
+    "t": "Lo So Che",
+    "a": "Capo Plaza"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -10038,11 +10044,11 @@
     "t": "E non c'ÃÂ¨ mai una fine",
     "a": "ModÃÂ "
    },
-   "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
+   "m:2026-12|[\"ragazza magica\",\"jovanotti\"]": {
     "v": 0,
-    "s": 79,
-    "t": "Lo So Che",
-    "a": "Capo Plaza"
+    "s": 102,
+    "t": "Ragazza Magica",
+    "a": "Jovanotti"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -10926,11 +10932,11 @@
     "t": "E non c'Ã¨ mai una fine",
     "a": "ModÃ "
    },
-   "m:2026-12|[\"ragazza magica\",\"jovanotti\"]": {
+   "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 0,
-    "s": 102,
-    "t": "Ragazza Magica",
-    "a": "Jovanotti"
+    "s": 88,
+    "t": "Buon Viaggio (Share The Love)",
+    "a": "Cesare Cremonini"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -11814,11 +11820,11 @@
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
-   "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
+   "m:2026-12|[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 0,
-    "s": 42,
-    "t": "Buon Viaggio (Share The Love)",
-    "a": "Cesare Cremonini"
+    "s": 27,
+    "t": "8 miliardi di persone",
+    "a": "Frah Quintale"
    }
   },
   "Diego": {
