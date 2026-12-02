@@ -1352,7 +1352,7 @@
    },
    "[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 3,
-    "s": 657,
+    "s": 670,
     "t": "8 miliardi di persone",
     "a": "Frah Quintale"
    },
@@ -3079,8 +3079,8 @@
     "a": "Marracash, Coez"
    },
    "[\"airforce\",\"massimo pericolo, crookers, madame\"]": {
-    "v": 7,
-    "s": 805,
+    "v": 8,
+    "s": 877,
     "t": "AIRFORCE",
     "a": "Massimo Pericolo, Crookers, Madame"
    },
@@ -4784,7 +4784,7 @@
    },
    "m:2026-12|[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 0,
-    "s": 175,
+    "s": 188,
     "t": "8 miliardi di persone",
     "a": "Frah Quintale"
    },
@@ -4830,6 +4830,12 @@
     "t": "slrl",
     "a": "thasup, Lazza, Sfera Ebbasta"
    },
+   "m:2026-12|[\"sintetico\",\"kid yugi\"]": {
+    "v": 0,
+    "s": 62,
+    "t": "Sintetico",
+    "a": "Kid Yugi"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -4842,11 +4848,11 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"sintetico\",\"kid yugi\"]": {
+   "m:2026-12|[\"swag music\",\"artie 5ive\"]": {
     "v": 0,
-    "s": 62,
-    "t": "Sintetico",
-    "a": "Kid Yugi"
+    "s": 68,
+    "t": "SWAG MUSIC",
+    "a": "Artie 5ive"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5072,7 +5078,7 @@
    },
    "[\"il regalo piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 901,
+    "s": 944,
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -5724,11 +5730,11 @@
     "t": "La notte",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"swag music\",\"artie 5ive\"]": {
+   "m:2026-12|[\"il regalo piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 0,
-    "s": 68,
-    "t": "SWAG MUSIC",
-    "a": "Artie 5ive"
+    "s": 42,
+    "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
+    "a": "Tiziano Ferro"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5954,7 +5960,7 @@
    },
    "[\"il regalo piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 944,
+    "s": 1004,
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -6620,7 +6626,7 @@
    },
    "m:2026-12|[\"il regalo piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 0,
-    "s": 42,
+    "s": 103,
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -6848,7 +6854,7 @@
    },
    "[\"il regalo piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 1004,
+    "s": 1012,
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -7514,9 +7520,15 @@
    },
    "m:2026-12|[\"il regalo piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 0,
-    "s": 103,
+    "s": 111,
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
+   },
+   "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
+    "v": 0,
+    "s": 72,
+    "t": "we fell in love in october",
+    "a": "girl in red"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8418,11 +8430,11 @@
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
-   "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
+   "m:2026-12|[\"mostro (visual)\",\"kid yugi\"]": {
     "v": 0,
-    "s": 72,
-    "t": "we fell in love in october",
-    "a": "girl in red"
+    "s": 81,
+    "t": "Mostro (Visual)",
+    "a": "Kid Yugi"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9324,11 +9336,11 @@
     "t": "Il Regalo PiÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
-   "m:2026-12|[\"mostro (visual)\",\"kid yugi\"]": {
-    "v": 0,
-    "s": 81,
-    "t": "Mostro (Visual)",
-    "a": "Kid Yugi"
+   "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
+    "v": 1,
+    "s": 76,
+    "t": "15 Piani",
+    "a": "Sfera Ebbasta, Marracash"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -10229,12 +10241,6 @@
     "s": 111,
     "t": "Il Regalo PiÃÂ¹ Grande",
     "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
-    "v": 1,
-    "s": 76,
-    "t": "15 Piani",
-    "a": "Sfera Ebbasta, Marracash"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -12035,6 +12041,12 @@
     "s": 111,
     "t": "Il Regalo Più Grande",
     "a": "Tiziano Ferro"
+   },
+   "m:2026-12|[\"airforce\",\"massimo pericolo, crookers, madame\"]": {
+    "v": 1,
+    "s": 72,
+    "t": "AIRFORCE",
+    "a": "Massimo Pericolo, Crookers, Madame"
    }
   },
   "Diego": {
