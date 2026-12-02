@@ -1,0 +1,35 @@
+name: Shuffle and Modà loudness audit
+on:
+  pull_request:
+    paths:
+      - 'app.js'
+      - 'tests/shuffle-no-repeat.test.cjs'
+      - 'tools/audit-moda-loudness.py'
+      - '.github/workflows/shuffle-moda-audit.yml'
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check syntax and shuffle regression
+        run: |
+          node --check app.js
+          node --test tests/shuffle-no-repeat.test.cjs
+      - name: Install FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Measure real Modà tracks without rewriting audio
+        run: |
+          python3 tools/audit-moda-loudness.py > moda-loudness-audit.json
+          cat moda-loudness-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moda-loudness-audit
+          path: moda-loudness-audit.json
