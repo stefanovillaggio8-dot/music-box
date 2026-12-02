@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.756";
+  const APP_VERSION = "6.757";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -8625,6 +8625,37 @@ function _azzeraCasuale() {
   _casualeModificaUtente = false;
 }
 
+// Explicit Shuffle starts a new random cycle; passive reloads retain history.
+function _iniziaCicloCasuale(lista) {
+  _azzeraCasuale();
+  const context=_chiaveContestoCasuale();
+  const key="mb.shuffle.cicli.v1."+profile;
+  const old=LS.get(key,{});
+  const saved=old&&typeof old==="object"&&!Array.isArray(old)?old:{};
+  delete saved[context];
+  LS.set(key,saved);
+  _preparaCicloCasuale(lista);
+  const recentKey="mb.shuffle.ultimiAvvii.v1."+profile;
+  const recent=LS.get(recentKey,{});
+  const starts=recent&&typeof recent==="object"&&!Array.isArray(recent)?recent:{};
+  const seen=new Set();
+  const eligible=lista.filter(t=>{
+    if(!t?.id||!t.url||t.youtubeId||seen.has(t.id)||!_mixPlayableNow(t))return false;
+    seen.add(t.id);return true;
+  });
+  let choices=eligible.filter(t=>t.id!==currentId);
+  if(!choices.length)choices=eligible;
+  const alternatives=choices.filter(t=>t.id!==starts[context]?.id);
+  if(alternatives.length)choices=alternatives;
+  if(!choices.length)return "";
+  const id=choices[Math.floor(Math.random()*choices.length)].id;
+  starts[context]={id,at:Date.now()};
+  LS.set(recentKey,Object.fromEntries(Object.entries(starts)
+    .sort((a,b)=>Number(b[1]?.at||0)-Number(a[1]?.at||0)).slice(0,40)));
+  _casualeScelto=id;_casualeDa=currentId;
+  return id;
+}
+
 function _listaProssimiCasuali(lista, quanti = 10) {
   if (!shuffle || !currentId || !lista || lista.length < 2) return [];
   const ids = lista.map(t => t.id);
@@ -8914,6 +8945,7 @@ function playNext() {
     if(window.MusicBoxRoom?.isActive()&&!window.MusicBoxRoom.isApplying()){
       window.MusicBoxRoom.control("play");return;
     }
+    if(!currentId)return _avviaPrimaRiproduzione();
     // The headset / lock-screen Play command is already a native media
     // activation. A synchronous seek, log or storage write BEFORE play()
     // can lose that activation on iPhone Safari and installed PWAs.
@@ -8942,16 +8974,21 @@ function playNext() {
     return started;
   }
 
+  // A new playback session must respect the selected context and Shuffle.
+  // Resume of an existing paused track uses the native player unchanged.
+  function _avviaPrimaRiproduzione() {
+    const lista=(_posizionePlaylist>=0&&_playlistSuona.length)
+      ? _braniPlaylistInRiproduzione():_listaPerIlSeguito();
+    const id=shuffle?_iniziaCicloCasuale(lista):
+      lista.find(t=>t?.id&&t.url&&!t.youtubeId&&_mixPlayableNow(t))?.id;
+    if(id)return playById(id);
+    return false;
+  }
   async function togglePlay() {
     if(window.MusicBoxRoom?.isActive()){
       window.MusicBoxRoom.control(window.MusicBoxRoom.shouldPlay()?"pause":"play");return;
     }
-    if (!currentId && tracks.length) {
-      /* Il primo tocco avvia gia' playById: NON mettere in pausa
-         automaticamente il brano appena e' riuscito a partire. */
-      await playById(tracks[0].id);
-      return;
-    }
+    if (!currentId) return _avviaPrimaRiproduzione();
     // Safari can restore the song title after a discarded media decoder.
     // The bar says 0:00 / 0:00 but the HTMLAudioElement has no source:
     // Play must rebuild it from the real track, not play an empty element.
@@ -9155,7 +9192,7 @@ function _aggiornaPosizioneSchermo() {
           const checkpoint=_pausaSalvata();
           playById(currentId,true,Number(checkpoint?.time)||0);
         } else if(currentId) _riproduciVolontaria(true);
-        else if(tracks.length) playById(tracks[0].id);
+        else _avviaPrimaRiproduzione();
       });
       setHandler("pause", () => { _pausaVolontaria(); });
       setHandler("nexttrack", () => playNext());
@@ -14117,21 +14154,21 @@ $("btnCopyCatalog")?.addEventListener("click",async()=>{
     toast("Seleziona e copia la diagnosi qui sotto.",4500)}
 });
 
-function _accendiCasuale(accendi) {
+function _accendiCasuale(accendi, aggiornaCoda = true) {
   shuffle = Boolean(accendi);
-  /* Giro nuovo: se riaccendo il casuale non devo ricordarmi le canzoni
-     dell'ultima volta. */
+  // Clear preview. Only an explicit start resets the durable cycle.
   _azzeraCasuale();
   LS.set("mb.shuffle", shuffle);
   try { $("btnShuffle").classList.toggle("on", shuffle); } catch (e) { /* noop */ }
   try { const b = $("btnCasuale"); if (b) b.classList.toggle("on", shuffle); } catch (e) { /* noop */ }
-  renderQueueCount();
+  if(aggiornaCoda)renderQueueCount();
   return shuffle;
 }
 
 function _toggleCasuale() {
-  const acceso = _accendiCasuale(!shuffle);
+  const acceso = _accendiCasuale(!shuffle,false);
   if (!acceso) {
+    renderQueueCount();
     toast("Torni in ordine: le canzoni si susseguono come sono nella lista");
     return;
   }
@@ -14139,9 +14176,9 @@ function _toggleCasuale() {
      che non sta andando piu' in ordine. */
   const lista = (_posizionePlaylist >= 0 && _playlistSuona.length)
     ? _braniPlaylistInRiproduzione() : _listaPerIlSeguito();
-  const pick=_prossimaCasuale(lista);
-  const id=pick>=0?lista[pick]?.id:"";
+  const id=_iniziaCicloCasuale(lista);
   if(id&&id!==currentId)playById(id);
+  else renderQueueCount();
   if (_playlistAttiva || (_posizionePlaylist >= 0 && _playlistSuona.length)) {
     toast('Casuale: suonano solo le canzoni di "' + _playlistAttiva + '", in ordine sparso');
   } else {
@@ -16897,8 +16934,8 @@ function _aggiornaBadgePlaylist() {
     _cambiaContestoPlaylist(pl.name);
     _playlistSuona=brani.map(t=>t.id);
     _azzeraCasuale();
-    const pick=shuffle?_prossimaCasuale(brani):0;
-    const primo=brani[Math.max(0,pick)].id;
+    const primo=shuffle?_iniziaCicloCasuale(brani):brani[0].id;
+    if(!primo){toast("Nessun brano riproducibile in questa playlist");return;}
     _posizionePlaylist=_playlistSuona.indexOf(primo);
     chiudiPanelPlaylist();
     playById(primo);

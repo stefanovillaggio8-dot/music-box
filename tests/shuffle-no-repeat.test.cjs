@@ -9,10 +9,10 @@ function make(storage=new Map(),profile="Ste"){
   'let profile=name,_playlistAttiva="",_posizionePlaylist=-1,_playlistSuona=[],'+
   'favOnly=false,soloMaiAscoltati=false,soloScaricate=false,query="",shuffle=true,currentId="a";'+
   'const tracks=["a","b","c","d"].map(id=>({id,url:"x"}));'+
-  'const window={MusicBoxRoom:{isActive:()=>false}},renderQueueCount=()=>{},'+
+  'const window={MusicBoxRoom:{isActive:()=>false}},renderQueueCount=()=>{},_mixPlayableNow=t=>!t.unavailable,'+
   '_listaPerIlSeguito=()=>tracks,_braniPlaylistInRiproduzione=()=>tracks;'+
   app.slice(a,b)+
-  'return {peek:()=>_listaProssimiCasuali(tracks),next:()=>{const i=_prossimaCasuale(tracks);return i>=0?tracks[i].id:null},'+
+  'return {start:()=>_iniziaCicloCasuale(tracks),offline:id=>{tracks.find(t=>t.id===id).unavailable=true},peek:()=>_listaProssimiCasuali(tracks),next:()=>{const i=_prossimaCasuale(tracks);return i>=0?tracks[i].id:null},'+
   'play:id=>{currentId=id;if(_casualeProgrammate[0]===id)_casualeProgrammate.shift();else _casualeProgrammate=[];_casualeSegnaAscoltata(id)},'+
   'reset:_azzeraCasuale,add:id=>tracks.push({id,url:"x"}),context:c=>{_playlistAttiva=c;_azzeraCasuale()}}'
  )(storage,profile);
@@ -28,7 +28,7 @@ test("every song appears exactly once before a new shuffle cycle",()=>{
  }
  assert.equal(seen.size,4);
 });
-test("reload and shuffle toggle retain the played-song history",()=>{
+test("reload and passive preview reset retain the played-song history",()=>{
  const store=new Map(),s=make(store);
  const song=s.next();s.play(song);s.reset();
  assert.ok(!s.peek().includes(song));
@@ -198,4 +198,61 @@ test("Smart Mix exposes the full playable catalog rather than first 80 entries",
  assert.match(dj,/const freshImports=unknown\.filter/);
  assert.match(dj,/const byPriority=new Set/);
  assert.match(dj,/const recent=recentLibraryIds\.includes\(track\.id\)/);
+});
+
+test("explicit shuffle activation restarts the cycle and avoids the preceding starting song",()=>{
+ const storage=new Map(),s=make(storage);
+ const first=s.start();
+ assert.ok(first&&first!=="a");
+ const second=s.start();
+ assert.ok(second&&second!=="a"&&second!==first);
+ assert.notEqual(make(storage).start(),second,"remember last activation across reloads");
+});
+test("explicit shuffle starts only from playable audio and respects the no-repeat cycle",()=>{
+ const s=make();
+ s.offline("b");s.offline("c");
+ assert.equal(s.start(),"d");
+ const t=make(),first=t.start();
+ t.play(first);
+ const seen=new Set(["a",first]);
+ for(let i=0;i<2;i++){
+  const id=t.next();assert.ok(!seen.has(id));seen.add(id);t.play(id);
+ }
+ assert.equal(seen.size,4);
+});
+test("explicit activation samples the full candidate pool, not just the first track",()=>{
+ const old=Math.random;
+ try{
+  const starts=new Set();
+  for(let i=0;i<12;i++){
+   Math.random=()=>i/12;
+   starts.add(make().start());
+  }
+  assert.deepEqual([...starts].sort(),["b","c","d"]);
+ }finally{Math.random=old}
+});
+
+test("fresh Play with saved Shuffle uses the full scoped pool, including native Play",async()=>{
+ const begin=app.indexOf("  function _avviaPrimaRiproduzione()");
+ const end=app.indexOf("  async function togglePlay()",begin);
+ const toggleEnd=app.indexOf("  /* Comandi ricevuti",end);
+ assert.ok(begin>0&&end>begin&&toggleEnd>end);
+ const factory=new Function("random","shuffle","currentId","list","started",
+  'const tracks=[{id:"wrong-first",url:"x"},...list];let _posizionePlaylist=-1,_playlistSuona=[];'+
+  'const _listaPerIlSeguito=()=>list,_braniPlaylistInRiproduzione=()=>list,_mixPlayableNow=t=>!t.unavailable;'+
+  'const _iniziaCicloCasuale=xs=>{const ok=xs.filter(t=>t.url&&!t.youtubeId&&!t.unavailable);return ok[Math.floor(random*ok.length)]?.id};'+
+  'const playById=id=>{started.push(id);return id};const window={MusicBoxRoom:{isActive:()=>false}};'+
+  'const audio={paused:true,src:"x"},_riproduciVolontaria=()=>{started.push("resume");return "resume"};'+
+  app.slice(begin,toggleEnd)+'return {togglePlay,_avviaPrimaRiproduzione};');
+ const list=[{id:"a",url:"x"},{id:"b",url:"x"},{id:"c",url:"x"},{id:"pending",youtubeId:"x",url:"x"}];
+ const started=[];
+ await factory(.9,true,null,list,started).togglePlay();
+ await factory(.1,true,null,list,started)._avviaPrimaRiproduzione();
+ await factory(.9,false,null,list,started).togglePlay();
+ await factory(.9,true,"b",list,started).togglePlay();
+ assert.deepEqual(started,["c","a","a","resume"]);
+ assert.equal(await factory(.5,true,null,[],started).togglePlay(),false);
+ assert.match(app,/else _avviaPrimaRiproduzione\(\);/);
+ const remote=app.slice(app.indexOf("  function _riproduciVolontaria("),begin);
+ assert.match(remote,/if\(!currentId\)return _avviaPrimaRiproduzione\(\)/);
 });
