@@ -1,0 +1,31 @@
+name: Full Ste loudness inventory
+on:
+  pull_request:
+    paths:
+      - 'tools/audit-ste-loudness.py'
+      - 'audits/ste-loudness-initial.json'
+      - '.github/workflows/ste-loudness-inventory.yml'
+  workflow_dispatch:
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+      - name: Measure one eighth of the published catalog
+        run: python3 tools/audit-ste-loudness.py --shard ${{ matrix.shard }} --count 8 --output report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ste-loudness-shard-${{ matrix.shard }}
+          path: report.json
