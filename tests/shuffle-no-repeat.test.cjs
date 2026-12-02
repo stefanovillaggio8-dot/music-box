@@ -9,10 +9,10 @@ function make(storage=new Map(),profile="Ste"){
   'let profile=name,_playlistAttiva="",_posizionePlaylist=-1,_playlistSuona=[],'+
   'favOnly=false,soloMaiAscoltati=false,soloScaricate=false,query="",shuffle=true,currentId="a";'+
   'const tracks=["a","b","c","d"].map(id=>({id,url:"x"}));'+
-  'const window={MusicBoxRoom:{isActive:()=>false}},renderQueueCount=()=>{},'+
+  'const window={MusicBoxRoom:{isActive:()=>false}},renderQueueCount=()=>{},_mixPlayableNow=t=>!t.unavailable,'+
   '_listaPerIlSeguito=()=>tracks,_braniPlaylistInRiproduzione=()=>tracks;'+
   app.slice(a,b)+
-  'return {peek:()=>_listaProssimiCasuali(tracks),next:()=>{const i=_prossimaCasuale(tracks);return i>=0?tracks[i].id:null},'+
+  'return {start:()=>_iniziaCicloCasuale(tracks),offline:id=>{tracks.find(t=>t.id===id).unavailable=true},peek:()=>_listaProssimiCasuali(tracks),next:()=>{const i=_prossimaCasuale(tracks);return i>=0?tracks[i].id:null},'+
   'play:id=>{currentId=id;if(_casualeProgrammate[0]===id)_casualeProgrammate.shift();else _casualeProgrammate=[];_casualeSegnaAscoltata(id)},'+
   'reset:_azzeraCasuale,add:id=>tracks.push({id,url:"x"}),context:c=>{_playlistAttiva=c;_azzeraCasuale()}}'
  )(storage,profile);
@@ -28,7 +28,7 @@ test("every song appears exactly once before a new shuffle cycle",()=>{
  }
  assert.equal(seen.size,4);
 });
-test("reload and shuffle toggle retain the played-song history",()=>{
+test("reload and passive preview reset retain the played-song history",()=>{
  const store=new Map(),s=make(store);
  const song=s.next();s.play(song);s.reset();
  assert.ok(!s.peek().includes(song));
@@ -198,4 +198,36 @@ test("Smart Mix exposes the full playable catalog rather than first 80 entries",
  assert.match(dj,/const freshImports=unknown\.filter/);
  assert.match(dj,/const byPriority=new Set/);
  assert.match(dj,/const recent=recentLibraryIds\.includes\(track\.id\)/);
+});
+
+test("explicit shuffle activation restarts the cycle and avoids the preceding starting song",()=>{
+ const storage=new Map(),s=make(storage);
+ const first=s.start();
+ assert.ok(first&&first!=="a");
+ const second=s.start();
+ assert.ok(second&&second!=="a"&&second!==first);
+ assert.notEqual(make(storage).start(),second,"remember last activation across reloads");
+});
+test("explicit shuffle starts only from playable audio and respects the no-repeat cycle",()=>{
+ const s=make();
+ s.offline("b");s.offline("c");
+ assert.equal(s.start(),"d");
+ const t=make(),first=t.start();
+ t.play(first);
+ const seen=new Set(["a",first]);
+ for(let i=0;i<2;i++){
+  const id=t.next();assert.ok(!seen.has(id));seen.add(id);t.play(id);
+ }
+ assert.equal(seen.size,4);
+});
+test("explicit activation samples the full candidate pool, not just the first track",()=>{
+ const old=Math.random;
+ try{
+  const starts=new Set();
+  for(let i=0;i<12;i++){
+   Math.random=()=>i/12;
+   starts.add(make().start());
+  }
+  assert.deepEqual([...starts].sort(),["b","c","d"]);
+ }finally{Math.random=old}
 });
