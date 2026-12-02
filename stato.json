@@ -3782,7 +3782,7 @@
    },
    "[\"terr1\",\"kid yugi, geology\"]": {
     "v": 6,
-    "s": 969,
+    "s": 1011,
     "t": "Terr1",
     "a": "Kid Yugi, Geology"
    },
@@ -4556,7 +4556,7 @@
    },
    "m:2026-12|[\"terr1\",\"kid yugi, geology\"]": {
     "v": 1,
-    "s": 85,
+    "s": 127,
     "t": "Terr1",
     "a": "Kid Yugi, Geology"
    },
@@ -4848,6 +4848,12 @@
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "Tiziano Ferro"
    },
+   "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
+    "v": 0,
+    "s": 72,
+    "t": "we fell in love in october",
+    "a": "girl in red"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -4860,11 +4866,11 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
+   "m:2026-12|[\"mostro (visual)\",\"kid yugi\"]": {
     "v": 0,
-    "s": 72,
-    "t": "we fell in love in october",
-    "a": "girl in red"
+    "s": 81,
+    "t": "Mostro (Visual)",
+    "a": "Kid Yugi"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5748,11 +5754,11 @@
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
-   "m:2026-12|[\"mostro (visual)\",\"kid yugi\"]": {
-    "v": 0,
-    "s": 81,
-    "t": "Mostro (Visual)",
-    "a": "Kid Yugi"
+   "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
+    "v": 1,
+    "s": 76,
+    "t": "15 Piani",
+    "a": "Sfera Ebbasta, Marracash"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6647,12 +6653,6 @@
     "s": 111,
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
-    "v": 1,
-    "s": 76,
-    "t": "15 Piani",
-    "a": "Sfera Ebbasta, Marracash"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8448,6 +8448,12 @@
     "t": "Il Regalo PiÃÂÃÂÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
+   "m:2026-12|[\"airforce\",\"massimo pericolo, crookers, madame\"]": {
+    "v": 1,
+    "s": 99,
+    "t": "AIRFORCE",
+    "a": "Massimo Pericolo, Crookers, Madame"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 653,
@@ -8719,8 +8725,8 @@
     "a": "LuchÃÂÃÂ¨"
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 2,
-    "s": 502,
+    "v": 3,
+    "s": 546,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
@@ -9348,11 +9354,11 @@
     "t": "Il Regalo PiÃÂÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
-   "m:2026-12|[\"airforce\",\"massimo pericolo, crookers, madame\"]": {
+   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
     "v": 1,
-    "s": 99,
-    "t": "AIRFORCE",
-    "a": "Massimo Pericolo, Crookers, Madame"
+    "s": 45,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃÂÃÂ©"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -9626,7 +9632,7 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
     "v": 3,
-    "s": 546,
+    "s": 586,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂ©"
    },
@@ -10256,9 +10262,15 @@
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
     "v": 1,
-    "s": 45,
+    "s": 85,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"per il sangue versato\",\"kid yugi\"]": {
+    "v": 0,
+    "s": 90,
+    "t": "Per il Sangue Versato",
+    "a": "Kid Yugi"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -11166,12 +11178,6 @@
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
-   "m:2026-12|[\"per il sangue versato\",\"kid yugi\"]": {
-    "v": 0,
-    "s": 90,
-    "t": "Per il Sangue Versato",
-    "a": "Kid Yugi"
-   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
     "s": 653,
@@ -11708,7 +11714,7 @@
    },
    "[\"lo stesso viso\",\"luchè, da blonde\"]": {
     "v": 2,
-    "s": 707,
+    "s": 734,
     "t": "Lo Stesso Viso",
     "a": "Luchè, Da Blonde"
    },
@@ -12077,6 +12083,12 @@
     "s": 85,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
+   },
+   "m:2026-12|[\"lo stesso viso\",\"luchè, da blonde\"]": {
+    "v": 0,
+    "s": 28,
+    "t": "Lo Stesso Viso",
+    "a": "Luchè, Da Blonde"
    }
   },
   "Diego": {
