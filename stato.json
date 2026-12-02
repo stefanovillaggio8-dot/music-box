@@ -1994,7 +1994,7 @@
    },
    "[\"a mano a mano\",\"rino gaetano\"]": {
     "v": 1,
-    "s": 300,
+    "s": 332,
     "t": "A mano a mano",
     "a": "Rino Gaetano"
    },
@@ -4520,7 +4520,7 @@
    },
    "[\"autoritratto\",\"nayt\"]": {
     "v": 7,
-    "s": 940,
+    "s": 988,
     "t": "Autoritratto",
     "a": "nayt"
    },
@@ -5040,6 +5040,12 @@
     "t": "Certe bugie",
     "a": "nayt"
    },
+   "m:2026-12|[\"noi due\",\"nayt, 3d\"]": {
+    "v": 0,
+    "s": 33,
+    "t": "Noi due",
+    "a": "nayt, 3D"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5052,11 +5058,11 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"noi due\",\"nayt, 3d\"]": {
-    "v": 0,
-    "s": 33,
-    "t": "Noi due",
-    "a": "nayt, 3D"
+   "m:2026-12|[\"chic\",\"izi\"]": {
+    "v": 1,
+    "s": 86,
+    "t": "Chic",
+    "a": "Izi"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5982,11 +5988,11 @@
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"chic\",\"izi\"]": {
+   "m:2026-12|[\"a te\",\"jovanotti\"]": {
     "v": 1,
-    "s": 86,
-    "t": "Chic",
-    "a": "Izi"
+    "s": 117,
+    "t": "A Te",
+    "a": "Jovanotti"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6924,11 +6930,11 @@
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"a te\",\"jovanotti\"]": {
+   "m:2026-12|[\"sogno americano\",\"artie 5ive\"]": {
     "v": 1,
-    "s": 117,
-    "t": "A Te",
-    "a": "Jovanotti"
+    "s": 71,
+    "t": "SOGNO AMERICANO",
+    "a": "Artie 5ive"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7866,11 +7872,11 @@
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"sogno americano\",\"artie 5ive\"]": {
-    "v": 1,
-    "s": 71,
-    "t": "SOGNO AMERICANO",
-    "a": "Artie 5ive"
+   "m:2026-12|[\"oh 9od\",\"thasup, nayt\"]": {
+    "v": 0,
+    "s": 87,
+    "t": "oh 9od",
+    "a": "thasup, nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8204,7 +8210,7 @@
    },
    "[\"coraline\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
-    "s": 910,
+    "s": 930,
     "t": "CORALINE",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -8814,11 +8820,11 @@
     "t": "BALÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"oh 9od\",\"thasup, nayt\"]": {
+   "m:2026-12|[\"coraline\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 0,
-    "s": 87,
-    "t": "oh 9od",
-    "a": "thasup, nayt"
+    "s": 20,
+    "t": "CORALINE",
+    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9152,7 +9158,7 @@
    },
    "[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 6,
-    "s": 930,
+    "s": 1013,
     "t": "CORALINE",
     "a": "MÃÂÃÂ¥neskin"
    },
@@ -9764,7 +9770,7 @@
    },
    "m:2026-12|[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 0,
-    "s": 20,
+    "s": 103,
     "t": "CORALINE",
     "a": "MÃÂÃÂ¥neskin"
    },
@@ -10100,7 +10106,7 @@
    },
    "[\"coraline\",\"mÃÂ¥neskin\"]": {
     "v": 6,
-    "s": 1013,
+    "s": 1042,
     "t": "CORALINE",
     "a": "MÃÂ¥neskin"
    },
@@ -10712,9 +10718,15 @@
    },
    "m:2026-12|[\"coraline\",\"mÃÂ¥neskin\"]": {
     "v": 0,
-    "s": 103,
+    "s": 132,
     "t": "CORALINE",
     "a": "MÃÂ¥neskin"
+   },
+   "m:2026-12|[\"cigno nero\",\"fedez, francesca michelini\"]": {
+    "v": 0,
+    "s": 80,
+    "t": "Cigno nero",
+    "a": "Fedez, Francesca Michelini"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -11664,11 +11676,11 @@
     "t": "CORALINE",
     "a": "MÃ¥neskin"
    },
-   "m:2026-12|[\"cigno nero\",\"fedez, francesca michelini\"]": {
-    "v": 0,
-    "s": 80,
-    "t": "Cigno nero",
-    "a": "Fedez, Francesca Michelini"
+   "m:2026-12|[\"autoritratto\",\"nayt\"]": {
+    "v": 1,
+    "s": 88,
+    "t": "Autoritratto",
+    "a": "nayt"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -12618,11 +12630,11 @@
     "t": "CORALINE",
     "a": "Måneskin"
    },
-   "m:2026-12|[\"autoritratto\",\"nayt\"]": {
-    "v": 1,
-    "s": 40,
-    "t": "Autoritratto",
-    "a": "nayt"
+   "m:2026-12|[\"a mano a mano\",\"rino gaetano\"]": {
+    "v": 0,
+    "s": 32,
+    "t": "A mano a mano",
+    "a": "Rino Gaetano"
    }
   },
   "Diego": {
