@@ -3067,8 +3067,8 @@
     "a": "Negromaro"
    },
    "[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
-    "v": 3,
-    "s": 712,
+    "v": 4,
+    "s": 743,
     "t": "QUELLI CHE NON PENSANO - Il cervello",
     "a": "Marracash, Coez"
    },
@@ -5118,6 +5118,12 @@
     "t": "Odi et Amo",
     "a": "Blake el Diablo"
    },
+   "m:2026-12|[\"solo per te\",\"negromaro\"]": {
+    "v": 0,
+    "s": 102,
+    "t": "Solo Per Te",
+    "a": "Negromaro"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5130,11 +5136,11 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"solo per te\",\"negromaro\"]": {
-    "v": 0,
-    "s": 102,
-    "t": "Solo Per Te",
-    "a": "Negromaro"
+   "m:2026-12|[\"cigno nero rmx\",\"nayt / frah quintale / tony boy\"]": {
+    "v": 1,
+    "s": 75,
+    "t": "CIGNO NERO RMX",
+    "a": "Nayt / Frah Quintale / Tony Boy"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6072,11 +6078,11 @@
     "t": "MorirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² da Re",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
-   "m:2026-12|[\"cigno nero rmx\",\"nayt / frah quintale / tony boy\"]": {
-    "v": 1,
-    "s": 75,
-    "t": "CIGNO NERO RMX",
-    "a": "Nayt / Frah Quintale / Tony Boy"
+   "m:2026-12|[\"stanotte\",\"ty1, coez, massimo pericolo\"]": {
+    "v": 0,
+    "s": 68,
+    "t": "STANOTTE",
+    "a": "TY1, Coez, Massimo Pericolo"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7026,11 +7032,11 @@
     "t": "MorirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² da Re",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
-   "m:2026-12|[\"stanotte\",\"ty1, coez, massimo pericolo\"]": {
-    "v": 0,
-    "s": 68,
-    "t": "STANOTTE",
-    "a": "TY1, Coez, Massimo Pericolo"
+   "m:2026-12|[\"donna\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 84,
+    "t": "Donna",
+    "a": "Kid Yugi"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7980,11 +7986,11 @@
     "t": "MorirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² da Re",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
-   "m:2026-12|[\"donna\",\"kid yugi\"]": {
+   "m:2026-12|[\"verdi nei viola\",\"lazza\"]": {
     "v": 1,
-    "s": 84,
-    "t": "Donna",
-    "a": "Kid Yugi"
+    "s": 71,
+    "t": "verdi nei viola",
+    "a": "lazza"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8696,7 +8702,7 @@
    },
    "[\"il pescatore\",\"fabrizio de andrÃÂÃÂÃÂÃÂ©\"]": {
     "v": 2,
-    "s": 471,
+    "s": 513,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
@@ -8940,11 +8946,11 @@
     "t": "MorirÃÂÃÂÃÂÃÂ² da Re",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
-   "m:2026-12|[\"verdi nei viola\",\"lazza\"]": {
-    "v": 1,
-    "s": 71,
-    "t": "verdi nei viola",
-    "a": "lazza"
+   "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃÂÃÂÃÂÃÂ©\"]": {
+    "v": 0,
+    "s": 42,
+    "t": "Il pescatore",
+    "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9433,8 +9439,8 @@
     "a": "thasup"
    },
    "[\"quelli come me\",\"modÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 497,
+    "v": 4,
+    "s": 501,
     "t": "Quelli come me",
     "a": "ModÃÂÃÂ "
    },
@@ -9656,7 +9662,7 @@
    },
    "[\"il pescatore\",\"fabrizio de andrÃÂÃÂ©\"]": {
     "v": 2,
-    "s": 513,
+    "s": 592,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
@@ -9902,9 +9908,15 @@
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃÂÃÂ©\"]": {
     "v": 0,
-    "s": 42,
+    "s": 121,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃÂÃÂ©"
+   },
+   "m:2026-12|[\"quelli come me\",\"modÃÂÃÂ \"]": {
+    "v": 1,
+    "s": 4,
+    "t": "Quelli come me",
+    "a": "ModÃÂÃÂ "
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -10394,7 +10406,7 @@
    },
    "[\"quelli come me\",\"modÃÂ \"]": {
     "v": 4,
-    "s": 501,
+    "s": 575,
     "t": "Quelli come me",
     "a": "ModÃÂ "
    },
@@ -10868,7 +10880,7 @@
    },
    "m:2026-12|[\"quelli come me\",\"modÃÂ \"]": {
     "v": 1,
-    "s": 4,
+    "s": 78,
     "t": "Quelli come me",
     "a": "ModÃÂ "
    },
@@ -11360,7 +11372,7 @@
    },
    "[\"quelli come me\",\"modÃ \"]": {
     "v": 4,
-    "s": 575,
+    "s": 587,
     "t": "Quelli come me",
     "a": "ModÃ "
    },
@@ -11647,8 +11659,8 @@
     "a": "Jovanotti"
    },
    "[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
-    "v": 3,
-    "s": 241,
+    "v": 4,
+    "s": 300,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -11834,9 +11846,15 @@
    },
    "m:2026-12|[\"quelli come me\",\"modÃ \"]": {
     "v": 1,
-    "s": 78,
+    "s": 90,
     "t": "Quelli come me",
     "a": "ModÃ "
+   },
+   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
+    "v": 1,
+    "s": 59,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃ©"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -12614,7 +12632,7 @@
    },
    "[\"bocca di rosa\",\"fabrizio de andré\"]": {
     "v": 4,
-    "s": 300,
+    "s": 350,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
    },
@@ -12806,9 +12824,15 @@
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andré\"]": {
     "v": 1,
-    "s": 59,
+    "s": 109,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
+   },
+   "m:2026-12|[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
+    "v": 1,
+    "s": 31,
+    "t": "QUELLI CHE NON PENSANO - Il cervello",
+    "a": "Marracash, Coez"
    }
   },
   "Diego": {
