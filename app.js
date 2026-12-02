@@ -8945,6 +8945,7 @@ function playNext() {
     if(window.MusicBoxRoom?.isActive()&&!window.MusicBoxRoom.isApplying()){
       window.MusicBoxRoom.control("play");return;
     }
+    if(!currentId)return _avviaPrimaRiproduzione();
     // The headset / lock-screen Play command is already a native media
     // activation. A synchronous seek, log or storage write BEFORE play()
     // can lose that activation on iPhone Safari and installed PWAs.
@@ -8973,16 +8974,21 @@ function playNext() {
     return started;
   }
 
+  // A new playback session must respect the selected context and Shuffle.
+  // Resume of an existing paused track uses the native player unchanged.
+  function _avviaPrimaRiproduzione() {
+    const lista=(_posizionePlaylist>=0&&_playlistSuona.length)
+      ? _braniPlaylistInRiproduzione():_listaPerIlSeguito();
+    const id=shuffle?_iniziaCicloCasuale(lista):
+      lista.find(t=>t?.id&&t.url&&!t.youtubeId&&_mixPlayableNow(t))?.id;
+    if(id)return playById(id);
+    return false;
+  }
   async function togglePlay() {
     if(window.MusicBoxRoom?.isActive()){
       window.MusicBoxRoom.control(window.MusicBoxRoom.shouldPlay()?"pause":"play");return;
     }
-    if (!currentId && tracks.length) {
-      /* Il primo tocco avvia gia' playById: NON mettere in pausa
-         automaticamente il brano appena e' riuscito a partire. */
-      await playById(tracks[0].id);
-      return;
-    }
+    if (!currentId) return _avviaPrimaRiproduzione();
     // Safari can restore the song title after a discarded media decoder.
     // The bar says 0:00 / 0:00 but the HTMLAudioElement has no source:
     // Play must rebuild it from the real track, not play an empty element.
@@ -9186,7 +9192,7 @@ function _aggiornaPosizioneSchermo() {
           const checkpoint=_pausaSalvata();
           playById(currentId,true,Number(checkpoint?.time)||0);
         } else if(currentId) _riproduciVolontaria(true);
-        else if(tracks.length) playById(tracks[0].id);
+        else _avviaPrimaRiproduzione();
       });
       setHandler("pause", () => { _pausaVolontaria(); });
       setHandler("nexttrack", () => playNext());

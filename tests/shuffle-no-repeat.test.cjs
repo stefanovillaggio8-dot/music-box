@@ -231,3 +231,28 @@ test("explicit activation samples the full candidate pool, not just the first tr
   assert.deepEqual([...starts].sort(),["b","c","d"]);
  }finally{Math.random=old}
 });
+
+test("fresh Play with saved Shuffle uses the full scoped pool, including native Play",async()=>{
+ const begin=app.indexOf("  function _avviaPrimaRiproduzione()");
+ const end=app.indexOf("  async function togglePlay()",begin);
+ const toggleEnd=app.indexOf("  /* Comandi ricevuti",end);
+ assert.ok(begin>0&&end>begin&&toggleEnd>end);
+ const factory=new Function("random","shuffle","currentId","list","started",
+  'const tracks=[{id:"wrong-first",url:"x"},...list];let _posizionePlaylist=-1,_playlistSuona=[];'+
+  'const _listaPerIlSeguito=()=>list,_braniPlaylistInRiproduzione=()=>list,_mixPlayableNow=t=>!t.unavailable;'+
+  'const _iniziaCicloCasuale=xs=>{const ok=xs.filter(t=>t.url&&!t.youtubeId&&!t.unavailable);return ok[Math.floor(random*ok.length)]?.id};'+
+  'const playById=id=>{started.push(id);return id};const window={MusicBoxRoom:{isActive:()=>false}};'+
+  'const audio={paused:true,src:"x"},_riproduciVolontaria=()=>{started.push("resume");return "resume"};'+
+  app.slice(begin,toggleEnd)+'return {togglePlay,_avviaPrimaRiproduzione};');
+ const list=[{id:"a",url:"x"},{id:"b",url:"x"},{id:"c",url:"x"},{id:"pending",youtubeId:"x",url:"x"}];
+ const started=[];
+ await factory(.9,true,null,list,started).togglePlay();
+ await factory(.1,true,null,list,started)._avviaPrimaRiproduzione();
+ await factory(.9,false,null,list,started).togglePlay();
+ await factory(.9,true,"b",list,started).togglePlay();
+ assert.deepEqual(started,["c","a","a","resume"]);
+ assert.equal(await factory(.5,true,null,[],started).togglePlay(),false);
+ assert.match(app,/else _avviaPrimaRiproduzione\(\);/);
+ const remote=app.slice(app.indexOf("  function _riproduciVolontaria("),begin);
+ assert.match(remote,/if\(!currentId\)return _avviaPrimaRiproduzione\(\)/);
+});
