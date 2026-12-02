@@ -3878,7 +3878,7 @@
    },
    "[\"l'anima\",\"madame\"]": {
     "v": 4,
-    "s": 565,
+    "s": 634,
     "t": "l'anima",
     "a": "madame"
    },
@@ -4758,6 +4758,12 @@
     "t": "Cosa mi manchi a fare",
     "a": "Calcutta"
    },
+   "m:2026-12|[\"sogni appesi\",\"ultimo\"]": {
+    "v": 1,
+    "s": 98,
+    "t": "Sogni Appesi",
+    "a": "Ultimo"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -4769,12 +4775,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "m:2026-12|[\"sogni appesi\",\"ultimo\"]": {
-    "v": 1,
-    "s": 98,
-    "t": "Sogni Appesi",
-    "a": "Ultimo"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5639,6 +5639,12 @@
     "s": 113,
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
+   "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
+    "v": 0,
+    "s": 79,
+    "t": "Lo So Che",
+    "a": "Capo Plaza"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6516,11 +6522,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
+   "m:2026-12|[\"ragazza magica\",\"jovanotti\"]": {
     "v": 0,
-    "s": 79,
-    "t": "Lo So Che",
-    "a": "Capo Plaza"
+    "s": 102,
+    "t": "Ragazza Magica",
+    "a": "Jovanotti"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7398,11 +7404,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"ragazza magica\",\"jovanotti\"]": {
+   "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 0,
-    "s": 102,
-    "t": "Ragazza Magica",
-    "a": "Jovanotti"
+    "s": 88,
+    "t": "Buon Viaggio (Share The Love)",
+    "a": "Cesare Cremonini"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8286,11 +8292,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
+   "m:2026-12|[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 0,
-    "s": 88,
-    "t": "Buon Viaggio (Share The Love)",
-    "a": "Cesare Cremonini"
+    "s": 90,
+    "t": "8 miliardi di persone",
+    "a": "Frah Quintale"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9173,12 +9179,6 @@
     "s": 113,
     "t": "E non c'ÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"8 miliardi di persone\",\"frah quintale\"]": {
-    "v": 0,
-    "s": 90,
-    "t": "8 miliardi di persone",
-    "a": "Frah Quintale"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -10849,8 +10849,8 @@
     "a": "Fabrizio De AndrÃ©"
    },
    "[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
-    "v": 7,
-    "s": 428,
+    "v": 8,
+    "s": 429,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
@@ -10942,6 +10942,12 @@
     "v": 1,
     "s": 113,
     "t": "E non c'Ã¨ mai una fine",
+    "a": "ModÃ "
+   },
+   "m:2026-12|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
+    "v": 1,
+    "s": 1,
+    "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
    "[\"ventanni\",\"måneskin\"]": {
@@ -11732,7 +11738,7 @@
    },
    "[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
     "v": 8,
-    "s": 429,
+    "s": 428,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
@@ -11828,9 +11834,15 @@
    },
    "m:2026-12|[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
     "v": 1,
-    "s": 1,
+    "s": 0,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
+   },
+   "m:2026-12|[\"l'anima\",\"madame\"]": {
+    "v": 0,
+    "s": 69,
+    "t": "l'anima",
+    "a": "madame"
    }
   },
   "Diego": {
