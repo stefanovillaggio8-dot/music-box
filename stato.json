@@ -3878,7 +3878,7 @@
    },
    "[\"l'anima\",\"madame\"]": {
     "v": 4,
-    "s": 634,
+    "s": 648,
     "t": "l'anima",
     "a": "madame"
    },
@@ -4261,8 +4261,8 @@
     "a": "uNa DiReZioNe giUsTa"
    },
    "[\"adrenalina\",\"samurai jay, vito salamarca\"]": {
-    "v": 2,
-    "s": 234,
+    "v": 3,
+    "s": 289,
     "t": "ADRENALINA",
     "a": "Samurai Jay, Vito Salamarca"
    },
@@ -4775,6 +4775,12 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
+   },
+   "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
+    "v": 0,
+    "s": 79,
+    "t": "Lo So Che",
+    "a": "Capo Plaza"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5640,11 +5646,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
+   "m:2026-12|[\"ragazza magica\",\"jovanotti\"]": {
     "v": 0,
-    "s": 79,
-    "t": "Lo So Che",
-    "a": "Capo Plaza"
+    "s": 102,
+    "t": "Ragazza Magica",
+    "a": "Jovanotti"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6522,11 +6528,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"ragazza magica\",\"jovanotti\"]": {
+   "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 0,
-    "s": 102,
-    "t": "Ragazza Magica",
-    "a": "Jovanotti"
+    "s": 88,
+    "t": "Buon Viaggio (Share The Love)",
+    "a": "Cesare Cremonini"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7404,11 +7410,11 @@
     "t": "E non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
+   "m:2026-12|[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 0,
-    "s": 88,
-    "t": "Buon Viaggio (Share The Love)",
-    "a": "Cesare Cremonini"
+    "s": 90,
+    "t": "8 miliardi di persone",
+    "a": "Frah Quintale"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8291,12 +8297,6 @@
     "s": 113,
     "t": "E non c'ÃÂÃÂÃÂÃÂ¨ mai una fine",
     "a": "ModÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"8 miliardi di persone\",\"frah quintale\"]": {
-    "v": 0,
-    "s": 90,
-    "t": "8 miliardi di persone",
-    "a": "Frah Quintale"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9967,8 +9967,8 @@
     "a": "Fabrizio De AndrÃÂ©"
    },
    "[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
-    "v": 7,
-    "s": 428,
+    "v": 8,
+    "s": 429,
     "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
@@ -10060,6 +10060,12 @@
     "v": 1,
     "s": 113,
     "t": "E non c'ÃÂ¨ mai una fine",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
+    "v": 1,
+    "s": 1,
+    "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
@@ -10850,7 +10856,7 @@
    },
    "[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 8,
-    "s": 429,
+    "s": 428,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
@@ -10946,9 +10952,15 @@
    },
    "m:2026-12|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 1,
-    "s": 1,
+    "s": 0,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
+   },
+   "m:2026-12|[\"l'anima\",\"madame\"]": {
+    "v": 0,
+    "s": 83,
+    "t": "l'anima",
+    "a": "madame"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -11838,11 +11850,11 @@
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
-   "m:2026-12|[\"l'anima\",\"madame\"]": {
-    "v": 0,
-    "s": 69,
-    "t": "l'anima",
-    "a": "madame"
+   "m:2026-12|[\"adrenalina\",\"samurai jay, vito salamarca\"]": {
+    "v": 1,
+    "s": 55,
+    "t": "ADRENALINA",
+    "a": "Samurai Jay, Vito Salamarca"
    }
   },
   "Diego": {
