@@ -31,17 +31,19 @@ def manifest():
     gym.update(x.split(".",1)[-1] for x in state.get("soloInPlaylist",[]) if x.startswith("Ste."))
     source=(ROOT/"app.js").read_text(encoding="utf-8")
     start=source.index("const BUILTIN = [")
-    end=source.index("\n  ];",start)
+    end=source.index("\n];",start)
     rows={}
     def add(row,origin):
         file=row.get("file","")
         if not re.fullmatch(r"songs/[A-Za-z0-9_-]+\.mp3",file):return
         id="b-"+Path(file).stem
         if row.get("profile","Ste")!="Ste" and id not in copied:return
-        if any("Ste."+x in deleted for x in (id,id.removeprefix("b-").replace("youtube-","yt-",1))):return
+        # The public tombstones can lag another device (e.g. track-162 is
+        # still reported playing). Audit these recordings without restoring them.
+        tombstoned=any("Ste."+x in deleted for x in (id,id.removeprefix("b-").replace("youtube-","yt-",1)))
         # Gym-only items are not a normalization target; never select bass copies.
         if id in gym:return
-        rows[id]={"id":id,"file":file,"title":row.get("title",""),"artist":row.get("artist",""),"source":origin+"/"+file}
+        rows[id]={"id":id,"file":file,"title":row.get("title",""),"artist":row.get("artist",""),"source":origin+"/"+file,"published_tombstone":tombstoned}
     pattern=r'\{\s*title:\s*("(?:[^"\\]|\\.)*"),\s*file:\s*("(?:[^"\\]|\\.)*"),\s*artist:\s*("(?:[^"\\]|\\.)*")([^{}]*?)\}'
     for m in re.finditer(pattern,source[start:end]):
         title,file,artist=(json.loads(m[k]) for k in (1,2,3))
