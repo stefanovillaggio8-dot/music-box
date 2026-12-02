@@ -2006,7 +2006,7 @@
    },
    "[\"sogno americano\",\"artie 5ive\"]": {
     "v": 6,
-    "s": 769,
+    "s": 816,
     "t": "SOGNO AMERICANO",
     "a": "Artie 5ive"
    },
@@ -4124,7 +4124,7 @@
    },
    "[\"oh 9od\",\"thasup, nayt\"]": {
     "v": 4,
-    "s": 351,
+    "s": 378,
     "t": "oh 9od",
     "a": "thasup, nayt"
    },
@@ -5016,6 +5016,12 @@
     "t": "molecole (interlude)",
     "a": "thasup"
    },
+   "m:2026-12|[\"una direzione giusta\",\"tha supreme\"]": {
+    "v": 1,
+    "s": 100,
+    "t": "uNa DiReZioNe giUsTa",
+    "a": "tha supreme"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5027,12 +5033,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "m:2026-12|[\"una direzione giusta\",\"tha supreme\"]": {
-    "v": 1,
-    "s": 100,
-    "t": "uNa DiReZioNe giUsTa",
-    "a": "tha supreme"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -5957,6 +5957,12 @@
     "s": 66,
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
+   },
+   "m:2026-12|[\"e yo mamma\",\"coez\"]": {
+    "v": 0,
+    "s": 76,
+    "t": "E yo mamma",
+    "a": "Coez"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6894,11 +6900,11 @@
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"e yo mamma\",\"coez\"]": {
-    "v": 0,
-    "s": 76,
-    "t": "E yo mamma",
-    "a": "Coez"
+   "m:2026-12|[\"s!r!\",\"thasup\"]": {
+    "v": 1,
+    "s": 95,
+    "t": "s!r!",
+    "a": "thasup"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7836,11 +7842,11 @@
     "t": "BALÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"s!r!\",\"thasup\"]": {
-    "v": 1,
+   "m:2026-12|[\"certe bugie\",\"nayt\"]": {
+    "v": 0,
     "s": 95,
-    "t": "s!r!",
-    "a": "thasup"
+    "t": "Certe bugie",
+    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8784,11 +8790,11 @@
     "t": "BALÃÂÃÂÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"certe bugie\",\"nayt\"]": {
+   "m:2026-12|[\"noi due\",\"nayt, 3d\"]": {
     "v": 0,
-    "s": 95,
-    "t": "Certe bugie",
-    "a": "nayt"
+    "s": 33,
+    "t": "Noi due",
+    "a": "nayt, 3D"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9732,11 +9738,11 @@
     "t": "BALÃÂÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"noi due\",\"nayt, 3d\"]": {
-    "v": 0,
-    "s": 33,
-    "t": "Noi due",
-    "a": "nayt, 3D"
+   "m:2026-12|[\"chic\",\"izi\"]": {
+    "v": 1,
+    "s": 86,
+    "t": "Chic",
+    "a": "Izi"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -10680,11 +10686,11 @@
     "t": "BALÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"chic\",\"izi\"]": {
+   "m:2026-12|[\"a te\",\"jovanotti\"]": {
     "v": 1,
-    "s": 86,
-    "t": "Chic",
-    "a": "Izi"
+    "s": 117,
+    "t": "A Te",
+    "a": "Jovanotti"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -11628,11 +11634,11 @@
     "t": "BALÃ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"a te\",\"jovanotti\"]": {
+   "m:2026-12|[\"sogno americano\",\"artie 5ive\"]": {
     "v": 1,
-    "s": 117,
-    "t": "A Te",
-    "a": "Jovanotti"
+    "s": 71,
+    "t": "SOGNO AMERICANO",
+    "a": "Artie 5ive"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -12576,11 +12582,11 @@
     "t": "BALÙ - Acoustic Version",
     "a": "TonyPitony"
    },
-   "m:2026-12|[\"sogno americano\",\"artie 5ive\"]": {
-    "v": 1,
-    "s": 24,
-    "t": "SOGNO AMERICANO",
-    "a": "Artie 5ive"
+   "m:2026-12|[\"oh 9od\",\"thasup, nayt\"]": {
+    "v": 0,
+    "s": 27,
+    "t": "oh 9od",
+    "a": "thasup, nayt"
    }
   },
   "Diego": {
