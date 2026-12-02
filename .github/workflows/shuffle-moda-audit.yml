@@ -5,6 +5,7 @@ on:
       - 'app.js'
       - 'tests/shuffle-no-repeat.test.cjs'
       - 'tools/audit-moda-loudness.py'
+      - 'tools/render-volume-candidates.py'
       - '.github/workflows/shuffle-moda-audit.yml'
   workflow_dispatch:
 jobs:
@@ -28,6 +29,13 @@ jobs:
         run: |
           python3 tools/audit-moda-loudness.py > moda-loudness-audit.json
           cat moda-loudness-audit.json
+      - name: Render and verify louder candidate MP3s without publishing
+        run: python3 tools/render-volume-candidates.py moda-loudness-audit.json volume-candidates
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-volume-candidates
+          path: volume-candidates/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
