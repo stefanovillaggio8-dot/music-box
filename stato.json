@@ -2600,7 +2600,7 @@
    },
    "[\"occhi mei\",\"thasup, mara sattei\"]": {
     "v": 6,
-    "s": 531,
+    "s": 565,
     "t": "OCCHI MEI",
     "a": "thasup, Mara Sattei"
    },
@@ -3115,8 +3115,8 @@
     "a": "Elodie"
    },
    "[\"lo so che\",\"capo plaza\"]": {
-    "v": 5,
-    "s": 422,
+    "v": 6,
+    "s": 441,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -4765,8 +4765,8 @@
     "a": "Ultimo"
    },
    "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
-    "v": 0,
-    "s": 79,
+    "v": 1,
+    "s": 98,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -5256,6 +5256,12 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
+   "m:2026-12|[\"mentre tutto score\",\"negromaro\"]": {
+    "v": 0,
+    "s": 59,
+    "t": "Mentre Tutto Score",
+    "a": "Negromaro"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -5378,7 +5384,7 @@
    },
    "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 3,
-    "s": 765,
+    "s": 768,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -6234,11 +6240,11 @@
     "t": "Ti Amo",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"mentre tutto score\",\"negromaro\"]": {
+   "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 0,
-    "s": 59,
-    "t": "Mentre Tutto Score",
-    "a": "Negromaro"
+    "s": 3,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6362,7 +6368,7 @@
    },
    "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 3,
-    "s": 768,
+    "s": 822,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -7232,7 +7238,7 @@
    },
    "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 0,
-    "s": 3,
+    "s": 57,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -7358,7 +7364,7 @@
    },
    "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 3,
-    "s": 822,
+    "s": 840,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -8228,9 +8234,15 @@
    },
    "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 0,
-    "s": 57,
+    "s": 76,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
+   "m:2026-12|[\"ballon d'or\",\"gemitaiz, nayt\"]": {
+    "v": 0,
+    "s": 66,
+    "t": "Ballon d'Or",
+    "a": "Gemitaiz, nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9234,11 +9246,11 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"ballon d'or\",\"gemitaiz, nayt\"]": {
-    "v": 0,
-    "s": 66,
-    "t": "Ballon d'Or",
-    "a": "Gemitaiz, nayt"
+   "m:2026-12|[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
+    "v": 1,
+    "s": 56,
+    "t": "Se Piovesse Il Tuo Nome - con Calcutta",
+    "a": "Elisa, Calcutta"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9266,7 +9278,7 @@
    },
    "[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 9,
-    "s": 781,
+    "s": 816,
     "t": "Con Te PartirÃÂÃÂ²",
     "a": "Andrea Bocelli"
    },
@@ -10242,11 +10254,11 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂ "
    },
-   "m:2026-12|[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
-    "v": 1,
-    "s": 56,
-    "t": "Se Piovesse Il Tuo Nome - con Calcutta",
-    "a": "Elisa, Calcutta"
+   "m:2026-12|[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
+    "v": 0,
+    "s": 35,
+    "t": "Con Te PartirÃÂÃÂ²",
+    "a": "Andrea Bocelli"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -10274,7 +10286,7 @@
    },
    "[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
     "v": 9,
-    "s": 816,
+    "s": 858,
     "t": "Con Te PartirÃÂ²",
     "a": "Andrea Bocelli"
    },
@@ -11252,9 +11264,15 @@
    },
    "m:2026-12|[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
     "v": 0,
-    "s": 35,
+    "s": 77,
     "t": "Con Te PartirÃÂ²",
     "a": "Andrea Bocelli"
+   },
+   "m:2026-12|[\"stupido\",\"massimo pericolo\"]": {
+    "v": 1,
+    "s": 54,
+    "t": "stupido",
+    "a": "massimo pericolo"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -12264,11 +12282,11 @@
     "t": "Con Te PartirÃ²",
     "a": "Andrea Bocelli"
    },
-   "m:2026-12|[\"stupido\",\"massimo pericolo\"]": {
-    "v": 1,
-    "s": 54,
-    "t": "stupido",
-    "a": "massimo pericolo"
+   "m:2026-12|[\"occhi mei\",\"thasup, mara sattei\"]": {
+    "v": 0,
+    "s": 46,
+    "t": "OCCHI MEI",
+    "a": "thasup, Mara Sattei"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -13277,12 +13295,6 @@
     "s": 77,
     "t": "Con Te Partirò",
     "a": "Andrea Bocelli"
-   },
-   "m:2026-12|[\"occhi mei\",\"thasup, mara sattei\"]": {
-    "v": 0,
-    "s": 12,
-    "t": "OCCHI MEI",
-    "a": "thasup, Mara Sattei"
    }
   },
   "Diego": {
