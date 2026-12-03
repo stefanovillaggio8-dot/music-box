@@ -5166,6 +5166,12 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
+   "m:2026-12|[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
+    "v": 1,
+    "s": 84,
+    "t": "QUELLI CHE NON PENSANO - Il cervello",
+    "a": "Marracash, Coez"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5178,11 +5184,11 @@
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
-   "m:2026-12|[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
-    "v": 1,
-    "s": 84,
-    "t": "QUELLI CHE NON PENSANO - Il cervello",
-    "a": "Marracash, Coez"
+   "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
+    "v": 0,
+    "s": 66,
+    "t": "Ex Angelo",
+    "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6137,12 +6143,6 @@
     "s": 109,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
-   },
-   "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
-    "v": 0,
-    "s": 66,
-    "t": "Ex Angelo",
-    "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -7110,6 +7110,12 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
    },
+   "m:2026-12|[\"da zero\",\"nayt\"]": {
+    "v": 0,
+    "s": 69,
+    "t": "Da zero",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -8075,12 +8081,6 @@
     "s": 109,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
-   },
-   "m:2026-12|[\"da zero\",\"nayt\"]": {
-    "v": 0,
-    "s": 69,
-    "t": "Da zero",
-    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9054,6 +9054,12 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
+   "m:2026-12|[\"superclassico\",\"ernia\"]": {
+    "v": 0,
+    "s": 63,
+    "t": "Superclassico",
+    "a": "Ernia"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -9470,7 +9476,7 @@
    },
    "[\"non abbiamo etÃÂÃÂ \",\"luchÃÂÃÂ¨\"]": {
     "v": 3,
-    "s": 720,
+    "s": 785,
     "t": "Non Abbiamo EtÃÂÃÂ ",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -10026,11 +10032,11 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
-   "m:2026-12|[\"superclassico\",\"ernia\"]": {
+   "m:2026-12|[\"non abbiamo etÃÂÃÂ \",\"luchÃÂÃÂ¨\"]": {
     "v": 0,
-    "s": 63,
-    "t": "Superclassico",
-    "a": "Ernia"
+    "s": 65,
+    "t": "Non Abbiamo EtÃÂÃÂ ",
+    "a": "LuchÃÂÃÂ¨"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
@@ -10261,8 +10267,8 @@
     "a": "LuchÃÂ¨"
    },
    "[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
-    "v": 1,
-    "s": 1012,
+    "v": 2,
+    "s": 1048,
     "t": "Il Regalo PiÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -10448,7 +10454,7 @@
    },
    "[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
     "v": 3,
-    "s": 785,
+    "s": 798,
     "t": "Non Abbiamo EtÃÂ ",
     "a": "LuchÃÂ¨"
    },
@@ -10927,8 +10933,8 @@
     "a": "ModÃÂ "
    },
    "m:2026-12|[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
-    "v": 0,
-    "s": 111,
+    "v": 1,
+    "s": 147,
     "t": "Il Regalo PiÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -11006,7 +11012,7 @@
    },
    "m:2026-12|[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
     "v": 0,
-    "s": 65,
+    "s": 78,
     "t": "Non Abbiamo EtÃÂ ",
     "a": "LuchÃÂ¨"
    },
@@ -11240,7 +11246,7 @@
    },
    "[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
     "v": 2,
-    "s": 1048,
+    "s": 1098,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -11384,7 +11390,7 @@
    },
    "[\"sono giÃ  solo\",\"modÃ \"]": {
     "v": 2,
-    "s": 364,
+    "s": 365,
     "t": "Sono giÃ  solo",
     "a": "ModÃ "
    },
@@ -11906,7 +11912,7 @@
    },
    "m:2026-12|[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 147,
+    "s": 196,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -11987,6 +11993,12 @@
     "s": 78,
     "t": "Non Abbiamo EtÃ ",
     "a": "LuchÃ¨"
+   },
+   "m:2026-12|[\"sono giÃ  solo\",\"modÃ \"]": {
+    "v": 0,
+    "s": 1,
+    "t": "Sono giÃ  solo",
+    "a": "ModÃ "
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -12362,7 +12374,7 @@
    },
    "[\"sono già solo\",\"modà\"]": {
     "v": 2,
-    "s": 365,
+    "s": 427,
     "t": "Sono già solo",
     "a": "Modà"
    },
@@ -12968,7 +12980,7 @@
    },
    "m:2026-12|[\"sono già solo\",\"modà\"]": {
     "v": 0,
-    "s": 1,
+    "s": 63,
     "t": "Sono già solo",
     "a": "Modà"
    }
