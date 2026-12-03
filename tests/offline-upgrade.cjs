@@ -4,7 +4,12 @@ const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),
 const root=path.resolve(__dirname,'..'),release=require('../versione.json').versione,revision=release.replace(/\./g,''),prefix='spotifynonavraiimieisoldi';
 const previousFixture=process.env.MUSICBOX_PREVIOUS_WORKER_FIXTURE;
 if(previousFixture&&!/^sw-\d{4,5}-[a-z0-9-]+\.js$/.test(previousFixture))throw Error('Explicit local worker fixture required');
-const previousRevision=previousFixture?/^sw-(\d+)/.exec(previousFixture)[1]:process.env.MUSICBOX_PREVIOUS_REVISION||String(Number(revision)-1);
+const storedRevisions=fs.readdirSync(path.join(__dirname,'fixtures')).flatMap(name=> {
+ const m=/^sw-(\d+)\.js$/.exec(name);
+ return m&&Number(m[1])<Number(revision)?[Number(m[1])]:[];
+});
+const previousRevision=previousFixture?/^sw-(\d+)/.exec(previousFixture)[1]:
+ process.env.MUSICBOX_PREVIOUS_REVISION||String(Math.max(...storedRevisions));
 if(!/^\d{4,5}$/.test(previousRevision)||Number(previousRevision)>Number(revision)||Number(previousRevision)===Number(revision)&&!previousFixture)throw Error('Explicit previous worker revision required');
 const previous=fs.readFileSync(path.join(__dirname,'fixtures',previousFixture||'sw-'+previousRevision+'.js'));
 if(!previous.toString().includes('const CACHE = "'+prefix+'-v'+previousRevision+'"'))throw Error('Worker fixture version does not match');

@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6767";
+const CACHE = "spotifynonavraiimieisoldi-v6768";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,7 +45,7 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6767&lyrics=22",
+  "./style.css?v=6768&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -54,7 +54,7 @@ const CORE = [
   "./offline-storage-audit.js?v=3",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6767&words=22",
+  "./app.js?v=6768&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -65,7 +65,7 @@ const CORE = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6767&dj=63", // Refresh the actual URL used by the PWA on worker install
+  "./mix-intelligente.js?v=6768&dj=63", // Refresh the actual URL used by the PWA on worker install
   "./mix-monitor-bridge.js?v=4",
   "./smart-mix-lab/index.html",
   "./smart-mix-lab/app.js",
@@ -76,12 +76,13 @@ const CORE = [
   "./immersive-textures.webp?v=1",
   "./immersive-kid-yugi.webp?v=3",
   "./immersive-ste.webp?v=2",
-  "./immersive.js?v=6767&words=41",
+  "./immersive.js?v=6768&words=41",
   "./manifest.json",
   "./lyrics.json",
   /* File minuscolo col numero di versione e di brani: serve al controllo
      veloce (il telefono lo legge ogni 20 secondi invece di scaricare 400 KB). */
   "./versione.json",
+  "./stato.json",
   // Playlist ownership and Gym-only visibility must be available offline.
   "./playlist.json",
   /* La pista silenziosa che tiene viva la sessione audio: e' un file
@@ -101,7 +102,7 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6767&lyrics=22",
+  "./style.css?v=6768&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -110,7 +111,7 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=3",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6767&words=22",
+  "./app.js?v=6768&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -121,12 +122,12 @@ const OFFLINE_SHELL = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6767&dj=63",
+  "./mix-intelligente.js?v=6768&dj=63",
   "./mix-monitor-bridge.js?v=4",
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",
   "./immersive-textures.webp?v=1",
-  "./immersive.js?v=6767&words=41"
+  "./immersive.js?v=6768&words=41"
 ];
 const SONGS = [
   "https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/songs/track-1.mp3",
@@ -1104,9 +1105,10 @@ function offlineDownloadAllowed(raw) {
      u.searchParams.get("action")==="audio"&&
      /^[0-9a-f-]{36}$/i.test(u.searchParams.get("id")||"");
   if(isMusicBoxSong(u))return true;
-  // LAN/desktop Music Box serves /app/songs/*.mp3 over the current host.
-  return u.origin===self.location.origin&&
-    /^\/(?:app\/)?songs\/(?:track-\d+|youtube-[A-Za-z0-9_-]{11})\.mp3$/i.test(u.pathname);
+  // Only accept audio inside this installation, including its scope subfolder.
+  const songs=new URL("./songs/",self.registration.scope).pathname;
+  return u.origin===self.location.origin&&u.pathname.startsWith(songs)&&
+    /^(?:track-\d+|youtube-[A-Za-z0-9_-]{11})\.mp3$/i.test(u.pathname.slice(songs.length));
  }catch(e){return false}
 }
 /* Never accept unbounded queues or partial media as successfully offline. */
@@ -1117,14 +1119,40 @@ async function scaricaPerContoMio(urls,nomeCache) {
    if(!offlineDownloadAllowed(url))continue;
    try{
     const request=new Request(url,{credentials:"omit"});
-    if(await cache.match(request))continue;
-    const response=await fetch(request);
-    if(!response||response.status!==200||!response.ok)continue;
-    const size=Number(response.headers.get("content-length")||0);
-    if(size>40*1024*1024)continue;
-    const type=String(response.headers.get("content-type")||"").toLowerCase();
-    if(type.includes("text/html")||type.includes("application/json"))continue;
-    await cache.put(request,response);
+      const max=40*1024*1024;
+      const saved=await cache.match(request);
+      if(saved?.status===200&&Number(saved.headers.get("content-length"))>=4096&&
+         !/text\/html|application\/json/i.test(saved.headers.get("content-type")||""))continue;
+      const deadline=new AbortController();
+      const timer=setTimeout(()=>deadline.abort(),25000);
+      try {
+        const response=await fetch(request,{signal:deadline.signal});
+        if(!response||response.status!==200||!response.ok)continue;
+        const size=Number(response.headers.get("content-length")||0);
+        const type=String(response.headers.get("content-type")||"").toLowerCase();
+        if(size>max||/text\/html|application\/json/.test(type))continue;
+        // Count actual bytes so a truncated or oversized payload cannot be marked saved.
+        const chunks=[];
+        const reader=response.body?.getReader();
+        let blob;
+        if(reader){
+          let total=0;
+          while(true){
+            const part=await reader.read();
+            if(part.done)break;
+            total+=part.value.byteLength;
+            if(total>max){await reader.cancel();break}
+            chunks.push(part.value);
+          }
+          if(total>max)continue;
+          blob=new Blob(chunks,{type:type||"audio/mpeg"});
+        }else blob=await response.blob();
+        if(blob.size<4096||blob.size>max||(size&&blob.size!==size))continue;
+        await cache.put(request,new Response(blob,{status:200,headers:{
+          "Content-Type":blob.type||"audio/mpeg","Content-Length":String(blob.size),
+          "X-Scaricato":String(Date.now())
+        }}));
+      } finally {clearTimeout(timer)}
    }catch(e){/* Remaining entries resume in the page, never delete old songs. */}
   }
  }catch(e){}
@@ -1231,7 +1259,7 @@ async function migrateOfflineSongsAndCleanup() {
          cancellata e le canzoni scaricate andavano perse.
 
          Adesso migro QUALSIASI file audio, da qualunque indirizzo. */
-      const eBrano = /\.mp3$/i.test(url.pathname) || isMusicBoxSong(url);
+      const eBrano = /\.mp3$/i.test(url.pathname) || isCloudMusicBoxAudio(url);
       if (!eBrano) continue;
 
       const cacheKey = new Request(url.href);
@@ -1491,6 +1519,13 @@ async function cachedMusicResponse(event) {
 
 
 // Static shell refreshes when the Service Worker version changes.
+// A phone may still report online while its Wi-Fi has no internet.
+async function fetchShellWithDeadline(request,milliseconds) {
+  const abort=new AbortController();
+  const timer=setTimeout(()=>abort.abort(),milliseconds);
+  try{return await fetch(request,{signal:abort.signal})}
+  finally{clearTimeout(timer)}
+}
 const _coreRevalidateAfter=new Map();
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
@@ -1514,22 +1549,34 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (event.request.mode === "navigate") {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.ok) {
-            const clone = response.clone();
-            event.waitUntil(
-              caches.open(CACHE).then((cache) => cache.put(event.request, clone)).catch(() => {})
-            );
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request).then((r) => r || caches.match("./index.html"))
-          .then((r) => r || new Response(PAGINA_SENZA_RETE, {
-            headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
-          })))
-    );
+    const home=new URL("./",self.registration.scope);
+    const index=new URL("./index.html",self.registration.scope);
+    const appEntry=url.pathname===home.pathname||url.pathname===index.pathname;
+    const fallback=async()=>{
+      if(appEntry){
+        const cache=await caches.open(CACHE);
+        const shell=await cache.match(index.href)||await cache.match(home.href)
+          ||await caches.match(index.href);
+        if(shell?.status===200)return shell;
+      }
+      return new Response(PAGINA_SENZA_RETE,{
+        headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}
+      });
+    };
+    let retention=Promise.resolve();
+    const navigation=(async()=>{
+      try{
+        const response=appEntry?await fetchShellWithDeadline(event.request,4500):await fetch(event.request);
+        if(appEntry&&response.ok&&response.status===200){
+          const copy=response.clone();
+          retention=caches.open(CACHE).then(c=>c.put(event.request,copy)).catch(()=>{});
+        }
+        if(appEntry&&(response.status>=500||response.status===408||response.status===429))return fallback();
+        return response;
+      }catch(_){return fallback()}
+    })();
+    event.respondWith(navigation);
+    event.waitUntil(navigation.then(()=>retention).catch(()=>{}));
     return;
   }
 
@@ -1686,20 +1733,31 @@ self.addEventListener("fetch", (event) => {
     event.waitUntil(lavoro.then(()=>_coreRefreshPending).catch(() => { }));
     return;
   } else if (isCore) {
-    /* versione.json e stato.json: sempre dalla rete, e la copia la
-       metto in cache per dopo. */
-    const cache2 = caches.open(CACHE);
-    const lavoro2 = fetch(new Request(event.request.url, { cache: "reload", credentials: "same-origin" }))
-      .then((response) => {
-        if (response && response.status === 200) {
-          const clone = response.clone();
-          cache2.then((c) => c.put(event.request, clone)).catch(() => {});
+    // All query parameters on these metadata files are cache-busters. Save the
+    // latest response under its stable URL, so a first offline launch after
+    // an update can still see downloads, playlists and their track metadata.
+    const canonical=new URL(url.href);canonical.search="";
+    const lavoro2=(async()=>{
+      const cache=await caches.open(CACHE);
+      const fallback=async()=>await cache.match(canonical.href)
+        ||await cache.match(event.request,{ignoreSearch:true})
+        ||await caches.match(event.request,{ignoreSearch:true});
+      if(self.navigator?.onLine===false){
+        const saved=await fallback().catch(()=>null);
+        if(saved?.status===200)return saved;
+      }
+      try{
+        const response=await fetchShellWithDeadline(new Request(event.request.url,{cache:"reload",credentials:"same-origin"}),2200);
+        if(response.status===200){
+          await cache.put(canonical.href,response.clone()).catch(()=>{});
+          return response;
         }
-        return response;
-      })
-      .catch((e) => caches.match(event.request).then((r) => r || new Response("ERRORE SW: " + (e && (e.message || e)), { status: 504 })));
+        if(response.status<500&&response.status!==408&&response.status!==429)return response;
+      }catch(_){}
+      const saved=await fallback().catch(()=>null);
+      return saved?.status===200?saved:new Response("",{status:504});
+    })();
     event.respondWith(lavoro2);
-    event.waitUntil(lavoro2.catch(() => { }));
     return;
   } else {
     const lavoro3 = caches.match(event.request).then((cached) => {

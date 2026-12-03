@@ -174,3 +174,31 @@ test("offline MP3s are fully validated before protected cache writes",async()=>{
  assert.equal(row.state,"err");
  assert.equal(ranged.cache.saved,null);
 });
+
+test("queued relative URLs survive reopening and a changed MP3 host",async()=>{
+ const code=excerpt(app,"  function _offlineQueueKey(","  // A bounded worker batch");
+ const batch=excerpt(app,"  async function downloadAllOffline(","  function _copiaProblemiOffline(");
+ const identity=excerpt(app,"  function _chiaveFileOffline(","  /* La lista e' di un profilo");
+ const invoke=new Function("db","data","calls",`
+  const profile="Ste", document={baseURI:"https://site.test/app/"},
+    location={href:document.baseURI},navigator={},window={};
+  const LS={get:(k,d)=>db[k]??d,set:(k,v)=>db[k]=v};
+  let offlineBusy=false,offlineAbort=null,offlineStopRequested=false;
+  const toast=()=>{},ui={}; const $=id=>ui[id]??={};
+  const appCache=async()=>({}),scanOffline=async()=>data;
+  const cacheTrack=async row=>{calls.push(row.track.url);row.state="ok"};
+  `+code+identity+batch+"return {_pendingOfflineUrls,downloadAllOffline};");
+ const db={
+  "mb.codaOffline.v2.Ste":JSON.stringify({urls:["songs/track-1.mp3","https://site.test/app/songs/track-8.mp3"]}),
+  "mb.codaOffline.v2.Diego":JSON.stringify({urls:["songs/track-200.mp3"]})
+ },calls=[],data=[];
+ const queue=invoke(db,data,calls);
+ assert.deepEqual(queue._pendingOfflineUrls("Ste"),["https://site.test/app/songs/track-1.mp3","https://site.test/app/songs/track-8.mp3"]);
+ await queue.downloadAllOffline(queue._pendingOfflineUrls("Ste"));
+ assert.equal(queue._pendingOfflineUrls("Ste").length,2,"do not erase the queue before the library loads");
+ data.push({state:"todo",track:{url:"https://new.test/songs/track-1.mp3"}});
+ await queue.downloadAllOffline(queue._pendingOfflineUrls("Ste"));
+ assert.deepEqual(calls,["https://new.test/songs/track-1.mp3"]);
+ assert.deepEqual(queue._pendingOfflineUrls("Ste"),["https://site.test/app/songs/track-8.mp3"]);
+ assert.deepEqual(queue._pendingOfflineUrls("Diego"),["https://site.test/app/songs/track-200.mp3"]);
+});

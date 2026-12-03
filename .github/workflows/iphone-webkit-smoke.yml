@@ -16,6 +16,7 @@ on:
       - 'tests/recap-webkit.cjs'
       - 'style.css'
       - 'tests/iphone-offline-shell.test.cjs'
+      - 'tests/offline-download-recovery.cjs'
       - 'tests/lyrics-full-view-layout.cjs'
       - '.github/workflows/iphone-webkit-smoke.yml'
   pull_request:
@@ -33,6 +34,7 @@ on:
       - 'tests/recap-webkit.cjs'
       - 'style.css'
       - 'tests/iphone-offline-shell.test.cjs'
+      - 'tests/offline-download-recovery.cjs'
       - 'tests/iphone-handoff-stress.test.cjs'
       - 'tests/lyrics-full-view-layout.cjs'
       - '.github/workflows/iphone-webkit-smoke.yml'
@@ -61,4 +63,5 @@ jobs:
           node tests/iphone-webkit-smoke.cjs
           node tests/recap-webkit.cjs
           node tests/offline-upgrade.cjs
+          node tests/offline-download-recovery.cjs
           node --test tests/*.test.cjs
