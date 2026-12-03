@@ -2899,6 +2899,19 @@ function _salvaStatistiche() {
   let _statsPosVisto = 0;   /* posizione della canzone all'ultimo controllo */
   let _statsTic = 0;        /* orologio all'ultimo controllo */
   let _statsConto = false;  /* il conto e' partito? */
+  let _statsSession = null;
+  function _statsAccredita(t, quanto, durata) {
+    if (!t || !Number.isFinite(quanto) || quanto <= 0) return;
+    const key = profile + "|" + t.id;
+    if (!_statsSession || _statsSession.key !== key)
+      _statsSession = {key, seconds:0, counted:false};
+    const session = _statsSession;
+    session.seconds += quanto;
+    const threshold = Number.isFinite(durata) && durata > 0 ? Math.min(30, durata * .95) : 30;
+    const nuovo = !session.counted && session.seconds >= threshold;
+    if (nuovo) session.counted = true;
+    _segnaAscolto(t, quanto, nuovo);
+  }
   const _STATI_MAX = 90;    /* massimo blocco contabile: evita salti fantasma */
 
   function _posizioneMusica() {
@@ -2911,7 +2924,7 @@ function _salvaStatistiche() {
   function _staSuonandoOra() {
     try {
       return !!(audio && _vuoleSuonare && !audio.paused && !audio.ended &&
-        !audio.seeking && !audio._mbCambioBrano);
+        !audio.seeking && !audio._mbCambioBrano && !audio.muted && audio.volume > 0);
     } catch (e) { return false; }
   }
 
@@ -2960,7 +2973,7 @@ function _salvaStatistiche() {
       let quanto = avanti;
       if (passati >= 0 && passati < quanto) quanto = passati;
       if (quanto <= 0) return;
-      _segnaAscolto(current(), quanto > _STATI_MAX ? _STATI_MAX : quanto, false);
+      _statsAccredita(current(), Math.min(quanto, _STATI_MAX), Number(audio.duration));
     } catch (e) { /* noop */ }
   }
 
@@ -3134,6 +3147,7 @@ function _salvaStatistiche() {
       ascolti:ogniMese.reduce((sum,m)=>sum+m.ascolti,0),
       braniDistinti:tuttiBrani.size,artistiDistinti:tuttiArtisti.size,
       topBrani:top(tuttiBrani),topArtisti:top(tuttiArtisti),
+      piuRiprodotto:[...tuttiBrani.values()].filter(r=>r.ascolti>0).sort((a,b)=>b.ascolti-a.ascolti||b.secondi-a.secondi)[0]||null,
       mesePiuAscoltato:preferito && preferito.secondi>0?preferito:null
     };
   }
@@ -3243,7 +3257,7 @@ function _salvaStatistiche() {
 
 
   let _recapAuto=false,_recapClock=0,_recapElapsed=0,_recapLastFrame=0,_recapData=null,_recapHold=false;
-  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,months:9500,end:0};
+  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,months:9500,replays:9000,focus:9000,activity:10000,end:0};
   function _recapDuration(theme){return _recapDurations[theme]||0;}
   function _recapStopClock(){cancelAnimationFrame(_recapClock);_recapClock=0;_recapLastFrame=0;}
   function _recapClockUI(){
@@ -3303,6 +3317,10 @@ function _salvaStatistiche() {
     if(artist)result.push(card("artist","04 / IL TUO ARTISTA",'<div class="recap-artist-mark">★</div><h2>'+e(artist.titolo)+'</h2><div class="recap-highlight">'+_tempoTesto(artist.secondi)+'</div><p>Il tuo artista più ascoltato.</p>'));
     if(d.topArtisti.length)result.push(card("artists","05 / TOP ARTISTI",'<h2>Le voci del tuo anno.</h2>'+_recapTestoTop(d.topArtisti,"artista")));
     if(month)result.push(card("months","06 / IL TUO RITMO",'<h2>'+_RECAP_MESI[month.numero-1]+' è stato il tuo mese record.</h2><div class="recap-highlight">'+_tempoTesto(month.secondi)+'</div><div class="recap-chart" role="img" aria-label="'+e(d.mesi.map(m=>_RECAP_MESI[m.numero-1]+": "+_tempoTesto(m.secondi)).join(", "))+'">'+d.mesi.map(m=>'<div><i style="height:'+Math.max(0,Math.round(m.secondi/month.secondi*100))+'%"></i><small>'+_RECAP_MESI[m.numero-1].slice(0,1)+'</small></div>').join("")+'</div>'));
+    const active=d.mesi.filter(m=>m.secondi>0), replay=d.piuRiprodotto;
+    if(replay)result.push(card("replays","IN RIPETIZIONE",_recapCover(replay)+'<h2>'+e(replay.titolo)+'</h2><p>'+e(replay.artista)+'</p><div class="recap-big" data-recap-number="'+Math.round(replay.ascolti)+'">'+n(replay.ascolti)+'</div><p>riproduzioni registrate</p>'));
+    if(d.secondi>0&&artist)result.push(card("focus","IL TUO UNIVERSO",'<h2>'+e(artist.titolo)+'</h2><div class="recap-big">'+n(100*artist.secondi/d.secondi)+'%</div><p>del tempo registrato dedicato al tuo artista preferito.</p><div class="recap-highlight">'+_tempoTesto(artist.secondi)+'</div>'));
+    if(active.length)result.push(card("activity","MESE DOPO MESE",'<div class="recap-big" data-recap-number="'+active.length+'">'+active.length+'</div><h2>mesi con ascolti registrati</h2><p>Media nei mesi attivi: '+_tempoTesto(d.secondi/active.length)+'</p>'+active.map(m=>'<p><b>'+_RECAP_MESI[m.numero-1]+'</b> · '+e(m.topArtisti[0]?.titolo||"—")+'</p>').join("")));
     result.push(card("end","MUSIC BOX / "+d.anno,'<h2>Questo sei tu, in musica.</h2><div class="recap-summary"><b>'+n(d.secondi/60)+' minuti</b><span>'+e(song?.titolo||"Nessun brano")+'</span><span>'+e(artist?.titolo||"Nessun artista")+'</span></div><p>'+(preview?"Il viaggio continua.":"Ci vediamo al prossimo Recap.")+'</p><button class="recap-details-button" type="button" data-recap-action="details">Esplora tutte le statistiche</button><button class="recap-details-button recap-share-button" type="button" data-recap-action="share">↗ Condividi il tuo Recap</button>'));
     return result;
   }
@@ -3607,7 +3625,7 @@ html += "<h4>Come sta andando l'ascolto</h4>";
   }
 
   function _contaAscoltoNuovo(t) {
-    _segnaAscolto(t, 0, true);
+    _statsSession = t ? {key:profile + "|" + t.id, seconds:0, counted:false} : null;
   }
 
   /* ---------- Le mie librerie, e quelle degli altri ----------
@@ -8701,9 +8719,7 @@ async function playById(id, autoplay = true, startAt = 0, liveDjAudio = null, si
       writeProfileState(profile, { last:id, time:inizio, quando:avviatoIl });
       LS.set("mb.playback." + profile, { id, time:inizio, quando:avviatoIl });
     } catch (err) { console.warn("[Music Box] Salvataggio posizione",err); }
-    if (autoplay) {
-      try { _contaAscoltoNuovo(t); } catch (_) { /* statistics never stop music */ }
-    }
+    try { _contaAscoltoNuovo(t); } catch (_) { /* statistics never stop music */ }
     /* La tengo in mano mentre la ascolto: e' cosi' che spostare la barra
        dentro la canzone non deve aspettare la rete. Vedi la nota sopra
        _scaricaDaSolaSeServe. */
