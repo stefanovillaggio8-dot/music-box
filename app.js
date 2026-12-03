@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.759";
+  const APP_VERSION = "6.760";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -2720,6 +2720,8 @@ if (t) {
   }
 
   function _chiaveMensile(chiave, adesso) {
+    // January 1 is the recap viewing day; lifetime listening still counts.
+    if(adesso.getFullYear()>2026&&adesso.getMonth()===0&&adesso.getDate()===1)return null;
     return "m:" + adesso.getFullYear() + "-" +
       String(adesso.getMonth() + 1).padStart(2, "0") + "|" + chiave;
   }
@@ -2757,11 +2759,12 @@ if (nuovo) r.v = (r.v || 0) + 1;
       r.t=fixed?.titolo||t.title||"";r.a=fixed?.artista||t.artist||"";
       st[chiave] = r;
       const meseKey = _chiaveMensile(chiave, new Date());
-      const mensile = st[meseKey] || {v:0,s:0,t:"",a:""};
-      if (nuovo) mensile.v += 1;
-      mensile.s += Math.max(0, Number(secondi) || 0);
-      mensile.t = r.t; mensile.a = r.a;
-      st[meseKey] = mensile;
+      if(meseKey){
+        const mensile=st[meseKey]||{v:0,s:0,t:"",a:""};
+        if(nuovo)mensile.v+=1;
+        mensile.s+=Math.max(0,Number(secondi)||0);
+        mensile.t=r.t;mensile.a=r.a;st[meseKey]=mensile;
+      }
       const ora = Date.now();
       if (ora - _statsUltimoSalvataggio > 15000) {
         _statsUltimoSalvataggio = ora;
@@ -3150,11 +3153,93 @@ function _salvaStatistiche() {
       '</span><span class="recap-tempo">'+_tempoTesto(v.secondi)+'</span></li>').join("")+
       '</ol>';
   }
-  function _recapStatsDelProfilo(nome,anno) {
-    return _riepilogoAnnoDaStats(statisticheProfilo(nome),anno,nome);
+  function _recapAnnoDaArchiviare(oggi){
+    const y=oggi.getFullYear();
+    return y>2026&&!(oggi.getMonth()===0&&oggi.getDate()===1)?y-1:y-2;
+  }
+  function _recapArchivioKey(nome,anno){return "mb.recap.archivio.v1."+nome+"."+anno;}
+  function _recapStatsDelProfilo(nome,anno,oggi=new Date()){
+    const key=_recapArchivioKey(nome,anno),saved=LS.get(key,null);
+    if(saved?.schema===1&&saved.data?.anno===anno&&saved.data.nome===nome)return saved.data;
+    const d=_riepilogoAnnoDaStats(statisticheProfilo(nome),anno,nome);
+    // Preserve monthly data and synchronization; never delete listening history.
+    if(anno>=2026&&anno<=_recapAnnoDaArchiviare(oggi)&&(d.secondi||d.ascolti))
+      LS.set(key,{schema:1,archivedAt:oggi.toISOString(),data:d});
+    return d;
+  }
+  let _recapUltimoArchivioCheck="";
+  function _recapArchiviaAnni(oggi=new Date()){
+    const mark=profile+"|"+oggi.getFullYear()+"-"+oggi.getMonth()+"-"+oggi.getDate();
+    if(mark===_recapUltimoArchivioCheck)return;
+    const max=_recapAnnoDaArchiviare(oggi);
+    if(max<2026)return;
+    let complete=true;
+    for(let y=2026;y<=max;y++){const d=_recapStatsDelProfilo(profile,y,oggi);if(!d.secondi&&!d.ascolti)complete=false;}
+    if(complete)_recapUltimoArchivioCheck=mark;
   }
 
   let _recapStories=[],_recapStep=0,_recapTouch=null;
+
+  // Scoped native audio: the Recap never changes queue, song ID or counters.
+  let _recapAudio=null,_recapAudioTrack=null,_recapPlayerBefore=null,_recapAudioStarted=false,_recapSoundOff=false,_recapAnimation=0;
+  function _recapTrovaBrano(row){
+    if(!row)return null;
+    const title=_statNomeNormalizzato(row.titolo),artist=_statNomeNormalizzato(row.artista),copied=_mieiCopiati();
+    const matches=tracks.filter(t=>t?.url&&!t.youtubeId&&t.source!=="stanza-condivisa"&&
+      ((t.profile||DEFAULT_PROFILE)===profile||copied.has(t.id))&&_mixPlayableNow(t)&&
+      _statNomeNormalizzato(_riparaTestoMetadati(t.title))===title&&
+      _statNomeNormalizzato(_riparaTestoMetadati(t.artist))===artist);
+    return matches.find(t=>t.id===currentId)||matches[0]||null;
+  }
+  function _recapAudioUI(){
+    const b=$("recapAudioToggle"),m=$("recapAudioMute"),p=$("recapAudioProgress"),label=$("recapAudioLabel");
+    const a=_recapAudio,t=_recapAudioTrack;
+    if(b){b.disabled=!t||!!window.MusicBoxRoom?.isActive?.();b.textContent=a&&!a.paused?"Ⅱ Pausa":"▶ Ascolta";}
+    if(m){m.disabled=!t;m.textContent=_recapSoundOff?"🔇 Muto":"♪ Audio";m.setAttribute("aria-pressed",String(_recapSoundOff));}
+    if(p){p.max=100;p.value=a&&Number.isFinite(a.duration)&&a.duration>0?Math.min(100,a.currentTime/a.duration*100):0;}
+    if(label)label.textContent=!t?"Brano non disponibile per l’ascolto":t.title+" · "+t.artist;
+  }
+  function _recapFermaAudio(riprendi=true){
+    const before=_recapPlayerBefore,a=_recapAudio;
+    _recapAudio=null;_recapPlayerBefore=null;_recapAudioStarted=false;
+    if(before?.player&&before.onPlay)before.player.removeEventListener("play",before.onPlay);
+    if(a){try{a.pause();a.removeAttribute("src");a.load();}catch(_){}}
+    if(riprendi&&before?.playing&&before.profile===profile&&before.id===currentId&&before.player===audio&&audio?.paused&&!document.hidden&&!window.MusicBoxRoom?.isActive?.()){
+      try{Promise.resolve(_riproduciVolontaria()).catch(()=>{});}catch(_){}
+    }
+    _recapAudioUI();
+  }
+  function _recapAvviaAudio(){
+    if(!_recapAudioTrack||window.MusicBoxRoom?.isActive?.())return false;
+    let a=_recapAudio;
+    if(!a){
+      const url=_urlDelBrano(_recapAudioTrack);if(!url)return false;
+      a=new Audio();a.preload="auto";a.src=url;a.loop=true;a.volume=Math.max(0,Math.min(1,volumePct/100));a.muted=_recapSoundOff||volumePct===0;
+      _recapAudio=a;
+      const before={player:audio,id:currentId,profile,playing:!!(audio&&!audio.paused&&!audio.ended)};
+      before.onPlay=()=>{if(_recapAudio===a)_recapFermaAudio(false);};
+      _recapPlayerBefore=before;
+      if(before.playing)_pausaVolontaria();
+      before.player?.addEventListener("play",before.onPlay);
+      for(const event of ["play","pause","timeupdate","loadedmetadata","ended","error"])a.addEventListener(event,()=>{if(_recapAudio===a)_recapAudioUI();});
+    }
+    _recapAudioStarted=true;
+    try{Promise.resolve(a.play()).catch(()=>{if(_recapAudio===a){_recapAudioUI();const l=$("recapAudioLabel");if(l)l.textContent="Tocca Ascolta per avviare la musica del Recap.";}});}catch(_){_recapAudioUI();}
+    _recapAudioUI();return true;
+  }
+  function _recapAnimazioneNumeri(stage){
+    cancelAnimationFrame(_recapAnimation);
+    if(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)return;
+    const nodes=[...stage.querySelectorAll("[data-recap-number]")];
+    if(!nodes.length)return;
+    const begin=performance.now();
+    const frame=now=>{const p=Math.min(1,(now-begin)/950),e=1-Math.pow(1-p,3);
+      for(const node of nodes)node.textContent=Math.round(Number(node.dataset.recapNumber)*e).toLocaleString("it-IT");
+      if(p<1)_recapAnimation=requestAnimationFrame(frame);
+    };
+    _recapAnimation=requestAnimationFrame(frame);
+  }
+
   function _recapCover(row){
     try{const u=new URL(coverInfo(row.artista,row.titolo)?.cover||"",location.href);
       if(u.href!==location.href&&(u.protocol==="https:"||u.origin===location.origin))return '<img class="recap-story-cover" alt="" src="'+_sicuroRecap(u.href)+'">';}catch(_){}
@@ -3165,7 +3250,7 @@ function _salvaStatistiche() {
     const card=(theme,tag,html)=>({theme,tag,html});
     const result=[
       card("intro","MUSIC BOX / "+d.anno,'<div class="recap-big">'+d.anno+'</div><h2>'+e(d.nome)+', la tua musica. Il tuo anno.</h2><p>'+(preview?"Un’anteprima del tuo viaggio musicale.":"Il tuo anno musicale è arrivato.")+'</p>'),
-      card("time","01 / IL TUO TEMPO",'<h2>Hai vissuto a ritmo di musica.</h2><div class="recap-big">'+n(d.secondi/60)+'</div><p>minuti di ascolto registrati</p><div class="recap-mini-grid"><div><b>'+n(d.ascolti)+'</b><small>ascolti</small></div><div><b>'+n(d.braniDistinti)+'</b><small>brani</small></div><div><b>'+n(d.artistiDistinti)+'</b><small>artisti</small></div></div>')
+      card("time","01 / IL TUO TEMPO",'<h2>Hai vissuto a ritmo di musica.</h2><div class="recap-big" data-recap-number="'+Math.round(d.secondi/60)+'">'+n(d.secondi/60)+'</div><p>minuti di ascolto registrati</p><div class="recap-mini-grid"><div><b>'+n(d.ascolti)+'</b><small>ascolti</small></div><div><b>'+n(d.braniDistinti)+'</b><small>brani</small></div><div><b>'+n(d.artistiDistinti)+'</b><small>artisti</small></div></div>')
     ];
     if(song)result.push(card("song","02 / LA TUA NUMERO UNO",_recapCover(song)+'<h2>'+e(song.titolo)+'</h2><p>'+e(song.artista)+'</p><div class="recap-highlight">'+_tempoTesto(song.secondi)+'</div><p>Il brano che hai ascoltato più a lungo.</p>'));
     if(d.topBrani.length)result.push(card("tracks","03 / TOP BRANI",'<h2>La tua top 5.</h2>'+_recapTestoTop(d.topBrani,"brano")));
@@ -3185,6 +3270,9 @@ function _salvaStatistiche() {
     $("recapStoryCount").textContent=(_recapStep+1)+" / "+_recapStories.length;
     $("recapPrev").disabled=_recapStep===0;
     $("recapNext").textContent=_recapStep===_recapStories.length-1?"Rivedi ↻":"Avanti →";
+    _recapAnimazioneNumeri(stage);
+    if(s.theme==="song"&&!_recapAudioStarted)_recapAvviaAudio();
+    _recapAudioUI();
   }
 
   function _renderRecap(anno) {
@@ -3194,8 +3282,9 @@ function _salvaStatistiche() {
     const corpo = $("recapBody");
     if (!corpo) return;
     const inCorso = annoValido === annoAttuale;
+    const archiviato=annoValido<=_recapAnnoDaArchiviare(new Date());
     $("recapSub").textContent = profile+" · "+annoValido+
-      (inCorso?" · anteprima in corso":" · il tuo anno musicale");
+      (inCorso?" · anteprima in corso":archiviato?" · archivio salvato":" · il tuo anno musicale");
     const ore = Math.floor(d.secondi/3600);
     const minuti = Math.floor((d.secondi%3600)/60);
     let html = '<section class="recap-hero">'+
@@ -3226,9 +3315,12 @@ function _salvaStatistiche() {
           '<p class="recap-vuoto">Nessun dato mensile disponibile.</p>')+
         '</article>';
     }
-    html+='</div><p class="recap-footer">Solo ascolto effettivo: pause e salti non si sommano. Le copie riconoscibili dello stesso dato corrotto vengono contate una sola volta. Il recap è separato per ogni profilo.</p>';
+    html+='</div><p class="recap-footer">Il nuovo conteggio annuale parte il 2 gennaio. Il 1° gennaio gli ascolti restano nelle statistiche generali. La musica delle storie non viene conteggiata. Solo ascolto effettivo: pause e salti non si sommano. Le copie riconoscibili dello stesso dato corrotto vengono contate una sola volta. Il recap è separato per ogni profilo.</p>';
+    _recapFermaAudio(true);
+    _recapAudioTrack=_recapTrovaBrano(d.topBrani[0]);
+    _recapSoundOff=false;
     _recapStories=_recapStoriesPer(d,inCorso);
-    corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
+    corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div><div class="recap-audio-dock"><div id="recapAudioLabel" class="recap-audio-label"></div><progress id="recapAudioProgress" max="100" value="0" aria-label="Progresso musica del Recap"></progress><div class="recap-audio-buttons"><button type="button" id="recapAudioToggle" data-recap-action="sound">▶ Ascolta</button><button type="button" id="recapAudioMute" data-recap-action="mute" aria-pressed="false">♪ Audio</button></div></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
     _recapMostraStory(0);
     const sel = $("recapSelectYear");
     if (sel) {sel.innerHTML = Array.from({length:annoAttuale-2026+1},(_,i)=>2026+i)
@@ -3246,9 +3338,11 @@ function _salvaStatistiche() {
   function _chiudiRecap() {
     const el=$("recapPanel");
     if (el) el.hidden=true;
+    cancelAnimationFrame(_recapAnimation);_recapFermaAudio(true);_recapAudioTrack=null;
     syncNoScroll();
   }
   function _mostraRecapAutomatico(){
+    if(!document.hidden)_recapArchiviaAnni();
     const notice=$("recapNotice"),anno=_annoRecapDisponibile(new Date());
     if(!notice)return;
     if(!anno||document.hidden){notice.hidden=true;return;}
@@ -9590,6 +9684,7 @@ if (!sceltaCopia) updateProfileButton();
       // Stop the old profile's in-flight fetch, but keep its saved queue so
       // it can resume when that account is selected again.
       if(offlineBusy&&offlineAbort)offlineAbort.abort();
+      if(!$("recapPanel").hidden){$("recapPanel").hidden=true;_recapFermaAudio(false);_recapAudioTrack=null;}
       saveCurrentState();
       profile = name;
       _azzeraCasuale(); // The other account has its own saved cycle.
@@ -9637,7 +9732,8 @@ if (!sceltaCopia) updateProfileButton();
   function syncNoScroll() {
     const open = !$("importPanel").hidden || !$("lyricsPanel").hidden ||
       !$("profilePanel").hidden || !$("confirmPanel").hidden || !$("offlinePanel").hidden ||
-      !$("quickPanel").hidden || !$("queuePanel").hidden || !$("youtubeOnlinePanel").hidden;
+      !$("quickPanel").hidden || !$("queuePanel").hidden || !$("youtubeOnlinePanel").hidden ||
+      $("recapPanel")?.hidden===false || $("statsPanel")?.hidden===false;
     document.body.classList.toggle("no-scroll", open);
   }
 
@@ -16819,6 +16915,8 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
       if(b.dataset.recapStep!==undefined)_recapMostraStory(Number(b.dataset.recapStep));
       else if(b.dataset.recapAction==="prev")_recapMostraStory(_recapStep-1);
       else if(b.dataset.recapAction==="next")_recapMostraStory(_recapStep===_recapStories.length-1?0:_recapStep+1);
+      else if(b.dataset.recapAction==="sound"){if(_recapAudio&&!_recapAudio.paused)_recapAudio.pause();else _recapAvviaAudio();}
+      else if(b.dataset.recapAction==="mute"){_recapSoundOff=!_recapSoundOff;if(_recapAudio)_recapAudio.muted=_recapSoundOff||volumePct===0;_recapAudioUI();}
       else if(b.dataset.recapAction==="details"){$("recapDetails").open=true;$("recapDetails").scrollIntoView({block:"start"});}
     });
     $("recapBody").addEventListener("touchstart",e=>{_recapTouch=e.target.closest("#recapStoryStage")?[e.changedTouches[0].clientX,e.changedTouches[0].clientY]:null;},{passive:true});
