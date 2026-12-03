@@ -17,8 +17,9 @@ assert(code.includes('nome === "Emanuele" &&') && code.includes('k.startsWith(_E
 const start=code.indexOf("  /* MUSIC BOX RECAP:"),
       end=code.indexOf("  const _RECAP_MESI",start);
 assert(start>0 && end>start,"Funzioni recap non trovate");
-const ctx={_EPOCH_EMANUELE:"e-reset-20261031|",Map,Array,Object,Number,Math,Date,String};
-vm.runInNewContext(code.slice(start,end)+"\nthis.recap=_riepilogoAnnoDaStats;",ctx);
+const repairStart=code.indexOf("function _titoloPerSchermo"),repairEnd=code.indexOf("function _riparaMetadatiTraccia");
+const ctx={_EPOCH_EMANUELE:"e-reset-20261031|",BUILTIN:[],tracks:[],Map,Array,Object,Number,Math,Date,String};
+vm.runInNewContext(code.slice(repairStart,repairEnd)+code.slice(start,end)+"\nthis.recap=_riepilogoAnnoDaStats;",ctx);
 const calc=ctx.recap;
 const raw={
   "m:2026-11|aaa":{t:"Brano A",a:"Artista X",s:300,v:2},

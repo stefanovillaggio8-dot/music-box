@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.758";
+  const APP_VERSION = "6.759";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -2994,6 +2994,43 @@ function _salvaStatistiche() {
   function _statNomeRotto(s){
     return /[ÃÂ][\u0080-\u00bfÃÂ\uFFFD]|[\u0080-\u009f\uFFFD]/u.test(String(s||""))||_metadatiIlleggibili(s);
   }
+
+  function _statDecodifica(raw){
+    let text=String(raw||"");
+    for(let i=0;i<16&&_statNomeRotto(text);i++){
+      try{
+        if([...text].some(c=>c.charCodeAt(0)>255))break;
+        const next=decodeURIComponent([...text].map(c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")).join(""));
+        if(next===text)break;
+        text=next;
+      }catch(_){break;}
+    }
+    return text;
+  }
+  function _statTitoloVideo(s){
+    return String(s||"").replace(/\s*[-–]\s*(?:videoclip ufficiale|official music video|official video)\s*$/i,"");
+  }
+  // Match exact reversible encodings of the same counters only within the
+  // same period. Distinct plays or uncertain historical rows stay separate.
+  function _statSenzaCopieCodifica(stats){
+    const unique=[],groups=new Map();
+    for(const [key,r] of Object.entries(stats||{})){
+      if(!r||typeof r!=="object")continue;
+      const m=/^(m:\d{4}-\d{2}\|)?(e-reset-20261031\|)?(.+)$/.exec(key);
+      if(!m||!m[3].startsWith('["')){unique.push([key,r]);continue;}
+      const t=String(r.t||""),a=String(r.a||""),dt=_statDecodifica(t),da=_statDecodifica(a);
+      if(!dt||!da||_statNomeRotto(dt)||_statNomeRotto(da)){unique.push([key,r]);continue;}
+      const signature=JSON.stringify([m[1]||"",m[2]||"",dt.normalize("NFC").toLowerCase(),da.normalize("NFC").toLowerCase(),Number(r.s)||0,Number(r.v)||0]);
+      const raw=JSON.stringify([t,a]),corrupt=dt!==t||da!==a;
+      const group=groups.get(signature);
+      if(!group){const entry=[key,r];groups.set(signature,{entry,raw,corrupt});unique.push(entry);}
+      else if(group.raw!==raw&&(group.corrupt||corrupt)){
+        if(group.corrupt&&!corrupt){group.entry[0]=key;group.entry[1]=r;group.raw=raw;group.corrupt=false;}
+      }else unique.push([key,r]);
+    }
+    return unique;
+  }
+
   function _statCompatibile(raw,canonical){
     if(!raw||!canonical)return false;
     const target=_statNomeNormalizzato(canonical);
@@ -3005,19 +3042,33 @@ function _salvaStatistiche() {
     for(const part of parts){const i=target.indexOf(part,pos);if(i<0)return false;pos=i+part.length;}
     return true;
   }
+  let _statCatalogoCache=null,_statCatalogoTracks=null,_statCatalogoCount=-1;
   function _statCatalogo(){
-    return [...BUILTIN,...(typeof tracks!=="undefined"?tracks:[])].filter(t=>t?.title&&t?.artist&&!_statNomeRotto(t.title)&&!_statNomeRotto(t.artist));
+    const list=typeof tracks!=="undefined"?tracks:[];
+    if(_statCatalogoCache&&_statCatalogoTracks===list&&_statCatalogoCount===list.length)return _statCatalogoCache;
+    _statCatalogoTracks=list;_statCatalogoCount=list.length;
+    return _statCatalogoCache=[...BUILTIN,...list].filter(t=>t?.title&&t?.artist&&!_statNomeRotto(t.title)&&!_statNomeRotto(t.artist));
   }
+  const _statMemo=new WeakMap();
   function _statMetadati(k,r,catalogo){
+    const key=JSON.stringify([String(k||"").replace(/^m:\d{4}-\d{2}\|/,""),r?.t,r?.a]);
+    let cache=_statMemo.get(catalogo);if(!cache){cache=new Map();_statMemo.set(catalogo,cache);}
+    if(cache.has(key))return cache.get(key);
+    const resolved=_statMetadatiRaw(k,r,catalogo);
+    if(cache.size>5000)cache.clear();cache.set(key,resolved);return resolved;
+  }
+  function _statMetadatiRaw(k,r,catalogo){
     const rawT=String(r?.t||""),rawA=String(r?.a||"");
     const id=String(k||"").replace(/^m:\d{4}-\d{2}\|/,"").replace(/^e-reset-20261031\|/,"");
     const brokenT=_statNomeRotto(rawT),brokenA=_statNomeRotto(rawA);
-    let title=_riparaTestoMetadati(rawT),artist=_riparaTestoMetadati(rawA);
+    const decodedT=_statDecodifica(rawT),decodedA=_statDecodifica(rawA);
+    let title=_riparaTestoMetadati(decodedT),artist=_riparaTestoMetadati(decodedA);
+    const matchTitle=_statTitoloVideo(decodedT);
     const legacy=id.split("|"),matches=new Map();
     if(brokenT||brokenA){
       for(const row of catalogo){
         const tn=_statNomeNormalizzato(row.title),an=_statNomeNormalizzato(row.artist);
-        if((legacy.length===2&&legacy[0]===an&&legacy[1]===tn)||(_statCompatibile(rawT,row.title)&&_statCompatibile(rawA,row.artist)))
+        if((legacy.length===2&&legacy[0]===an&&legacy[1]===tn)||(_statCompatibile(decodedA,row.artist)&&_statCompatibile(matchTitle,row.title)))
           matches.set(JSON.stringify([tn,an]),row);
       }
       if(matches.size===1){const row=matches.values().next().value;if(brokenT)title=row.title;if(brokenA)artist=row.artist;}
@@ -3030,7 +3081,7 @@ function _salvaStatistiche() {
   }
   function _statRigheAggregate(stats,nome,catalogo){
     const songs=new Map();
-    for(const [k,r] of Object.entries(stats||{})){
+    for(const [k,r] of _statSenzaCopieCodifica(stats)){
       if(!_chiaveStatVisibile(nome,k)||!r)continue;
       const m=_statMetadati(k,r,catalogo),old=songs.get(m.id)||{...m,s:0,v:0};
       old.s+=Math.max(0,Number(r.s)||0);old.v+=Math.max(0,Number(r.v)||0);songs.set(m.id,old);
@@ -3050,7 +3101,7 @@ function _salvaStatistiche() {
       if (a) r.artista = a;
       mappa.set(id,r);
     };
-    for (const [k,r] of Object.entries(stats || {})) {
+    for (const [k,r] of _statSenzaCopieCodifica(stats)) {
       const match = /^m:(\d{4})-(\d{2})\|(.+)$/.exec(k);
       if (!match || Number(match[1]) !== anno) continue;
       const indice = Number(match[2])-1, identificatore = match[3];
@@ -3175,7 +3226,7 @@ function _salvaStatistiche() {
           '<p class="recap-vuoto">Nessun dato mensile disponibile.</p>')+
         '</article>';
     }
-    html+='</div><p class="recap-footer">Solo ascolto effettivo: pause e salti non si sommano. Il recap è separato per ogni profilo.</p>';
+    html+='</div><p class="recap-footer">Solo ascolto effettivo: pause e salti non si sommano. Le copie riconoscibili dello stesso dato corrotto vengono contate una sola volta. Il recap è separato per ogni profilo.</p>';
     _recapStories=_recapStoriesPer(d,inCorso);
     corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
     _recapMostraStory(0);

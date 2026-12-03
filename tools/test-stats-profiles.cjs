@@ -15,7 +15,9 @@ assert(BUILTIN.length > 1000, "Catalogo incompleto");
 const a = src.indexOf("  function _braniPerStatistiche(nome) {");
 const b = src.indexOf("  function _rigaStat(", a);
 assert(a >= 0 && b > a, "Funzioni statistiche assenti");
-const funcs = src.slice(a, b);
+const helperStart=src.indexOf("  function _statNomeNormalizzato"),helperEnd=src.indexOf("  const _RECAP_MESI");
+const repairStart=src.indexOf("function _titoloPerSchermo"),repairEnd=src.indexOf("function _riparaMetadatiTraccia");
+const funcs=src.slice(repairStart,repairEnd)+src.slice(helperStart,helperEnd)+src.slice(a,b);
 const owners = ["Ste", "Emanuele", "Diego", "Ari", "Francesco"];
 const originalCounts = Object.fromEntries(
   owners.map(name => [name, BUILTIN.filter(t => (t.profile || "Ste") === name).length])
@@ -28,7 +30,8 @@ const eliminati = {};
 const copiati = { Ste: [], Diego: [] };
 const tracks = BUILTIN.filter(t => t.profile === "Emanuele").map(t => ({ ...t, id: id(t), builtin: true }));
 const context = {
-  BUILTIN, tracks, profile: "Emanuele", DEFAULT_PROFILE: "Ste",
+  BUILTIN, tracks, profile: "Emanuele", DEFAULT_PROFILE: "Ste", _EPOCH_EMANUELE:"e-reset-20261031|",
+  _chiaveStatVisibile:(nome,k)=>!k.startsWith("m:")&&(nome==="Emanuele"?k.startsWith("e-reset-20261031|"):!k.startsWith("e-reset-20261031|")),
   LS: { get(k, fallback) { return k === "mb.eliminati" ? eliminati : fallback; } },
   _idBranoStabile: id,
   _mieiCopiatiDi: name => new Set(copiati[name] || []),

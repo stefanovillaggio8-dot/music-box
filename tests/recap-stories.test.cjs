@@ -13,3 +13,8 @@ test("repair corrupted names and combine rankings without changing listening tim
 });
 test("January 1 eligibility",()=>{assert.equal(api._annoRecapDisponibile(new Date(2026,11,31,23,59)),null);assert.equal(api._annoRecapDisponibile(new Date(2027,0,1)),2026);});
 test("same title by unrelated artists remains distinct",()=>{assert.equal(api._statRigheAggregate({a:{t:"Favola",a:"Modà",s:12},b:{t:"Favola",a:"Another Artist",s:18}},"Ste",catalog).length,2);});
+
+test("reversible encoding clones counted once within the same month, separate counters retained",()=>{
+ const raw={"m:2026-11|[\"favola\",\"modà\"]":{"t":"Favola","a":"Modà","s":60,"v":1},"m:2026-11|[\"favola\",\"modÃ \"]":{"t":"Favola","a":"ModÃ ","s":60,"v":1},"m:2026-11|[\"favola\",\"modÃÂ \"]":{"t":"Favola","a":"ModÃÂ ","s":90,"v":2},"m:2026-12|[\"favola\",\"modà\"]":{"t":"Favola","a":"Modà","s":60,"v":1}};
+ assert.equal(api._riepilogoAnnoDaStats(raw,2026,"Ste",catalog).secondi,210);
+});
