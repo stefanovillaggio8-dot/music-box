@@ -23,7 +23,7 @@ test('latest profile playback wins; missing timestamps, future clocks and an exp
  const cleared={id:null,time:0,cleared:true,quando:now-500};
  assert.equal(decision(st,cleared,null,{at:now},now).id,null,'Reopening the empty session cannot revive st.last');
 });
-function fixture(age=3*hour){
+function fixture(age=3*hour,ios=false){
  const store=new Map([['mb.playback.Ste',{id:'b-ste',time:125,quando:now-age}],['mb.shuffle.cicli.v1.Ste',{context:{played:['a','b']}}],
   ['mb.shuffle.cicli.v1.Diego',{context:{played:['other']}}],['mb.downloads.Ste',['song']],['mb.favs.Ste',['favorite']],['mb.playlists.Ste',['list']]]);
  const events=[],timers=new Map();let serial=0;
@@ -38,15 +38,16 @@ function fixture(age=3*hour){
  _azzeraCasuale=()=>events.push('reset-shuffle'),_annullaBloccoRipresaAudio=()=>{},_segnaRigaAttiva=()=>events.push('render'),
  updateMediaSession=()=>{},tickLyrics=()=>{},syncPlayUI=()=>{},toast=t=>events.push(t),totalDuration=()=>audio.duration,
  updateProgressUI=t=>events.push({displayTime:t});
- const _bloccoRipresaAudio=null,_pausaSalvata=()=>_pausaCheckpoint,savePos=()=>{};
+ const _bloccoRipresaAudio=null,_pausaSalvata=()=>_pausaCheckpoint,savePos=()=>{},_usaControlliNativiIos=()=>f.ios;
  ${source}
 ${volumeSource}
  ${pauseSource}
  return {check:_controllaScadenzaSessione,trySeek:_tentaRipresaAvvio,arm:_proteggiPlayRipristinato,cancel:_annullaRipresaAvvio,
+  requestPlay:()=>{_vuoleSuonare=true;_pausaEsplicita=false},intent:()=>[_vuoleSuonare,_pausaEsplicita],
   savePause:_memorizzaPausaCorrente,
   pending:()=>_ripresaAvvio,id:()=>currentId,live:()=>{_ultimoAvanzamentoReale=${now};audio.paused=false;audio.readyState=4;audio.currentTime=200},
   prepare:()=>{_ripresaAvvio={id:currentId,profile,player:audio,target:125,armed:false,seekConfirmed:false}},
-  setVolume:v=>volumePct=v,applyVolume:_applicaAudio,hide:()=>document.hidden=true,setId:id=>currentId=id};` )({audio,store,events,timers,next:()=>++serial});
+  setVolume:v=>volumePct=v,applyVolume:_applicaAudio,hide:()=>document.hidden=true,setId:id=>currentId=id};` )({audio,store,events,timers,ios,next:()=>++serial});
  return {api,audio,store,events,timers};
 }
 test('expiry clears selection at two hours but preserves shuffle, downloads, favorites, playlists and other accounts',()=>{
@@ -108,4 +109,60 @@ test('volume controls cannot unmute unconfirmed startup audio or an active commo
  f.audio.paused=false;f.audio.currentTime=125.1;f.api.trySeek();
  assert.equal(f.api.pending(),null);assert.equal(f.audio.muted,false);assert.equal(f.audio.volume,.37);
  f.audio._mbCommonMixMuted=true;f.api.applyVolume();assert.equal(f.audio.muted,true);
+});
+
+
+test('iPhone startup restoration never mutes a native player while waiting for a Range seek',()=>{
+ const f=fixture(hour,true);f.api.prepare();f.api.requestPlay();f.api.hide();
+ f.audio.readyState=4;f.audio.paused=false;
+ f.audio.seekable={length:1,start:()=>0,end:()=>12};
+ f.api.arm();f.audio.currentTime=1.5;f.api.trySeek();f.api.applyVolume();
+ assert.equal(f.audio.muted,false);
+ assert.equal(f.audio.currentTime,1.5,"unreachable Range must not disrupt native playback");
+ for(const cb of [...f.timers.values()])cb();
+ assert.equal(f.api.pending(),null);
+ assert.deepEqual(f.api.intent(),[true,false]);
+ assert.equal(f.audio.paused,false);
+ assert.equal(f.audio.muted,false);
+ assert.equal(f.events.includes('pause'),false);
+});
+test('iPhone restores a reachable playhead without muting or repeatedly issuing a seek',()=>{
+ const f=fixture(hour,true);f.api.prepare();f.audio.readyState=4;f.api.requestPlay();
+ let clock=0,seeks=0;
+ Object.defineProperty(f.audio,'currentTime',{get:()=>clock,set:()=>seeks++});
+ f.api.arm();
+ for(let i=0;i<30;i++)f.api.trySeek();
+ assert.equal(seeks,1);assert.equal(f.audio.muted,false);
+ f.audio.paused=false;clock=125.1;
+ assert.equal(f.api.trySeek(),true);assert.equal(f.api.pending(),null);
+ assert.equal(f.audio.muted,false);
+});
+test('iPhone discards a near-EOF stale checkpoint rather than seeking into the end',()=>{
+ const f=fixture(hour,true);f.api.prepare();f.audio.readyState=4;f.audio.duration=125;
+ f.api.trySeek();
+ assert.equal(f.api.pending(),null);assert.equal(f.audio.currentTime,0);
+});
+test('a session reset requests a genuinely different audio category then restores playback',()=>{
+ const i=app.indexOf('  let _ripristinoCategoriaTimer='),j=app.indexOf('  let _remoteIosPlayGeneration=',i);
+ assert.ok(i>=0&&j>i);
+ const queue=[],changes=[];
+ const repair=new Function('queue','changes',`
+  let type="playback";
+  const session={get type(){return type},set type(v){type=v;changes.push(v)}};
+  const navigator={audioSession:session};
+  const setTimeout=f=>{queue.push(f);return 1},_configuraSessioneAudio=()=>{session.type="playback"};
+  `+app.slice(i,j)+'return _riattivaUscitaIos;')(queue,changes);
+ repair();repair();assert.deepEqual(changes,['ambient']);assert.equal(queue.length,1);
+ queue.shift()();assert.deepEqual(changes,['ambient','playback']);
+});
+
+test('a stuck iPhone seek is replaced once with the last known playhead',()=>{
+ const f=fixture(hour,true);f.api.prepare();f.api.requestPlay();f.audio.readyState=4;f.audio.paused=false;
+ let cursor=2;const sought=[];
+ Object.defineProperty(f.audio,'currentTime',{get:()=>cursor,set:v=>{sought.push(v);cursor=v;f.audio.seeking=true;}});
+ f.api.arm();f.api.trySeek();
+ assert.deepEqual(sought,[125]);
+ for(const cb of [...f.timers.values()])cb();
+ assert.deepEqual(sought,[125,2]);assert.equal(f.api.pending(),null);
+ assert.equal(f.audio.paused,false);assert.equal(f.audio.muted,false);
 });

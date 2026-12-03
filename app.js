@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.763";
+  const APP_VERSION = "6.764";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -1501,7 +1501,13 @@ let playlists = [];
     const p=_ripresaAvvio;
     if(!p)return false;
     if(p.player!==audio||p.id!==currentId||p.profile!==profile){_annullaRipresaAvvio();return false}
-    const duration=Number(audio.duration);
+    const duration=Number(audio.duration),ios=_usaControlliNativiIos();
+    // A provisional duration or a stale position from a different MP3
+    // must not send the live iPhone decoder into an immediate EOF seek.
+    if(ios){
+      if(!Number.isFinite(duration)||duration<=.05)return false;
+      if(p.target>=duration-.18){_annullaRipresaAvvio();return false;}
+    }
     const target=Number.isFinite(duration)&&duration>0?Math.min(p.target,Math.max(0,duration-.04)):p.target;
     p.target=target;resumeAt=target;
     const pos=Number(audio.currentTime);
@@ -1515,6 +1521,19 @@ let playlists = [];
       resumeAt=0;_annullaRipresaAvvio();return true;
     }
     if(audio.readyState>=1&&!audio.seeking&&Math.abs(pos-target)>.2){
+      if(ios){
+        // Do not repeatedly reset a WebKit Range request from timeupdate.
+        const now=Date.now(),ranges=audio.seekable;
+        if(ranges){
+          let reachable=false;
+          for(let i=0;i<ranges.length;i++)
+            if(target>=ranges.start(i)-.03&&target<=ranges.end(i)+.03){reachable=true;break;}
+          if(!reachable)return false;
+        }
+        if((p.seekAttempts||0)>=2||(p.lastSeekAt&&now-p.lastSeekAt<650))return false;
+        if(!Number.isFinite(p.fallbackPos)&&Number.isFinite(pos))p.fallbackPos=Math.max(0,pos);
+        p.seekAttempts=(p.seekAttempts||0)+1;p.lastSeekAt=now;
+      }
       try{audio.currentTime=target}catch(_){}
       p.seekConfirmed=false;return false;
     }
@@ -1529,13 +1548,32 @@ let playlists = [];
   function _proteggiPlayRipristinato() {
     const p=_ripresaAvvio;if(!p||p.player!==audio||p.id!==currentId)return;
     if(p.armed)return;
-    p.wasMuted=!!audio.muted;p.armed=true;p.armedAt=Date.now();audio.muted=true;
+    const ios=_usaControlliNativiIos();
+    p.wasMuted=!!audio.muted;p.armed=true;p.armedAt=Date.now();
+    // Starting muted on iOS can leave the system output silenced even
+    // after unmuting. The position is best-effort, never an audio gate.
+    p.muteUntilSeek=!ios;
+    if(ios){p.seekAttempts=0;p.lastSeekAt=0;}
+    else audio.muted=true;
     const frame=()=>{if(_ripresaAvvio!==p||!p.armed)return;_tentaRipresaAvvio();
       if(_ripresaAvvio===p&&p.armed&&!document.hidden)p.raf=requestAnimationFrame(frame)};
     if(!document.hidden)p.raf=requestAnimationFrame(frame);
     p.timer=setTimeout(()=>{
       if(_ripresaAvvio!==p||p.player!==audio||p.id!==currentId)return;
-      if(_tentaRipresaAvvio()&&_ripresaAvvio!==p)return;
+      _tentaRipresaAvvio();
+      if(_ripresaAvvio!==p)return;
+      if(ios){
+        // Prefer continuing at the real playhead over a broken saved seek.
+        // Never pause or invalidate explicit Play on this fallback.
+        _annullaRipresaAvvio();
+        if(audio.seeking&&Number.isFinite(p.fallbackPos)&&_vuoleSuonare&&!_pausaEsplicita){
+          // A pending Range request can outlive the deadline. Move back
+          // to the last known playhead once, on this same decoder.
+          try{audio.currentTime=p.fallbackPos;}catch(_){}
+        }
+        if(!audio.seeking)updateProgressUI(Number(audio.currentTime)||0,totalDuration());
+        return;
+      }
       // A failed restoration must not become audible playback from zero or
       // an endless muted player. Leave the checkpoint available for retry.
       p.armed=false;if(p.raf)cancelAnimationFrame(p.raf);
@@ -1543,7 +1581,7 @@ let playlists = [];
       try{audio.pause();audio.muted=_mutoRichiestoDopoRipresa(p)}catch(_){}
       LS.set('mb.suonava','no');updateProgressUI(Number(audio.currentTime)||0,totalDuration());
       syncPlayUI();toast('Posizione non ripristinata. Premi Play per riprovare.',6500);
-    },6500);
+    },ios?2800:6500);
   }
   function _controllaScadenzaSessione() {
     const previous=LS.get('mb.playback.'+profile,null),pos=Number(audio?.currentTime);
@@ -9278,8 +9316,23 @@ function playNext() {
   // A remote Play is a new, explicit user request, unlike automatic
   // background recovery. Retry only that request on the same native element.
   // Never create another audio element while the installed iOS app is hidden.
+  // WebKit can cache "playback" even though the OS route was deactivated.
+  // Force a real category change, then restore it on the next task. Do not
+  // create a second player, change volume, or replay a paused track.
+  let _ripristinoCategoriaTimer=null;
+  function _riattivaUscitaIos(){
+    try{
+      const session=navigator.audioSession;
+      if(!session||session.type!=="playback"||_ripristinoCategoriaTimer!==null)return;
+      session.type="ambient";
+      _ripristinoCategoriaTimer=setTimeout(()=>{
+        _ripristinoCategoriaTimer=null;
+        if(session.type==="ambient")_configuraSessioneAudio();
+      },0);
+    }catch(_){}
+  }
   let _remoteIosPlayGeneration=0;
-  function _riprovaPlayEsternoIos(player,id,generation,started) {
+  function _riprovaPlayEsternoIos(player,id,generation,started,onStarted) {
     const valid=()=>generation===_remoteIosPlayGeneration&&audio===player&&
       currentId===id&&_vuoleSuonare&&!_pausaEsplicita&&
       !player.ended&&!window.MusicBoxRoom?.isActive?.();
@@ -9292,6 +9345,7 @@ function playNext() {
         // Keep the existing decoder and the exact playhead.
         const ok=await doPlay(true,true);
         if(!ok||player.paused)retry(index+1);
+        else if(valid())onStarted?.();
       },delays[index]);
     };
     Promise.resolve(started).then(ok=>{
@@ -9326,8 +9380,16 @@ function playNext() {
     const remoteIos=daControlloEsterno&&_usaControlliNativiIos()&&
       document.hidden&&audio&&currentId;
     const player=audio,id=currentId;
+    const recuperaUscita=!!(daControlloEsterno||_ripresaAvvio);
     const started=remoteIos?doPlay(true,true):doPlay();
-    if(remoteIos)_riprovaPlayEsternoIos(player,id,generation,started);
+    const ripristina=()=>{
+      if(recuperaUscita&&_usaControlliNativiIos()&&player&&
+         generation===_remoteIosPlayGeneration&&audio===player&&
+         currentId===id&&_vuoleSuonare&&!_pausaEsplicita&&!player.paused)
+        _riattivaUscitaIos();
+    };
+    if(remoteIos)_riprovaPlayEsternoIos(player,id,generation,started,ripristina);
+    Promise.resolve(started).then(ok=>{if(ok)ripristina();},()=>{});
     _segnaIntenzioneSono(true);
     return started;
   }
@@ -19674,7 +19736,7 @@ for (const p of playlists) {
     try {
       const v = Number(volumePct) || 0;
       if (audio) audio.volume = Math.min(1, Math.max(0, v / 100));
-      if (audio) audio.muted=v<=0||audio._mbCommonMixMuted===true||(_ripresaAvvio?.armed===true&&_ripresaAvvio.player===audio);
+      if (audio) audio.muted=v<=0||audio._mbCommonMixMuted===true||(_ripresaAvvio?.armed===true&&_ripresaAvvio.muteUntilSeek!==false&&_ripresaAvvio.player===audio);
       if (_gain) _gain.gain.value = 1;
       if (_filtroBassi) _filtroBassi.gain.value = 0;
       return true;

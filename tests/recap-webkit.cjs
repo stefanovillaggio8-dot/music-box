@@ -72,6 +72,12 @@ async function run(){
         plays:d.ascolti,seconds:d.secondi,distinct:d.braniDistinti,top:d.topBrani.map(t=>t.titolo),
         nowPlaying:navigator.mediaSession?.metadata?.title,registered:["play","pause","nexttrack","previoustrack"].every(a=>typeof window.__recapMediaActions?.[a]==="function")};},
       rememberPlayer(){window.__mbNativePlayer=audio;},
+      breakStartup(){_pausaVolontaria();
+        Object.defineProperty(audio,"seekable",{configurable:true,get:()=>({length:0})});
+        const checkpoint={id:currentId,profile,player:audio,target:15,armed:false,seekConfirmed:false};
+        _ripresaAvvio=checkpoint;resumeAt=15;
+      },
+      startupRecovery(){return {pending:!!_ripresaAvvio,muted:audio.muted,paused:audio.paused,position:audio.currentTime};},
       samePlayer(){return window.__mbNativePlayer===audio;},
       queueNext(){queue=["recap-test-a"];},
       pretendBackground(value){Object.defineProperty(document,"hidden",{configurable:true,get:()=>value});},
@@ -184,6 +190,12 @@ async function run(){
     await gesture("testRemotePrev");await poll(()=>window.__recapTest.state().id==="recap-test-b");
     await tap("btnNext");await poll(()=>window.__recapTest.state().id!=="recap-test-b");
     await tap("btnPrev");await poll(()=>window.__recapTest.state().id==="recap-test-b");
+    await poll(()=>window.__recapTest.state().main[0]>.25);
+    await page.evaluate(()=>window.__recapTest.breakStartup());
+    const brokenAt=(await state()).main[0];
+    await gesture("testRemotePlay");
+    await page.waitForFunction(t=>{const s=window.__recapTest.startupRecovery();return s.position>t+.25&&!s.muted;},brokenAt,{timeout:5000});
+    await poll(()=>{const s=window.__recapTest.startupRecovery();return !s.pending&&!s.muted&&!s.paused;});
     assert.deepEqual(errors,[]);
     console.log("OK WebKit / iPhone 13: rapido skip, audio nativo continuo, swipe, mute, ripresa lettore, recupero autoplay, layout e comandi di sistema simulati");
   }finally{await browser.close();}
