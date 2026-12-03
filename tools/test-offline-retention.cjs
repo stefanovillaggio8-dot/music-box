@@ -27,8 +27,10 @@ assert(match.includes("cacheBraniName(),cacheStreamName()"),"Profile cache suppo
 assert(!match.includes("cachePrefetchName()"),"Do not mark ephemeral prefetch as downloaded");
 assert(sw.includes("oldSong[1].toLowerCase() === song[1].toLowerCase()"),"Worker lacks host-alias cache lookup");
 const media=section(app,"  function updateMediaSession() {","  function totalDuration()");
-assert(media.includes('setHandler("play", () => {')&&
- media.includes('setHandler("pause", () => { _pausaVolontaria(); });'),
+const remote=section(app,"  function _comandoMusicaEsterno(","  window.addEventListener(\"musicbox-native-control\"");
+assert(media.includes('setHandler("play", () => _comandoMusicaEsterno("play"));')&&
+ media.includes('setHandler("pause", () => _comandoMusicaEsterno("pause"));')&&
+ remote.includes("return _riproduciVolontaria(true);")&&remote.includes("return _pausaVolontaria();"),
  "Safari headset and lockscreen actions must reach intentional play/pause");
 assert(!media.includes('setHandler("pause", null)'),
  "Do not unregister the Safari pause handler: background pauses must stick");
