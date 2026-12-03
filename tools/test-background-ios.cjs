@@ -20,7 +20,7 @@ assert.equal(retries,0,"Niente tentativi invasivi in background");
 context.document.hidden=false;context.watch();
 assert.equal(rebuild,1,"Il recupero in primo piano deve restare disponibile");
 const media=a.slice(a.indexOf("  function updateMediaSession() {"),a.indexOf("  function totalDuration() {"));
-assert(media.includes("if (!t || !currentId) return"),"Non creare media session senza brano");
+assert(media.includes("if(!t||(!recap&&!currentId))"),"Non creare media session senza brano");
 assert(media.includes('!audio.ended ? "playing" : "paused"'),"Stato incoerente");
 const p=a.slice(a.indexOf("  async function doPlay("),a.indexOf("  /* ---------- Se l'iPhone non fa partire",a.indexOf("  async function doPlay(")));
 assert(!p.includes('setPlaybackState("playing")'),"Non segnare playing prima del play reale");

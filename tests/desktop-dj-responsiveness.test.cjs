@@ -215,7 +215,7 @@ test("headphone Play starts native media before seek and storage",()=>{
  const code=section(app,"function _riproduciVolontaria(","async function togglePlay()");
  const trace=[];
  const make=()=>new Function("env",
-  'const {window,audio,trace}=env;const _ripresaAvvio=null;let _remoteIosPlayGeneration=0;const _iosInstallataComeApp=()=>false,currentId="track";'+
+  'const {window,audio,trace}=env;const _ripresaAvvio=null;let _remoteIosPlayGeneration=0;const _usaControlliNativiIos=()=>false,currentId="track";'+
   'let _pausaEsplicita=true,_vuoleSuonare=false,_ultimoScorrimento=0,'+
   '_silenziDiFila=0,_timerRiprove=null,_timerAiuto=null;'+
   'const _segna=()=>trace.push("log"),'+
@@ -232,8 +232,8 @@ test("headphone Play starts native media before seek and storage",()=>{
  trace.length=0;
  make()(false);
  assert.deepEqual(trace.slice(0,4),["log","prepare-seek","seek","native-play"]);
- assert.ok(app.includes('if(currentId) _riproduciVolontaria(true);'));
- assert.ok(app.includes('case "play":\n          _riproduciVolontaria(true);'));
+ assert.ok(app.includes('return _riproduciVolontaria(true);'));
+ assert.ok(app.includes('setHandler("play", () => _comandoMusicaEsterno("play"));'));
 });
 
 test("iPhone early matched beats wait for Web Audio's exact grid",()=>{
@@ -303,7 +303,7 @@ test("iOS remote Play/Pause handlers remain registered with stable paused artwor
  "const _riproduciVolontaria=()=>{},_pausaVolontaria=()=>{},playById=()=>{},"+
  "playNext=()=>{},prevIndex=()=>{},idBranoA=()=>{},_chiudiAscolto=()=>{},"+
  "updateProgressUI=()=>{},setPlaybackState=s=>{session.playbackState=s};"+
- "const tracks=[];class MediaMetadata{constructor(x){Object.assign(this,x)}};"+
+ "const tracks=[],_audioRecapPerSistema=()=>null;let _ultimaPosizioneSchermo=0;class MediaMetadata{constructor(x){Object.assign(this,x)}};"+
  code+"return {update:updateMediaSession,setRoom:v=>{room.isActive=()=>v}};"
  )({session,el,room});
  get.update();

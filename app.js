@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.762";
+  const APP_VERSION = "6.763";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -3223,7 +3223,8 @@ function _salvaStatistiche() {
       _statNomeNormalizzato(_riparaTestoMetadati(t.artist))===artist);
     return matches.find(t=>t.id===currentId)||matches[0]||null;
   }
-  let _recapAudioStatus="",_recapAudioPending=false;
+  let _recapAudioStatus="",_recapAudioPending=false,_recapMediaActive=false;
+  function _audioRecapPerSistema(){return _recapMediaActive?_recapAudio:null;}
   function _recapAudioUI(){
     const b=$("recapAudioToggle"),m=$("recapAudioMute"),p=$("recapAudioProgress"),label=$("recapAudioLabel");
     const a=_recapAudio,t=_recapAudioTrack;
@@ -3236,13 +3237,14 @@ function _salvaStatistiche() {
     if(label)label.textContent=!t?"Brano non disponibile per l’ascolto":_riparaTestoMetadati(t.title)+" · "+_riparaTestoMetadati(t.artist);
   }
   function _recapFermaAudio(riprendi=true){
-    const before=_recapPlayerBefore,a=_recapAudio;
-    _recapAudio=null;_recapPlayerBefore=null;_recapAudioStarted=false;_recapAudioPending=false;_recapAudioStatus="";
+    const before=_recapPlayerBefore,a=_recapAudio,eraAttivo=_recapMediaActive;
+    _recapMediaActive=false;_recapAudio=null;_recapPlayerBefore=null;_recapAudioStarted=false;_recapAudioPending=false;_recapAudioStatus="";
     if(before?.player&&before.onPlay)before.player.removeEventListener("play",before.onPlay);
     if(a){try{a.pause();a.removeAttribute("src");a.load();}catch(_){}}
     if(riprendi&&before?.tookOver&&before.playing&&before.profile===profile&&before.id===currentId&&before.player===audio&&audio?.paused&&!document.hidden&&!window.MusicBoxRoom?.isActive?.()){
       try{Promise.resolve(_riproduciVolontaria()).catch(()=>{});}catch(_){}
     }
+    if(eraAttivo)updateMediaSession();
     _recapAudioUI();
   }
   function _recapAvviaAudio(){
@@ -3256,7 +3258,13 @@ function _salvaStatistiche() {
       before.onPlay=()=>{if(_recapAudio===a)_recapFermaAudio(false);};
       _recapPlayerBefore=before;
       before.player?.addEventListener("play",before.onPlay);
-      for(const event of ["play","pause","timeupdate","loadedmetadata","ended","error"])a.addEventListener(event,()=>{if(_recapAudio===a)_recapAudioUI();});
+      for(const event of ["play","pause","timeupdate","loadedmetadata","ended","error"])a.addEventListener(event,()=>{
+        if(_recapAudio!==a)return;
+        _recapAudioUI();
+        if(!_recapMediaActive)return;
+        if(event==="timeupdate"){_aggiornaPosizioneSchermo();_notificaStatoNativo();}
+        else updateMediaSession();
+      });
     }
     _recapAudioStarted=true;_recapAudioPending=true;_recapAudioStatus="";
     const failed=(e)=>{
@@ -3275,6 +3283,7 @@ function _salvaStatistiche() {
         before.tookOver=true;
         if(!audio.paused)_pausaVolontaria();
       }
+      _recapMediaActive=true;updateMediaSession();
       _recapAudioUI();
     };
     try{Promise.resolve(a.play()).then(playing,failed);}catch(e){failed(e);}
@@ -3449,11 +3458,11 @@ function _salvaStatistiche() {
     $("recapNotice").hidden=true;
     syncNoScroll();_recapStartClock();
   }
-  function _chiudiRecap() {
+  function _chiudiRecap(riprendi=true) {
     const el=$("recapPanel");
     if (el){el.hidden=true;el.classList.remove("recap-cinema");}
     _recapStopClock();_recapAuto=false;_recapHold=false;_recapData=null;
-    cancelAnimationFrame(_recapAnimation);_recapFermaAudio(true);_recapAudioTrack=null;
+    cancelAnimationFrame(_recapAnimation);_recapFermaAudio(riprendi!==false);_recapAudioTrack=null;
     syncNoScroll();
   }
   function _mostraRecapAutomatico(){
@@ -6394,7 +6403,10 @@ const playFromRow = () => {
   /* ---------- Audio robusto (fix iOS lock screen) ---------- */
   function setPlaybackState(s) {
     if ("mediaSession" in navigator) {
-      try { navigator.mediaSession.playbackState = s; } catch (e) { /* noop */ }
+      try {
+        const recap=_audioRecapPerSistema();
+        navigator.mediaSession.playbackState=recap?(recap.paused||recap.ended?"paused":"playing"):s;
+      } catch (e) { /* noop */ }
     }
   }
 
@@ -6816,15 +6828,16 @@ function handleMetadata() {
       const ora = Date.now();
       if (!forza && ora - _ultimoInvioStatoNativo < 1000) return;
       _ultimoInvioStatoNativo = ora;
-      const t = current();
+      const recap=_audioRecapPerSistema(),media=recap||audio;
+      const t = recap?_recapAudioTrack:current();
       bridge.postMessage({
         type: "state",
         title: t ? t.title : APP_NAME,
         artist: t ? (t.artist || APP_NAME) : APP_NAME,
         album: APP_NAME,
-        playing: !!(audio && !audio.paused),
-        currentTime: audio && isFinite(audio.currentTime) ? audio.currentTime : 0,
-        duration: audio && isFinite(audio.duration) ? audio.duration : 0
+        playing: !!(media && !media.paused && !media.ended),
+        currentTime: media && isFinite(media.currentTime) ? media.currentTime : 0,
+        duration: media && isFinite(media.duration) ? media.duration : 0
       });
     } catch (e) { /* bridge assente o non ancora pronto: Safari resta invariato */ }
   }
@@ -7126,6 +7139,9 @@ function rebuildAudio(autoplay) {
      Happenede soprattutto con lo schermo spento e con il tasto "avanti"
      dalla schermata di blocco, dove il browser blocca play(). */
   async function doPlay(hoGiaRiprovato) {
+    // A native background Play already has its own identity-bound retry.
+    // Avoid competing generic retries and advice meant for automatic Next.
+    const ripresaDaNotifica=arguments[1]===true;
     if(_pausaEsplicita&&!_vuoleSuonare)return false;
     if(window.MusicBoxRoom?.isActive()&&!window.MusicBoxRoom.shouldPlay?.())
       return false;
@@ -7166,11 +7182,11 @@ function rebuildAudio(autoplay) {
         // Safari may abort its very FIRST play() while creating the media
         // pipeline, while _mbCambioBrano is still true. Without this retry
         // the newly tapped song stays paused forever.
-        if (_vuoleSuonare && requestedAudio.paused && !requestedAudio.ended)
+        if (!ripresaDaNotifica && _vuoleSuonare && requestedAudio.paused && !requestedAudio.ended)
           _riprovaPiuTardi();
         return false;
       }
-      if (!_vuoleSuonare) return false;
+      if (!_vuoleSuonare || ripresaDaNotifica) return false;
       console.warn("Play bloccato" + (hoGiaRiprovato ? " (anche dopo aver ricreato il lettore)" : ""), e);
       /* Se il telefono rifiuta perche' non c'e' stata una pressione (il caso
          dello schermo spento), ricreare il lettore e' la cosa PEGGIORE: un
@@ -8706,7 +8722,7 @@ async function playById(id, autoplay = true, startAt = 0, liveDjAudio = null, si
         window.MusicBoxCompositeMix?.owns?.(previous)===true&&!document.hidden;
       const keepQuietSession=canContinueQuietNative&&previous===quietContinuationAudio;
       if(quietContinuation&&previous?._mbQuietNativeContinuation===quietContinuation)delete previous._mbQuietNativeContinuation;
-      const keepNativeSession=keepCommonSession||keepQuietSession||(_iosInstallataComeApp()&&document.hidden&&
+      const keepNativeSession=keepCommonSession||keepQuietSession||(_usaControlliNativiIos()&&document.hidden&&
         previous&&!liveDjAudio);
       audio = keepNativeSession ? previous : createAudio();
       if (previous && previous !== audio) {
@@ -9274,11 +9290,14 @@ function playNext() {
         if(!valid()||!player.paused)return;
         // An AbortError can follow the other app releasing the audio session.
         // Keep the existing decoder and the exact playhead.
-        const ok=await doPlay(true);
-        if(!ok)retry(index+1);
+        const ok=await doPlay(true,true);
+        if(!ok||player.paused)retry(index+1);
       },delays[index]);
     };
-    Promise.resolve(started).then(ok=>{if(!ok)retry(0)},()=>retry(0));
+    Promise.resolve(started).then(ok=>{
+      if(!ok||player.paused)retry(0);
+      else if(valid())setTimeout(()=>{if(valid()&&player.paused)retry(0)},300);
+    },()=>retry(0));
   }
   function _riproduciVolontaria(daControlloEsterno=false) {
     if(window.MusicBoxRoom?.isActive()&&!window.MusicBoxRoom.isApplying()){
@@ -9304,10 +9323,10 @@ function playNext() {
     // doPlay invokes the EXISTING HTMLAudioElement.play() synchronously
     // before its first await, retaining the native iOS media session.
     const generation=++_remoteIosPlayGeneration;
-    const remoteIos=daControlloEsterno&&_iosInstallataComeApp()&&
+    const remoteIos=daControlloEsterno&&_usaControlliNativiIos()&&
       document.hidden&&audio&&currentId;
     const player=audio,id=currentId;
-    const started=remoteIos?doPlay(true):doPlay();
+    const started=remoteIos?doPlay(true,true):doPlay();
     if(remoteIos)_riprovaPlayEsternoIos(player,id,generation,started);
     _segnaIntenzioneSono(true);
     return started;
@@ -9340,44 +9359,46 @@ function playNext() {
     return _pausaVolontaria();
   }
 
-  /* Comandi ricevuti dal player nativo iOS (solo quando il bridge esiste). */
-  window.addEventListener("musicbox-native-control", (event) => {
-    const detail = (event && event.detail) || {};
-    try {
-      switch (detail.action) {
-        case "play":
-          _riproduciVolontaria(true);
-          break;
-        case "pause":
-          _pausaVolontaria();
-          break;
-        case "toggle":
-          if (audio && !audio.paused) _pausaVolontaria();
-          else _riproduciVolontaria(true);
-          break;
-        case "next":
-          playNext();
-          break;
-        case "previous": {
-          if(window.MusicBoxRoom?.isActive()) { window.MusicBoxRoom.control("previous"); break; }
-          const id = idBranoA(prevIndex());
-          if (id) playById(id);
-          break;
-        }
-        case "seek":
-          if (window.MusicBoxRoom?.isActive()) {
-            window.MusicBoxRoom.control("seek",{seconds:Number(detail.time)||0});break;
-          }
-          if (audio && isFinite(Number(detail.time)) && isFinite(audio.duration)) {
-            _annullaRipresaAvvio();resumeAt=0;
-            _chiudiAscolto(false);
-            audio.currentTime = Math.max(0, Math.min(Number(detail.time), audio.duration));
-            updateProgressUI(audio.currentTime, audio.duration);
-            _notificaStatoNativo(true);
-          }
-          break;
+  // Same commands for the Safari notification, native wrapper and headset.
+  // Route them at delivery time, without reinstalling iOS handlers on pause.
+  function _comandoMusicaEsterno(azione,time){
+    const recap=_audioRecapPerSistema();
+    if(azione==="toggle")azione=(recap||audio)?.paused===false?"pause":"play";
+    if(azione==="play"){
+      if(recap)return _recapAvviaAudio();
+      if(currentId&&(!audio||(!audio.currentSrc&&!audio.src)||audio.error)){
+        const checkpoint=_pausaSalvata();
+        return playById(currentId,true,Number(checkpoint?.time)||0);
       }
-    } catch (e) { /* controllo remoto non disponibile: nessun effetto su Safari */ }
+      return _riproduciVolontaria(true);
+    }
+    if(azione==="pause"||azione==="stop"){
+      if(recap){recap.pause();updateMediaSession();return;}
+      return _pausaVolontaria();
+    }
+    if(azione==="next"||azione==="previous"){
+      if(recap)_chiudiRecap(false);
+      return azione==="next"?playNext():playPrevious();
+    }
+    if(azione!=="seek"||!Number.isFinite(time))return;
+    if(recap&&Number.isFinite(recap.duration)){
+      recap.currentTime=Math.max(0,Math.min(time,recap.duration));
+      _ultimaPosizioneSchermo=0;_aggiornaPosizioneSchermo();_notificaStatoNativo(true);
+      return;
+    }
+    if(window.MusicBoxRoom?.isActive()){
+      window.MusicBoxRoom.control("seek",{seconds:time});return;
+    }
+    if(audio&&Number.isFinite(audio.duration)){
+      _annullaRipresaAvvio();resumeAt=0;_chiudiAscolto(false);
+      audio.currentTime=Math.max(0,Math.min(time,audio.duration));
+      updateProgressUI(audio.currentTime,audio.duration);
+      _notificaStatoNativo(true);
+    }
+  }
+  window.addEventListener("musicbox-native-control", event=>{
+    const d=event?.detail||{};
+    try{_comandoMusicaEsterno(d.action,Number(d.time));}catch(_){}
   });
 
   function setSvgVisible(el, visible) {
@@ -9387,8 +9408,15 @@ function playNext() {
 
 function syncPlayUI() {
   if (!audio) return;
-  setSvgVisible($("iconPlay"), audio.paused);
-  setSvgVisible($("iconPause"), !audio.paused);
+  const fermo=audio.paused||audio.ended;
+  setSvgVisible($("iconPlay"), fermo);
+  setSvgVisible($("iconPause"), !fermo);
+  const control=$("btnPlay"),label=fermo?"Play":"Pausa";
+  if(control){
+    control.setAttribute("aria-label",label);control.title=label;
+    const caption=control.querySelector(".ctl-label");
+    if(caption&&caption.textContent!==label)caption.textContent=label;
+  }
   setPlaybackState(audio.paused ? "paused" : "playing");
   const art = $("playerArt");
   if (art) art.classList.toggle("playing", !audio.paused);
@@ -9442,12 +9470,13 @@ function _aggiornaPosizioneSchermo() {
   if (ora - _ultimaPosizioneSchermo < 800) return;
   _ultimaPosizioneSchermo = ora;
   try {
-    const d = audio && isFinite(audio.duration) ? audio.duration : 0;
+    const media=_audioRecapPerSistema()||audio;
+    const d = media && isFinite(media.duration) ? media.duration : 0;
     if (!d || d <= 0) return;
-    const p = Math.max(0, Math.min(audio.currentTime || 0, d));
+    const p = Math.max(0, Math.min(media.currentTime || 0, d));
     navigator.mediaSession.setPositionState({
       duration: d,
-      playbackRate: (audio.playbackRate || 1),
+      playbackRate: (media.playbackRate || 1),
       position: p
     });
   } catch (e) { /* noop */ }
@@ -9499,22 +9528,30 @@ function _aggiornaPosizioneSchermo() {
   let _mediaSessionTrackId="";
   function updateMediaSession() {
     if (!("mediaSession" in navigator)) return;
-    const t = current();
-    if (!t || !currentId) return;
-    _configuraSessioneAudio();
+    const recap=_audioRecapPerSistema(),t=recap?_recapAudioTrack:current();
     const session=navigator.mediaSession;
+    if(!t||(!recap&&!currentId)){
+      if(_mediaSessionTrackId.startsWith("recap:")){
+        _mediaSessionTrackId="";session.metadata=null;
+        try{session.setPositionState?.();}catch(_){}
+        setPlaybackState("none");
+      }
+      return;
+    }
+    _configuraSessioneAudio();
+    const mediaId=recap?"recap:"+t.id:currentId;
     // Keep the SAME metadata object across pause, resume and background.
     // Replacing it is necessary for a new song, not for every play/pause.
-    if (_mediaSessionTrackId!==currentId || !session.metadata) {
+    if (_mediaSessionTrackId!==mediaId || !session.metadata) {
       const cop = _copertinaPerSchermo(t);
       session.metadata = new MediaMetadata({
         title: _titoloPerSchermo(t.title,_titoloOriginalePerSchermo(t)) || APP_NAME,
         artist: _titoloPerSchermo(t.artist,_artistaOriginalePerSchermo(t)) || APP_NAME,
-        album: APP_NAME,
+        album: recap?"Music Box · Recap":APP_NAME,
         artwork: cop ? [{ src: cop, sizes: "512x512" }] :
           [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }]
       });
-      _mediaSessionTrackId=currentId;
+      _mediaSessionTrackId=mediaId;_ultimaPosizioneSchermo=0;
     }
     _aggiornaPosizioneSchermo();
     const setHandler = (action, fn) => {
@@ -9526,32 +9563,12 @@ function _aggiornaPosizioneSchermo() {
     // Use the same existing HTMLAudioElement and synchronous play() path.
     const mode=window.MusicBoxRoom?.isActive?.()?"room":"player";
     if (_mediaSessionActionMode!==mode) {
-      setHandler("play", () => {
-        if(currentId && (!audio || (!audio.currentSrc&&!audio.src) || audio.error)) {
-          const checkpoint=_pausaSalvata();
-          playById(currentId,true,Number(checkpoint?.time)||0);
-        } else if(currentId) _riproduciVolontaria(true);
-        else _avviaPrimaRiproduzione();
-      });
-      setHandler("pause", () => { _pausaVolontaria(); });
-      setHandler("nexttrack", () => playNext());
-      setHandler("previoustrack", () => {
-        if(window.MusicBoxRoom?.isActive())window.MusicBoxRoom.control("previous");
-        else playById(idBranoA(prevIndex()));
-      });
-      setHandler("seekto", (d) => {
-        if (d.seekTime != null && audio && isFinite(audio.duration)) {
-          _chiudiAscolto(false);
-          if(window.MusicBoxRoom?.isActive()){
-            window.MusicBoxRoom.control("seek",{seconds:d.seekTime});return;
-          }
-          _annullaRipresaAvvio();resumeAt=0;
-          audio.currentTime = Math.max(0, Math.min(d.seekTime, audio.duration));
-          updateProgressUI(audio.currentTime, audio.duration);
-        }
-      });
-      // Keep song skip buttons, not the 15-second rewind controls.
-      setHandler("stop", () => { _pausaVolontaria(); });
+      setHandler("play", () => _comandoMusicaEsterno("play"));
+      setHandler("pause", () => _comandoMusicaEsterno("pause"));
+      setHandler("nexttrack", () => _comandoMusicaEsterno("next"));
+      setHandler("previoustrack", () => _comandoMusicaEsterno("previous"));
+      setHandler("seekto", d => _comandoMusicaEsterno("seek",d?.seekTime));
+      setHandler("stop", () => _comandoMusicaEsterno("stop"));
       _mediaSessionActionMode=mode;
     }
     setPlaybackState(audio && !audio.paused && !audio.ended ? "playing" : "paused");
@@ -13732,16 +13749,12 @@ function toast(msg, durata) {
   /* ---------- Eventi UI ---------- */
   $("btnPlay").addEventListener("click", togglePlay);
   $("btnNext").addEventListener("click", () => playNext());
-$("btnPrev").addEventListener("click", () => {
-      /* Ste: "il tasto indietro col casuale mi porta ad un'altra canzone".
-         Prima c'era la regola dei primi 3 secondi: se la canzone era gia'
-         partita, il tasto non tornava indietro ma ricominciava la stessa, e
-         cosi' sembrava non funzionare. Adesso "indietro" va SEMPRE alla
-         canzone di prima (e se e' la prima di tutte, torna alla prima
-         dell'elenco). Per riascoltare da capo una canzone basta tornare indietro
-         nella barra, col dito. */
-      playById(idBranoA(prevIndex()));
-    });
+  function playPrevious(){
+    if(window.MusicBoxRoom?.isActive())return window.MusicBoxRoom.control("previous");
+    const id=idBranoA(prevIndex());
+    if(id)return playById(id);
+  }
+  $("btnPrev").addEventListener("click",playPrevious);
 
   /* Pulsante "Riproduzione casuale", nel menu "Altro".
 

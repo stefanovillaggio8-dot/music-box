@@ -40,9 +40,9 @@ test("explicit background remote Play retries on the same player and cancels on 
  const build=new Function("fake","timers","calls",
   "let audio=fake,currentId='track',_vuoleSuonare=true,_pausaEsplicita=false;"+
   "const window={};const setTimeout=(fn,ms)=>timers.push({fn,ms});"+
-  "const doPlay=async keep=>{calls.push(keep);return calls.length===2};"+
+  "const doPlay=async keep=>{calls.push(keep);if(calls.length===2)fake.paused=false;return calls.length===2};"+
   app.slice(start,end)+
-  "return {start:()=>_riprovaPlayEsternoIos(fake,'track',++_remoteIosPlayGeneration,Promise.resolve(false)),pause:()=>{_pausaEsplicita=true;_vuoleSuonare=false;++_remoteIosPlayGeneration},resume:()=>{_pausaEsplicita=false;_vuoleSuonare=true},switchTrack:()=>{currentId='other'}};"
+  "return {start:()=>{fake.paused=true;_riprovaPlayEsternoIos(fake,'track',++_remoteIosPlayGeneration,Promise.resolve(false))},pause:()=>{_pausaEsplicita=true;_vuoleSuonare=false;++_remoteIosPlayGeneration},resume:()=>{_pausaEsplicita=false;_vuoleSuonare=true},switchTrack:()=>{currentId='other'}};"
  )(fake,timers,calls);
  build.start();await Promise.resolve();
  assert.equal(timers[0].ms,250);

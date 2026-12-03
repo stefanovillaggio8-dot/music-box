@@ -201,8 +201,8 @@ test("locked iPhone headphone pause after several seconds is intentional",()=>{
 });
 test("iOS MediaSession play/pause handlers must be registered, never null",()=>{
  const session=excerpt(app,"function updateMediaSession()","function totalDuration()");
- assert.ok(session.includes('setHandler("pause", () => { _pausaVolontaria(); });'));
- assert.ok(session.includes('setHandler("play", () => {'));
+ assert.ok(session.includes('setHandler("pause", () => _comandoMusicaEsterno("pause"));'));
+ assert.ok(session.includes('setHandler("play", () => _comandoMusicaEsterno("play"));'));
  assert.ok(!session.includes('setHandler("pause", null)'));
  assert.ok(!session.includes('setHandler("play", null)'));
 });
@@ -582,7 +582,7 @@ test("iPhone lock-screen pause and play retain active media and recover a discar
   player,handlers,events,metadata,changes,
   checkpoint:{id:"b-track-42",time:74.345}
  };
- const source=excerpt(app,"let _mediaSessionActionMode=","function totalDuration()");
+ const source=excerpt(app,"function _comandoMusicaEsterno(",'  window.addEventListener("musicbox-native-control"')+excerpt(app,"let _mediaSessionActionMode=","function totalDuration()");
  const run=new Function("r",
   `"use strict";
    const audio=r.player,currentId="b-track-42",tracks=[{id:"b-track-42"}];
@@ -590,6 +590,7 @@ test("iPhone lock-screen pause and play retain active media and recover a discar
    const navigator={mediaSession:{metadata:null,setActionHandler:(name,fn)=>r.handlers[name]=fn}};
    const MediaMetadata=class {constructor(values){r.metadata.push(values)}};
    const current=()=>({title:"Song",artist:"Singer"});
+   const _audioRecapPerSistema=()=>null;let _ultimaPosizioneSchermo=0;
    const APP_NAME="Music Box";
    const _configuraSessioneAudio=()=>{},_copertinaPerSchermo=()=>"",
     _titoloPerSchermo=s=>s,_titoloOriginalePerSchermo=()=>"",

@@ -37,6 +37,8 @@ async function run(){
     await page.route("**/stato.json*",r=>r.fulfill({json:{}}));
     const code=fs.readFileSync(path.join(root,"app.js"),"utf8");
     const marker="window.MusicBoxBridge = {";
+    const remoteMarker="    const setHandler = (action, fn) => {";
+    assert.equal(code.split(remoteMarker).length,2);
     const bootMarker="\nawait loadAll();\n";
     assert.equal(code.split(bootMarker).length,2);
     assert.equal(code.split(marker).length,2);
@@ -44,6 +46,7 @@ async function run(){
     // isolated catalog/stat history and expose observations to the test.
     const hook=`window.__recapTest={
       seed(){
+        window.__recapTestSeeded=true;
         const make=(id,title,artist)=>({id,title,artist,profile,url:location.origin+"/recap-tone.wav?track="+id,source:"cloud-audio"});
         tracks=[make("recap-test-a","Brano del recap","Artista prova"),make("recap-test-b","Riproduzione normale","Artista due"),
           make("recap-test-c","Skip rapido","Artista tre")];
@@ -55,7 +58,10 @@ async function run(){
         writeProfileState(profile,{stats:{[j]:{s:300,v:2,t:title,a:artist},[m]:{s:500,v:3,t:title,a:artist},
           [legacyKey]:{s:0,v:42,t:tracks[2].title,a:tracks[2].artist}}});
         writeProfileState(profile,{last:null,time:0});
-        for(const [id,fn] of [["testPlayMain",()=>playById("recap-test-b")],["testSkip",()=>playById("recap-test-c")],["testStats",apriStatistiche]]){
+        for(const [id,fn] of [["testPlayMain",()=>playById("recap-test-b")],["testSkip",()=>playById("recap-test-c")],["testStats",apriStatistiche],["testRemotePlay",()=>window.__recapMediaActions.play()],
+          ["testRemotePause",()=>window.__recapMediaActions.pause()],
+          ["testRemoteNext",()=>window.__recapMediaActions.nexttrack()],
+          ["testRemotePrev",()=>window.__recapMediaActions.previoustrack()]]){
           const b=document.createElement("button");b.id=id;b.textContent=id;b.style.cssText="position:fixed;left:8px;top:8px;z-index:2000;min-height:44px";
           b.hidden=true;b.addEventListener("click",fn);document.body.appendChild(b);
         }
@@ -63,11 +69,18 @@ async function run(){
       state(){const d=_recapStatsDelProfilo(profile,new Date().getFullYear());return {
         recap:[_recapAudio?.currentTime||0,_recapAudio?.paused??true,_recapAudio?.muted??false],
         main:[audio?.currentTime||0,audio?.paused??true,audio?.error?.message||"",audio?.readyState,audio?.currentSrc],step:_recapStep,id:currentId,
-        plays:d.ascolti,seconds:d.secondi,distinct:d.braniDistinti,top:d.topBrani.map(t=>t.titolo)};},
+        plays:d.ascolti,seconds:d.secondi,distinct:d.braniDistinti,top:d.topBrani.map(t=>t.titolo),
+        nowPlaying:navigator.mediaSession?.metadata?.title,registered:["play","pause","nexttrack","previoustrack"].every(a=>typeof window.__recapMediaActions?.[a]==="function")};},
+      rememberPlayer(){window.__mbNativePlayer=audio;},
+      samePlayer(){return window.__mbNativePlayer===audio;},
+      queueNext(){queue=["recap-test-a"];},
+      pretendBackground(value){Object.defineProperty(document,"hidden",{configurable:true,get:()=>value});},
+      interruptPlayOnce(){const p=HTMLMediaElement.prototype,original=p.play;
+        p.play=function(){if(this===audio){p.play=original;return Promise.reject(new DOMException("Test audio interruption","AbortError"));}return original.apply(this,arguments);};},
       blockOnce(){const p=HTMLMediaElement.prototype,original=p.play;
         p.play=function(){if(this===_recapAudio){p.play=original;return Promise.reject(new DOMException("Test autoplay policy","NotAllowedError"));}return original.apply(this,arguments);};}
     };\n`;
-    await page.route("**/app.js?*",r=>r.fulfill({contentType:"text/javascript",body:code.replace(marker,hook+marker).replace(bootMarker,bootMarker+"window.__recapBooted=true;\n")}));
+    await page.route("**/app.js?*",r=>r.fulfill({contentType:"text/javascript",body:code.replace(marker,hook+marker).replace(remoteMarker,remoteMarker+"\n      (window.__recapMediaActions??={})[action]=fn;").replace(bootMarker,bootMarker+"window.__recapBooted=true;\n").replace("async function loadAll(forceRemote=false) {","async function loadAll(forceRemote=false) { if(window.__recapTestSeeded)return;")}));
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     if(process.env.RECAP_TRACE){
@@ -97,7 +110,13 @@ async function run(){
     await open();
     await tap("recapNext");await tap("recapNext");
     await poll(()=>window.__recapTest.state().recap[0]>.35);
+    assert.equal((await state()).nowPlaying,"Brano del recap");
+    assert.ok((await state()).registered);
+    await gesture("testRemotePause");
+    assert.equal((await state()).recap[1],true,"notification Pause must stop Recap, not the normal track");
     const pausedSnapshot=await state(),first=pausedSnapshot.recap[0];
+    await gesture("testRemotePlay");
+    await poll(()=>!window.__recapTest.state().recap[1]);
     assert.equal((await state()).main[1],true,"main player must pause during the Recap");
     const stage=page.locator("#recapStoryStage");
     await stage.evaluate(el=>{
@@ -141,8 +160,32 @@ async function run(){
     await tap("recapClose");
     await page.waitForFunction(()=>window.__recapTest.state().top.includes("Riproduzione normale"),null,{timeout:18000});
     assert.equal((await state()).distinct,2);
+    assert.equal((await state()).nowPlaying,"Riproduzione normale");
+    await tap("statsClose");
+    const play=page.locator("#btnPlay");
+    const playWidth=await play.evaluate(el=>el.getBoundingClientRect().width);
+    assert.ok(playWidth>=44,"mobile Play target must be at least 44 pixels");
+    await tap("btnPlay");
+    await poll(()=>window.__recapTest.state().main[1]);
+    assert.equal(await play.getAttribute("aria-label"),"Play");
+    const pauseAt=(await state()).main[0];
+    await page.evaluate(()=>{
+      const t=window.__recapTest;t.rememberPlayer();t.pretendBackground(true);t.interruptPlayOnce();
+    });
+    await gesture("testRemotePlay");
+    await page.waitForFunction(t=>{const s=window.__recapTest.state();return !s.main[1]&&s.main[0]>t+.2;},pauseAt,{timeout:8000});
+    assert.ok(await page.evaluate(()=>window.__recapTest.samePlayer()),"remote Play must resume the same native element");
+    await gesture("testRemotePause");await poll(()=>window.__recapTest.state().main[1]);
+    assert.equal(await play.getAttribute("aria-label"),"Play");
+    await page.evaluate(()=>window.__recapTest.queueNext());
+    await gesture("testRemoteNext");await poll(()=>window.__recapTest.state().id==="recap-test-a"&&!window.__recapTest.state().main[1]);
+    assert.ok(await page.evaluate(()=>window.__recapTest.samePlayer()),"background Next retains the native element");
+    await page.evaluate(()=>window.__recapTest.pretendBackground(false));
+    await gesture("testRemotePrev");await poll(()=>window.__recapTest.state().id==="recap-test-b");
+    await tap("btnNext");await poll(()=>window.__recapTest.state().id!=="recap-test-b");
+    await tap("btnPrev");await poll(()=>window.__recapTest.state().id==="recap-test-b");
     assert.deepEqual(errors,[]);
-    console.log("OK WebKit / iPhone 13: rapido skip, audio nativo continuo, swipe, mute, ripresa lettore, recupero autoplay e layout");
+    console.log("OK WebKit / iPhone 13: rapido skip, audio nativo continuo, swipe, mute, ripresa lettore, recupero autoplay, layout e comandi di sistema simulati");
   }finally{await browser.close();}
 }
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

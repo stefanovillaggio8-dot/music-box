@@ -4912,3 +4912,16 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 /* Clip decorative sweeps without creating a sideways scroll container. */
 .recap-story-stage{overflow:clip}
 .recap-story-content{min-width:0;box-sizing:border-box}
+
+/* Large, non-overlapping touch targets without covering the song title. */
+@media(max-width:640px) and (pointer:coarse){
+  #btnPrev,#btnNext,.player .seek-btn{min-width:44px;min-height:44px}
+  .player .seek-btn{justify-content:center;position:relative;z-index:1}
+  .player #btnPlay{min-width:48px;min-height:48px}
+  .player #btnPrev,.player #btnNext,.player #btnPlay,.player .seek-btn{touch-action:manipulation}
+  .player-progress::before{inset:-12px 0}
+  .player-meta{min-width:54px}
+  .player-body{column-gap:clamp(4px,2vw,10px)}
+  .player-controls .ctl-secondari .ctl{min-width:44px;min-height:44px}
+  :root{--player-h:122px}
+}
