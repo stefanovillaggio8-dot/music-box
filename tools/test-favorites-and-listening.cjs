@@ -35,11 +35,11 @@ assert(got.has("b-track-2"), "Un cuore aggiunto deve essere letto dal salvataggi
 got = api.merge(got, ["b-track-100"], storage.Ste.favOverrides, own);
 assert(!got.has("b-track-100"), "Preferiti altrui non devono contaminare Ste");
 
-const block = between("  let _statsPosVisto = 0;", "  /* Fa partire il cronometro delle statistiche. */");
+const block = between("  let _statsSessione = null;", "  /* Fa partire il cronometro delle statistiche. */");
 let now = 0, listened = 0;
-const fakeDate = { now: () => now };
+class FakeDate extends Date { static now(){return now;} }
 const audio = {currentTime: 0, paused: false, ended: false, seeking: false, _mbCambioBrano: false, playbackRate: 1};
-const stats = { audio, Date: fakeDate, isFinite, Math, Number, _vuoleSuonare: true,
+const stats = { audio, Date: FakeDate, profile:"Ste", _chiaveMensile:()=>"m:2026-12", isFinite, Math, Number, _vuoleSuonare: true,
   current: () => ({id:"b-track-1"}), _segnaAscolto: (song, sec) => listened += sec };
 vm.runInNewContext(block + '\nthis.statApi = { follow:_seguiAscolto, reset:_chiudiAscolto, start:_iniziaAscolto };', stats);
 function tick(ms, pos) { now += ms; audio.currentTime = pos; stats.statApi.follow(audio); }

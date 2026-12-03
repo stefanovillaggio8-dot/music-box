@@ -4893,3 +4893,22 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 
 /* Recap 6.761 — story presentation controls and a cinematic, safe-area layout */
 .recap-experience-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 9px}.recap-experience-tools button{border:1px solid #746189;background:#2c223c;color:#f5eaff;border-radius:99px;padding:8px 11px;font-size:12px;font-weight:800;cursor:pointer;min-height:36px}.recap-experience-tools button[aria-pressed=true]{background:#e2c9ff;color:#29143d}.recap-story-progress button[aria-current]::before{background:linear-gradient(90deg,#86f9de var(--recap-fill,100%),#514858 var(--recap-fill,100%))}.recap-story-content{position:relative}.recap-story-tag{display:flex;align-items:center;gap:8px}.recap-story-tag::before{content:"";width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 14px var(--accent)}.recap-story-cover{border:1px solid #ffffff50}.recap-theme-song .recap-story-content h2{font-size:clamp(29px,7vw,50px)}.recap-theme-intro .recap-big{background:linear-gradient(110deg,#fff1ad,#f6a8f3 45%,#fff1ad 85%);background-size:230% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:recapNumber .8s both,recapShimmer 5s linear infinite}.recap-share-button{background:#e4ccff;color:#24163a;margin-left:6px}.recap-story-stage .recap-classifica li:nth-child(1) .recap-num{background:var(--accent);color:#281a30;border-radius:10px;padding:3px 8px;text-align:center}.recap-cinema .recap-card{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;margin:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}.recap-cinema .recap-card .profile-body{flex:1;min-height:0;max-height:none;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto}.recap-cinema .recap-story-shell{max-width:min(720px,100%)}.recap-cinema .recap-story-stage{min-height:clamp(330px,calc(100dvh - 330px),730px)}.recap-cinema .recap-story-content{padding:clamp(18px,5vw,45px)}.recap-cinema .recap-story-cover{width:min(42vw,230px)}@keyframes recapShimmer{from{background-position:0 0}to{background-position:230% 0}}@media(prefers-reduced-motion:reduce){.recap-theme-intro .recap-big{animation:none;color:var(--accent);background:none}}@media(max-width:370px){.recap-experience-tools button{font-size:11px;padding:8px}.recap-share-button{margin-left:0}}
+
+/* Recap mobile: distinguish the listening patterns from the two rankings. */
+.recap-theme-focus{background:radial-gradient(ellipse at 92% 10%,#ffb04566,transparent 55%),linear-gradient(145deg,#462031,#a13b36);--accent:#ffe382}
+.recap-theme-habit{background:radial-gradient(ellipse at 20% 5%,#54c4e94a,transparent 63%),linear-gradient(150deg,#143c62,#21245a);--accent:#a9ecff}
+.recap-mini-grid.recap-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.recap-meter{height:9px;margin:17px 0 20px;overflow:hidden;border-radius:20px;background:#fff3}
+.recap-meter i{display:block;width:var(--recap-meter);height:100%;border-radius:inherit;background:var(--accent);transform-origin:left center;animation:recapMeter .9s .18s cubic-bezier(.17,.8,.2,1) both}
+@keyframes recapMeter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.recap-month-dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;max-width:290px;margin:19px 0}
+.recap-month-dots i{height:12px;border-radius:20px;background:#fff3}
+.recap-month-dots i.active{background:var(--accent);box-shadow:0 0 15px #8fdbff70;animation:recapNumber .55s .13s both}
+.recap-audio-status{margin:0;color:#ffdfa9;font-size:12px;line-height:1.35}
+.recap-experience-tools button,.recap-audio-buttons button{min-height:44px}
+.recap-story-progress button{position:relative}
+.recap-story-progress button::before{content:"";position:absolute;inset:-9px 0}
+@media (prefers-reduced-motion:reduce){.recap-meter i,.recap-month-dots i.active{animation:none}}
+/* Clip decorative sweeps without creating a sideways scroll container. */
+.recap-story-stage{overflow:clip}
+.recap-story-content{min-width:0;box-sizing:border-box}
