@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.768";
+  const APP_VERSION = "6.769";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -9933,6 +9933,7 @@ if (!sceltaCopia) updateProfileButton();
       // Stop the old profile's in-flight fetch, but keep its saved queue so
       // it can resume when that account is selected again.
       if(offlineBusy&&offlineAbort)offlineAbort.abort();
+      if(offlineBackgroundOwner)void _stopWorkerOfflineBatch();
       if(!$("recapPanel").hidden){$("recapPanel").hidden=true;$("recapPanel").classList.remove("recap-cinema");_recapStopClock();_recapAuto=false;_recapHold=false;_recapData=null;_recapFermaAudio(false);_recapAudioTrack=null;}
       saveCurrentState();
       profile = name;
@@ -15227,6 +15228,8 @@ $("fabMenu").addEventListener("click", (e) => {
   $("btnRefresh").addEventListener("click", _aggiornaMusicBoxDaVersione);
 
   let offlineBusy = false;
+  let offlinePreparing = false;
+  let offlineBackgroundOwner = "";
   let offlineAbort = null;
   let offlineStopRequested = false;
   let offlineResumeBusy = false;
@@ -15294,15 +15297,32 @@ $("fabMenu").addEventListener("click", (e) => {
   function _clearPendingOffline(p) {
     try { LS.set(_offlineQueueKey(p), ""); } catch (e) {}
   }
-  // A bounded worker batch may finish if Safari suspends the page, but iOS
-  // does not guarantee background fetch. All remaining work is saved locally.
+  // The worker can keep going outside this page for as long as iOS allows.
   function _workerOfflineBatch(p) {
-    if (!offlineBusy || offlineStopRequested || p !== profile) return;
+    if ((!offlineBusy&&!offlinePreparing)||offlineStopRequested||p!==profile||offlineBackgroundOwner) return;
     try {
-      const urls = _pendingOfflineUrls(p).slice(0,2);
-      if (urls.length && navigator.serviceWorker?.controller)
-        navigator.serviceWorker.controller.postMessage({type:"SCARICA",url:urls});
-    } catch (e) {}
+      const urls=_pendingOfflineUrls(p).slice(0,12);
+      const worker=navigator.serviceWorker?.controller;
+      if(!urls.length||!worker)return;
+      worker.postMessage({type:"SCARICA",url:urls});
+      offlineBackgroundOwner=p;
+      // Do not download the same files in the page and the worker.
+      offlineAbort?.abort();
+      $("offlineSub").textContent="Download in secondo piano. Se iOS li sospende, riprendono al rientro.";
+    }catch(_){}
+  }
+  async function _stopWorkerOfflineBatch() {
+    if(!offlineBackgroundOwner)return;
+    offlineBackgroundOwner="";
+    const worker=navigator.serviceWorker?.controller;
+    if(!worker)return;
+    await new Promise(resolve=>{
+      const channel=new MessageChannel();
+      const done=()=>{clearTimeout(timer);channel.port1.close();resolve()};
+      const timer=setTimeout(done,750);
+      channel.port1.onmessage=done;
+      try{worker.postMessage({type:"SCARICA_FERMA"},[channel.port2])}catch(_){done()}
+    });
   }
 
   /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
@@ -15674,13 +15694,12 @@ $("fabMenu").addEventListener("click", (e) => {
   async function _scaricaSelezionati() {
     if (!_inSelezione || !_quantiScelti()) return;
     const selected = new Set(_scelti);
-    const righe = (await scanOffline()).filter(r =>
-      selected.has(r.track?.id) && r.state === "todo" && r.track?.url);
-    if (!righe.length) {
-      toast("I brani selezionati sono già pronti offline o non scaricabili"); return;
+    const urls=tracks.filter(t=>selected.has(t.id)&&t.url).map(t=>t.url);
+    if(!urls.length){toast("I brani selezionati non sono scaricabili");return}
+    if(offlineBusy||offlinePreparing||offlineBackgroundOwner){
+      toast("C’è già un download in corso. Puoi seguirlo dal pannello Offline.");return;
     }
-    // The same resumable pipeline handles selection and Download All.
-    await downloadAllOffline(righe.map(r => r.track.url));
+    await downloadAllOffline(urls);
     render();
   }
   /* Porto nella mia libreria tutte le canzoni che ho scelto.
@@ -15815,20 +15834,34 @@ $("fabMenu").addEventListener("click", (e) => {
       // touching or purging any existing music caches.
       try { navigator.storage?.persist?.().catch(()=>{}); } catch(e) {}
     }
-    if (offlineBusy) {
-      // Do not mark a running batch as complete before its fetches settle.
-      offlineStopRequested = true;
+    if(offlineBusy||offlinePreparing||offlineBackgroundOwner){
+      offlineStopRequested=true;
       offlineAbort?.abort();
       _clearPendingOffline(profile);
-      $("offlineSub").textContent = "Interruzione dei download in corso…";
-      toast("Interrompo lo scaricamento; i brani già pronti restano salvati.");
+      await _stopWorkerOfflineBatch();
+      $("offlineSub").textContent="Download fermati. I brani già pronti restano salvati.";
+      $("btnOfflineAll").textContent="Scarica tutte";
       return;
     }
     const owner=profile;
-    const cache=await appCache(owner);
-    if (!cache) { toast("Offline non disponibile qui"); return; }
     const chosen=Array.isArray(selectedUrls)?new Set(selectedUrls.map(_offlineQueueUrl).filter(Boolean)):null;
-    const listed=await scanOffline();
+    offlineStopRequested=false;
+    offlinePreparing=true;
+    $("btnOfflineAll").textContent="Ferma";
+    // Save the request before the first await: the user may leave immediately.
+    const initial=chosen?[...chosen]:tracks.filter(t=>t.url).map(t=>t.url);
+    _persistPendingOffline(owner,[],initial);
+    let cache,listed;
+    try {
+      cache=await appCache(owner);
+      if(!cache){toast("Offline non disponibile qui");return}
+      if(!document.hidden&&offlineBackgroundOwner)await _stopWorkerOfflineBatch();
+      listed=await scanOffline();
+    } finally {
+      offlinePreparing=false;
+      if(!offlineBackgroundOwner)$("btnOfflineAll").textContent="Scarica tutte";
+    }
+    if(offlineStopRequested)return;
     if(owner!==profile)return;
     const key=url=>_chiaveFileOffline(url)||url;
     const selectedKeys=chosen&&new Set([...chosen].map(key));
@@ -15843,6 +15876,12 @@ $("fabMenu").addEventListener("click", (e) => {
       if(!unlisted.length)toast("Le canzoni richieste sono già pronte offline");
       return;
     }
+    if(offlineBackgroundOwner&&document.hidden){
+      _persistPendingOffline(owner,rows,unlisted);
+      return;
+    }
+    if(offlineBackgroundOwner)await _stopWorkerOfflineBatch();
+    if(offlineStopRequested||owner!==profile)return;
     offlineBusy=true;offlineStopRequested=false;
     // Reserve bandwidth for the two explicit MP3 downloads.
     try{window.MusicBoxMix?.pauseForOffline?.()}catch(_){}
@@ -15873,7 +15912,8 @@ $("fabMenu").addEventListener("click", (e) => {
       const concurrency=2;
       await Promise.all(Array.from({length:Math.min(concurrency,rows.length)},()=>worker()));
     }finally{
-      const cancelled=offlineStopRequested||controller.signal.aborted;
+      const handedOff=offlineBackgroundOwner===owner&&!offlineStopRequested;
+      const cancelled=offlineStopRequested||(controller.signal.aborted&&!handedOff);
       const switched=owner!==profile;
       if(switched) {
         // Do not erase another account's resume list.
@@ -15882,7 +15922,11 @@ $("fabMenu").addEventListener("click", (e) => {
       if(offlineAbort===controller)offlineAbort=null;
       offlineBusy=false;offlineStopRequested=false;
       try{window.MusicBoxMix?.resumeAfterOffline?.()}catch(_){}
-      $("btnOfflineAll").textContent="Scarica tutte";
+      $("btnOfflineAll").textContent=handedOff?"Ferma":"Scarica tutte";
+      if(handedOff){
+        if(!document.hidden)setTimeout(()=>_resumeOfflineDownloads().catch(()=>{}),0);
+        return;
+      }
       const ok=rows.filter(r=>r.state==="ok").length;
       const errors=rows.filter(r=>r.state==="err");
       if(switched) {
@@ -15930,14 +15974,16 @@ $("fabMenu").addEventListener("click", (e) => {
   }
 
   async function _resumeOfflineDownloads() {
-    if(offlineBusy||offlineResumeBusy||!navigator.onLine||document.hidden)return;
-    const owner=profile,urls=_pendingOfflineUrls(owner);
-    if(!urls.length)return;
+    if(offlineBusy||offlinePreparing||offlineResumeBusy||!navigator.onLine||document.hidden)return;
+    const owner=profile;
     offlineResumeBusy=true;
     try{
-      // Re-scan cache: the service worker may have completed the first
-      // tracks while the screen was locked. Never fetch saved MP3s again.
-      await downloadAllOffline(urls);
+      // Stop any remaining worker transfers and re-scan the saved MP3s.
+      await _stopWorkerOfflineBatch();
+      if(owner!==profile||document.hidden)return;
+      const urls=_pendingOfflineUrls(owner);
+      if(urls.length)await downloadAllOffline(urls);
+      else $("btnOfflineAll").textContent="Scarica tutte";
     }finally{offlineResumeBusy=false}
   }
 
@@ -16226,53 +16272,19 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
   }
 
   async function cacheOneTrack(t, el) {
-    /* Ste: "diego aveva scaricato le canzoni ma non gliele faceva
-       ascoltare senza connessione". Prima qui fermavo tutto se il brano
-       non era "builtin": i brani condivisi (quelli di Diego, degli amici)
-       non si potevano proprio scaricare. Ora va bene QUALSIASI brano che
-       abbia un indirizzo. */
-    if (cloudBusy || !t || !t.url) return;
-    const owner=profile;
-    const file=(typeof _urlDelBrano==="function"&&_urlDelBrano(t))||t.url;
-    cloudBusy = true;
-    try{navigator.storage?.persist?.().catch(()=>{});}catch(_){}
-    try{await _controllaSpazioAvviso();}catch(_){}
-    if (el) {
-      el.classList.add("run");
-      el.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l2.3-2.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4l2.3 2.3V4a1 1 0 0 1 1-1Z"/></svg>';
+    if(cloudBusy||!t?.url)return;
+    if(offlineBusy||offlinePreparing||offlineBackgroundOwner){
+      toast("C’è già un download in corso. Puoi seguirlo dal pannello Offline.");
+      return;
     }
-    try {
-      const cache = await appCache(owner);
-      if (!cache) throw new Error("il browser non ha piu' spazio per le canzoni offline: libera memoria o tocca piu' tardi");
-      const promoted=await _promuoviCachePerOffline(cache,file,owner) ||
-        (file!==t.url && await _promuoviCachePerOffline(cache,t.url,owner));
-      if(!promoted)await fetchToCache(file, cache, (ratio) => {
-        if (el) el.style.background = ratio ? "var(--accent2)" : "";
-      });
-      if (el) {
-        el.classList.remove("run");
-        el.classList.add("ok");
-        el.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M9.6 16.6 5 12l1.4-1.4 3.2 3.2 8-8L19 7.2l-9.4 9.4Z"/></svg>';
-      }
-      toast(t.title + " pronta per offline");
-    } catch (e) {
-      if (el) {
-        el.classList.remove("run");
-        el.classList.add("err");
-      }
-      /* Ste: "se premo mi dice impossibile scaricare".
-         Il motivo vero e' quasi sempre lo SPAZIO: il telefono non ha
-         piu' posto per un'altra canzone. E' un messaggio che spaventa e
-         non dice niente, quindi qui lo spiego e dico cosa fare. */
-      const che = String((e && e.message) || "errore");
-      const troppoPieno = /quota|spazio|Quota/i.test(che) ||
-        (e && (e.name === "QuotaExceededError"));
-      toast(troppoPieno
-        ? "Non c'e' piu' spazio sul telefono per questa canzone. " +
-          "Liberane un po' (menu Altro > Quanto tenere offline) e riprova."
-        : "Download non riuscito: " + che, 8000);
+    cloudBusy=true;
+    el?.classList.add("run");
+    try{
+      try{navigator.storage?.persist?.().catch(()=>{});}catch(_){}
+      await downloadAllOffline([t.url]);
     } finally {
-      cloudBusy = false;
+      cloudBusy=false;
+      el?.classList.remove("run");
       await refreshCachedSongs();
     }
   }

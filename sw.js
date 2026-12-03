@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6768";
+const CACHE = "spotifynonavraiimieisoldi-v6769";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,7 +45,7 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6768&lyrics=22",
+  "./style.css?v=6769&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -54,7 +54,7 @@ const CORE = [
   "./offline-storage-audit.js?v=3",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6768&words=22",
+  "./app.js?v=6769&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -65,7 +65,7 @@ const CORE = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6768&dj=63", // Refresh the actual URL used by the PWA on worker install
+  "./mix-intelligente.js?v=6769&dj=63", // Refresh the actual URL used by the PWA on worker install
   "./mix-monitor-bridge.js?v=4",
   "./smart-mix-lab/index.html",
   "./smart-mix-lab/app.js",
@@ -76,7 +76,7 @@ const CORE = [
   "./immersive-textures.webp?v=1",
   "./immersive-kid-yugi.webp?v=3",
   "./immersive-ste.webp?v=2",
-  "./immersive.js?v=6768&words=41",
+  "./immersive.js?v=6769&words=41",
   "./manifest.json",
   "./lyrics.json",
   /* File minuscolo col numero di versione e di brani: serve al controllo
@@ -102,7 +102,7 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6768&lyrics=22",
+  "./style.css?v=6769&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -111,7 +111,7 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=3",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6768&words=22",
+  "./app.js?v=6769&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -122,12 +122,12 @@ const OFFLINE_SHELL = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6768&dj=63",
+  "./mix-intelligente.js?v=6769&dj=63",
   "./mix-monitor-bridge.js?v=4",
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",
   "./immersive-textures.webp?v=1",
-  "./immersive.js?v=6768&words=41"
+  "./immersive.js?v=6769&words=41"
 ];
 const SONGS = [
   "https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/songs/track-1.mp3",
@@ -1064,6 +1064,8 @@ async function cacheSongs(cache) {
    Adesso e' cosi': il worker aspetta (non ti interrompe mentre usi l'app),
    ma quando TOCCI il numero della versione gli dico "attivati adesso" e la
    pagina si ricarica con tutto nuovo. */
+const backgroundOfflineJobs=new Map();
+const backgroundOfflineLimit=12;
 self.addEventListener("message", (event) => {
   const data = (event && event.data) || {};
   const tipo = data.type || "";
@@ -1083,14 +1085,33 @@ self.addEventListener("message", (event) => {
     }
     return;
   }
-  /* A short, validated batch may continue after screen lock where the
-     browser permits it. iOS can kill service workers at any time, so the
-     page also persists its remaining queue and resumes it on next open. */
-  if (tipo === "SCARICA" && Array.isArray(data.url)) {
-    const audioUrls=data.url.slice(0,2).filter(offlineDownloadAllowed);
+  // The phone may suspend the worker too. The foreground keeps its own
+  // durable queue and checks what was actually saved when it returns.
+  const source=event.source?.id;
+  if (tipo==="SCARICA_FERMA"&&source) {
+    const job=backgroundOfflineJobs.get(source);
+    job?.controller.abort();
+    event.waitUntil(Promise.resolve(job?.promise).then(()=>{
+      try{event.ports?.[0]?.postMessage({stopped:true})}catch(_){}
+    }));
+    return;
+  }
+  if (tipo==="SCARICA"&&source&&Array.isArray(data.url)) {
+    const currentJob=backgroundOfflineJobs.get(source);
+    if(currentJob){event.waitUntil(currentJob.promise);return}
+    const audioUrls=[...new Set(data.url.slice(0,backgroundOfflineLimit).filter(offlineDownloadAllowed))];
     if(!audioUrls.length)return;
-    event.waitUntil(profileForEvent(event).then(name=>
-      name?scaricaPerContoMio(audioUrls,cacheBraniName(name)):undefined).catch(()=>{}));
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),45000);
+    const job={controller,promise:null};
+    job.promise=profileForEvent(event).then(name=>
+      name&&!controller.signal.aborted?scaricaPerContoMio(audioUrls,cacheBraniName(name),controller.signal):undefined
+    ).catch(()=>{}).finally(()=>{
+      clearTimeout(timer);
+      if(backgroundOfflineJobs.get(source)===job)backgroundOfflineJobs.delete(source);
+    });
+    backgroundOfflineJobs.set(source,job);
+    event.waitUntil(job.promise);
   }
 });
 
@@ -1112,50 +1133,54 @@ function offlineDownloadAllowed(raw) {
  }catch(e){return false}
 }
 /* Never accept unbounded queues or partial media as successfully offline. */
-async function scaricaPerContoMio(urls,nomeCache) {
- try {
-  const cache=await caches.open(nomeCache);
-  for(const url of urls.slice(0,2)){
+async function scaricaPerContoMio(urls,nomeCache,signal) {
+ const cache=await caches.open(nomeCache);
+ const candidates=urls.slice(0,backgroundOfflineLimit);
+ let next=0;
+ const runner=async()=>{
+  while(!signal.aborted&&next<candidates.length){
+   const url=candidates[next++];
    if(!offlineDownloadAllowed(url))continue;
+   const deadline=new AbortController(),abort=()=>deadline.abort();
+   signal.addEventListener("abort",abort,{once:true});
+   const timer=setTimeout(abort,25000);
    try{
     const request=new Request(url,{credentials:"omit"});
-      const max=40*1024*1024;
-      const saved=await cache.match(request);
-      if(saved?.status===200&&Number(saved.headers.get("content-length"))>=4096&&
-         !/text\/html|application\/json/i.test(saved.headers.get("content-type")||""))continue;
-      const deadline=new AbortController();
-      const timer=setTimeout(()=>deadline.abort(),25000);
-      try {
-        const response=await fetch(request,{signal:deadline.signal});
-        if(!response||response.status!==200||!response.ok)continue;
-        const size=Number(response.headers.get("content-length")||0);
-        const type=String(response.headers.get("content-type")||"").toLowerCase();
-        if(size>max||/text\/html|application\/json/.test(type))continue;
-        // Count actual bytes so a truncated or oversized payload cannot be marked saved.
-        const chunks=[];
-        const reader=response.body?.getReader();
-        let blob;
-        if(reader){
-          let total=0;
-          while(true){
-            const part=await reader.read();
-            if(part.done)break;
-            total+=part.value.byteLength;
-            if(total>max){await reader.cancel();break}
-            chunks.push(part.value);
-          }
-          if(total>max)continue;
-          blob=new Blob(chunks,{type:type||"audio/mpeg"});
-        }else blob=await response.blob();
-        if(blob.size<4096||blob.size>max||(size&&blob.size!==size))continue;
-        await cache.put(request,new Response(blob,{status:200,headers:{
-          "Content-Type":blob.type||"audio/mpeg","Content-Length":String(blob.size),
-          "X-Scaricato":String(Date.now())
-        }}));
-      } finally {clearTimeout(timer)}
-   }catch(e){/* Remaining entries resume in the page, never delete old songs. */}
+    const max=40*1024*1024;
+    const saved=await cache.match(request);
+    if(saved?.status===200&&Number(saved.headers.get("content-length"))>=4096&&
+       !/text\/html|application\/json/i.test(saved.headers.get("content-type")||""))continue;
+    const response=await fetch(request,{signal:deadline.signal});
+    if(!response||response.status!==200||!response.ok)continue;
+    const size=Number(response.headers.get("content-length")||0);
+    const type=String(response.headers.get("content-type")||"").toLowerCase();
+    if(size>max||/text\/html|application\/json/.test(type))continue;
+    // Count actual bytes so a truncated or oversized payload cannot be marked saved.
+    const chunks=[];
+    const reader=response.body?.getReader();
+    let blob;
+    if(reader){
+     let total=0;
+     while(!deadline.signal.aborted){
+      const part=await reader.read();
+      if(part.done)break;
+      total+=part.value.byteLength;
+      if(total>max){await reader.cancel();break}
+      chunks.push(part.value);
+     }
+     if(total>max)continue;
+     blob=new Blob(chunks,{type:type||"audio/mpeg"});
+    }else blob=await response.blob();
+    if(deadline.signal.aborted||blob.size<4096||blob.size>max||(size&&blob.size!==size))continue;
+    await cache.put(request,new Response(blob,{status:200,headers:{
+     "Content-Type":blob.type||"audio/mpeg","Content-Length":String(blob.size),
+     "X-Scaricato":String(Date.now())
+    }}));
+   }catch(_){/* Remaining entries resume in the page, never delete old songs. */}
+   finally{clearTimeout(timer);signal.removeEventListener("abort",abort)}
   }
- }catch(e){}
+ };
+ await Promise.all([runner(),runner()]);
 }
 
 self.addEventListener("install", (event) => {

@@ -176,14 +176,14 @@ test("offline MP3s are fully validated before protected cache writes",async()=>{
 });
 
 test("queued relative URLs survive reopening and a changed MP3 host",async()=>{
- const code=excerpt(app,"  function _offlineQueueKey(","  // A bounded worker batch");
+ const code=excerpt(app,"  function _offlineQueueKey(","  // The worker can keep going outside this page");
  const batch=excerpt(app,"  async function downloadAllOffline(","  function _copiaProblemiOffline(");
  const identity=excerpt(app,"  function _chiaveFileOffline(","  /* La lista e' di un profilo");
  const invoke=new Function("db","data","calls",`
   const profile="Ste", document={baseURI:"https://site.test/app/"},
     location={href:document.baseURI},navigator={},window={};
   const LS={get:(k,d)=>db[k]??d,set:(k,v)=>db[k]=v};
-  let offlineBusy=false,offlineAbort=null,offlineStopRequested=false;
+  let offlineBusy=false,offlineAbort=null,offlineStopRequested=false,offlinePreparing=false,offlineBackgroundOwner="";
   const toast=()=>{},ui={}; const $=id=>ui[id]??={};
   const appCache=async()=>({}),scanOffline=async()=>data;
   const cacheTrack=async row=>{calls.push(row.track.url);row.state="ok"};
@@ -201,4 +201,24 @@ test("queued relative URLs survive reopening and a changed MP3 host",async()=>{
  assert.deepEqual(calls,["https://new.test/songs/track-1.mp3"]);
  assert.deepEqual(queue._pendingOfflineUrls("Ste"),["https://site.test/app/songs/track-8.mp3"]);
  assert.deepEqual(queue._pendingOfflineUrls("Diego"),["https://site.test/app/songs/track-200.mp3"]);
+});
+
+test("visibility handoff passes the persisted batch to the worker before aborting the page",()=>{
+ const code=excerpt(app,"  // The worker can keep going outside this page","  /* Le canzoni offline");
+ const record=[];
+ const handoff=new Function("record",`
+   let profile="Ste",offlineBackgroundOwner="",offlineBusy=true,offlinePreparing=false,offlineStopRequested=false;
+   const pending=Array.from({length:16},(_,i)=>'https://site.test/songs/track-'+i+'.mp3');
+   const _pendingOfflineUrls=p=>p==="Ste"?pending:[];
+   const offlineAbort={abort:()=>record.push("foreground stopped")};
+   const navigator={serviceWorker:{controller:{postMessage(msg){record.push(msg)}}}};
+   const ui={}; const $=()=>ui;
+   `+code+"return _workerOfflineBatch;")(record);
+ handoff("Diego");
+ handoff("Ste");
+ handoff("Ste");
+ assert.equal(record.length,2,"pagehide and visibilitychange do not submit twice");
+ assert.equal(record[0].type,"SCARICA");
+ assert.equal(record[0].url.length,12);
+ assert.equal(record[1],"foreground stopped");
 });

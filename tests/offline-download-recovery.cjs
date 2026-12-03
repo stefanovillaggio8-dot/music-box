@@ -10,6 +10,7 @@ const legacyCloud="https://adnteitlhopehllutlua.supabase.co/functions/v1/musicbo
 const mime={".html":"text/html",".css":"text/css",".js":"application/javascript",".mjs":"application/javascript",".json":"application/json"};
 const html=Buffer.from('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><h1 id="ready">Music Box test</h1><audio id="audio" preload="auto"></audio><button id="play" onclick="document.querySelector(\'audio\').play()">Play</button>');
 let outage=false, metadataVersion=1, trackRequests=0;
+const backgroundRequests=new Map();let inFlight=0,peakInFlight=0;
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,"http://127.0.0.1"),name=url.pathname;
  res.setHeader("Cache-Control","no-store");
@@ -21,6 +22,14 @@ const server=http.createServer((req,res)=>{
  }
  if(name==="/songs/track-2.mp3"){
   res.writeHead(200,{"Content-Type":"audio/mpeg","Content-Length":3}).end("ID3");return;
+ }
+ const bg=/^\/songs\/track-(1[0-7])\.mp3$/.exec(name);
+ if(bg){
+  const n=Number(bg[1]);backgroundRequests.set(n,(backgroundRequests.get(n)||0)+1);
+  inFlight++;peakInFlight=Math.max(peakInFlight,inFlight);
+  const timer=setTimeout(()=>res.writeHead(200,{"Content-Type":"audio/mpeg","Content-Length":audio.length}).end(audio),n>=14?2500:350);
+  res.once("close",()=>{clearTimeout(timer);inFlight--;});
+  return;
  }
  if(/^\/(online-imports|playlist|stato)\.json$/.test(name)){
   res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify({version:metadataVersion}));return;
@@ -96,6 +105,46 @@ const server=http.createServer((req,res)=>{
   await cold.evaluate(()=>{document.querySelector("audio").currentTime=60;});
   await cold.waitForFunction(()=>document.querySelector("audio").currentTime>60.1&&!document.querySelector("audio").seeking);
   assert.equal(trackRequests,1,"offline playback and seek never request the network");
+  // The receiving page can go away; only its service worker is allowed to
+  // finish the bounded batch. Keep a second page only as a read-only probe.
+  await context.setOffline(false);outage=false;
+  await cold.reload();
+  await cold.waitForFunction(()=>navigator.serviceWorker.controller);
+  const sender=await context.newPage();await sender.goto(origin);
+  await sender.waitForFunction(()=>navigator.serviceWorker.controller);
+  const send=async(page,nums)=>page.evaluate(nums=>{
+   const ctl=navigator.serviceWorker.controller;
+   ctl.postMessage({type:"SET_PROFILE",profile:"Emanuele"});
+   ctl.postMessage({type:"SCARICA",url:nums.map(n=>new URL("/songs/track-"+n+".mp3",location.href).href)});
+  },nums);
+  await send(sender,[10,11,12,13]);
+  await sender.close();
+  let bgSaved=[];
+  for(let i=0;i<80;i++){
+   bgSaved=await cold.evaluate(async prefix=>{
+    const c=await caches.open(prefix+"-brani-Emanuele");
+    return (await c.keys()).map(k=>new URL(k.url).pathname).filter(k=>/track-1[0-3]\.mp3$/.test(k)).sort();
+   },prefix);
+   if(bgSaved.length===4)break;
+   await new Promise(resolve=>setTimeout(resolve,125));
+  }
+  assert.deepEqual(bgSaved,[10,11,12,13].map(n=>"/songs/track-"+n+".mp3"));
+  assert.equal(peakInFlight,2,"background keeps exactly two transfers in flight");
+  for(let n=10;n<=13;n++)assert.equal(backgroundRequests.get(n),1,"network requests for "+n+": "+JSON.stringify([...backgroundRequests]));
+
+  await send(cold,[14,15,16,17]);
+  for(let i=0;i<80&&(!backgroundRequests.has(14)||!backgroundRequests.has(15));i++)await new Promise(r=>setTimeout(r,25));
+  assert.ok(backgroundRequests.has(14)&&backgroundRequests.has(15),"first transfers have started");
+  await cold.evaluate(()=>new Promise((resolve,reject)=>{
+   const ch=new MessageChannel(),timer=setTimeout(()=>reject(new Error("No worker cancellation reply")),3000);
+   ch.port1.onmessage=event=>{clearTimeout(timer);ch.port1.close();resolve(event.data)};
+   navigator.serviceWorker.controller.postMessage({type:"SCARICA_FERMA"},[ch.port2]);
+  }));
+  assert.equal(backgroundRequests.has(16)||backgroundRequests.has(17),false,"cancellation does not start more tracks");
+  assert.equal(await cold.evaluate(async prefix=>{
+   const c=await caches.open(prefix+"-brani-Emanuele");
+   return (await c.keys()).filter(k=>/track-1[4-7]\.mp3$/.test(k.url)).length;
+  },prefix),0,"cancelled bytes are not visible as downloads");
   console.log("WebKit iPhone 13: worker migration, complete download, 503 fallback, offline cold start, playback and seek passed");
   await context.close();
  }finally{await browser?.close();server.close()}
