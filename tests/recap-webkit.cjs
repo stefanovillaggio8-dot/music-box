@@ -37,6 +37,8 @@ async function run(){
     await page.route("**/stato.json*",r=>r.fulfill({json:{}}));
     const code=fs.readFileSync(path.join(root,"app.js"),"utf8");
     const marker="window.MusicBoxBridge = {";
+    const positionMarker="    navigator.mediaSession.setPositionState({";
+    assert.equal(code.split(positionMarker).length,2);
     const remoteMarker="    const setHandler = (action, fn) => {";
     assert.equal(code.split(remoteMarker).length,2);
     const bootMarker="\nawait loadAll();\n";
@@ -72,6 +74,16 @@ async function run(){
         plays:d.ascolti,seconds:d.secondi,distinct:d.braniDistinti,top:d.topBrani.map(t=>t.titolo),
         nowPlaying:navigator.mediaSession?.metadata?.title,registered:["play","pause","nexttrack","previoustrack"].every(a=>typeof window.__recapMediaActions?.[a]==="function")};},
       rememberPlayer(){window.__mbNativePlayer=audio;},
+      ghostClock(on){
+        const clock=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"currentTime");
+        if(on){
+          Object.defineProperty(audio,"currentTime",{configurable:true,get:()=>0,set:v=>clock.set.call(audio,v)});
+          Object.defineProperty(audio,"duration",{configurable:true,get:()=>NaN});
+        }else{delete audio.currentTime;delete audio.duration;}
+        updateProgressUI(Number(audio.currentTime),totalDuration());
+        _ultimaPosizioneSchermo=0;_aggiornaPosizioneSchermo();
+      },
+      shownClock(){return {label:document.querySelector("#curTime").textContent,system:window.__musicBoxPublishedPosition};},
       breakStartup(){_pausaVolontaria();
         Object.defineProperty(audio,"seekable",{configurable:true,get:()=>({length:0})});
         const checkpoint={id:currentId,profile,player:audio,target:15,armed:false,seekConfirmed:false};
@@ -86,7 +98,7 @@ async function run(){
       blockOnce(){const p=HTMLMediaElement.prototype,original=p.play;
         p.play=function(){if(this===_recapAudio){p.play=original;return Promise.reject(new DOMException("Test autoplay policy","NotAllowedError"));}return original.apply(this,arguments);};}
     };\n`;
-    await page.route("**/app.js?*",r=>r.fulfill({contentType:"text/javascript",body:code.replace(marker,hook+marker).replace(remoteMarker,remoteMarker+"\n      (window.__recapMediaActions??={})[action]=fn;").replace(bootMarker,bootMarker+"window.__recapBooted=true;\n").replace("async function loadAll(forceRemote=false) {","async function loadAll(forceRemote=false) { if(window.__recapTestSeeded)return;")}));
+    await page.route("**/app.js?*",r=>r.fulfill({contentType:"text/javascript",body:code.replace(marker,hook+marker).replace(positionMarker,"    window.__musicBoxPublishedPosition=p;\n"+positionMarker).replace(remoteMarker,remoteMarker+"\n      (window.__recapMediaActions??={})[action]=fn;").replace(bootMarker,bootMarker+"window.__recapBooted=true;\n").replace("async function loadAll(forceRemote=false) {","async function loadAll(forceRemote=false) { if(window.__recapTestSeeded)return;")}));
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     if(process.env.RECAP_TRACE){
@@ -174,11 +186,27 @@ async function run(){
     await tap("btnPlay");
     await poll(()=>window.__recapTest.state().main[1]);
     assert.equal(await play.getAttribute("aria-label"),"Play");
+    const beforeLocal=await page.evaluate(()=>window.__recapTest.shownClock());
+    assert.notEqual(beforeLocal.label,"0:00");
+    await page.evaluate(()=>window.__recapTest.ghostClock(true));
+    await tap("btnPlay");
+    let during=await page.evaluate(()=>window.__recapTest.shownClock());
+    assert.equal(during.label,beforeLocal.label,"in-app resume must not paint temporary zero");
+    assert.ok(during.system>=beforeLocal.system-.22,"iOS position must not jump to zero");
+    await page.evaluate(()=>window.__recapTest.ghostClock(false));
+    await poll(()=>!window.__recapTest.state().main[1]);
+    await tap("btnPlay");await poll(()=>window.__recapTest.state().main[1]);
     const pauseAt=(await state()).main[0];
     await page.evaluate(()=>{
       const t=window.__recapTest;t.rememberPlayer();t.pretendBackground(true);t.interruptPlayOnce();
     });
+    const beforeRemote=await page.evaluate(()=>window.__recapTest.shownClock());
+    await page.evaluate(()=>window.__recapTest.ghostClock(true));
     await gesture("testRemotePlay");
+    during=await page.evaluate(()=>window.__recapTest.shownClock());
+    assert.equal(during.label,beforeRemote.label,"background resume must not paint temporary zero");
+    assert.ok(during.system>=beforeRemote.system-.22,"lock-screen position must survive remote Play");
+    await page.evaluate(()=>window.__recapTest.ghostClock(false));
     await page.waitForFunction(t=>{const s=window.__recapTest.state();return !s.main[1]&&s.main[0]>t+.2;},pauseAt,{timeout:8000});
     assert.ok(await page.evaluate(()=>window.__recapTest.samePlayer()),"remote Play must resume the same native element");
     await gesture("testRemotePause");await poll(()=>window.__recapTest.state().main[1]);

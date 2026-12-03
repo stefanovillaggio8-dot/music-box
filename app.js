@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.764";
+  const APP_VERSION = "6.765";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -1392,6 +1392,7 @@ try {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     _nascostoIl = Date.now();
+    if(audio&&!audio.ended)_mantieniCronometroRipresa(undefined,audio.paused);
     // iPhone may freeze JS immediately after backgrounding. Reaffirm the
     // real track's native MediaSession BEFORE slow local/cloud saves;
     // a paused source must remain "paused", never "none" or fake playing.
@@ -1410,6 +1411,12 @@ document.addEventListener("visibilitychange", () => {
     /* MediaSession was refreshed before background storage/telemetry. */
   } else {
     _visibileIl = Date.now();
+    if(audio&&!audio.ended){
+      _mantieniCronometroRipresa(undefined,audio.paused);
+      _ultimaPosizioneSchermo=0;
+      updateProgressUI(Number(audio.currentTime)||0,totalDuration());
+      _aggiornaPosizioneSchermo();
+    }
     _segna("tornato in primo piano");
     // Safari sometimes drops the decoded playback position while keeping
     // the visual MediaSession position. Repair the actual audio element.
@@ -6481,6 +6488,7 @@ const playFromRow = () => {
     const idDiPlaylist = _avantiInPlaylist();
     if (idDiPlaylist) { _riproduciSenzaIntro(idDiPlaylist); return; }
     if (repeat) {
+      _azzeraCronometroRipresa();
       audio.currentTime = 0;
       doPlay();
     } else {
@@ -6500,9 +6508,45 @@ const playFromRow = () => {
     return m + ":" + (sec < 10 ? "0" : "") + sec;
   }
 
+  // Presentation only. During an iOS interruption WebKit can briefly
+  // report 0 / unknown duration for the very same media element. Keep the
+  // last real playhead until native timing catches up; never synthesize time
+  // or seek the track to make the label match.
+  let _ultimoCronometro=null,_fermoCronometro=null;
+  function _azzeraCronometroRipresa(){_ultimoCronometro=null;_fermoCronometro=null;}
+  function _mantieniCronometroRipresa(target,fermo=false){
+    if(!_usaControlliNativiIos()||!audio||!currentId||audio.ended)return;
+    const cached=_ultimoCronometro?.player===audio&&_ultimoCronometro.id===currentId?_ultimoCronometro:null;
+    const held=_fermoCronometro?.player===audio&&_fermoCronometro.id===currentId&&
+      Date.now()<=_fermoCronometro.until?_fermoCronometro:null;
+    const native=Number(audio.currentTime);
+    const t=Number.isFinite(target)?target:Math.max(Number.isFinite(native)?native:0,cached?.t||0,held?.t||0);
+    if(!(t>=.8))return;
+    const duration=totalDuration();
+    const d=duration>=t?duration:cached?.d||held?.d||0;
+    _fermoCronometro={player:audio,id:currentId,t,d,until:fermo?Infinity:Date.now()+3600};
+  }
+  function _leggiCronometro(t,d){
+    const raw=Number.isFinite(t)&&t>=0?t:0, length=Number.isFinite(d)&&d>0?d:0;
+    if(!_usaControlliNativiIos()||!audio||!currentId)return {t:raw,d:length};
+    const h=_fermoCronometro;
+    if(h&&(h.player!==audio||h.id!==currentId||audio.ended||Date.now()>h.until))
+      _fermoCronometro=null;
+    if(_fermoCronometro){
+      if(raw<h.t-.22)return {t:h.t,d:length>=h.t?length:h.d,held:true};
+      if(raw>=h.t){h.t=raw;if(length>=raw)h.d=length;}
+    }
+    const result={t:raw,d:length||(_fermoCronometro?.d||0)};
+    _ultimoCronometro={player:audio,id:currentId,t:result.t,d:result.d};
+    return result;
+  }
   function updateProgressUI(t, d) {
-    const fill = $("playerProgress").querySelector(".fill");
-    if (fill) fill.style.width = (d ? (t / d) * 100 : 0) + "%";
+    ({t,d}=_leggiCronometro(t,d));
+    const progress=$("playerProgress");
+    const fill=progress.querySelector(".fill"),knob=progress.querySelector(".knob");
+    const width=(d?Math.max(0,Math.min(100,t/d*100)):0)+"%";
+    if(fill)fill.style.width=width;
+    if(knob)knob.style.left=width;
     $("curTime").textContent = fmtTime(t);
     $("totTime").textContent = d ? fmtTime(d) : "0:00";
   }
@@ -6646,6 +6690,7 @@ const playFromRow = () => {
   }
 
   function maybeSavePos() {
+    if(_fermoCronometro&&_leggiCronometro(Number(audio?.currentTime),totalDuration()).held)return;
     const now = Date.now();
     if (now - lastSave < 3000) return;
     lastSave = now;
@@ -6868,14 +6913,16 @@ function handleMetadata() {
       _ultimoInvioStatoNativo = ora;
       const recap=_audioRecapPerSistema(),media=recap||audio;
       const t = recap?_recapAudioTrack:current();
+      const elapsed=Number(media?.currentTime)||0,length=Number(media?.duration)||0;
+      const snap=media&&!recap?_leggiCronometro(elapsed,length):{t:elapsed,d:length};
       bridge.postMessage({
         type: "state",
         title: t ? t.title : APP_NAME,
         artist: t ? (t.artist || APP_NAME) : APP_NAME,
         album: APP_NAME,
         playing: !!(media && !media.paused && !media.ended),
-        currentTime: media && isFinite(media.currentTime) ? media.currentTime : 0,
-        duration: media && isFinite(media.duration) ? media.duration : 0
+        currentTime: Number.isFinite(snap.t)?snap.t:0,
+        duration: Number.isFinite(snap.d)?snap.d:0
       });
     } catch (e) { /* bridge assente o non ancora pronto: Safari resta invariato */ }
   }
@@ -7007,7 +7054,7 @@ a.addEventListener("pause", () => {
     _segna("evento PAUSE", "del sistema: " + (eDelSistema ? "si" : "NO (lo tratto come tua)" +
       ", nascosta da " + Math.round(dalRitorno / 1000) + "s, visibile da " + Math.round(daVisibile / 1000) + "s"));
     /* Ferma il contatore PRIMA di ogni eventuale return o ripresa iOS. */
-    if (a === audio) _chiudiAscolto(false);
+    if (a === audio){_mantieniCronometroRipresa(undefined,true);_chiudiAscolto(false);}
     // The in-app/MediaSession Pause already committed the paused state.
     // A second pass here used to re-pause and rewrite the media session
     // while Safari was sending its background state change.
@@ -7099,7 +7146,14 @@ a.addEventListener("pause", () => {
     // Ignore stale events from the previous media element after a skip.
     a.addEventListener("ended", () => { if (a === audio) handleEnded(); });
     a.addEventListener("timeupdate", () => { if (a === audio) handleTime(); });
-    a.addEventListener("playing",()=>{if(a===audio)_avviaKaraokePrecisione()});
+    a.addEventListener("playing",()=>{
+      if(a!==audio)return;
+      if(_fermoCronometro?.player===a&&_fermoCronometro.until===Infinity)
+        _mantieniCronometroRipresa();
+      updateProgressUI(Number(a.currentTime)||0,totalDuration());
+      _ultimaPosizioneSchermo=0;_aggiornaPosizioneSchermo();
+      _avviaKaraokePrecisione();
+    });
     a.addEventListener("seeked",()=>{if(a===audio)tickLyrics()});
     a.addEventListener("timeupdate", () => _notificaStatoNativo(false));
     /* Ste: "funziona anche nella schermata di blocco, dalla notifica della
@@ -8673,6 +8727,7 @@ async function playById(id, autoplay = true, startAt = 0, liveDjAudio = null, si
       if (id !== currentId || Number.isFinite(startAt)&&startAt>0) resumeAt = 0;
       try { window.MusicBoxAudioAlign?.cancel?.(); } catch (_) {}
       currentId = id;
+      _azzeraCronometroRipresa();
       // An explicit new selection must not inherit the old song's
       // paused playhead (even if the same track is selected again).
       _annullaBloccoRipresaAudio();
@@ -8780,6 +8835,7 @@ async function playById(id, autoplay = true, startAt = 0, liveDjAudio = null, si
     try { _diChe("suono: " + (String(_url).indexOf("/bassi/") >= 0 ? "POTENZIATO" : "originale") + " " + t.id); } catch (e) { }
     if (!_adottaDj) _assegnaAudioSorgente(audio,_url);
     if (!_adottaDj && startAt > 0 && Number.isFinite(startAt)) {
+      _mantieniCronometroRipresa(startAt,!autoplay);
       const target = audio;
       let initialSeekClosed=false;
       // Some native MP3 decoders refine duration after playing without a
@@ -8837,7 +8893,7 @@ async function playById(id, autoplay = true, startAt = 0, liveDjAudio = null, si
     /* Se la pagina dei testi e' aperta, il play/pausa e' lo sfondo devono
        seguire il brano nuovo. */
     if (!$("lyricsPanel").hidden) { _aggiornaComandiTesti(); _aggiornaSfondoTesti(); }
-    updateProgressUI(0, 0);
+    updateProgressUI(startAt>0?Number(audio.currentTime)||0:0,totalDuration());
     const activeEl = playlistEl.querySelector(".track.active");
     if (activeEl) activeEl.scrollIntoView({ block: "nearest" });
     updateMediaSession();
@@ -9328,6 +9384,7 @@ function playNext() {
       _ripristinoCategoriaTimer=setTimeout(()=>{
         _ripristinoCategoriaTimer=null;
         if(session.type==="ambient")_configuraSessioneAudio();
+        _ultimaPosizioneSchermo=0;_aggiornaPosizioneSchermo();_notificaStatoNativo(true);
       },0);
     }catch(_){}
   }
@@ -9381,6 +9438,7 @@ function playNext() {
       document.hidden&&audio&&currentId;
     const player=audio,id=currentId;
     const recuperaUscita=!!(daControlloEsterno||_ripresaAvvio);
+    if(_usaControlliNativiIos()&&player)_mantieniCronometroRipresa(_ripresaAvvio?.target);
     const started=remoteIos?doPlay(true,true):doPlay();
     const ripristina=()=>{
       if(recuperaUscita&&_usaControlliNativiIos()&&player&&
@@ -9452,7 +9510,7 @@ function playNext() {
       window.MusicBoxRoom.control("seek",{seconds:time});return;
     }
     if(audio&&Number.isFinite(audio.duration)){
-      _annullaRipresaAvvio();resumeAt=0;_chiudiAscolto(false);
+      _azzeraCronometroRipresa();_annullaRipresaAvvio();resumeAt=0;_chiudiAscolto(false);
       audio.currentTime=Math.max(0,Math.min(time,audio.duration));
       updateProgressUI(audio.currentTime,audio.duration);
       _notificaStatoNativo(true);
@@ -9534,10 +9592,13 @@ function _aggiornaPosizioneSchermo() {
   try {
     const media=_audioRecapPerSistema()||audio;
     const d = media && isFinite(media.duration) ? media.duration : 0;
-    if (!d || d <= 0) return;
-    const p = Math.max(0, Math.min(media.currentTime || 0, d));
+    if (!media) return;
+    const snap=media===audio?_leggiCronometro(media.currentTime,d):{t:media.currentTime,d};
+    const duration=snap.d||d;
+    if(!duration||duration<=0)return;
+    const p = Math.max(0, Math.min(snap.t || 0, duration));
     navigator.mediaSession.setPositionState({
-      duration: d,
+      duration,
       playbackRate: (media.playbackRate || 1),
       position: p
     });
@@ -9615,7 +9676,7 @@ function _aggiornaPosizioneSchermo() {
       });
       _mediaSessionTrackId=mediaId;_ultimaPosizioneSchermo=0;
     }
-    _aggiornaPosizioneSchermo();
+    _ultimaPosizioneSchermo=0;_aggiornaPosizioneSchermo();
     const setHandler = (action, fn) => {
       try { session.setActionHandler(action, fn); } catch (_) { /* unsupported */ }
     };
@@ -9713,7 +9774,7 @@ function _aggiornaPosizioneSchermo() {
 
   function seekBy(delta) {
     if (!audio) return;
-    _annullaRipresaAvvio();resumeAt=0;
+    _azzeraCronometroRipresa();_annullaRipresaAvvio();resumeAt=0;
     _ultimoSeekUtente=Date.now();
     try { window.MusicBoxMix?.onSeek?.("user"); } catch (_) {}
     _chiudiAscolto(false);
@@ -14749,6 +14810,7 @@ $("btnModalitaGym").addEventListener("click", () => {
       window.MusicBoxRoom.control("seek",{seconds});
     else{
       try{window.MusicBoxMix?.onSeek?.("user")}catch(_){}
+      _azzeraCronometroRipresa();
       try{audio.currentTime=seconds}catch(_){}
     }
     lyricActive=-1;
@@ -14782,7 +14844,7 @@ $("btnModalitaGym").addEventListener("click", () => {
     scrubRect=null;
     progressBar.classList.remove("scrubbing");
     if (pendingSeek != null && audio) {
-      _annullaRipresaAvvio();resumeAt=0;
+      _azzeraCronometroRipresa();_annullaRipresaAvvio();resumeAt=0;
       _ultimoSeekUtente=Date.now();
       try { window.MusicBoxMix?.onSeek?.("user"); } catch (_) {}
       _chiudiAscolto(false);
@@ -20127,6 +20189,7 @@ function _ripristinaPuntoLibreria() {
       _vuoleSuonare=false;_pausaEsplicita=true;
       LS.set('mb.suonava','no');
       _ripresaAvvio=resumeAt>0?{id:currentId,profile,player:audio,target:resumeAt,armed:false,seekConfirmed:false}:null;
+      if(resumeAt>0)_mantieniCronometroRipresa(resumeAt,true);
       _assegnaAudioSorgente(audio,_urlDelBrano(lastTrack));
       _segnaRigaAttiva();
       // Show a restored position only after the native seek is confirmed.

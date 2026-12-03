@@ -151,9 +151,12 @@ test('a session reset requests a genuinely different audio category then restore
   const session={get type(){return type},set type(v){type=v;changes.push(v)}};
   const navigator={audioSession:session};
   const setTimeout=f=>{queue.push(f);return 1},_configuraSessioneAudio=()=>{session.type="playback"};
+  let _ultimaPosizioneSchermo=7;
+  const _aggiornaPosizioneSchermo=()=>{if(_ultimaPosizioneSchermo===0)changes.push("refresh-position")};
+  const _notificaStatoNativo=()=>{};
   `+app.slice(i,j)+'return _riattivaUscitaIos;')(queue,changes);
  repair();repair();assert.deepEqual(changes,['ambient']);assert.equal(queue.length,1);
- queue.shift()();assert.deepEqual(changes,['ambient','playback']);
+ queue.shift()();assert.deepEqual(changes,['ambient','playback','refresh-position']);
 });
 
 test('a stuck iPhone seek is replaced once with the last known playhead',()=>{
