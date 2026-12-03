@@ -588,7 +588,7 @@ async function run(){
     await page.evaluate(()=>{fakeProfile="Ste"});
     await waitForPrivateCanvas();
     assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
-    assert.equal(await video.getAttribute("data-music-box-clip"),"widescreen");
+    assert.equal(await video.getAttribute("data-music-box-clip"),"personal","the restored Blob keeps its personal framing");
     await page.evaluate(()=>{fakeSong.cover=""});
 
     await switchTrack("b-track-27","Il Filmografo","songs/track-27.mp3","Kid Yugi");
