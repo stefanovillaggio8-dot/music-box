@@ -43,7 +43,36 @@ function atmosphereForTrack(id,title,artist){
   "b-track-7":{file:"songs/track-7.mp3",title:"Star Shopping",artist:"Lil Peep",url:"immersive-loops/star-shopping.mp4?v=1"},
   "b-track-34":{file:"songs/track-34.mp3",title:"Eva",artist:"Kid Yugi, Tedua & Junior K",url:"immersive-loops/eva.mp4?v=11",framing:"eva"}
  });
- let canvasSource=null,songAnimation=null,canvasEnabled=false,canvasRequest=null,canvasLoadStarted=0;
+ // Original 16:9 visuals, keyed by the exact published audio or YouTube
+ // recording. A title/artist label can be corrected without losing the
+ // visual when a cloud recording moves into the published MP3 catalog.
+ const steWidescreenLoops=Object.freeze({
+  "b-track-30":"sintetico-notturno"
+ });
+ const steCloudLoops=Object.freeze({
+  "7NRQgnsKl9Q":"non-e-mai-abbastanza",
+  "KDoTQrQ2Fhs":"lost-on-you",
+  "deOUAFZP_Kk":"favola-live",
+  "T17CP3bU7Ds":"una-direzione-giusta",
+  "wHblJtYzqus":"senza-armi",
+  "Osxwh-qQLu4":"alta-marea",
+  "k4V3Mo61fJM":"fix-you",
+  "75qIYkMUGVE":"white-keys"
+ });
+ function newSteCanvasFor(track){
+  if(!api()?.canUsePersonalCanvas?.(track))return null;
+  let slug=null;
+  if(Object.hasOwn(steWidescreenLoops,track.id)&&track.file==="songs/track-30.mp3"&&
+     track.title==="Sintetico"&&track.artist==="Kid Yugi")slug=steWidescreenLoops[track.id];
+  const cloud=/^yt-([A-Za-z0-9_-]{11})$/.exec(track.id);
+  const published=/^b-youtube-([A-Za-z0-9_-]{11})$/.exec(track.id);
+  if(cloud&&track.source==="cloud-audio"&&track.file==="cloud/youtube-"+cloud[1]+".mp3"&&Object.hasOwn(steCloudLoops,cloud[1]))
+   slug=steCloudLoops[cloud[1]];
+  if(published&&track.file==="songs/youtube-"+published[1]+".mp3"&&Object.hasOwn(steCloudLoops,published[1]))
+   slug=steCloudLoops[published[1]];
+  return slug?{url:new URL("immersive-loops/"+slug+".mp4?v=1",document.baseURI).href,musicBox:true,framing:"personal"}:null;
+ }
+ let canvasSource=null,songAnimation=null,canvasEnabled=false,canvasRequest=null,canvasLoadStarted=0,canvasWaitingForLocal=0;
  let localCanvasUrl=null,canvasRevision=0,localCanvasKey=null,canvasImportKey=null,publishedCanvasSource=null;
  function personalCanvasKey(track){
   if(!api()?.canUsePersonalCanvas?.(track))return null;
@@ -159,7 +188,7 @@ function atmosphereForTrack(id,title,artist){
  function canvasFor(track){
   if(api()?.profile?.()!=="Ste"||!track?.id)return null;
   const musicBox=Object.hasOwn(musicBoxClips,track.id);
-  if(!musicBox&&!Object.hasOwn(reviewedCanvasCatalog,track.id))return null;
+  if(!musicBox&&!Object.hasOwn(reviewedCanvasCatalog,track.id))return newSteCanvasFor(track);
   const entry=(musicBox?musicBoxClips:reviewedCanvasCatalog)[track.id];
   if(entry.file!==track.file||entry.artist!==track.artist||entry.title!==track.title)return null;
   if(!musicBox&&(!["spotify-canvas","official-loop","official-excerpt"].includes(entry.kind)||!entry.evidence))return null;
@@ -203,13 +232,18 @@ function atmosphereForTrack(id,title,artist){
   releaseLocalCanvas();
   canvasSource=publishedCanvasSource=canvasFor(track);
   const key=localCanvasKey=personalCanvasKey(track);
+  // A newer widescreen clip must not start a network load while we look
+  // for its personal override. A late offline error could otherwise
+  // replace a valid IndexedDB Blob that has just been attached.
+  canvasWaitingForLocal=key&&publishedCanvasSource?.framing==="personal"?revision:0;
   songAnimation=window.MusicBoxImmersiveAnimation?.find(track,api()?.profile?.())??null;
   canvasEnabled=!!(canvasSource||songAnimation)&&wantsCanvasMotion();
   renderCanvasButton();
   if(key){
-   localCanvasFile(key).then(file=>{
+   localCanvasFile(key).catch(()=>null).then(file=>{
+    if(canvasWaitingForLocal===revision)canvasWaitingForLocal=0;
     if(canvasRevision===revision&&currentPersonalCanvasKey()===key&&file instanceof Blob)showLocalCanvas(file);
-   }).catch(()=>{});
+   });
   }
  }
  function failCanvas(){
@@ -223,7 +257,7 @@ function atmosphereForTrack(id,title,artist){
   return audio.seeking||audio.readyState<HTMLMediaElement.HAVE_FUTURE_DATA;
  }
  function updateCanvas(audio){
-  if(!opened||!canvasEnabled)return;
+  if(!opened||!canvasEnabled||canvasWaitingForLocal)return;
   const stage=$("imSongAnimation");
   if(document.hidden||window.MusicBoxRoom?.isActive?.()||!audio||audio.paused||audio.ended){
    if(canvasLoadStarted||stage&&!stage.hidden)stopCanvas();
@@ -591,7 +625,7 @@ function close(){
  opened=false;
  ++canvasRevision;
  stopCanvas();releaseLocalCanvas();canvasSource=null;publishedCanvasSource=null;
- localCanvasKey=null;canvasImportKey=null;songAnimation=null;canvasEnabled=false;renderCanvasButton();
+ localCanvasKey=null;canvasImportKey=null;canvasWaitingForLocal=0;songAnimation=null;canvasEnabled=false;renderCanvasButton();
  closeSyncControls();
  lyricPointer=null;suppressLyricTapUntil=0;
  if(anim)clearTimeout(anim);anim=0;

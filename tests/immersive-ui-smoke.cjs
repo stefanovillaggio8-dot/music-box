@@ -65,7 +65,7 @@ const fixture=[
 ].join("\n");
 // Four seconds of silent synthetic H.264. The browser decodes it over HTTP.
 const clip=fs.readFileSync(path.join(__dirname,"fixtures","immersive-silent.mp4"));
-const originalClips=Object.fromEntries(["eva","quanto-forte-ti-pensavo","per-una-notte-insieme","star-shopping"].map(name=>[
+const originalClips=Object.fromEntries(["eva","quanto-forte-ti-pensavo","per-una-notte-insieme","star-shopping","sintetico-notturno","fix-you"].map(name=>[
  "/immersive-loops/"+name+".mp4",fs.readFileSync(path.join(root,"immersive-loops",name+".mp4"))
 ]));
 // Inject only synthetic test recordings. The production catalog stays intact.
@@ -357,11 +357,11 @@ async function run(){
     const video=page.locator("#imVideo");
     const stage=page.locator("#imSongAnimation");
     const textureResponse=page.waitForResponse(res=>res.url().includes("/immersive-textures.webp")&&res.ok());
-    const switchTrack=async(trackId,title="Brano di prova",file="songs/canvas-fixture.mp3",artist="Artista di prova")=>{
-     await page.evaluate(({trackId,title,file,artist})=>{
-      Object.assign(fakeSong,{id:trackId,file,title,artist});
+    const switchTrack=async(trackId,title="Brano di prova",file="songs/canvas-fixture.mp3",artist="Artista di prova",source="")=>{
+     await page.evaluate(({trackId,title,file,artist,source})=>{
+      Object.assign(fakeSong,{id:trackId,file,title,artist,source});
       Object.assign(fakeAudio,{currentTime:123,duration:240,paused:false});
-     },{trackId,title,file,artist});
+     },{trackId,title,file,artist,source});
      await page.waitForFunction(title=>document.getElementById("imTitle").textContent===title,title);
     };
     await page.evaluate(()=>{fakeSong.videoUrl="/fixture.mp4";fakeSong.musicVideoUrl="/fixture.mp4"});
@@ -479,11 +479,16 @@ async function run(){
      assert.equal(await page.locator("#imAnimationLabel").isHidden(),false);
      assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
     }
+    await switchTrack("yt-k4V3Mo61fJM","Fix You","cloud/youtube-k4V3Mo61fJM.mp3","Coldplay","cloud-audio");
+    await page.waitForFunction(()=>document.getElementById("imVideo").currentSrc.includes("/fix-you.mp4")&&
+      document.getElementById("imVideo").currentTime>.15);
+    assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
     await page.evaluate(()=>{fakeSong.cover="/immersive-textures.webp"});
     await switchTrack("b-track-30","Sintetico","songs/track-30.mp3","Kid Yugi");
-    assert.equal(await video.getAttribute("src"),null,"Sintetico releases the previous clip");
+    await page.waitForFunction(()=>document.getElementById("imVideo").currentSrc.includes("/sintetico-notturno.mp4")&&
+      document.getElementById("imVideo").currentTime>.15);
     assert.equal(await stage.isHidden(),true);
-    assert.equal(await page.locator("#imVideoToggle").isHidden(),true);
+    assert.equal(await page.locator("#imVideoToggle").isHidden(),false);
     assert.match(await page.locator("#imBackdrop").evaluate(el=>el.style.backgroundImage),/immersive-textures\.webp/);
     assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
     const importer=page.locator("#imVideoImport");
@@ -495,7 +500,7 @@ async function run(){
     assert.equal(await importer.innerText(),"Aggiungi Canvas");
     await choose({name:"quadrato.mp4",mimeType:"video/mp4",buffer:clip});
     await page.waitForFunction(()=>!document.getElementById("imVideoImport").disabled);
-    assert.equal(await video.getAttribute("src"),null,"a square local clip is rejected");
+    assert.match(await video.getAttribute("src"),/sintetico-notturno\.mp4/,"invalid local upload leaves the public clip");
     await choose({
      name:"Canvas-16x9.mp4",mimeType:"video/mp4",buffer:originalClips["/immersive-loops/eva.mp4"]
     });

@@ -20,3 +20,21 @@ Il secondo atlante di Ste è richiesto soltanto quando parte una scena dei nuovi
 - **Star Shopping**. Titolo verticale tra bagliori argentati, in un loop di sette secondi.
 
 35 brani usano le nuove scene dell’atlante, caricato al bisogno. I disegni e i fotogrammi sono stati creati per Music Box usando come riferimento i Canvas o le anteprime dei videoclip associati nell'audit.
+
+## 6.766 · Nuove animazioni in 16:9 per Ste
+
+I nove MP4 qui sotto sono montaggi originali Music Box, non copie dei Canvas ufficiali. I riferimenti sono stati osservati per inquadratura e atmosfera, senza incorporare riprese, ritratti o audio delle fonti. I tratti nitidi sono verso sinistra, con una sfumatura dietro al testo. Il Filmografo, Gym e gli sfondi già attivi non sono stati modificati.
+
+| Brano | Loop | Riferimento |
+| --- | --- | --- |
+| Kid Yugi · Sintetico | Abitacolo, fari nel garage, specchietto. Bianco e nero con stacchi VHS, senza ritratti estranei. | [Canvas Spotify](https://open.spotify.com/track/3NLdcu14EPntcZIn3mxSR7) e [visual](https://youtu.be/umdg7hCEGI8) |
+| Modà · Non è mai abbastanza | Portafinestra, luce calda e diffusione da pellicola. | [Videoclip](https://youtu.be/7NRQgnsKl9Q) |
+| LP · Lost On You | Tenda retroilluminata, vetro freddo e movimento discreto. | [Versione importata](https://youtu.be/KDoTQrQ2Fhs) |
+| Modà · Favola (Live) | Microfono vuoto, luci da palco e piccoli riflessi del pubblico. | [Versione live](https://youtu.be/deOUAFZP_Kk) |
+| yungest Moonstar, Neffa, tha Supreme · uNa DiReZioNe giUsTa | Stratificazioni animate, arancio e sole disegnato. | [Visual di riferimento](https://youtu.be/T17CP3bU7Ds) |
+| 3D e Nayt · Senza armi | Falena incisa su fondo scuro, con ali in movimento. | [Versione importata](https://youtu.be/wHblJtYzqus) e [sito di 3D](https://prodby3d.it/) |
+| Antonello Venditti · Alta marea | Linea d'orizzonte e onde turchesi. | [Versione importata](https://youtu.be/Osxwh-qQLu4) |
+| Coldplay · Fix You | Galleria notturna, punti luce caldi in prospettiva. | [Video ufficiale](https://www.coldplay.com/song/fix-you-video/) |
+| Dominic Fike · WHITE KEYS | Cielo cobalto e montagne ocra, con piani in parallasse. | [Versione importata](https://youtu.be/75qIYkMUGVE) |
+
+Riproducibilità: `python tools/render-ste-canvas-6766.py`. I loop sono H.264, 768×432, senza traccia audio; le corrispondenze cloud sono legate all'ID del video, non alla sola somiglianza del titolo. I Canvas personali già salvati continuano ad avere precedenza.
