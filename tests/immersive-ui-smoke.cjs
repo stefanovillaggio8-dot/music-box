@@ -65,7 +65,7 @@ const fixture=[
 ].join("\n");
 // Four seconds of silent synthetic H.264. The browser decodes it over HTTP.
 const clip=fs.readFileSync(path.join(__dirname,"fixtures","immersive-silent.mp4"));
-const originalClips=Object.fromEntries(["eva","quanto-forte-ti-pensavo","per-una-notte-insieme","star-shopping","sintetico-notturno","fix-you"].map(name=>[
+const originalClips=Object.fromEntries(["eva","eva-ritratto","quanto-forte-ti-pensavo","per-una-notte-insieme","star-shopping","sintetico-notturno","fix-you","non-e-mai-abbastanza","lost-on-you","favola-live","una-direzione-giusta","senza-armi","alta-marea","white-keys"].map(name=>[
  "/immersive-loops/"+name+".mp4",fs.readFileSync(path.join(root,"immersive-loops",name+".mp4"))
 ]));
 // Inject only synthetic test recordings. The production catalog stays intact.
@@ -120,7 +120,7 @@ async function run(){
    {name:"iphoneMax",width:430,height:932},
    {name:"iphoneCompact",width:360,height:640}
   ];
-  for(const size of sizes){
+  for(const size of sizes.filter(size=>!process.env.IMMERSIVE_SIZE||size.name===process.env.IMMERSIVE_SIZE)){
    const context=await browser.newContext({viewport:{width:size.width,height:size.height},
     ...(size.name!=="desktop"?{isMobile:true,hasTouch:true}:{}),reducedMotion:"reduce"});
    const page=await context.newPage(),errors=[];
@@ -446,7 +446,7 @@ async function run(){
 
     await page.evaluate(()=>{fakeProfile="Ste"});
     for(const [trackId,title,file,artist,asset,duration,version] of [
-     ["b-track-34","Eva","songs/track-34.mp3","Kid Yugi, Tedua & Junior K","eva",6.76,"11"],
+     ["b-track-34","Eva","songs/track-34.mp3","Kid Yugi, Tedua & Junior K",...(size.name==="iphone13"?["eva-ritratto",5.827586,"1"]:["eva",6.76,"11"])],
      ["b-track-2","QUANTO FORTE TI PENSAVO","songs/track-2.mp3","Madame","quanto-forte-ti-pensavo",6,"1"],
      ["b-track-160","Per una notte insieme","songs/track-160.mp3","Modà","per-una-notte-insieme",7,"1"],
      ["b-track-7","Star Shopping","songs/track-7.mp3","Lil Peep","star-shopping",7,"1"]
@@ -458,7 +458,7 @@ async function run(){
       const url=new URL(v.currentSrc);
       return url.pathname.endsWith("/immersive-loops/"+asset+".mp4")&&url.searchParams.get("v")===version;
      },{asset,version},{timeout:12000});
-     assert.ok(await video.evaluate((v,duration)=>v.muted&&v.playsInline&&v.duration===duration&&v.hasAttribute("data-music-box-clip"),duration));
+     assert.ok(await video.evaluate((v,duration)=>v.muted&&v.playsInline&&Math.abs(v.duration-duration)<.02&&v.hasAttribute("data-music-box-clip"),duration));
      const frame=await video.evaluate(v=>{
       const rect=v.getBoundingClientRect(),style=getComputedStyle(v);
       return {left:rect.left,top:rect.top,right:rect.right,bottom:rect.bottom,
@@ -466,8 +466,8 @@ async function run(){
        viewportWidth:innerWidth,viewportHeight:innerHeight,framing:v.dataset.musicBoxClip,
        sourceRatio:v.videoWidth/v.videoHeight};
      });
-     const framedClips={eva:16/9};
-     const framing=Object.hasOwn(framedClips,asset)?asset:"";
+     const framedClips={eva:16/9,"eva-ritratto":2/3};
+     const framing=asset==="eva-ritratto"?"eva-portrait":asset==="eva"?"eva":"";
      assert.equal(frame.framing,framing);
      // The full scene, including the soft extension, fits in the viewport.
      const subjectRight=frame.right;
@@ -478,11 +478,51 @@ async function run(){
      assert.ok(Math.abs(frame.width-frame.height*frame.sourceRatio)<1,"the encoded frame fits without cropping");
      assert.equal(await page.locator("#imAnimationLabel").isHidden(),false);
      assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
+     if(asset==="eva-ritratto"){
+      assert.ok(frame.height>size.height*.32,"the portrait is substantially larger than the former subject");
+      if(process.env.IMMERSIVE_SHOT_DIR){
+       await video.evaluate(v=>{v.currentTime=2.2;});
+       await page.screenshot({path:path.join(process.env.IMMERSIVE_SHOT_DIR,"eva-iphone.png")});
+      }
+      await page.setViewportSize({width:844,height:390});
+      await page.waitForFunction(()=>document.getElementById("imVideo").currentSrc.includes("/eva.mp4")&&
+       document.getElementById("imVideo").currentTime>.2);
+      await page.setViewportSize({width:390,height:844});
+      await page.waitForFunction(()=>document.getElementById("imVideo").currentSrc.includes("/eva-ritratto.mp4")&&
+       document.getElementById("imVideo").currentTime>.2);
+      assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123,"rotating Eva must not seek audio");
+     }
     }
     await switchTrack("yt-k4V3Mo61fJM","Fix You","cloud/youtube-k4V3Mo61fJM.mp3","Coldplay","cloud-audio");
     await page.waitForFunction(()=>document.getElementById("imVideo").currentSrc.includes("/fix-you.mp4")&&
       document.getElementById("imVideo").currentTime>.15);
     assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
+    assert.equal(await video.getAttribute("data-music-box-clip"),"widescreen");
+    if(process.env.IMMERSIVE_CLIP_REVIEW==="1"){
+     await switchTrack("b-track-30","Sintetico","songs/track-30.mp3","Kid Yugi");
+     await page.waitForFunction(()=>document.getElementById("imVideo").currentSrc.includes("/sintetico-notturno.mp4")&&
+      document.getElementById("imVideo").currentTime>.15);
+     const cloudReview=[
+      ["7NRQgnsKl9Q","non-e-mai-abbastanza"],["KDoTQrQ2Fhs","lost-on-you"],
+      ["deOUAFZP_Kk","favola-live"],["T17CP3bU7Ds","una-direzione-giusta"],["wHblJtYzqus","senza-armi"],
+      ["Osxwh-qQLu4","alta-marea"],["75qIYkMUGVE","white-keys"]
+     ];
+     for(const [id,slug] of cloudReview){
+      await switchTrack("yt-"+id,slug,"cloud/youtube-"+id+".mp3","Artista","cloud-audio");
+      await page.waitForFunction(slug=>{
+       const v=document.getElementById("imVideo");
+       return v.currentSrc.includes("/"+slug+".mp4")&&v.currentTime>.15&&v.videoWidth===768&&v.muted;
+      },slug);
+      assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
+     }
+     await switchTrack("b-track-27","Il Filmografo","songs/track-27.mp3","Kid Yugi");
+     await page.waitForFunction(()=>document.querySelector("#imSongAnimation")?.dataset.environment==="film");
+     assert.equal(await video.getAttribute("src"),null);
+     assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
+     await context.close();
+     console.log("Published clips and unchanged Filmografo passed:",size.name);
+     continue;
+    }
     await page.evaluate(()=>{fakeSong.cover="/immersive-textures.webp"});
     await switchTrack("b-track-30","Sintetico","songs/track-30.mp3","Kid Yugi");
     await page.waitForFunction(()=>document.getElementById("imVideo").currentSrc.includes("/sintetico-notturno.mp4")&&
@@ -548,6 +588,7 @@ async function run(){
     await page.evaluate(()=>{fakeProfile="Ste"});
     await waitForPrivateCanvas();
     assert.equal(await page.evaluate(()=>fakeAudio.currentTime),123);
+    assert.equal(await video.getAttribute("data-music-box-clip"),"widescreen");
     await page.evaluate(()=>{fakeSong.cover=""});
 
     await switchTrack("b-track-27","Il Filmografo","songs/track-27.mp3","Kid Yugi");

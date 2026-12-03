@@ -38,3 +38,16 @@ I nove MP4 qui sotto sono montaggi originali Music Box, non copie dei Canvas uff
 | Dominic Fike · WHITE KEYS | Cielo cobalto e montagne ocra, con piani in parallasse. | [Versione importata](https://youtu.be/75qIYkMUGVE) |
 
 Riproducibilità: `python tools/render-ste-canvas-6766.py`. I loop sono H.264, 768×432, senza traccia audio; le corrispondenze cloud sono legate all'ID del video, non alla sola somiglianza del titolo. I Canvas personali già salvati continuano ad avere precedenza.
+
+## 6.767 · Canvas esistenti su iPhone
+
+- **Eva** sceglie in verticale un montaggio 2:3 (432×648, 5,83 s, 29 fps), dalla ricostruzione Music Box già pubblicata. Il soggetto resta intero e più grande, i sigilli sono più chiari e scorrono più rapidamente. In modalità testo il video resta un riflesso sfocato. La versione orizzontale è invariata.
+- **QUANTO FORTE TI PENSAVO**, **Per una notte insieme**, **Star Shopping** e i nove loop 16:9 pubblicati in 6.766 hanno maschere per schermi verticali meno invasive. Nessun cambio a Il Filmografo, a Gym o ai Canvas personali.
+
+Per rigenerare il montaggio verticale dal file orizzontale già nel repository:
+
+```sh
+ffmpeg -i immersive-loops/eva.mp4 \
+  -vf 'crop=384:576:0:0,scale=432:648:flags=lanczos,eq=contrast=1.09:brightness=0.024:saturation=1.19:gamma=1.07,setpts=N/(29*TB)' \
+  -an -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -r 29 -movflags +faststart immersive-loops/eva-ritratto.mp4
+```

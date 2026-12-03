@@ -41,7 +41,7 @@ function atmosphereForTrack(id,title,artist){
   "b-track-2":{file:"songs/track-2.mp3",title:"QUANTO FORTE TI PENSAVO",artist:"Madame",url:"immersive-loops/quanto-forte-ti-pensavo.mp4?v=1"},
   "b-track-160":{file:"songs/track-160.mp3",title:"Per una notte insieme",artist:"Modà",url:"immersive-loops/per-una-notte-insieme.mp4?v=1"},
   "b-track-7":{file:"songs/track-7.mp3",title:"Star Shopping",artist:"Lil Peep",url:"immersive-loops/star-shopping.mp4?v=1"},
-  "b-track-34":{file:"songs/track-34.mp3",title:"Eva",artist:"Kid Yugi, Tedua & Junior K",url:"immersive-loops/eva.mp4?v=11",framing:"eva"}
+  "b-track-34":{file:"songs/track-34.mp3",title:"Eva",artist:"Kid Yugi, Tedua & Junior K",url:"immersive-loops/eva.mp4?v=11",portrait:"immersive-loops/eva-ritratto.mp4?v=1",framing:"eva"}
  });
  // Original 16:9 visuals, keyed by the exact published audio or YouTube
  // recording. A title/artist label can be corrected without losing the
@@ -70,7 +70,7 @@ function atmosphereForTrack(id,title,artist){
    slug=steCloudLoops[cloud[1]];
   if(published&&track.file==="songs/youtube-"+published[1]+".mp3"&&Object.hasOwn(steCloudLoops,published[1]))
    slug=steCloudLoops[published[1]];
-  return slug?{url:new URL("immersive-loops/"+slug+".mp4?v=1",document.baseURI).href,musicBox:true,framing:"personal"}:null;
+  return slug?{url:new URL("immersive-loops/"+slug+".mp4?v=1",document.baseURI).href,musicBox:true,framing:"widescreen"}:null;
  }
  let canvasSource=null,songAnimation=null,canvasEnabled=false,canvasRequest=null,canvasLoadStarted=0,canvasWaitingForLocal=0;
  let localCanvasUrl=null,canvasRevision=0,localCanvasKey=null,canvasImportKey=null,publishedCanvasSource=null;
@@ -196,7 +196,8 @@ function atmosphereForTrack(id,title,artist){
    const url=new URL(entry.url,document.baseURI);
    if(url.username||url.password||!/\.(mp4|m4v|webm)$/i.test(url.pathname))return null;
    if(musicBox&&url.origin!==location.origin)return null;
-   return url.protocol==="https:"||(url.protocol==="http:"&&url.origin===location.origin)?{url:url.href,musicBox,framing:entry.framing}:null;
+   const portrait=musicBox&&entry.portrait?new URL(entry.portrait,document.baseURI).href:null;
+   return url.protocol==="https:"||(url.protocol==="http:"&&url.origin===location.origin)?{url:url.href,musicBox,framing:entry.framing,portrait}:null;
   }catch(_){return null}
  }
  function stopCanvas(){
@@ -235,7 +236,7 @@ function atmosphereForTrack(id,title,artist){
   // A newer widescreen clip must not start a network load while we look
   // for its personal override. A late offline error could otherwise
   // replace a valid IndexedDB Blob that has just been attached.
-  canvasWaitingForLocal=key&&publishedCanvasSource?.framing==="personal"?revision:0;
+  canvasWaitingForLocal=key&&(publishedCanvasSource?.framing==="widescreen"||publishedCanvasSource?.portrait)?revision:0;
   songAnimation=window.MusicBoxImmersiveAnimation?.find(track,api()?.profile?.())??null;
   canvasEnabled=!!(canvasSource||songAnimation)&&wantsCanvasMotion();
   renderCanvasButton();
@@ -285,13 +286,17 @@ function atmosphereForTrack(id,title,artist){
   }
   const video=$("imVideo");
   if(!video)return;
+  // Choose only one encode. Rotate to the other without touching the audio.
+  const portrait=canvasSource.portrait&&matchMedia("(max-width:850px) and (orientation:portrait)").matches;
+  const sourceUrl=portrait?canvasSource.portrait:canvasSource.url;
+  if(canvasLoadStarted&&video.getAttribute("src")!==sourceUrl)stopCanvas();
   if(!canvasLoadStarted){
    canvasLoadStarted=Date.now();
    video.muted=true;
    video.defaultMuted=true;
    video.hidden=false;
-   if(canvasSource.musicBox)video.dataset.musicBoxClip=canvasSource.framing||"";
-   video.src=canvasSource.url;
+   if(canvasSource.musicBox)video.dataset.musicBoxClip=portrait?"eva-portrait":canvasSource.framing||"";
+   video.src=sourceUrl;
    video.load();
   }
   if(video.error){failCanvas();return}
