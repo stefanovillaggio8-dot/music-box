@@ -1910,7 +1910,7 @@
    },
    "[\"alta marea\",\"antonello venditti\"]": {
     "v": 19,
-    "s": 1611,
+    "s": 1694,
     "t": "Alta marea",
     "a": "Antonello Venditti"
    },
@@ -5288,7 +5288,7 @@
    },
    "m:2026-12|[\"alta marea\",\"antonello venditti\"]": {
     "v": 2,
-    "s": 152,
+    "s": 235,
     "t": "Alta marea",
     "a": "Antonello Venditti"
    },
@@ -7159,8 +7159,8 @@
     "a": "Coez"
    },
    "[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 917,
+    "v": 6,
+    "s": 973,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -7621,8 +7621,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 1,
-    "s": 92,
+    "v": 2,
+    "s": 155,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -8240,7 +8240,7 @@
    },
    "[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 6,
-    "s": 973,
+    "s": 1009,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -8702,7 +8702,7 @@
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 2,
-    "s": 155,
+    "s": 191,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -12012,6 +12012,18 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂ "
    },
+   "m:2026-12|[\"solo domande\",\"nayt & 3d\"]": {
+    "v": 1,
+    "s": 62,
+    "t": "solo domande",
+    "a": "nayt & 3D"
+   },
+   "m:2026-12|[\"nei treni la notte\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 77,
+    "t": "nei treni la notte",
+    "a": "frah quintale"
+   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -13097,18 +13109,6 @@
     "s": 95,
     "t": "Per una notte insieme",
     "a": "ModÃ "
-   },
-   "m:2026-12|[\"solo domande\",\"nayt & 3d\"]": {
-    "v": 1,
-    "s": 62,
-    "t": "solo domande",
-    "a": "nayt & 3D"
-   },
-   "m:2026-12|[\"nei treni la notte\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 77,
-    "t": "nei treni la notte",
-    "a": "frah quintale"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
