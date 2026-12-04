@@ -1063,8 +1063,8 @@
     "a": "Coez"
    },
    "[\"davverodavvero\",\"artie 5ive\"]": {
-    "v": 8,
-    "s": 545,
+    "v": 9,
+    "s": 576,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -5400,6 +5400,12 @@
     "t": "Punto d'incontro",
     "a": "nayt"
    },
+   "m:2026-12|[\"mortale\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 81,
+    "t": "Mortale",
+    "a": "nayt, 3D"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5411,12 +5417,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "m:2026-12|[\"mortale\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 81,
-    "t": "Mortale",
-    "a": "nayt, 3D"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8460,6 +8460,12 @@
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
+    "v": 1,
+    "s": 86,
+    "t": "Niente Canzoni D'Amore",
+    "a": "Elodie"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -9485,12 +9491,6 @@
     "s": 25,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
-    "v": 1,
-    "s": 86,
-    "t": "Niente Canzoni D'Amore",
-    "a": "Elodie"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -10633,8 +10633,8 @@
     "a": "ModÃÂ "
    },
    "[\"quel sorriso in volto\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 824,
+    "v": 3,
+    "s": 860,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
@@ -11371,8 +11371,8 @@
     "a": "Night Skinny, LuchÃÂ¨"
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃÂ \"]": {
-    "v": 1,
-    "s": 136,
+    "v": 2,
+    "s": 177,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
@@ -11660,7 +11660,7 @@
    },
    "[\"quel sorriso in volto\",\"modÃ \"]": {
     "v": 3,
-    "s": 860,
+    "s": 927,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
@@ -12398,7 +12398,7 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃ \"]": {
     "v": 2,
-    "s": 177,
+    "s": 244,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
@@ -12686,7 +12686,7 @@
    },
    "[\"quel sorriso in volto\",\"modà\"]": {
     "v": 3,
-    "s": 927,
+    "s": 956,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
@@ -13424,7 +13424,7 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modà\"]": {
     "v": 2,
-    "s": 244,
+    "s": 273,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
@@ -13595,6 +13595,12 @@
     "s": 25,
     "t": "Passione maledetta",
     "a": "ModÃ "
+   },
+   "m:2026-12|[\"davverodavvero\",\"artie 5ive\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "DAVVERODAVVERO",
+    "a": "Artie 5ive"
    }
   },
   "Diego": {
