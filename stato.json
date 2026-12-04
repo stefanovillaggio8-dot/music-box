@@ -1376,7 +1376,7 @@
    },
    "[\"l'universo tranne noi\",\"max pezzali\"]": {
     "v": 4,
-    "s": 800,
+    "s": 812,
     "t": "L'universo tranne noi",
     "a": "Max Pezzali"
    },
@@ -2893,8 +2893,8 @@
     "a": "nayt"
    },
    "[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
-    "v": 7,
-    "s": 846,
+    "v": 8,
+    "s": 887,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -5173,8 +5173,8 @@
     "a": "Marracash, Coez"
    },
    "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
-    "v": 0,
-    "s": 66,
+    "v": 1,
+    "s": 111,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -5615,6 +5615,12 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
+   },
+   "m:2026-12|[\"funghi in salsa rosa\",\"l'elfo, funkymann\"]": {
+    "v": 1,
+    "s": 79,
+    "t": "Funghi in salsa rosa",
+    "a": "L'Elfo, Funkymann"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -6660,12 +6666,6 @@
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"funghi in salsa rosa\",\"l'elfo, funkymann\"]": {
-    "v": 1,
-    "s": 79,
-    "t": "Funghi in salsa rosa",
-    "a": "L'Elfo, Funkymann"
-   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -7243,8 +7243,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
    "[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 1,
-    "s": 439,
+    "v": 2,
+    "s": 444,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
@@ -7757,6 +7757,12 @@
     "s": 105,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
+   "m:2026-12|[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 1,
+    "s": 13,
+    "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
+    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8336,7 +8342,7 @@
    },
    "[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 2,
-    "s": 444,
+    "s": 511,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
@@ -8852,7 +8858,7 @@
    },
    "m:2026-12|[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 13,
+    "s": 80,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
@@ -11064,6 +11070,12 @@
     "t": "Esistere (piÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
+   "m:2026-12|[\"ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
+    "v": 1,
+    "s": 97,
+    "t": "Ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu",
+    "a": "Rino Gaetano"
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -11384,7 +11396,7 @@
    },
    "[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
     "v": 2,
-    "s": 827,
+    "s": 848,
     "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
     "a": "Rino Gaetano"
    },
@@ -12096,12 +12108,6 @@
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂ¨"
    },
-   "m:2026-12|[\"ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
-    "v": 1,
-    "s": 97,
-    "t": "Ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu",
-    "a": "Rino Gaetano"
-   },
    "m:2026-12|[\"g&v\",\"ivanbÃÂÃÂ¬\"]": {
     "v": 1,
     "s": 27,
@@ -12170,9 +12176,15 @@
    },
    "m:2026-12|[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
     "v": 1,
-    "s": 97,
+    "s": 116,
     "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
     "a": "Rino Gaetano"
+   },
+   "m:2026-12|[\"l'universo tranne noi\",\"max pezzali\"]": {
+    "v": 1,
+    "s": 118,
+    "t": "L'universo tranne noi",
+    "a": "Max Pezzali"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -13277,12 +13289,6 @@
     "s": 116,
     "t": "Ma il cielo Ã¨ sempre piÃ¹ blu",
     "a": "Rino Gaetano"
-   },
-   "m:2026-12|[\"l'universo tranne noi\",\"max pezzali\"]": {
-    "v": 1,
-    "s": 106,
-    "t": "L'universo tranne noi",
-    "a": "Max Pezzali"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
