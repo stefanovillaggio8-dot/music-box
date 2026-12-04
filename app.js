@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.769";
+  const APP_VERSION = "6.770";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -21826,10 +21826,86 @@ function _spotifyDisegnaPlaylist(tutte) {
   } catch (e) { /* noop */ }
 }
 
+// Two songs with the same title/artist can be different recordings.
+function _spotifyIdBrano(row){
+  const id=String(row?.spotifyId||"").trim();
+  return _spotifyPlaylistIdValido(id)?id:"";
+}
+// The public metadata service can omit IDs. In that case use the full
+// title and artist without removing version markers (Live, Remix, etc.).
+function _spotifyTitoloArtista(row){
+  const norm=x=>String(x||"").normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase();
+  const t=norm(row?.title),a=norm(row?.artist);
+  return t&&a?JSON.stringify([t,a]):"";
+}
+const _spotifyInviiAttivi=new Set();
+const _SPOTIFY_LAVORI="mb.spotifyLavoriInCorso";
+function _spotifyLavori(){
+  const raw=LS.get(_SPOTIFY_LAVORI,[]);
+  return (Array.isArray(raw)?raw:[]).filter(job=>job?.id&&job.profilo&&
+    Array.isArray(job.ids)&&Date.now()-Number(job.quando)<(job.fatto?15:120)*60*1000);
+}
+function _spotifyRicordaLavoro(id,profilo,lista){
+  const jobs=_spotifyLavori().filter(x=>x.id!==id||x.profilo!==profilo);
+  jobs.push({id,profilo,ids:lista.map(_spotifyIdBrano).filter(Boolean),
+    titoli:lista.map(_spotifyTitoloArtista).filter(Boolean),
+    senzaId:lista.filter(b=>!_spotifyIdBrano(b)).map(_spotifyTitoloArtista).filter(Boolean),quando:Date.now()});
+  LS.set(_SPOTIFY_LAVORI,jobs);
+}
+function _spotifyLavoroFinito(id,profilo,tuttoImportato=false){
+  const jobs=_spotifyLavori();
+  // The bridge may finish before the refreshed catalog reaches this browser.
+  LS.set(_SPOTIFY_LAVORI,tuttoImportato?jobs.map(x=>x.id===id&&x.profilo===profilo
+    ?{...x,fatto:true,quando:Date.now()}:x):jobs.filter(x=>x.id!==id||x.profilo!==profilo));
+}
+function _spotifyNuoviBrani(lista,profilo,{ignoraCoda=false}={}){
+  const sameProfile=(tracks||[]).filter(t=>(t.profile||DEFAULT_PROFILE)===profilo&&!t.review);
+  const known=new Set(sameProfile.map(_spotifyIdBrano).filter(Boolean));
+  const knownNames=new Set(sameProfile.map(_spotifyTitoloArtista).filter(Boolean));
+  const knownNoId=new Set(sameProfile.filter(b=>!_spotifyIdBrano(b)).map(_spotifyTitoloArtista).filter(Boolean));
+  const jobs=_spotifyLavori().filter(x=>x.profilo===profilo);
+  const pending=new Set(jobs.flatMap(x=>x.ids));
+  const pendingNames=new Set(jobs.flatMap(x=>Array.isArray(x.titoli)?x.titoli:[]));
+  const pendingNoId=new Set(jobs.flatMap(x=>Array.isArray(x.senzaId)?x.senzaId:[]));
+  if(!ignoraCoda)for(const job of _spotifyCodeInAttesa()){
+    if(job.profilo===profilo)for(const b of job.lista){
+      const id=_spotifyIdBrano(b), label=_spotifyTitoloArtista(b);
+      if(id)pending.add(id);
+      if(label){pendingNames.add(label);if(!id)pendingNoId.add(label);}
+    }
+  }
+  const picked=[], seen=new Set(), seenNames=new Set();
+  // Prefer identity-bearing rows to indistinguishable no-ID rows,
+  // irrespective of order. Never collapse two different valid IDs.
+  const unambiguousRows=new Set(lista.filter(_spotifyIdBrano).map(_spotifyTitoloArtista).filter(Boolean));
+  let duplicates=0,existing=0,queued=0;
+  for(const b of lista){
+    const id=_spotifyIdBrano(b), label=_spotifyTitoloArtista(b);
+    if(id?seen.has(id):(label&&(seenNames.has(label)||unambiguousRows.has(label)))){
+      duplicates++;continue;
+    }
+    if(id)seen.add(id);
+    else if(label)seenNames.add(label);
+    if(id?(known.has(id)||(label&&knownNoId.has(label))):(label&&knownNames.has(label))){existing++;continue}
+    if(id?(pending.has(id)||(label&&pendingNoId.has(label))):(label&&pendingNames.has(label))){queued++;continue}
+    picked.push(b);
+  }
+  return {picked,duplicates,existing,queued};
+}
+function _spotifyRiepilogoFiltro(filtro){
+  const parts=[];
+  if(filtro.duplicates)parts.push(filtro.duplicates+" ripetuti nel link");
+  if(filtro.existing)parts.push(filtro.existing+" già in libreria");
+  if(filtro.queued)parts.push(filtro.queued+" già in coda o in lavorazione");
+  return parts.join(" · ");
+}
+
 /* Leggo la lista e la mando al computer. */
 async function _spotifyImporta(playlistId) {
+  const profilo=profile;
   _spotifyPnl("Sto leggendo la playlist", "un attimo...", '<p class="step-hint">Prendo i titoli...</p>');
   const brani = await _spotifyBrani(playlistId);
+  if(profilo!==profile)return;
   if (!brani.length) {
     const why=_spotifyErrore?
       ("Non sono riuscito a leggere tutta la playlist ("+
@@ -21840,25 +21916,23 @@ async function _spotifyImporta(playlistId) {
     _spotifyPnl("Playlist non importata","",'<p class="step-hint">'+_spotifyEscapeHTML(why)+'</p>');
     return;
   }
-  /* Solo lo stesso Spotify Track ID e' una duplicazione certa. Titolo e
-     artista uguali possono indicare versioni, album o master differenti. */
-  const visti = new Set();
-  const uniche = [];
-  for (const b of brani) {
-    const k = String((b && b.spotifyId) || "");
-    if (k && visti.has(k)) continue;
-    if (k) visti.add(k);
-    uniche.push(b);
+  const filtro=_spotifyNuoviBrani(brani,profilo);
+  const uniche=filtro.picked;
+  const esclusi=_spotifyRiepilogoFiltro(filtro);
+  if(!uniche.length){
+    _spotifyPnl("Nessuna nuova canzone","Nessun nuovo invio",
+      '<p class="step-hint">'+_spotifyEscapeHTML(esclusi)+'</p>');
+    return;
   }
-  const profilo = profile;
-  const riga = '<p class="step-hint"><b>' + uniche.length + " canzoni</b> da " +
-    profilo + ".</p><p class=\"step-hint\">Se il computer e' spento non e' un " +
-    "problema: restano in coda e partono quando lo accendi.</p>" +
-    '<button class="btn-main" id="spotifyManda">Scarica ora</button>' +
+  const riga='<p class="step-hint"><b>'+uniche.length+' nuove canzoni</b> per '+
+    _spotifyEscapeHTML(profilo)+'.</p>'+
+    (esclusi?'<p class="step-hint">'+_spotifyEscapeHTML(esclusi)+'</p>':'')+
+    '<p class="step-hint">Se il PC non è raggiungibile, i titoli restano in coda.</p>'+
+    '<button class="btn-main" id="spotifyManda">Scarica ora</button>'+
     '<button class="btn-main" id="spotifyAnnulla" style="margin-top:10px">Annulla</button>';
-  _spotifyPnl("Playlist pronta", uniche.length + " canzoni", riga);
-  $("spotifyAnnulla").addEventListener("click", _spotifyChiudi);
-  $("spotifyManda").addEventListener("click", () => { _spotifyMandaLista(uniche, profilo); });
+  _spotifyPnl("Playlist pronta",uniche.length+" canzoni",riga);
+  $("spotifyAnnulla").addEventListener("click",_spotifyChiudi);
+  $("spotifyManda").addEventListener("click",()=>{_spotifyMandaLista(uniche,profilo);});
 }
 
 /* Pending imports survive a PC outage. Multiple playlists do not overwrite
@@ -21871,8 +21945,8 @@ function _spotifyCodeInAttesa(){
 function _spotifyAccodaLista(lista,profilo){
   if(!Array.isArray(lista)||!lista.length)return false;
   const items=_spotifyCodeInAttesa();
-  const identita=x=>String(x.profilo)+"|"+
-    x.lista.map(b=>String(b?.spotifyId||"")+"@"+String(b?.title||"")).join("\u0001");
+  const identita=x=>JSON.stringify([x.profilo,x.lista.map(b=>
+    _spotifyIdBrano(b)||_spotifyTitoloArtista(b))]);
   // Strictly monotonic IDs prevent two rapid imports on the same
   // millisecond from being mistaken for one another during acknowledgement.
   const now=Date.now();
@@ -21887,17 +21961,22 @@ function _spotifyAccodaLista(lista,profilo){
 /* Il passaggio vero: il PC può ricevere i soli metadati dei brani.
    La presenza nella coda non equivale a un audio scaricato. */
 async function _spotifyMandaLista(lista, profilo) {
-  const chiave = "mb.codaSpotify";
-  const giunto = await ponteOnline();
-  if (!giunto) {
-    const queued=_spotifyAccodaLista(lista,profilo);
-    if(!queued)return;
-    _spotifyChiudi();
-    toast("Playlist salvata in coda: "+lista.length+" titoli. Il PC dovrà essere online per elaborarla.",6000);
-    return;
-  }
-  _spotifyPnl("Sto mandando al computer", lista.length + " canzoni", '<p class="step-hint">Un attimo...</p>');
+  if(_spotifyInviiAttivi.has(profilo))return;
+  _spotifyInviiAttivi.add(profilo);
+  const button=$("spotifyManda");
+  if(button)button.disabled=true;
   try {
+    lista=_spotifyNuoviBrani(lista,profilo).picked;
+    if(!lista.length){_spotifyChiudi();toast("Nessuna nuova canzone da inviare");return}
+    const giunto=await ponteOnline();
+    if(!giunto){
+      if(_spotifyAccodaLista(lista,profilo)){
+        _spotifyChiudi();
+        toast("Playlist salvata in coda: "+lista.length+" titoli. Il PC dovrà essere online per elaborarla.",6000);
+      }
+      return;
+    }
+    _spotifyPnl("Sto mandando al computer",lista.length+" canzoni",'<p class="step-hint">Un attimo...</p>');
     const base = (await trovaPonte()) || INDIRIZZI_PONTE[0];
     const r = await fetch(base + "/spotify-lista", {
       method: "POST",
@@ -21910,11 +21989,15 @@ async function _spotifyMandaLista(lista, profilo) {
         _spotifyEscapeHTML(j?.errore||"Il computer non ha confermato la lista. Riprova senza importarla due volte.") + "</p>");
       return;
     }
+    _spotifyRicordaLavoro(j.id,profilo,lista);
     _spotifyChiudi();
-    toast("Fatto: il computer scarica " + lista.length + " canzoni. Ci mette un po'.", 6000);
-    _spotifyControllaLavoro(j.id, lista.length);
+    toast("Il PC ha accettato "+lista.length+" titoli. L’elaborazione non è ancora finita.",6000);
+    _spotifyControllaLavoro(j.id,lista.length,profilo);
   } catch (e) {
     _spotifyPnl("Non e' andata", "", '<p class="step-hint">Non riesco a parlare con il computer.</p>');
+  }finally{
+    if(button)button.disabled=false;
+    _spotifyInviiAttivi.delete(profilo);
   }
 }
 
@@ -21931,32 +22014,38 @@ async function _spotifyRiprovaCoda(){
     for(const job of queue){
       const pending=_spotifyCodeInAttesa();
       if(!pending.some(x=>x.quando===job.quando&&x.profilo===job.profilo))continue;
+      if(_spotifyInviiAttivi.has(job.profilo))continue;
+      _spotifyInviiAttivi.add(job.profilo);
+      const removeJob=()=>{
+        queue=_spotifyCodeInAttesa().filter(x=>!(x.quando===job.quando&&x.profilo===job.profilo));
+        if(queue.length)LS.set("mb.codaSpotify",queue);
+        else LS.remove("mb.codaSpotify");
+      };
       try{
+        const lista=_spotifyNuoviBrani(job.lista,job.profilo,{ignoraCoda:true}).picked;
+        if(!lista.length){removeJob();continue}
         const controller=new AbortController();
         const timeout=setTimeout(()=>controller.abort(),18000);
         let res;
         try{
           res=await fetch(base+"/spotify-lista",{
             method:"POST",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({profilo:job.profilo,lista:job.lista}),signal:controller.signal});
+            body:JSON.stringify({profilo:job.profilo,lista}),signal:controller.signal});
         }finally{clearTimeout(timeout)}
         if(!res.ok)break;
         const ack=await res.json();
         if(!ack?.ok||!ack.id)break;
-        // Never delete newly queued work while awaiting the network.
-        queue=_spotifyCodeInAttesa().filter(x=>
-          !(x.quando===job.quando&&x.profilo===job.profilo));
-        if(queue.length)LS.set("mb.codaSpotify",queue);
-        else LS.remove("mb.codaSpotify");
-        toast("Il PC ha accettato "+job.lista.length+" titoli della playlist in attesa.",5500);
-        _spotifyControllaLavoro(ack.id,job.lista.length);
-      }catch(e){break}
+        _spotifyRicordaLavoro(ack.id,job.profilo,lista);
+        removeJob();
+        toast("Il PC ha accettato "+lista.length+" titoli della playlist in attesa.",5500);
+        _spotifyControllaLavoro(ack.id,lista.length,job.profilo);
+      }catch(e){break}finally{_spotifyInviiAttivi.delete(job.profilo);}
     }
   }finally{_spotifyCodaInInvio=false}
 }
 
 /* Chiedo come sta andando, cosi' Ste non resta a pensare che sia finito. */
-async function _spotifyControllaLavoro(id, totale) {
+async function _spotifyControllaLavoro(id, totale, profilo) {
   let tentativi = 0;
   const guarda = async () => {
     if (tentativi++ > 400) return;
@@ -21969,10 +22058,12 @@ async function _spotifyControllaLavoro(id, totale) {
     if (!j) { setTimeout(guarda, 4000); return; }
     const fatto = Number(j.fatto || 0);
     if (j.stati === "fatto") {
+      _spotifyLavoroFinito(id,profilo,totale>0&&fatto>=totale);
       toast("Fatto: " + fatto + " canzoni scaricate e messe in libreria", 8000);
       return;
     }
     if (j.stati && String(j.stati).indexOf("errore") === 0) {
+      _spotifyLavoroFinito(id,profilo);
       toast("Il computer ha avuto un problema: " + j.stati, 8000);
       return;
     }
