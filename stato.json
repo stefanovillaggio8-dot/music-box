@@ -2978,7 +2978,7 @@
    },
    "[\"15 piani\",\"sfera ebbasta, marracash\"]": {
     "v": 6,
-    "s": 411,
+    "s": 431,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -4862,7 +4862,7 @@
    },
    "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
     "v": 2,
-    "s": 144,
+    "s": 164,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -6606,6 +6606,12 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
+    "v": 1,
+    "s": 120,
+    "t": "Mi Fido Di Te",
+    "a": "Jovanotti"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -7686,12 +7692,6 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
-    "v": 1,
-    "s": 120,
-    "t": "Mi Fido Di Te",
-    "a": "Jovanotti"
-   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -8185,8 +8185,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "[\"vibe\",\"guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 4,
-    "s": 339,
+    "v": 5,
+    "s": 371,
     "t": "Vibe",
     "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -8772,6 +8772,12 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"vibe\",\"guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "Vibe",
+    "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -9272,7 +9278,7 @@
    },
    "[\"vibe\",\"guÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 5,
-    "s": 371,
+    "s": 412,
     "t": "Vibe",
     "a": "GuÃÂÃÂÃÂÃÂ¨"
    },
@@ -9860,7 +9866,7 @@
    },
    "m:2026-12|[\"vibe\",\"guÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 1,
-    "s": 35,
+    "s": 76,
     "t": "Vibe",
     "a": "GuÃÂÃÂÃÂÃÂ¨"
    },
@@ -9979,8 +9985,8 @@
     "a": "ModÃÂÃÂ "
    },
    "[\"quel sorriso in volto\",\"modÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 956,
+    "v": 4,
+    "s": 1008,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂ "
    },
@@ -10717,8 +10723,8 @@
     "a": "Night Skinny, LuchÃÂÃÂ¨"
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 273,
+    "v": 3,
+    "s": 328,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂ "
    },
@@ -11072,7 +11078,7 @@
    },
    "[\"quel sorriso in volto\",\"modÃÂ \"]": {
     "v": 4,
-    "s": 1008,
+    "s": 1084,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
@@ -11810,7 +11816,7 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃÂ \"]": {
     "v": 3,
-    "s": 328,
+    "s": 404,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
@@ -12164,7 +12170,7 @@
    },
    "[\"quel sorriso in volto\",\"modÃ \"]": {
     "v": 4,
-    "s": 1084,
+    "s": 1098,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
@@ -12902,7 +12908,7 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃ \"]": {
     "v": 3,
-    "s": 404,
+    "s": 418,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
@@ -13321,8 +13327,8 @@
     "a": "Modà"
    },
    "[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 4,
-    "s": 976,
+    "v": 5,
+    "s": 1041,
     "t": "Miami Vice",
     "a": "Luchè, Sfera Ebbasta, Simba La Rue"
    },
@@ -14231,6 +14237,12 @@
     "s": 76,
     "t": "Vibe",
     "a": "Guè"
+   },
+   "m:2026-12|[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
+    "v": 1,
+    "s": 68,
+    "t": "Miami Vice",
+    "a": "Luchè, Sfera Ebbasta, Simba La Rue"
    }
   },
   "Diego": {
