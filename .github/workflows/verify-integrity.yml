@@ -23,6 +23,7 @@ on:
       - tools/test-background-ios.cjs
       - tools/test-offline-retention.cjs
       - tests/offline-saved-vs-temp.test.cjs
+      - tests/spotify-playlist-dedup.test.cjs
       - tools/test-add-music-ui.cjs
       - tools/test-cloud-upload-phone.cjs
       - tools/import-youtube-online.cjs
@@ -118,6 +119,8 @@ jobs:
         run: |
           node tools/test-offline-retention.cjs
           node --test tests/offline-saved-vs-temp.test.cjs
+      - name: Verifica filtro doppioni nell’import Spotify
+        run: node --test tests/spotify-playlist-dedup.test.cjs
       - name: Controlla menu aggiunta e guida per iPhone
         run: node tools/test-add-music-ui.cjs
       - name: Verifica upload cloud dal telefono
