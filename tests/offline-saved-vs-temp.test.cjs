@@ -157,6 +157,7 @@ test("offline MP3s are fully validated before protected cache writes",async()=>{
   const run=new Function("fetch","cache","countPromotion",
    "const profile='Ste',offlineAbort=null,offlineStopRequested=false;"+
    "const _promuoviCachePerOffline=async()=>{countPromotion();return false};"+
+   "const CACHE_PREFIX='fixture',cacheBraniName=p=>p,_copiaAudioEsatta=async()=>false;"+
    "const _offlinePronto=row=>{row.state='ok';row.label='pronta'};"+
    "const _offlineRicordaErrore=()=>{};"+
    "const fmtBytes=x=>String(x);"+

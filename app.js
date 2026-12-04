@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.771";
+  const APP_VERSION = "6.772";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -7401,18 +7401,14 @@ function rebuildAudio(autoplay) {
          dove stanno le tue download (altrimenti, quando il telefono e'
          pieno, si portano via le tue). */
       const url = _urlDelBrano(t);
-      for (const name of [cacheBraniName(owner),cacheStreamName(owner),CACHE_PREFIX+"-prefetch-"+owner]) {
-        const saved = await (await caches.open(name)).match(url);
-        // Exact URL, current owner, complete readable response only. No
-        // alias deduplication between originals and bass/alternate masters.
-        if (saved?.status===200 && saved.type!=="opaque" &&
-            Number(saved.headers.get("content-length"))>=4096 &&
-            !/text\/html|application\/json/i.test(saved.headers.get("content-type")||"")) return;
-      }
+      if(await _copiaAudioEsatta(url,[cacheBraniName(owner),CACHE_PREFIX+"-brani",
+        cacheStreamName(owner),CACHE_PREFIX+"-prefetch-"+owner]))return;
+      if(profile!==owner)return;
       let cache = null;
       try { cache = await caches.open("spotifynonavraiimieisoldi-prefetch-" + owner); } catch (e) { cache = null; }
       if (!cache) return;
-      try { await fetchToCache(url, cache, null); } catch (e) { }
+      try { await fetchToCache(url, cache, null,()=>profile!==owner||
+        _copiaAudioEsatta(url,[cacheBraniName(owner),CACHE_PREFIX+"-brani",cacheStreamName(owner)])); } catch (e) { }
     } catch (e) { /* optional preparation; native playback continues */ }
     finally { _precaricaInCorso = false; }
   }
@@ -15443,6 +15439,25 @@ $("fabMenu").addEventListener("click", (e) => {
    ascolto: e' quello che fa la funzione "Scarica" che ho aggiunto, ma senza
    che tu debba toccare niente. Dalla seconda volta che la senti, lo
    spostamento e' immediato. */
+  async function _copiaAudioEsatta(url,names,{checkBody=false}={}){
+    try{
+      const keys=new Set(await caches.keys());
+      for(const name of names){
+        if(!keys.has(name))continue;
+        try{
+          const hit=await (await caches.open(name)).match(url);
+          if(!hit||hit.status!==200||hit.type==="opaque"||hit.headers.get("content-range"))continue;
+          const n=Number(hit.headers.get("content-length")||0);
+          const mime=(hit.headers.get("content-type")||"").split(";")[0].trim();
+          if(!Number.isSafeInteger(n)||n<4096||n>40*1024*1024||
+            !/^(?:audio\/[^;]+|application\/octet-stream)$/i.test(mime))continue;
+          if(!checkBody||(await hit.blob()).size===n)return true;
+        }catch(_){/* Try the next existing cache; don't create one to check it. */}
+      }
+    }catch(_){}
+    return false;
+  }
+
   async function _scaricaDaSolaSeServe(brano) {
     try {
       if (!brano || !brano.url || !("caches" in window)) return;
@@ -15461,11 +15476,13 @@ $("fabMenu").addEventListener("click", (e) => {
       const suiDati = /^(cellular|2g|3g|4g)$/i.test(String(tipo)) ||
         (connessione && connessione.saveData === true);
       if (suiDati) return;
-      /* Automatico = cache temporanea. Download manuale = cache protetta. */
+      /* Automatico = cache temporanea. Non ricopiare file già accessibili offline. */
+      const owner=profile;
+      if(await _copiaAudioEsatta(brano.url,[cacheBraniName(owner),CACHE_PREFIX+"-brani",
+        cacheStreamName(owner),CACHE_PREFIX+"-prefetch-"+owner]))return;
+      if(profile!==owner)return;
       const cache = await streamCache();
       if (!cache) return;
-      const manuale = await appCache();
-      if ((manuale && await manuale.match(brano.url)) || await cache.match(brano.url)) return;
       /* Non supero il tetto di spazio. */
       const tetto = Number(LS.get("mb.tettoScarica-" + profile, "500")) || 500;
       try {
@@ -15488,7 +15505,7 @@ $("fabMenu").addEventListener("click", (e) => {
       offlineAbort = controller;
       try {
         await cacheTrack({ track: { url: brano.url }, state: "todo", label: "0%", el: null },
-          cache, profile, { protectedSave: false });
+          cache, owner, { protectedSave: false });
       } finally {
         offlineAbort = mio;
       }
@@ -15563,6 +15580,7 @@ $("fabMenu").addEventListener("click", (e) => {
       if((already?.status===200 && cachedLength>=4096 &&
           cachedLength<=40*1024*1024 &&
           !/text\/html|application\/json/.test(cachedType)) ||
+         await _copiaAudioEsatta(url,[cacheBraniName(owner),CACHE_PREFIX+"-brani"],{checkBody:protectedSave}) ||
          (protectedSave && await _promuoviCachePerOffline(cache,url,owner))){
         _offlinePronto(row);
         return;
@@ -15628,7 +15646,8 @@ $("fabMenu").addEventListener("click", (e) => {
             throw new Error("MP3 incompleto: "+received+" byte su "+total);
           clearTimeout(idleTimer);
           try {
-            await cache.put(url,new Response(blob,{status:200,headers:{
+            if(!await _copiaAudioEsatta(url,[cacheBraniName(owner),CACHE_PREFIX+"-brani"],
+              {checkBody:protectedSave}))await cache.put(url,new Response(blob,{status:200,headers:{
               "Content-Type":blob.type||"audio/mpeg",
               "Content-Length":String(received),
               "X-Scaricato":String(Date.now())
@@ -16073,7 +16092,7 @@ $("fabMenu").addEventListener("click", (e) => {
           const usato = tot + mie;
           const perc = tetto > 0 ? Math.round((usato / tetto) * 100) : 0;
           const avviso = perc >= 80 ? " ⚠️" : "";
-          txt += "\nCanzoni offline: " + fmtBytes(usato) + " / " + tettoMb + " MB (" + perc + "%)" + avviso;
+          txt += "\nCache audio di " + profile + " (senza la cache condivisa): " + fmtBytes(usato) + " / " + tettoMb + " MB (" + perc + "%)" + avviso;
         }
       }
     } catch (e) { }
@@ -16230,7 +16249,7 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
     }
   }
 
-  async function fetchToCache(url, cache, onProgress) {
+  async function fetchToCache(url, cache, onProgress, alreadySaved) {
     const res = await fetch(url);
     if (!res.ok || res.status !== 200) throw new Error("MP3 completo non disponibile: HTTP " + res.status);
     const mime = String(res.headers.get("content-type") || "").toLowerCase();
@@ -16261,6 +16280,7 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
     if (blob.size < 4096 || blob.size > 40 * 1024 * 1024 ||
         (total && blob.size !== total))
       throw new Error("Download incompleto: il file non e' stato salvato");
+    if(alreadySaved && await alreadySaved())return blob.size;
     await cache.put(url, new Response(blob, {
       status: 200,
       headers: { "Content-Type": blob.type || "audio/mpeg", "Content-Length": String(blob.size) }

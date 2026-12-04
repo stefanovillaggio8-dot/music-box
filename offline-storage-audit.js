@@ -116,6 +116,9 @@ async function removeVerifiedCopies({cacheStorage=root.caches,profile,cancelled=
   }
  }
  for(const source of temporary)await compareAndDelete(source,[saved,legacy]);
+ // A legacy prefetch entry is safe to remove only if the shared fallback
+ // retains identical audio. Never use a private profile as its sole copy.
+ await compareAndDelete(await open(prefix+"-prefetch"),[legacy]);
  await compareAndDelete(saved,[legacy]);
  out.interrupted=cancelled();
  return out;
