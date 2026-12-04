@@ -23,6 +23,8 @@ on:
       - tools/test-background-ios.cjs
       - tools/test-offline-retention.cjs
       - tests/offline-saved-vs-temp.test.cjs
+      - tests/offline-storage-audit.test.cjs
+      - offline-storage-audit.js
       - tests/spotify-playlist-dedup.test.cjs
       - tools/test-add-music-ui.cjs
       - tools/test-cloud-upload-phone.cjs
@@ -118,7 +120,7 @@ jobs:
       - name: Verifica conservazione download offline e pausa Safari
         run: |
           node tools/test-offline-retention.cjs
-          node --test tests/offline-saved-vs-temp.test.cjs
+          node --test tests/offline-saved-vs-temp.test.cjs tests/offline-storage-audit.test.cjs
       - name: Verifica filtro doppioni nell’import Spotify
         run: node --test tests/spotify-playlist-dedup.test.cjs
       - name: Controlla menu aggiunta e guida per iPhone

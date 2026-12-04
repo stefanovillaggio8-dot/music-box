@@ -1,5 +1,5 @@
-/* Read-only, on-demand inventory. No downloads, deletions, database opens
-   or audio decoding. Payload sizes are not physical Safari disk usage. */
+/* Read-only inventory and separate opt-in duplicate cleanup. Neither path
+   downloads audio. Payload sizes are not exact physical disk usage. */
 (function(root){
 'use strict';
 const prefix='spotifynonavraiimieisoldi';
@@ -57,5 +57,68 @@ async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.stor
  }
  cancelled();return report;
 }
-root.MusicBoxStorageAudit={inspect,payload,category};
+// Only exact URL + full readable equal bytes qualify. Neither a shared track
+// ID, matching Content-Length alone, nor a cross-profile cache is proof.
+function fullAudioLength(response){
+ if(!response||response.status!==200||response.type==='opaque'||response.redirected)return 0;
+ const h=response.headers;
+ if(h.has('content-range')||h.has('vary')||h.has('content-encoding'))return 0;
+ const kind=(h.get('content-type')||'').split(';')[0].trim().toLowerCase();
+ if(!/^audio\//.test(kind)&&kind!=='application/octet-stream')return 0;
+ const raw=h.get('content-length');
+ const size=raw&&/^\d+$/.test(raw)?Number(raw):0;
+ return Number.isSafeInteger(size)&&size>=4096&&size<=40*1024*1024?size:0;
+}
+async function equivalentAudio(first,second,cancelled){
+ const size=fullAudioLength(first);
+ if(!size||size!==fullAudioLength(second))return 0;
+ const [a,b]=await Promise.all([first.blob(),second.blob()]);
+ if(a.size!==size||b.size!==size)return 0;
+ // Compare in bounded chunks to avoid allocating whole MP3 arrays on iOS.
+ const chunk=256*1024;
+ for(let off=0;off<size;off+=chunk){
+  if(cancelled())return 0;
+  const [x,y]=(await Promise.all([a.slice(off,off+chunk).arrayBuffer(),b.slice(off,off+chunk).arrayBuffer()])).map(buf=>new Uint8Array(buf));
+  if(x.length!==y.length||!x.every((v,i)=>v===y[i]))return 0;
+ }
+ return size;
+}
+async function removeVerifiedCopies({cacheStorage=root.caches,profile,cancelled=()=>false,onProgress=()=>{}}={}){
+ const out={files:0,bytes:0,checked:0,interrupted:false};
+ if(!profile||typeof profile!=='string'||!cacheStorage||cancelled())return out;
+ const names=new Set(await cacheStorage.keys()),open=name=>names.has(name)?cacheStorage.open(name):null;
+ const saved=await open(prefix+'-brani-'+profile);
+ // The service worker AND offline ready list already use the legacy cache as
+ // a durable fallback for every profile. Keep it intact (it may be the only
+ // copy for another profile). A byte-identical copy in the current profile
+ // is redundant only when this exact URL is already available in legacy.
+ const legacy=await open(prefix+'-brani');
+ const temporary=await Promise.all([open(prefix+'-stream-'+profile),open(prefix+'-prefetch-'+profile)]);
+ async function compareAndDelete(source,retainedCaches){
+  if(!source||!retainedCaches.some(Boolean)||cancelled())return;
+  for(const key of await source.keys()){
+   if(cancelled())return;
+   if(key.headers?.has('range')||category(key.url)!=='audio')continue;
+   try{
+    const original=await source.match(key);
+    if(!fullAudioLength(original))continue;
+    for(const retained of retainedCaches){
+     if(!retained||cancelled())continue;
+     // Lookup as playback does, with a plain exact URL.
+     const size=await equivalentAudio(original.clone(),await retained.match(key.url),cancelled);
+     if(!size||cancelled())continue;
+     if(await source.delete(key)){out.files++;out.bytes+=size;}
+     break;
+    }
+   }catch(_){/* If validation fails, keep the entry. */}
+   out.checked++;
+   if(out.checked%8===0){onProgress(out.checked,out.bytes);await new Promise(r=>setTimeout(r,0));}
+  }
+ }
+ for(const source of temporary)await compareAndDelete(source,[saved,legacy]);
+ await compareAndDelete(saved,[legacy]);
+ out.interrupted=cancelled();
+ return out;
+}
+root.MusicBoxStorageAudit={inspect,payload,category,removeVerifiedCopies};
 })(typeof window!=='undefined'?window:globalThis);

@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.770";
+  const APP_VERSION = "6.771";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -15487,7 +15487,8 @@ $("fabMenu").addEventListener("click", (e) => {
       const controller = new AbortController();
       offlineAbort = controller;
       try {
-        await cacheTrack({ track: { url: brano.url }, state: "todo", label: "0%", el: null }, cache);
+        await cacheTrack({ track: { url: brano.url }, state: "todo", label: "0%", el: null },
+          cache, profile, { protectedSave: false });
       } finally {
         offlineAbort = mio;
       }
@@ -15527,7 +15528,7 @@ $("fabMenu").addEventListener("click", (e) => {
     } catch (e) { return 0; }
   }
 
-  async function cacheTrack(row, cache, owner=profile) {
+  async function cacheTrack(row, cache, owner=profile, {protectedSave=true}={}) {
     const url = row.track.url;
     row.offlineOwner = owner;
     // Retain the error until the MP3 is safely stored.
@@ -15562,7 +15563,7 @@ $("fabMenu").addEventListener("click", (e) => {
       if((already?.status===200 && cachedLength>=4096 &&
           cachedLength<=40*1024*1024 &&
           !/text\/html|application\/json/.test(cachedType)) ||
-         await _promuoviCachePerOffline(cache,url,owner)){
+         (protectedSave && await _promuoviCachePerOffline(cache,url,owner))){
         _offlinePronto(row);
         return;
       }
@@ -16012,6 +16013,31 @@ $("fabMenu").addEventListener("click", (e) => {
       _offlineStorageRun=null;if(button)button.disabled=false;
     }
   }
+  let _offlineTidying=false;
+  async function _rimuoviCopieOffline(){
+    const audit=window.MusicBoxStorageAudit,button=$("btnOfflineTidy"),owner=profile;
+    const transfers=()=>offlineBusy||offlinePreparing||offlineBackgroundOwner||offlineResumeBusy||offlineAbort;
+    if(_offlineTidying||!audit?.removeVerifiedCopies||document.hidden)return;
+    if(transfers()){toast("Finisci o ferma i download prima di rimuovere le copie.");return;}
+    if(!window.confirm("Rimuovo solo copie identiche già disponibili offline su questo dispositivo. Nessun brano viene tolto dalla libreria. Continuo?"))return;
+    _offlineTidying=true;
+    button.disabled=true;
+    const cancelled=()=>document.hidden||profile!==owner||transfers();
+    const status=$("offlineTidyStatus");
+    status.textContent="Controllo le copie. Tieni Music Box aperta.";
+    try{
+      const result=await audit.removeVerifiedCopies({profile:owner,cancelled,onProgress:(count,bytes)=>{
+        status.textContent="File controllati: "+count+". Copie rimosse: "+fmtBytes(bytes)+".";
+      }});
+      if(profile!==owner)return;
+      const msg=result.files
+        ? "Tolte "+result.files+" copie identiche ("+fmtBytes(result.bytes)+"). I brani restano offline."
+        : "Nessuna copia eliminabile verificata. I download sono rimasti intatti.";
+      status.textContent=(result.interrupted?"Controllo interrotto. ":"")+msg;
+      if(!document.hidden){await scanOffline();await offlineSpaceInfo();}
+    }catch(_){status.textContent="Controllo interrotto. Le copie non verificate sono state conservate.";}
+    finally{button.disabled=false;_offlineTidying=false;}
+  }
   async function offlineSpaceInfo() {
     let txt = "";
     try {
@@ -16065,12 +16091,15 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
       toast("Offline non disponibile qui");
       return;
     }
+    if(_offlineTidying)return;
+    const owner=profile;
+    if(!window.confirm("Togliere i download offline di "+owner+" da questo dispositivo? Per ascoltarli senza Internet dovrai scaricarli di nuovo."))return;
     let tolti = 0;
     try {
       const chiavi = await caches.keys();
       for (const chiave of chiavi) {
         /* Cancella solo le cache del profilo corrente (brani e stream) */
-        if (!chiave.includes("-" + profile + "-") && !chiave.endsWith("-" + profile)) continue;
+        if (!chiave.includes("-" + owner + "-") && !chiave.endsWith("-" + owner)) continue;
         let cache = null;
         try { cache = await caches.open(chiave); } catch (e) { continue; }
         let reqs = [];
@@ -16157,7 +16186,8 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
   
   // A complete MP3 already in temporary streaming cache can be promoted to
   // user-selected offline storage locally, without a second network download.
-  // Neither cache is cleared or renamed, and unfinished 206 ranges are rejected.
+  // Remove only the source entry that was copied byte-for-byte, and only
+  // after CacheStorage has committed the protected entry. Never clear a cache.
   async function _promuoviCachePerOffline(dest,url,owner) {
     // The next-track prefetch also contains complete MP3s, not just stream.
     // Never use a different account's prefetch cache.
@@ -16169,12 +16199,12 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
         const old=await source?.match(url);
         if(!old||old.status!==200)continue;
         const kind=String(old.headers.get("content-type")||"").toLowerCase();
-        if(/text\/html|application\/json/.test(kind))continue;
+        if(/text\/|json|xml|image\//.test(kind))continue;
         const len=Number(old.headers.get("content-length")||0);
         if(len>40*1024*1024)continue;
         const blob=await old.blob();
         if(blob.size<4096||blob.size>40*1024*1024||
-           (len&&blob.size<len*.98))continue;
+           (len&&blob.size!==len))continue;
         await dest.put(url,new Response(blob,{
           status:200,headers:{
             "Content-Type":blob.type||"audio/mpeg",
@@ -16182,6 +16212,8 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
             "X-Scaricato":String(Date.now())
           }
         }));
+        // A failed cleanup must not make a confirmed offline save fail.
+        try { await source.delete(url); } catch (_) {}
         return true;
       }catch(_){/* try the next temporary cache */}
     }
@@ -17220,6 +17252,7 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
   $("btnOfflineAll").addEventListener("click", downloadAllOffline);
   $("btnOfflineReport")?.addEventListener("click", _copiaProblemiOffline);
   $("btnOfflineStorage")?.addEventListener("click", _rapportoSpazioOffline);
+  $("btnOfflineTidy")?.addEventListener("click", _rimuoviCopieOffline);
   $("btnOfflineFree").addEventListener("click", freeOffline);
   document.addEventListener("visibilitychange", () => {
     if(document.hidden) _workerOfflineBatch(profile);
