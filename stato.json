@@ -6420,6 +6420,12 @@
     "t": "La musica non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨",
     "a": "Coez"
    },
+   "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
+    "v": 1,
+    "s": 86,
+    "t": "Niente Canzoni D'Amore",
+    "a": "Elodie"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -7439,12 +7445,6 @@
     "s": 25,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
-    "v": 1,
-    "s": 86,
-    "t": "Niente Canzoni D'Amore",
-    "a": "Elodie"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -8581,8 +8581,8 @@
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
    "[\"quel sorriso in volto\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 824,
+    "v": 3,
+    "s": 860,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -9319,8 +9319,8 @@
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂ¨"
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 136,
+    "v": 2,
+    "s": 177,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -9608,7 +9608,7 @@
    },
    "[\"quel sorriso in volto\",\"modÃÂÃÂ \"]": {
     "v": 3,
-    "s": 860,
+    "s": 927,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂ "
    },
@@ -10346,7 +10346,7 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃÂÃÂ \"]": {
     "v": 2,
-    "s": 177,
+    "s": 244,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂ "
    },
@@ -10634,7 +10634,7 @@
    },
    "[\"quel sorriso in volto\",\"modÃÂ \"]": {
     "v": 3,
-    "s": 927,
+    "s": 956,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
@@ -11372,7 +11372,7 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃÂ \"]": {
     "v": 2,
-    "s": 244,
+    "s": 273,
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
@@ -11543,6 +11543,12 @@
     "s": 25,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂ "
+   },
+   "m:2026-12|[\"davverodavvero\",\"artie 5ive\"]": {
+    "v": 1,
+    "s": 70,
+    "t": "DAVVERODAVVERO",
+    "a": "Artie 5ive"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -12199,8 +12205,8 @@
     "a": "ModÃ "
    },
    "[\"le parole piÃ¹ grandi\",\"coez\"]": {
-    "v": 2,
-    "s": 559,
+    "v": 3,
+    "s": 615,
     "t": "Le parole piÃ¹ grandi",
     "a": "Coez"
    },
@@ -12553,8 +12559,8 @@
     "a": "Andrea Bocelli"
    },
    "m:2026-12|[\"le parole piÃ¹ grandi\",\"coez\"]": {
-    "v": 0,
-    "s": 78,
+    "v": 1,
+    "s": 140,
     "t": "Le parole piÃ¹ grandi",
     "a": "Coez"
    },
@@ -12569,12 +12575,6 @@
     "s": 25,
     "t": "Passione maledetta",
     "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"davverodavvero\",\"artie 5ive\"]": {
-    "v": 1,
-    "s": 70,
-    "t": "DAVVERODAVVERO",
-    "a": "Artie 5ive"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
@@ -13232,7 +13232,7 @@
    },
    "[\"le parole più grandi\",\"coez\"]": {
     "v": 3,
-    "s": 615,
+    "s": 652,
     "t": "Le parole più grandi",
     "a": "Coez"
    },
@@ -13315,8 +13315,8 @@
     "a": "Måneskin"
    },
    "[\"nessuna\",\"luchè\"]": {
-    "v": 5,
-    "s": 741,
+    "v": 6,
+    "s": 773,
     "t": "Nessuna",
     "a": "Luchè"
    },
@@ -13586,7 +13586,7 @@
    },
    "m:2026-12|[\"le parole più grandi\",\"coez\"]": {
     "v": 1,
-    "s": 140,
+    "s": 178,
     "t": "Le parole più grandi",
     "a": "Coez"
    },
@@ -13601,6 +13601,12 @@
     "s": 25,
     "t": "Passione maledetta",
     "a": "ModÃ "
+   },
+   "m:2026-12|[\"nessuna\",\"luchè\"]": {
+    "v": 1,
+    "s": 37,
+    "t": "Nessuna",
+    "a": "Luchè"
    }
   },
   "Diego": {
