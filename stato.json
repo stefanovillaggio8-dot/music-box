@@ -3649,8 +3649,8 @@
     "a": "Calcutta"
    },
    "[\"stratos\",\"kid yugi\"]": {
-    "v": 3,
-    "s": 495,
+    "v": 4,
+    "s": 533,
     "t": "Stratos",
     "a": "Kid Yugi"
    },
@@ -5461,8 +5461,8 @@
     "a": "Matteo Romano"
    },
    "m:2026-12|[\"stratos\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 71,
+    "v": 2,
+    "s": 114,
     "t": "Stratos",
     "a": "Kid Yugi"
    },
@@ -7674,6 +7674,18 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"solo domande\",\"nayt & 3d\"]": {
+    "v": 1,
+    "s": 62,
+    "t": "solo domande",
+    "a": "nayt & 3D"
+   },
+   "m:2026-12|[\"nei treni la notte\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 77,
+    "t": "nei treni la notte",
+    "a": "frah quintale"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -8753,18 +8765,6 @@
     "s": 95,
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"solo domande\",\"nayt & 3d\"]": {
-    "v": 1,
-    "s": 62,
-    "t": "solo domande",
-    "a": "nayt & 3D"
-   },
-   "m:2026-12|[\"nei treni la notte\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 77,
-    "t": "nei treni la notte",
-    "a": "frah quintale"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -10938,6 +10938,12 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂ "
    },
+   "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
+    "v": 1,
+    "s": 120,
+    "t": "Mi Fido Di Te",
+    "a": "Jovanotti"
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -12024,12 +12030,6 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂ "
    },
-   "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
-    "v": 1,
-    "s": 120,
-    "t": "Mi Fido Di Te",
-    "a": "Jovanotti"
-   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -12529,8 +12529,8 @@
     "a": "ModÃ "
    },
    "[\"vibe\",\"guÃ¨\"]": {
-    "v": 4,
-    "s": 339,
+    "v": 5,
+    "s": 371,
     "t": "Vibe",
     "a": "GuÃ¨"
    },
@@ -13116,6 +13116,12 @@
     "t": "Per una notte insieme",
     "a": "ModÃ "
    },
+   "m:2026-12|[\"vibe\",\"guÃ¨\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "Vibe",
+    "a": "GuÃ¨"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
     "s": 750,
@@ -13616,7 +13622,7 @@
    },
    "[\"vibe\",\"guè\"]": {
     "v": 5,
-    "s": 371,
+    "s": 412,
     "t": "Vibe",
     "a": "Guè"
    },
@@ -14204,7 +14210,7 @@
    },
    "m:2026-12|[\"vibe\",\"guè\"]": {
     "v": 1,
-    "s": 35,
+    "s": 76,
     "t": "Vibe",
     "a": "Guè"
    }
