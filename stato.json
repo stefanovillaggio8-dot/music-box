@@ -2078,7 +2078,7 @@
    },
    "[\"certe bugie\",\"nayt\"]": {
     "v": 8,
-    "s": 829,
+    "s": 874,
     "t": "Certe bugie",
     "a": "nayt"
    },
@@ -5036,7 +5036,7 @@
    },
    "m:2026-12|[\"certe bugie\",\"nayt\"]": {
     "v": 2,
-    "s": 225,
+    "s": 269,
     "t": "Certe bugie",
     "a": "nayt"
    },
@@ -7626,6 +7626,12 @@
     "t": "mi @mio ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ f@ke",
     "a": "thasup"
    },
+   "m:2026-12|[\"la prima volta\",\"negromaro\"]": {
+    "v": 1,
+    "s": 109,
+    "t": "La prima volta",
+    "a": "Negromaro"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
     "s": 750,
@@ -8383,8 +8389,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
    },
    "[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 2,
-    "s": 552,
+    "v": 3,
+    "s": 617,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -8694,11 +8700,11 @@
     "t": "mi @mio ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ f@ke",
     "a": "thasup"
    },
-   "m:2026-12|[\"la prima volta\",\"negromaro\"]": {
+   "m:2026-12|[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 1,
-    "s": 109,
-    "t": "La prima volta",
-    "a": "Negromaro"
+    "s": 70,
+    "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
+    "a": "Jovanotti"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -9295,8 +9301,8 @@
     "a": "nayt"
    },
    "[\"per una notte insieme\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 712,
+    "v": 3,
+    "s": 742,
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -9464,7 +9470,7 @@
    },
    "[\"il piÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 3,
-    "s": 617,
+    "s": 660,
     "t": "Il PiÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -9776,9 +9782,15 @@
    },
    "m:2026-12|[\"il piÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 1,
-    "s": 70,
+    "s": 113,
     "t": "Il PiÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
+   },
+   "m:2026-12|[\"per una notte insieme\",\"modÃÂÃÂÃÂÃÂ \"]": {
+    "v": 1,
+    "s": 38,
+    "t": "Per una notte insieme",
+    "a": "ModÃÂÃÂÃÂÃÂ "
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 4,
@@ -10051,8 +10063,8 @@
     "a": "LuchÃÂÃÂ¨"
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 3,
-    "s": 586,
+    "v": 4,
+    "s": 619,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
@@ -10376,7 +10388,7 @@
    },
    "[\"per una notte insieme\",\"modÃÂÃÂ \"]": {
     "v": 3,
-    "s": 742,
+    "s": 799,
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂ "
    },
@@ -10681,8 +10693,8 @@
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 1,
-    "s": 85,
+    "v": 2,
+    "s": 119,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
@@ -10862,7 +10874,7 @@
    },
    "m:2026-12|[\"per una notte insieme\",\"modÃÂÃÂ \"]": {
     "v": 1,
-    "s": 38,
+    "s": 95,
     "t": "Per una notte insieme",
     "a": "ModÃÂÃÂ "
    },
@@ -11138,7 +11150,7 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
     "v": 4,
-    "s": 619,
+    "s": 620,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂ©"
    },
@@ -11768,7 +11780,7 @@
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
     "v": 2,
-    "s": 119,
+    "s": 120,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂ©"
    },
@@ -11951,6 +11963,12 @@
     "s": 95,
     "t": "Per una notte insieme",
     "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"disfruto - carla morrison\",\"carla morrison\"]": {
+    "v": 1,
+    "s": 106,
+    "t": "Disfruto - Carla Morrison",
+    "a": "Carla Morrison"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 4,
@@ -13037,12 +13055,6 @@
     "s": 95,
     "t": "Per una notte insieme",
     "a": "ModÃ "
-   },
-   "m:2026-12|[\"disfruto - carla morrison\",\"carla morrison\"]": {
-    "v": 1,
-    "s": 106,
-    "t": "Disfruto - Carla Morrison",
-    "a": "Carla Morrison"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 4,
