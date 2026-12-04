@@ -25,18 +25,28 @@ test("offline panel distinguishes manually saved from temporary stream MP3s",asy
  assert(panel.includes("const savedOffline = await _elencoOfflineDelProfilo(true)"));
  assert(panel.includes('state: saved ? "ok" : "todo"'));
 });
-test("full temporary cached MP3 is promoted without internet or cache deletion",async()=>{
+test("move a complete temporary MP3 only after its byte-exact protected copy commits",async()=>{
  const code=excerpt(app,"  async function _promuoviCachePerOffline(","  function _offlinePronto(");
- const sample=new Uint8Array(6000).fill(42);
- const cache={match:async()=>new Response(sample,{status:200,headers:{"Content-Type":"audio/mpeg","Content-Length":"6000"}})};
+ const sample=new Uint8Array(6000).fill(42),url="https://x.test/song.mp3";
+ const order=[];
+ const cache={
+  match:async()=>new Response(sample,{status:200,headers:{"Content-Type":"audio/mpeg","Content-Length":"6000"}}),
+  delete:async k=>{order.push(["remove temp",k]);return true}
+ };
  let stored=null;
- const dest={put:async(k,res)=>{stored={k,res}}};
+ const dest={put:async(k,res)=>{stored={k,res};order.push(["protected stored",k])}};
  const promote=new Function("streams","Response","Date",
   "const streamCache=async()=>streams;"+code+"return _promuoviCachePerOffline;")(cache,Response,Date);
- assert.equal(await promote(dest,"https://x.test/song.mp3","Ste"),true);
- assert.equal(stored.k,"https://x.test/song.mp3");
- assert.equal((await stored.res.blob()).size,6000);
+ assert.equal(await promote(dest,url,"Ste"),true);
+ assert.deepEqual(order,[["protected stored",url],["remove temp",url]]);
+ assert.deepEqual(new Uint8Array(await stored.res.arrayBuffer()),sample);
  assert.equal(stored.res.headers.get("X-Scaricato")!==null,true);
+ order.length=0;
+ const quotaFailure={put:async()=>{throw new Error("storage full")}};
+ assert.equal(await promote(quotaFailure,url,"Ste"),false);
+ assert.deepEqual(order,[],"never remove the source when the protected write fails");
+ cache.delete=async()=>{throw new Error("temporary cleanup unavailable")};
+ assert.equal(await promote(dest,url,"Ste"),true,"failure to clear a temp copy does not undo a protected save");
 });
 test("never promote partial HTTP 206, HTML, or incomplete MP3s",async()=>{
  const code=excerpt(app,"  async function _promuoviCachePerOffline(","  function _offlinePronto(");
@@ -143,14 +153,16 @@ test("offline MP3s are fully validated before protected cache writes",async()=>{
    },
    delete:async function(url){this.saved=null;this.deletes++;return true;}
   };
-  const run=new Function("fetch","cache",
+  let promotions=0;
+  const run=new Function("fetch","cache","countPromotion",
    "const profile='Ste',offlineAbort=null,offlineStopRequested=false;"+
-   "const _promuoviCachePerOffline=async()=>false;"+
+   "const _promuoviCachePerOffline=async()=>{countPromotion();return false};"+
    "const _offlinePronto=row=>{row.state='ok';row.label='pronta'};"+
    "const _offlineRicordaErrore=()=>{};"+
    "const fmtBytes=x=>String(x);"+
-   code+"return row=>cacheTrack(row,cache,'Ste');")(fetchMock,cache);
-  return {cache,run};
+   code+"return (row,options)=>cacheTrack(row,cache,'Ste',options);")(fetchMock,cache,()=>promotions++);
+  return {cache,run,get promotions(){return promotions}};
+
  };
  const complete=build(async()=>new Response(new Uint8Array(8192).fill(27),{
   status:200,headers:{"Content-Type":"audio/mpeg","Content-Length":"8192"}}));
@@ -160,6 +172,9 @@ test("offline MP3s are fully validated before protected cache writes",async()=>{
  assert.equal(complete.cache.saved.bytes.byteLength,8192);
  assert.equal(complete.cache.saved.headers.get("X-Scaricato")!==null,true);
  assert.equal(complete.cache.deletes,0);
+ assert.equal(complete.promotions,1);
+ await complete.run({track:{url:"https://example.com/temporary.mp3"},state:"todo"},{protectedSave:false});
+ assert.equal(complete.promotions,1,"auto-stream cache writes must not trigger promotion or self-deletion");
  const broken=build(async()=>new Response(new Uint8Array(4096).fill(27),{
   status:200,headers:{"Content-Type":"audio/mpeg","Content-Length":"8192"}}));
  const bad={track:{url:"https://example.com/partial.mp3"},state:"todo",el:null};

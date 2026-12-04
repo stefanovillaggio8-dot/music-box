@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../offline-storage-audit.js'),'utf8');
-function api(){const c={Blob,TextEncoder,URL,Map,JSON,Number};vm.createContext(c);vm.runInContext(source,c);return c.MusicBoxStorageAudit;}
+function api(){const c={Blob,TextEncoder,URL,Map,JSON,Number,setTimeout};vm.createContext(c);vm.runInContext(source,c);return c.MusicBoxStorageAudit;}
 test('storage report counts scoped payloads without downloading bodies or claiming unknown sizes',async()=>{
  const a=api(),prefix='spotifynonavraiimieisoldi',names=[prefix+'-brani-Diego',prefix+'-prefetch-Diego','unrelated-app'];let opens=0;
  const url='https://raw.githubusercontent.com/example/song.mp3?secret=never-export';
@@ -16,4 +16,61 @@ test('storage report counts scoped payloads without downloading bodies or claimi
 test('Blob payload and textual metadata remain separate; hidden-page abort does no mutation',async()=>{
  const a=api(),r=a.payload({blob:new Blob(['hello']),lyrics:'canzone'});assert.equal(r.blobBytes,5);assert.ok(r.metadataUtf8Bytes>5);
  await assert.rejects(a.inspect({signal:{aborted:true},cacheStorage:{keys:async()=>['spotifynonavraiimieisoldi-brani-Diego'],open(){throw Error('Must not open')}}}),/cancelled/);
+});
+function cleanupFixture(contents){
+ const prefix='spotifynonavraiimieisoldi-';
+ const tracks=Object.fromEntries(Object.entries(contents).map(([name,value])=>[prefix+name,new Map(Object.entries(value))]));
+ const deletes=[];
+ const response=(r)=>r?new Response(r.body,{status:r.status??200,headers:{
+  'Content-Type':r.type??'audio/mpeg','Content-Length':String(r.length??r.body.length),...r.headers
+ }}):undefined;
+ const storage={keys:async()=>Object.keys(tracks),async open(name){
+  assert.ok(tracks[name],'does not create new caches');
+  const data=tracks[name];
+  return {keys:async()=>Array.from(data.keys(),url=>({url})),
+   match:async key=>response(data.get(key.url??key)),delete:async key=>{deletes.push([name,key.url??key]);return data.delete(key.url??key)}};
+ }};
+ return {prefix,tracks,deletes,storage};
+}
+const audio=(value,n=8192)=>({body:new Uint8Array(n).fill(value)});
+const url=(n)=>'https://tracks.test/songs/track-'+n+'.mp3';
+test('remove only exact identical copies, keeping unique tracks and protected fallback across profiles',async()=>{
+ const f=cleanupFixture({
+  'brani':{[url(1)]:audio(1),[url(3)]:audio(3),[url(6)]:audio(6),[url(9)]:audio(9)},
+  'brani-Diego':{[url(1)]:audio(1),[url(2)]:audio(2),[url(3)]:audio(33),[url(4)]:audio(4),
+    [url(6)]:{...audio(6),status:206},[url(9)+'?query=other']:audio(9)},
+  'stream-Diego':{[url(1)]:audio(1),[url(2)]:audio(2),[url(3)]:audio(32),[url(5)]:audio(5),[url(7)]:audio(7)},
+  'prefetch-Diego':{[url(4)]:audio(4),[url(8)]:audio(8)},
+  'brani-Ste':{[url(1)]:audio(1),[url(7)]:audio(7)},
+  'stream-Ste':{[url(1)]:audio(1)}});
+ const r=await api().removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'});
+ assert.equal(r.files,4);
+ assert.equal(r.bytes,4*8192);
+ assert.deepEqual(f.deletes.map(([name,key])=>[name.slice(f.prefix.length),key]),[
+  ['stream-Diego',url(1)],['stream-Diego',url(2)],['prefetch-Diego',url(4)],['brani-Diego',url(1)]]);
+ for(const [name,n] of [['brani',1],['brani-Diego',2],['brani-Diego',3],['brani-Diego',4],
+     ['stream-Diego',5],['stream-Diego',7],['prefetch-Diego',8],['brani-Ste',1],['stream-Ste',1]])
+  assert.equal(f.tracks[f.prefix+name].has(url(n)),true);
+ assert.equal((await api().removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'})).files,0);
+ // Use the real service-worker lookup with the post-cleanup cache map.
+ const worker=fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8');
+ const start=worker.indexOf('async function findCachedMusic('),end=worker.indexOf('/* Se il brano e',start);
+ assert.ok(start>=0&&end>start);
+ const find=vm.runInNewContext(worker.slice(start,end)+';findCachedMusic',{
+  caches:f.storage,Request,URL,CACHE_BRANI:f.prefix+'brani',CACHE:f.prefix+'v-test',
+  cacheBraniName:p=>f.prefix+'brani-'+p,cachePrefetchName:p=>f.prefix+'prefetch-'+p,cacheStreamName:p=>f.prefix+'stream-'+p});
+ assert.equal(new Uint8Array(await (await find(url(1),'Diego')).arrayBuffer())[0],1);
+ assert.equal(new Uint8Array(await (await find(url(2),'Diego')).arrayBuffer())[0],2);
+});
+test('bail out on incorrect size, partial response, variant or cancellation',async()=>{
+ const f=cleanupFixture({
+  brani:{[url(1)]:audio(1),[url(2)]:audio(2),[url(3)]:audio(3),[url(4)]:audio(4),[url(5)]:audio(5)},
+  'brani-Diego':{[url(1)]:{...audio(1,4096),length:8192},[url(2)]:{...audio(2),headers:{vary:'Range'}},
+   [url(3)]:{...audio(3),headers:{'content-range':'bytes 0-8191/8192'}},[url(4)]:{...audio(4),type:'text/html'},
+   [url(5)]:audio(5)}});
+ const a=api();
+ assert.equal((await a.removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego',cancelled:()=>true})).files,0);
+ assert.equal(f.deletes.length,0);
+ assert.equal((await a.removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'})).files,1);
+ assert.deepEqual(f.deletes,[[f.prefix+'brani-Diego',url(5)]]);
 });
