@@ -78,6 +78,39 @@ async function run(){
     new Response(new Uint8Array([73,68,51]),{status:200,
      headers:{"Content-Type":"audio/mpeg"}}));
   });
+  // Real service-worker batch: no second saved copy, move exact temporary
+  // audio only after commit, and keep the shared file playable offline.
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout});
+  await page.evaluate(async()=>{
+    const prefix="spotifynonavraiimieisoldi";
+    const saved="songs/track-90101.mp3",temporary="songs/track-90102.mp3";
+    const put=async(name,url,n)=>await (await caches.open(prefix+name)).put(
+      new URL(url,location.href),new Response(new Uint8Array(8192).fill(n),{headers:{
+        "Content-Type":"audio/mpeg","Content-Length":"8192"}}));
+    await put("-brani",saved,11);await put("-stream-Ste",temporary,22);
+    navigator.serviceWorker.controller.postMessage({type:"SET_PROFILE",profile:"Ste"});
+    navigator.serviceWorker.controller.postMessage({type:"SCARICA",url:[saved,temporary].map(u=>new URL(u,location.href).href)});
+  });
+  const result=await page.evaluate(async()=>{
+    const prefix="spotifynonavraiimieisoldi",key=u=>new URL(u,location.href);
+    const protectedCache=await caches.open(prefix+"-brani-Ste");
+    const shared=await caches.open(prefix+"-brani"),temp=await caches.open(prefix+"-stream-Ste");
+    for(let i=0;i<100;i++){
+      const promoted=await protectedCache.match(key("songs/track-90102.mp3"));
+      if(promoted&&!(await temp.match(key("songs/track-90102.mp3"))))
+        return {sharedKept:!!(await shared.match(key("songs/track-90101.mp3"))),
+          sharedNotCopied:!(await protectedCache.match(key("songs/track-90101.mp3"))),
+          promotedByte:new Uint8Array(await promoted.arrayBuffer())[0]};
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    return null;
+  });
+  assert.deepEqual(result,{sharedKept:true,sharedNotCopied:true,promotedByte:22});
+  const audioBytes=await page.evaluate(async()=>{
+    const a=await fetch("songs/track-90101.mp3"),b=await fetch("songs/track-90102.mp3");
+    return [a.status,new Uint8Array(await a.arrayBuffer())[0],b.status,new Uint8Array(await b.arrayBuffer())[0]];
+  });
+  assert.deepEqual(audioBytes,[200,11,200,22],"shared and promoted songs must be served without an audio file on the network");
   await page.close();
   await context.setOffline(true);
   const cold=await context.newPage();

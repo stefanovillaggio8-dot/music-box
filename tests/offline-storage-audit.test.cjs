@@ -41,15 +41,16 @@ test('remove only exact identical copies, keeping unique tracks and protected fa
     [url(6)]:{...audio(6),status:206},[url(9)+'?query=other']:audio(9)},
   'stream-Diego':{[url(1)]:audio(1),[url(2)]:audio(2),[url(3)]:audio(32),[url(5)]:audio(5),[url(7)]:audio(7)},
   'prefetch-Diego':{[url(4)]:audio(4),[url(8)]:audio(8)},
+  'prefetch':{[url(1)]:audio(1),[url(7)]:audio(7)},
   'brani-Ste':{[url(1)]:audio(1),[url(7)]:audio(7)},
   'stream-Ste':{[url(1)]:audio(1)}});
  const r=await api().removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'});
- assert.equal(r.files,4);
- assert.equal(r.bytes,4*8192);
+ assert.equal(r.files,5);
+ assert.equal(r.bytes,5*8192);
  assert.deepEqual(f.deletes.map(([name,key])=>[name.slice(f.prefix.length),key]),[
-  ['stream-Diego',url(1)],['stream-Diego',url(2)],['prefetch-Diego',url(4)],['brani-Diego',url(1)]]);
+  ['stream-Diego',url(1)],['stream-Diego',url(2)],['prefetch-Diego',url(4)],['prefetch',url(1)],['brani-Diego',url(1)]]);
  for(const [name,n] of [['brani',1],['brani-Diego',2],['brani-Diego',3],['brani-Diego',4],
-     ['stream-Diego',5],['stream-Diego',7],['prefetch-Diego',8],['brani-Ste',1],['stream-Ste',1]])
+     ['stream-Diego',5],['stream-Diego',7],['prefetch',7],['prefetch-Diego',8],['brani-Ste',1],['stream-Ste',1]])
   assert.equal(f.tracks[f.prefix+name].has(url(n)),true);
  assert.equal((await api().removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'})).files,0);
  // Use the real service-worker lookup with the post-cleanup cache map.

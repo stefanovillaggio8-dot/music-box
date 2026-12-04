@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6771";
+const CACHE = "spotifynonavraiimieisoldi-v6772";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,16 +45,16 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6771&lyrics=22",
+  "./style.css?v=6772&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
   "./audio-lyrics-align.js?v=6738&lang=21",
   "./audio-lyrics-worker.js?v=6715&lang=2",
-  "./offline-storage-audit.js?v=4",
+  "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6771&words=22",
+  "./app.js?v=6772&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -65,7 +65,7 @@ const CORE = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6771&dj=63", // Refresh the actual URL used by the PWA on worker install
+  "./mix-intelligente.js?v=6772&dj=63", // Refresh the actual URL used by the PWA on worker install
   "./mix-monitor-bridge.js?v=4",
   "./smart-mix-lab/index.html",
   "./smart-mix-lab/app.js",
@@ -76,7 +76,7 @@ const CORE = [
   "./immersive-textures.webp?v=1",
   "./immersive-kid-yugi.webp?v=3",
   "./immersive-ste.webp?v=2",
-  "./immersive.js?v=6771&words=41",
+  "./immersive.js?v=6772&words=41",
   "./manifest.json",
   "./lyrics.json",
   /* File minuscolo col numero di versione e di brani: serve al controllo
@@ -102,16 +102,16 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6771&lyrics=22",
+  "./style.css?v=6772&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
   "./audio-lyrics-align.js?v=6738&lang=21",
   "./audio-lyrics-worker.js?v=6715&lang=2",
-  "./offline-storage-audit.js?v=4",
+  "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6771&words=22",
+  "./app.js?v=6772&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -122,12 +122,12 @@ const OFFLINE_SHELL = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6771&dj=63",
+  "./mix-intelligente.js?v=6772&dj=63",
   "./mix-monitor-bridge.js?v=4",
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",
   "./immersive-textures.webp?v=1",
-  "./immersive.js?v=6771&words=41"
+  "./immersive.js?v=6772&words=41"
 ];
 const SONGS = [
   "https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/songs/track-1.mp3",
@@ -1133,8 +1133,26 @@ function offlineDownloadAllowed(raw) {
  }catch(e){return false}
 }
 /* Never accept unbounded queues or partial media as successfully offline. */
+// Exact URL and readable complete audio only. Never reuse another profile.
+async function matchingOfflineCache(url,names,{checkBody=false}={}){
+ const existing=new Set(await caches.keys());
+ for(const name of names){
+  if(!existing.has(name))continue;
+  try{
+   const cache=await caches.open(name),response=await cache.match(url);
+   if(!response||response.status!==200||response.type==="opaque"||response.headers.get("content-range"))continue;
+   const size=Number(response.headers.get("content-length")||0);
+   const mime=(response.headers.get("content-type")||"").split(";")[0].trim();
+   if(!Number.isSafeInteger(size)||size<4096||size>40*1024*1024||
+     !/^(?:audio\/[^;]+|application\/octet-stream)$/i.test(mime))continue;
+   if(!checkBody||(await response.clone().blob()).size===size)return {cache,response};
+  }catch(_){}
+ }
+ return null;
+}
 async function scaricaPerContoMio(urls,nomeCache,signal) {
  const cache=await caches.open(nomeCache);
+ const owner=nomeCache.slice((CACHE_PREFIX+"-brani-").length);
  const candidates=urls.slice(0,backgroundOfflineLimit);
  let next=0;
  const runner=async()=>{
@@ -1147,10 +1165,9 @@ async function scaricaPerContoMio(urls,nomeCache,signal) {
    try{
     const request=new Request(url,{credentials:"omit"});
     const max=40*1024*1024;
-    const saved=await cache.match(request);
-    if(saved?.status===200&&Number(saved.headers.get("content-length"))>=4096&&
-       !/text\/html|application\/json/i.test(saved.headers.get("content-type")||""))continue;
-    const response=await fetch(request,{signal:deadline.signal});
+    if(await matchingOfflineCache(url,[nomeCache,CACHE_BRANI],{checkBody:true}))continue;
+    const temporary=await matchingOfflineCache(url,[cacheStreamName(owner),cachePrefetchName(owner)],{checkBody:true});
+    const response=temporary?.response||await fetch(request,{signal:deadline.signal});
     if(!response||response.status!==200||!response.ok)continue;
     const size=Number(response.headers.get("content-length")||0);
     const type=String(response.headers.get("content-type")||"").toLowerCase();
@@ -1172,10 +1189,13 @@ async function scaricaPerContoMio(urls,nomeCache,signal) {
      blob=new Blob(chunks,{type:type||"audio/mpeg"});
     }else blob=await response.blob();
     if(deadline.signal.aborted||blob.size<4096||blob.size>max||(size&&blob.size!==size))continue;
+    if(await matchingOfflineCache(url,[nomeCache,CACHE_BRANI],{checkBody:true}))continue;
+    if(deadline.signal.aborted)continue;
     await cache.put(request,new Response(blob,{status:200,headers:{
      "Content-Type":blob.type||"audio/mpeg","Content-Length":String(blob.size),
      "X-Scaricato":String(Date.now())
     }}));
+    if(temporary)await temporary.cache.delete(url).catch(()=>{});
    }catch(_){/* Remaining entries resume in the page, never delete old songs. */}
    finally{clearTimeout(timer);signal.removeEventListener("abort",abort)}
   }
@@ -1235,6 +1255,7 @@ async function migrateOfflineSongsAndCleanup() {
   const profileCachePattern = new RegExp("^" + CACHE_PREFIX + "-(brani|stream|prefetch)-.+$");
   const oldKeys = keys.filter((key) => key.startsWith(CACHE_PREFIX + "-") && key !== CACHE &&
     key !== CACHE_BRANI &&
+    key !== CACHE_PREFIX+"-prefetch" && // Never promote unowned temporary data to Ste.
     key !== cacheInfoName() &&
     key !== CACHE_DJ_INDEX &&
     !profileCachePattern.test(key));
@@ -1525,8 +1546,14 @@ async function cachedMusicResponse(event) {
     if (profile && event.request.destination === "audio" && response && response.status === 200 && !range &&
         response.type !== "opaque" &&
         !/text\/html|application\/json/i.test(response.headers.get("content-type") || "")) {
+      const cacheCopy=response.clone();
       event.waitUntil(
-        caches.open(cacheStreamName(profile)).then((cache) => cache.put(new Request(event.request.url), response.clone()))
+        matchingOfflineCache(event.request.url,[cacheBraniName(profile),CACHE_BRANI,
+          cacheStreamName(profile),cachePrefetchName(profile)]).then(async hit=>{
+          if(hit)return;
+          const cache=await caches.open(cacheStreamName(profile));
+          await cache.put(new Request(event.request.url),cacheCopy);
+        })
           .catch(() => {})
       );
     }
