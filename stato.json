@@ -9421,8 +9421,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
    "[\"star\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 971,
+    "v": 6,
+    "s": 1000,
     "t": "Star",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10255,8 +10255,8 @@
     "a": "thasup"
    },
    "m:2026-12|[\"star\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 1,
-    "s": 115,
+    "v": 2,
+    "s": 149,
     "t": "Star",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10562,7 +10562,7 @@
    },
    "[\"star\",\"luchÃÂÃÂ¨\"]": {
     "v": 6,
-    "s": 1000,
+    "s": 1073,
     "t": "Star",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11396,7 +11396,7 @@
    },
    "m:2026-12|[\"star\",\"luchÃÂÃÂ¨\"]": {
     "v": 2,
-    "s": 149,
+    "s": 221,
     "t": "Star",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11702,7 +11702,7 @@
    },
    "[\"star\",\"luchÃÂ¨\"]": {
     "v": 6,
-    "s": 1073,
+    "s": 1094,
     "t": "Star",
     "a": "LuchÃÂ¨"
    },
@@ -12536,7 +12536,7 @@
    },
    "m:2026-12|[\"star\",\"luchÃÂ¨\"]": {
     "v": 2,
-    "s": 221,
+    "s": 242,
     "t": "Star",
     "a": "LuchÃÂ¨"
    },
@@ -12829,8 +12829,8 @@
     "a": "LuchÃ¨"
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
-    "v": 4,
-    "s": 620,
+    "v": 5,
+    "s": 631,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13459,8 +13459,8 @@
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
-    "v": 2,
-    "s": 120,
+    "v": 3,
+    "s": 137,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13970,7 +13970,7 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 5,
-    "s": 631,
+    "s": 690,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
@@ -14600,7 +14600,7 @@
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 3,
-    "s": 137,
+    "s": 197,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
