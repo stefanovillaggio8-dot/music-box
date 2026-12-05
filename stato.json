@@ -2882,7 +2882,7 @@
    },
    "[\"forte\",\"nayt\"]": {
     "v": 2,
-    "s": 576,
+    "s": 586,
     "t": "Forte",
     "a": "nayt"
    },
@@ -4171,8 +4171,8 @@
     "a": "Frah Quintale"
    },
    "[\"punto d'incontro\",\"nayt\"]": {
-    "v": 3,
-    "s": 670,
+    "v": 4,
+    "s": 746,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
@@ -5395,8 +5395,8 @@
     "a": "LP"
    },
    "m:2026-12|[\"punto d'incontro\",\"nayt\"]": {
-    "v": 1,
-    "s": 84,
+    "v": 2,
+    "s": 163,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
@@ -5682,6 +5682,12 @@
     "t": "Babydoll",
     "a": "Dominic Fike"
    },
+   "m:2026-12|[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
+    "v": 1,
+    "s": 132,
+    "t": "la mia storia tra le dita",
+    "a": "gianluca grignani"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5693,12 +5699,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "m:2026-12|[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
-    "v": 1,
-    "s": 132,
-    "t": "la mia storia tra le dita",
-    "a": "gianluca grignani"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
@@ -8551,8 +8551,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"come un pittore\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 923,
+    "v": 4,
+    "s": 944,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -8845,8 +8845,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 194,
+    "v": 2,
+    "s": 220,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -9662,7 +9662,7 @@
    },
    "[\"come un pittore\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 4,
-    "s": 944,
+    "s": 1025,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -9956,7 +9956,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 2,
-    "s": 220,
+    "s": 301,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10423,8 +10423,8 @@
     "a": "MÃÂÃÂ¥neskin"
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
-    "v": 2,
-    "s": 740,
+    "v": 3,
+    "s": 753,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂ , Bianca Atzei"
    },
@@ -10772,7 +10772,7 @@
    },
    "[\"come un pittore\",\"modÃÂÃÂ \"]": {
     "v": 4,
-    "s": 1025,
+    "s": 1037,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂ "
    },
@@ -11066,7 +11066,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂÃÂ \"]": {
     "v": 2,
-    "s": 301,
+    "s": 313,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂ "
    },
@@ -11189,6 +11189,12 @@
     "s": 116,
     "t": "LA CITTÃÂÃÂ",
     "a": "MOSTRO"
+   },
+   "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
+    "v": 1,
+    "s": 17,
+    "t": "Ti amo ma non posso dirlo",
+    "a": "ModÃÂÃÂ , Bianca Atzei"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
@@ -11534,7 +11540,7 @@
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
     "v": 3,
-    "s": 753,
+    "s": 836,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
    },
@@ -12302,7 +12308,7 @@
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
     "v": 1,
-    "s": 17,
+    "s": 101,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
    },
@@ -13422,6 +13428,12 @@
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃ , Bianca Atzei"
    },
+   "m:2026-12|[\"forte\",\"nayt\"]": {
+    "v": 1,
+    "s": 104,
+    "t": "Forte",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
     "s": 856,
@@ -14537,12 +14549,6 @@
     "s": 101,
     "t": "Ti amo ma non posso dirlo",
     "a": "Modà, Bianca Atzei"
-   },
-   "m:2026-12|[\"forte\",\"nayt\"]": {
-    "v": 1,
-    "s": 94,
-    "t": "Forte",
-    "a": "nayt"
    }
   },
   "Diego": {
