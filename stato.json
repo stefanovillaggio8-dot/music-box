@@ -8281,8 +8281,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
    },
    "[\"star\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 971,
+    "v": 6,
+    "s": 1000,
     "t": "Star",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -9115,8 +9115,8 @@
     "a": "thasup"
    },
    "m:2026-12|[\"star\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 1,
-    "s": 115,
+    "v": 2,
+    "s": 149,
     "t": "Star",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -9422,7 +9422,7 @@
    },
    "[\"star\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 6,
-    "s": 1000,
+    "s": 1073,
     "t": "Star",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10256,7 +10256,7 @@
    },
    "m:2026-12|[\"star\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 2,
-    "s": 149,
+    "s": 221,
     "t": "Star",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10562,7 +10562,7 @@
    },
    "[\"star\",\"luchÃÂÃÂ¨\"]": {
     "v": 6,
-    "s": 1073,
+    "s": 1094,
     "t": "Star",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11396,7 +11396,7 @@
    },
    "m:2026-12|[\"star\",\"luchÃÂÃÂ¨\"]": {
     "v": 2,
-    "s": 221,
+    "s": 242,
     "t": "Star",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11689,8 +11689,8 @@
     "a": "LuchÃÂ¨"
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 4,
-    "s": 620,
+    "v": 5,
+    "s": 631,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂ©"
    },
@@ -12319,8 +12319,8 @@
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 2,
-    "s": 120,
+    "v": 3,
+    "s": 137,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂ©"
    },
@@ -12830,7 +12830,7 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
     "v": 5,
-    "s": 631,
+    "s": 690,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13460,7 +13460,7 @@
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
     "v": 3,
-    "s": 137,
+    "s": 197,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13970,7 +13970,7 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 5,
-    "s": 690,
+    "s": 708,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
@@ -14407,8 +14407,8 @@
     "a": "MOSTRO"
    },
    "[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 1,
-    "s": 592,
+    "v": 2,
+    "s": 680,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
@@ -14600,7 +14600,7 @@
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 3,
-    "s": 197,
+    "s": 215,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
@@ -14653,8 +14653,8 @@
     "a": "Måneskin"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 0,
-    "s": 121,
+    "v": 1,
+    "s": 216,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
