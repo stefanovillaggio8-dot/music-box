@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6772";
+const CACHE = "spotifynonavraiimieisoldi-v6773";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -54,7 +54,7 @@ const CORE = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6772&words=22",
+  "./app.js?v=6773&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -65,7 +65,7 @@ const CORE = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6772&dj=63", // Refresh the actual URL used by the PWA on worker install
+  "./mix-intelligente.js?v=6773&dj=63", // Refresh the actual URL used by the PWA on worker install
   "./mix-monitor-bridge.js?v=4",
   "./smart-mix-lab/index.html",
   "./smart-mix-lab/app.js",
@@ -111,7 +111,7 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6772&words=22",
+  "./app.js?v=6773&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -122,7 +122,7 @@ const OFFLINE_SHELL = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6772&dj=63",
+  "./mix-intelligente.js?v=6773&dj=63",
   "./mix-monitor-bridge.js?v=4",
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",

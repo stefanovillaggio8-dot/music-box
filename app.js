@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.772";
+  const APP_VERSION = "6.773";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -7049,7 +7049,7 @@ a.addEventListener("pause", () => {
        nell'istante esatto in cui la riapri. Per questo guardo DUE momenti: da
        quanto e' nascosta e da quanto e' visibile. Prima guardavo solo il primo,
        e percio' funzionava solo se tornavi entro pochi secondi. */
-    const eDelSistema=_pausaDuranteCambioVisibilita(
+    const eDelSistema=_rilevaInterruzioneIos(a)||_pausaDuranteCambioVisibilita(
       document.hidden,_nascostoIl,_visibileIl,Date.now());
     _segna("evento PAUSE", "del sistema: " + (eDelSistema ? "si" : "NO (lo tratto come tua)" +
       ", nascosta da " + Math.round(dalRitorno / 1000) + "s, visibile da " + Math.round(daVisibile / 1000) + "s"));
@@ -7084,7 +7084,9 @@ a.addEventListener("pause", () => {
        guardare. Poi arrivava la pausa del sistema, e nessuno riprovava a
        rimetterla su: restava ferma per sempre. */
     if (a === audio && _vuoleSuonare && !a.ended && eDelSistema) {
-      try { setTimeout(() => _riprendiSeInAttesa(), 400); } catch (e) { /* noop */ }
+      try { setTimeout(() => {
+        if(a===audio&&!_rilevaInterruzioneIos(a))_riprendiSeInAttesa();
+      },400); } catch (e) { /* noop */ }
     }
     syncPlayUI();
     // Even on iPhone, retain the current track artwork/action handlers.
@@ -7100,6 +7102,7 @@ a.addEventListener("pause", () => {
       /* Un successo effettivo resetta i contatori dei tentativi falliti. */
       if (a !== audio) return;
       if(!a.seeking&&a.readyState>=3)a._mbCambioBrano=false;
+      _riprendiUscitaDopoInterruzioneIos(a);
       const t = current();
       if (t) { t._mbErroriAudio = 0; t._mbAudioMancante = false; t._mbAudioAvvisato = false; }
     });
@@ -9280,6 +9283,7 @@ function playNext() {
     _vuoleSuonare = false;
     _pausaEsplicita = true;
     if(typeof _remoteIosPlayGeneration!=="undefined")++_remoteIosPlayGeneration;
+    _annullaInterruzioneIos();
     _silenziDiFila = 0;
     // Pause the native decoder first, before stats or local storage.
     // There is no second silent player: Safari owns this one media source.
@@ -9365,17 +9369,53 @@ function playNext() {
     // button or headphone command has its own user-activated path.
   }
 
-  // A remote Play is a new, explicit user request, unlike automatic
-  // background recovery. Retry only that request on the same native element.
-  // Never create another audio element while the installed iOS app is hidden.
   // WebKit can cache "playback" even though the OS route was deactivated.
   // Force a real category change, then restore it on the next task. Do not
   // create a second player, change volume, or replay a paused track.
-  let _ripristinoCategoriaTimer=null;
+  let _ripristinoCategoriaTimer=null,_ultimoRipristinoCategoria=-Infinity;
+  let _interruzioneIos=null;
+  function _annullaInterruzioneIos(){_interruzioneIos=null;}
+  function _puoRiprendereUscitaIos(player){
+    return player&&player===audio&&currentId&&player.src&&!player.ended&&
+      _vuoleSuonare&&!_pausaEsplicita&&!window.MusicBoxRoom?.isActive?.();
+  }
+  function _rilevaInterruzioneIos(player){
+    if(!_usaControlliNativiIos()||!_puoRiprendereUscitaIos(player)||
+       Date.now()-_ultimoRipristinoCategoria<500||
+       navigator.audioSession?.state!=="interrupted")return false;
+    _interruzioneIos={player,id:currentId,src:player.src};
+    return true;
+  }
+  function _riprendiUscitaDopoInterruzioneIos(player){
+    const interruzione=_interruzioneIos;
+    if(!interruzione||player!==audio)return;
+    if(interruzione.player!==player||interruzione.id!==currentId||
+       interruzione.src!==player.src||!_puoRiprendereUscitaIos(player)){
+      _annullaInterruzioneIos();return;
+    }
+    if(player.paused||navigator.audioSession?.state==="interrupted")return;
+    // Instagram can release the route and WebKit can resume by ITSELF.
+    // No MediaSession Play handler runs then, even if currentTime moves
+    // while CoreAudio remains silent. Repair just the route, not the decoder.
+    _riattivaUscitaIos();
+  }
+  function _installaGestioneInterruzioneIos(){
+    if(!_usaControlliNativiIos())return;
+    try{
+      const session=navigator.audioSession;
+      session?.addEventListener?.("statechange",()=>{
+        if(session.state==="interrupted")_rilevaInterruzioneIos(audio);
+        else if(session.state==="active")_riprendiUscitaDopoInterruzioneIos(audio);
+      });
+    }catch(_){}
+  }
   function _riattivaUscitaIos(){
     try{
       const session=navigator.audioSession;
-      if(!session||session.type!=="playback"||_ripristinoCategoriaTimer!==null)return;
+      if(!session||session.type!=="playback"||session.state==="interrupted"||
+         _ripristinoCategoriaTimer!==null)return;
+      _annullaInterruzioneIos();
+      _ultimoRipristinoCategoria=Date.now();
       session.type="ambient";
       _ripristinoCategoriaTimer=setTimeout(()=>{
         _ripristinoCategoriaTimer=null;
@@ -20006,6 +20046,7 @@ for (const p of playlists) {
     /* Nessun falso audio silenzioso: la sessione passa a Music Box solo
        quando un vero brano viene riprodotto. */
     _configuraSessioneAudio();
+    _installaGestioneInterruzioneIos();
     setPlaybackState("none");
     _resetEmanueleSeNecessario();
     profile = LS.get("mb.profile", DEFAULT_PROFILE) || DEFAULT_PROFILE;
