@@ -1118,7 +1118,7 @@
    },
    "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
     "v": 86,
-    "s": 2342,
+    "s": 2389,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -8306,7 +8306,7 @@
    },
    "[\"coraline\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
-    "s": 1042,
+    "s": 1046,
     "t": "CORALINE",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -8365,8 +8365,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "[\"tutti il resto ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ noi\",\"nayt, 3d\"]": {
-    "v": 0,
-    "s": 767,
+    "v": 1,
+    "s": 840,
     "t": "Tutti il resto ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ noi",
     "a": "nayt, 3D"
    },
@@ -9108,6 +9108,12 @@
     "t": "Labirinto",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
+   "m:2026-12|[\"tutti il resto ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ noi\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 78,
+    "t": "Tutti il resto ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ noi",
+    "a": "nayt, 3D"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -9439,8 +9445,8 @@
     "a": "Rino Gaetano"
    },
    "[\"coraline\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 6,
-    "s": 1046,
+    "v": 7,
+    "s": 1132,
     "t": "CORALINE",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -10051,8 +10057,8 @@
     "a": "TonyPitony"
    },
    "m:2026-12|[\"coraline\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 0,
-    "s": 132,
+    "v": 1,
+    "s": 227,
     "t": "CORALINE",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -10580,7 +10586,7 @@
    },
    "[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 7,
-    "s": 1132,
+    "s": 1172,
     "t": "CORALINE",
     "a": "MÃÂÃÂ¥neskin"
    },
@@ -11192,7 +11198,7 @@
    },
    "m:2026-12|[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 1,
-    "s": 227,
+    "s": 267,
     "t": "CORALINE",
     "a": "MÃÂÃÂ¥neskin"
    },
@@ -13668,6 +13674,12 @@
     "t": "Tutti il resto Ã¨ noi",
     "a": "nayt, 3D"
    },
+   "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
+    "v": 1,
+    "s": 114,
+    "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
+    "a": "Adriano Celentano"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
     "s": 856,
@@ -13729,8 +13741,8 @@
     "a": "Modà"
    },
    "[\"salvami\",\"modà\"]": {
-    "v": 2,
-    "s": 847,
+    "v": 3,
+    "s": 888,
     "t": "Salvami",
     "a": "Modà"
    },
@@ -14587,8 +14599,8 @@
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"salvami\",\"modà\"]": {
-    "v": 1,
-    "s": 221,
+    "v": 2,
+    "s": 264,
     "t": "Salvami",
     "a": "Modà"
    },
@@ -14807,12 +14819,6 @@
     "s": 78,
     "t": "Tutti il resto è noi",
     "a": "nayt, 3D"
-   },
-   "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
-    "v": 1,
-    "s": 68,
-    "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
-    "a": "Adriano Celentano"
    }
   },
   "Diego": {
