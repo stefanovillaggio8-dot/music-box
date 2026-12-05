@@ -215,7 +215,7 @@ test("headphone pause cancels all retry work and persists paused intent",()=>{
   "let _vuoleSuonare=true,_pausaEsplicita=false;"+
   "let _silenziDiFila=3,_timerRiprove=null,_timerAiuto=null;"+
   "const audio={pause:()=>{o.paused=true}};"+
-  "const _segna=()=>{},_chiudiAscolto=()=>{o.stats++};"+
+  "const _segna=()=>{},_annullaInterruzioneIos=()=>{o.interruptionCleared=true},_chiudiAscolto=()=>{o.stats++};"+
   "const _memorizzaPausaCorrente=()=>{},_annullaBloccoRipresaAudio=()=>{},_annullaRipresaAvvio=()=>{};"+
   "const _segnaIntenzioneSono=v=>{o.intent=v};"+
   "const setPlaybackState=()=>{},_nascondiAiuto=()=>{},"+
@@ -226,6 +226,7 @@ test("headphone pause cancels all retry work and persists paused intent",()=>{
  )(observed);
  build.pause();
  assert.equal(observed.paused,true);
+ assert.equal(observed.interruptionCleared,true);
  assert.equal(observed.intent,false);
  assert.equal(observed.cancels,1);
  assert.equal(observed.stats,1);

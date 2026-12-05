@@ -13,6 +13,8 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'tests/iphone-webkit-smoke.cjs'
+      - 'tests/ios-audio-interruption-webkit.cjs'
+      - 'tests/ios-audio-interruption.test.cjs'
       - 'tests/recap-webkit.cjs'
       - 'style.css'
       - 'tests/iphone-offline-shell.test.cjs'
@@ -31,6 +33,8 @@ on:
       - 'index.html'
       - 'sw.js'
       - 'tests/iphone-webkit-smoke.cjs'
+      - 'tests/ios-audio-interruption-webkit.cjs'
+      - 'tests/ios-audio-interruption.test.cjs'
       - 'tests/recap-webkit.cjs'
       - 'style.css'
       - 'tests/iphone-offline-shell.test.cjs'
@@ -61,6 +65,7 @@ jobs:
       - name: Run live DOM and iPhone path regression in WebKit
         run: |
           node tests/iphone-webkit-smoke.cjs
+          node tests/ios-audio-interruption-webkit.cjs
           node tests/recap-webkit.cjs
           node tests/offline-upgrade.cjs
           node tests/offline-download-recovery.cjs
