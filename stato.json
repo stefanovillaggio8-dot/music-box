@@ -4172,7 +4172,7 @@
    },
    "[\"punto d'incontro\",\"nayt\"]": {
     "v": 4,
-    "s": 746,
+    "s": 758,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
@@ -5396,7 +5396,7 @@
    },
    "m:2026-12|[\"punto d'incontro\",\"nayt\"]": {
     "v": 2,
-    "s": 163,
+    "s": 175,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
@@ -7447,8 +7447,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"come un pittore\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 923,
+    "v": 4,
+    "s": 944,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -7741,8 +7741,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 194,
+    "v": 2,
+    "s": 220,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -8552,7 +8552,7 @@
    },
    "[\"come un pittore\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 4,
-    "s": 944,
+    "s": 1025,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -8846,7 +8846,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 2,
-    "s": 220,
+    "s": 301,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -9313,8 +9313,8 @@
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
-    "v": 2,
-    "s": 740,
+    "v": 3,
+    "s": 753,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
@@ -9662,7 +9662,7 @@
    },
    "[\"come un pittore\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 4,
-    "s": 1025,
+    "s": 1037,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -9956,7 +9956,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 2,
-    "s": 301,
+    "s": 313,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10079,6 +10079,12 @@
     "s": 116,
     "t": "LA CITTÃÂÃÂÃÂÃÂ",
     "a": "MOSTRO"
+   },
+   "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
+    "v": 1,
+    "s": 17,
+    "t": "Ti amo ma non posso dirlo",
+    "a": "ModÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
@@ -10424,7 +10430,7 @@
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
     "v": 3,
-    "s": 753,
+    "s": 836,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂ , Bianca Atzei"
    },
@@ -11192,7 +11198,7 @@
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
     "v": 1,
-    "s": 17,
+    "s": 101,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂ , Bianca Atzei"
    },
@@ -12312,6 +12318,12 @@
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
    },
+   "m:2026-12|[\"forte\",\"nayt\"]": {
+    "v": 1,
+    "s": 104,
+    "t": "Forte",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -13428,12 +13440,6 @@
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃ , Bianca Atzei"
    },
-   "m:2026-12|[\"forte\",\"nayt\"]": {
-    "v": 1,
-    "s": 104,
-    "t": "Forte",
-    "a": "nayt"
-   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
     "s": 856,
@@ -14221,8 +14227,8 @@
     "a": "Fabrizio De André"
    },
    "[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
-    "v": 10,
-    "s": 431,
+    "v": 11,
+    "s": 501,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
@@ -14317,8 +14323,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
-    "v": 3,
-    "s": 3,
+    "v": 4,
+    "s": 78,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
