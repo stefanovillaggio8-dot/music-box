@@ -1199,6 +1199,7 @@
     { title: "Stronger", file: "songs/track-1247.mp3", artist: "Kanye West", profile: "Damiano" },
     { title: "Freaks", file: "songs/track-1248.mp3", artist: "Surf Curse", profile: "Damiano" },
     { title: "Can't Tell Me Nothing", file: "songs/track-1249.mp3", artist: "Kanye West", profile: "Damiano" },
+    { title: "Baila Baila Baila", file: "songs/track-1250.mp3", artist: "Ozuna", profile: "Damiano" },
 ];
 
   const PALETTE = [
