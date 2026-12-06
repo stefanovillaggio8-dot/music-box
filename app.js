@@ -1223,6 +1223,7 @@
     { title: "Let Down", file: "songs/track-1271.mp3", artist: "Radiohead", profile: "Damiano" },
     { title: "Black Friday", file: "songs/track-1272.mp3", artist: "Tom Odell", profile: "Damiano" },
     { title: "forwards beckon rebound", file: "songs/track-1273.mp3", artist: "Adrianne Lenker", profile: "Damiano" },
+    { title: "Wash", file: "songs/track-1274.mp3", artist: "Bon Iver", profile: "Damiano" },
 ];
 
   const PALETTE = [
