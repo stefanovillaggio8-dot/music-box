@@ -1349,7 +1349,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.783";
+  const APP_VERSION = "6.784";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -18172,26 +18172,69 @@ if (sicura) {
     } else {
       headers["x-nome"]=nome; headers["x-profilo"]=own;
     }
-    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),120000);
-    const stop=()=>ctl.abort();
-    if(batchSignal?.aborted)stop();
-    else batchSignal?.addEventListener("abort",stop,{once:true});
-    let response,risposta=null;
-    try {
-      response=await fetch(endpoint.href,{method:"POST",signal:ctl.signal,headers,body:r.blob});
-      try { risposta=await response.json(); } catch(e) { if(ctl.signal.aborted)throw e; }
-    } catch(e) {
-      throw _cloudError(ctl.signal.aborted ?
-        "Tempo scaduto. Il file è rimasto sul telefono." :
-        "Collegamento interrotto. Il file è rimasto sul telefono.","transient");
-    } finally { clearTimeout(timer);batchSignal?.removeEventListener("abort",stop); }
-    if (!response.ok || risposta?.ok===false || risposta?.errore || (official&&risposta?.ok!==true)) {
-      if (response.status===401 || response.status===403) throw _cloudError("Chiave del servizio non autorizzata.","stop");
-      const detail=String(risposta?.errore||risposta?.error||("HTTP "+response.status)).slice(0,160);
-      if (response.status===429 || /GitHub (?:403|429):/i.test(detail))
-        throw _cloudError("Limite del servizio: riprendi più tardi.","stop");
-      throw _cloudError("Il servizio non ha confermato il file: "+detail,
-        response.status>=500 || response.ok ? "transient" : "file");
+    const request=async(phase,body,contentType)=>{
+      const url=new URL(endpoint.href);
+      if(phase)url.searchParams.set("phase",phase);
+      const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),120000);
+      const stop=()=>ctl.abort();
+      if(batchSignal?.aborted)stop();
+      else batchSignal?.addEventListener("abort",stop,{once:true});
+      let response,risposta=null;
+      try {
+        response=await fetch(url.href,{method:"POST",signal:ctl.signal,
+          headers:{...headers,"content-type":contentType},body});
+        try { risposta=await response.json(); } catch(e) { if(ctl.signal.aborted)throw e; }
+      } catch(e) {
+        throw _cloudError(ctl.signal.aborted ?
+          "Tempo scaduto. Il file è rimasto sul telefono." :
+          "Collegamento interrotto. Il file è rimasto sul telefono.","transient");
+      } finally { clearTimeout(timer);batchSignal?.removeEventListener("abort",stop); }
+      if (!response.ok || risposta?.ok===false || risposta?.errore || (official&&risposta?.ok!==true)) {
+        if(risposta?.stageExpired)throw _cloudError("Ricevuta scaduta, il file verrà ripreso.","stageExpired");
+        if(response.status===401 || response.status===403) throw _cloudError("Chiave del servizio non autorizzata.","stop");
+        const detail=String(risposta?.errore||risposta?.error||("HTTP "+response.status)).slice(0,160);
+        if(response.status===429 || /GitHub (?:403|429):/i.test(detail))
+          throw _cloudError("Limite del servizio: riprendi più tardi.","stop");
+        throw _cloudError("Il servizio non ha confermato il file: "+detail,
+          response.status>=500 || response.ok ? "transient" : "file");
+      }
+      return risposta;
+    };
+    let risposta;
+    if(official&&r.blob.size>=1024*1024&&r.blob.size<=25*1024*1024&&typeof FileReader==="function"){
+      const memo="mb.cloudTicket.v1."+JSON.stringify([own,r.id,r.blob.size,nome]);
+      let receipt=LS.get(memo,null);
+      try {
+        if(!receipt?.ticket||!(Number(receipt.until)>Date.now()+1000)){
+          const data=await new Promise((resolve,reject)=>{
+            const reader=new FileReader();
+            const stop=()=>{try{reader.abort()}catch(_){};reject(_cloudError("Invio fermato.","file"));};
+            const cleanup=()=>batchSignal?.removeEventListener("abort",stop);
+            reader.onload=()=>{cleanup();resolve(String(reader.result||""));};
+            reader.onerror=()=>{cleanup();reject(_cloudError("Lettura file non riuscita.","file"));};
+            if(batchSignal?.aborted)return stop();
+            batchSignal?.addEventListener("abort",stop,{once:true});
+            try{reader.readAsDataURL(r.blob)}catch(e){cleanup();reject(e);}
+          });
+          const comma=data.indexOf(",");
+          if(comma<0||!data.slice(0,comma).endsWith(";base64"))
+            throw _cloudError("Formato audio non leggibile.","file");
+          const body=new Blob(['{"encoding":"base64","content":"',data.slice(comma+1),'"}'],{type:"application/json"});
+          receipt=await request("stage",body,"application/json");
+          if(!receipt.ticket||!receipt.until)throw _cloudError("Il servizio non ha confermato la preparazione.","transient");
+          LS.set(memo,{ticket:receipt.ticket,until:receipt.until});
+        }
+        risposta=await request("finish",receipt.ticket,"text/plain");
+        LS.remove(memo);
+      } catch(e){
+        if(e?.code==="stageExpired"){
+          LS.remove(memo);
+          throw _cloudError("Ricevuta scaduta: riprovo il brano.","transient");
+        }
+        throw e;
+      }
+    }else{
+      risposta=await request("",r.blob,r.blob.type||"audio/mpeg");
     }
     /* Memorizzo il successo: riaprire l'app non deve reinviare l'MP3. */
     r.condiviso=true;
