@@ -1178,6 +1178,7 @@
     { title: "Song 2 - 2012 Remaster", file: "songs/track-1226.mp3", artist: "Blur", profile: "Damiano" },
     { title: "Kerosene", file: "songs/track-1227.mp3", artist: "Crystal Castles", profile: "Damiano" },
     { title: "Gone, Gone, Gone", file: "songs/track-1228.mp3", artist: "Phillip Phillips", profile: "Damiano" },
+    { title: "Ginza", file: "songs/track-1229.mp3", artist: "J Balvin", profile: "Damiano" },
 ];
 
   const PALETTE = [
