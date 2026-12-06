@@ -1338,6 +1338,7 @@
     { title: "Orbiter", file: "songs/track-1386.mp3", artist: "Noah Kahan", profile: "Damiano" },
     { title: "Saturn", file: "songs/track-1387.mp3", artist: "Sleeping At Last", profile: "Damiano" },
     { title: "Look After You", file: "songs/track-1388.mp3", artist: "The Fray", profile: "Damiano" },
+    { title: "I romantici", file: "songs/track-1389.mp3", artist: "Tommaso Paradiso", profile: "Damiano" },
 ];
 
   const PALETTE = [
