@@ -1315,6 +1315,7 @@
     { title: "Mancavi tu", file: "songs/track-1363.mp3", artist: "Peppe Soks e Janax", profile: "Damiano" },
     { title: "TRAVESURAS", file: "songs/track-1364.mp3", artist: "SLF", profile: "Damiano" },
     { title: "Non dirgli mai", file: "songs/track-1365.mp3", artist: "Gigi D’Alessio", profile: "Damiano" },
+    { title: "Chiara", file: "songs/track-1366.mp3", artist: "Nino D’Angelo", profile: "Damiano" },
 ];
 
   const PALETTE = [
