@@ -1241,6 +1241,7 @@
     { title: "welcome and goodbye", file: "songs/track-1289.mp3", artist: "Dream, Ivory", profile: "Damiano" },
     { title: "EL PIBE DE ORO", file: "songs/track-1290.mp3", artist: "Geolier, POISON", profile: "Damiano" },
     { title: "Chubina", file: "songs/track-1291.mp3", artist: "East Duo", profile: "Damiano" },
+    { title: "NUNCA MUDA_", file: "songs/track-1292.mp3", artist: "Scythermane, NXGHT!, MC Fabinho da Osk", profile: "Damiano" },
 ];
 
   const PALETTE = [
