@@ -1153,6 +1153,7 @@
     { title: "Me Quedo", file: "songs/track-1201.mp3", artist: "Daddy Yankee", profile: "Damiano" },
     { title: "Esta Si", file: "songs/track-1202.mp3", artist: "Chimbala, Chucky73, Dowba Montana", profile: "Damiano" },
     { title: "A Milli", file: "songs/track-1203.mp3", artist: "Lil Wayne", profile: "Damiano" },
+    { title: "Y Que Fue_", file: "songs/track-1204.mp3", artist: "Don Miguelo", profile: "Damiano" },
 ];
 
   const PALETTE = [
