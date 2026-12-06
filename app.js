@@ -1325,6 +1325,7 @@
     { title: "Il bambino che contava le stelle", file: "songs/track-1373.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Rondini Al Guinzaglio", file: "songs/track-1374.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Sogni appesi", file: "songs/track-1375.mp3", artist: "Ultimo", profile: "Damiano" },
+    { title: "Piccola Stella", file: "songs/track-1376.mp3", artist: "Ultimo", profile: "Damiano" },
 ];
 
   const PALETTE = [
