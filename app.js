@@ -1352,6 +1352,7 @@
     { title: "L'Immenso", file: "songs/track-1400.mp3", artist: "Negramaro", profile: "Damiano" },
     { title: "Non è mai abbastanza", file: "songs/track-1401.mp3", artist: "Modà", profile: "Damiano" },
     { title: "E non c'è mai una fine", file: "songs/track-1402.mp3", artist: "Modà", profile: "Damiano" },
+    { title: "Solo Per Te", file: "songs/track-1403.mp3", artist: "Negramaro", profile: "Damiano" },
 ];
 
   const PALETTE = [
