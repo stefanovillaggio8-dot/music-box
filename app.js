@@ -1291,6 +1291,7 @@
     { title: "FUNK DO BOUNCE", file: "songs/track-1333.mp3", artist: "Ariis", profile: "Damiano" },
     { title: "Pop Corn e patatine", file: "songs/track-1338.mp3", artist: "Pepe", profile: "Damiano" },
     { title: "Pepas", file: "songs/track-1339.mp3", artist: "Farruko", profile: "Damiano" },
+    { title: "Genius (feat. Sia, Diplo, and Labrinth)", file: "songs/track-1340.mp3", artist: "Sia, Diplo, Labrinth, LSD", profile: "Damiano" },
 ];
 
   const PALETTE = [
