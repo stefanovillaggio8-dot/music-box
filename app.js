@@ -1230,6 +1230,7 @@
     { title: "Phenomenal", file: "songs/track-1278.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "Sequência da Botação", file: "songs/track-1279.mp3", artist: "DJ Ryder, Dj Dudu Coupper, Mc Gw, DJ Victor Falcão", profile: "Damiano" },
     { title: "GOZALO", file: "songs/track-1280.mp3", artist: "Ariis", profile: "Damiano" },
+    { title: "A Little Death", file: "songs/track-1281.mp3", artist: "The Neighbourhood", profile: "Damiano" },
 ];
 
   const PALETTE = [
