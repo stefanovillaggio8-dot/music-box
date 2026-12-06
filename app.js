@@ -1206,6 +1206,7 @@
     { title: "P Secondigliano - 2020 Remaster", file: "songs/track-1254.mp3", artist: "Geolier, Nicola Siciliano", profile: "Damiano" },
     { title: "PUT YOUR HEAD ON MY SHOULDER", file: "songs/track-1255.mp3", artist: "Owl Zurth", profile: "Damiano" },
     { title: "Crank That (Soulja Boy)", file: "songs/track-1256.mp3", artist: "Soulja Boy", profile: "Damiano" },
+    { title: "Stabbed Me In My Back", file: "songs/track-1257.mp3", artist: "WhoisTano", profile: "Damiano" },
 ];
 
   const PALETTE = [
