@@ -1354,6 +1354,7 @@
     { title: "E non c'è mai una fine", file: "songs/track-1402.mp3", artist: "Modà", profile: "Damiano" },
     { title: "Solo Per Te", file: "songs/track-1403.mp3", artist: "Negramaro", profile: "Damiano" },
     { title: "Superman", file: "songs/track-1404.mp3", artist: "Eminem, Dina Rae", profile: "Damiano" },
+    { title: "Touch", file: "songs/track-1405.mp3", artist: "Sleeping At Last", profile: "Damiano" },
 ];
 
   const PALETTE = [
