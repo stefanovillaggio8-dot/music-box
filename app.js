@@ -1214,6 +1214,7 @@
     { title: "Jocelyn Flores", file: "songs/track-1262.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "Danza Kuduro", file: "songs/track-1263.mp3", artist: "Don Omar, Lucenzo", profile: "Damiano" },
     { title: "I Love You, I'm Sorry", file: "songs/track-1264.mp3", artist: "Gracie Abrams", profile: "Damiano" },
+    { title: "WILDFLOWER", file: "songs/track-1265.mp3", artist: "Billie Eilish", profile: "Damiano" },
 ];
 
   const PALETTE = [
