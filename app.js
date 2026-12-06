@@ -1163,6 +1163,7 @@
     { title: "SAD!", file: "songs/track-1211.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "New Tank", file: "songs/track-1212.mp3", artist: "Playboi Carti", profile: "Damiano" },
     { title: "All Girls Are The Same", file: "songs/track-1213.mp3", artist: "Juice WRLD", profile: "Damiano" },
+    { title: "Six Days - Remix", file: "songs/track-1214.mp3", artist: "DJ Shadow, Mos Def", profile: "Damiano" },
 ];
 
   const PALETTE = [
