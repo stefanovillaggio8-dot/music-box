@@ -1299,6 +1299,7 @@
     { title: "HIGHEST IN THE ROOM", file: "songs/track-1347.mp3", artist: "Travis Scott", profile: "Damiano" },
     { title: "Parado no Bailão", file: "songs/track-1348.mp3", artist: "MC L da Vinte, MC Gury, DJ Swat", profile: "Damiano" },
     { title: "Panda - Luca Lush Remix", file: "songs/track-1349.mp3", artist: "Desiigner, Luca Lush", profile: "Damiano" },
+    { title: "Not Afraid", file: "songs/track-1350.mp3", artist: "Eminem", profile: "Damiano" },
 ];
 
   const PALETTE = [
