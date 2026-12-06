@@ -1209,6 +1209,7 @@
     { title: "Stabbed Me In My Back", file: "songs/track-1257.mp3", artist: "WhoisTano", profile: "Damiano" },
     { title: "When I'm Gone", file: "songs/track-1258.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "Moonlight", file: "songs/track-1259.mp3", artist: "XXXTENTACION", profile: "Damiano" },
+    { title: "the remedy for a broken heart (why am I so in love)", file: "songs/track-1260.mp3", artist: "XXXTENTACION", profile: "Damiano" },
 ];
 
   const PALETTE = [
