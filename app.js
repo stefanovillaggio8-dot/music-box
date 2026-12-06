@@ -1173,6 +1173,7 @@
     { title: "Melbournia", file: "songs/track-1221.mp3", artist: "Timmy Trumpet, Chardy", profile: "Damiano" },
     { title: "This Side of Paradise", file: "songs/track-1222.mp3", artist: "Coyote Theory", profile: "Damiano" },
     { title: "Temperature", file: "songs/track-1223.mp3", artist: "Sean Paul", profile: "Damiano" },
+    { title: "Mind Over Matter", file: "songs/track-1224.mp3", artist: "Young the Giant", profile: "Damiano" },
 ];
 
   const PALETTE = [
