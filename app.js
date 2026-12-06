@@ -1322,6 +1322,7 @@
     { title: "Tutto questo sei tu", file: "songs/track-1370.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "I Tuoi Particolari", file: "songs/track-1371.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Quel filo che ci unisce", file: "songs/track-1372.mp3", artist: "Ultimo", profile: "Damiano" },
+    { title: "Il bambino che contava le stelle", file: "songs/track-1373.mp3", artist: "Ultimo", profile: "Damiano" },
 ];
 
   const PALETTE = [
