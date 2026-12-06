@@ -1189,6 +1189,7 @@
     { title: "Thunderstruck", file: "songs/track-1237.mp3", artist: "AC_DC", profile: "Damiano" },
     { title: "Somewhere Only We Know", file: "songs/track-1238.mp3", artist: "Keane", profile: "Damiano" },
     { title: "scandalous (novacaine) - sped up", file: "songs/track-1239.mp3", artist: "CPRCRN, Shiloh Dynasty", profile: "Damiano" },
+    { title: "Dandelions - slowed + reverb", file: "songs/track-1240.mp3", artist: "Ruth B., sped up + slowed, slater", profile: "Damiano" },
 ];
 
   const PALETTE = [
