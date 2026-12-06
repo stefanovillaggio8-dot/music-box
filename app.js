@@ -1165,6 +1165,7 @@
     { title: "All Girls Are The Same", file: "songs/track-1213.mp3", artist: "Juice WRLD", profile: "Damiano" },
     { title: "Six Days - Remix", file: "songs/track-1214.mp3", artist: "DJ Shadow, Mos Def", profile: "Damiano" },
     { title: "Rap God", file: "songs/track-1215.mp3", artist: "Eminem", profile: "Damiano" },
+    { title: "Suicidal", file: "songs/track-1216.mp3", artist: "YNW Melly", profile: "Damiano" },
 ];
 
   const PALETTE = [
