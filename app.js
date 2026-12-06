@@ -1312,7 +1312,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.780";
+  const APP_VERSION = "6.781";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -18107,6 +18107,8 @@ if (sicura) {
   function _chiavePubblica() { return String(LS.get("mb.chiave", "") || "").trim(); }
 
 
+  const _cloudDefaultService = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
+  function _cloudError(message, code) { return Object.assign(new Error(message), {code}); }
   /* Cloud upload: solo MP3 gia' sul telefono, nessuna dipendenza dal PC. */
   async function _pubblicaSulSito(r) {
     const key=_chiavePubblica();
@@ -18114,25 +18116,33 @@ if (sicura) {
     if (!r || !r.blob || !r.blob.size) throw new Error("File audio locale non disponibile.");
     const nome=[r.artist||"",r.title||""].join(" - ").replace(/^\s*-\s*/,"").trim() || "brano";
     const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),120000);
-    let response;
+    const own=String(r.profile||profile||DEFAULT_PROFILE);
+    const endpoint=new URL(SERVIZIO_PUBBLICA+"/aggiungi");
+    const official=SERVIZIO_PUBBLICA===_cloudDefaultService;
+    const headers={"content-type":r.blob.type||"audio/mpeg","x-chiave":key};
+    if(official) {
+      // The service accepts UTF-8 URL parameters; HTTP headers do not preserve Unicode.
+      endpoint.searchParams.set("name",nome);
+      endpoint.searchParams.set("profilo",own);
+    } else {
+      headers["x-nome"]=nome; headers["x-profilo"]=own;
+    }
+    let response,risposta=null;
     try {
-      response=await fetch(SERVIZIO_PUBBLICA+"/aggiungi",{
-        method:"POST",signal:ctl.signal,
-        headers:{"content-type":r.blob.type||"audio/mpeg",
-          "x-chiave":key,"x-nome":nome,"x-profilo":String(r.profile||profile||DEFAULT_PROFILE)},
-        body:r.blob
-      });
+      response=await fetch(endpoint.href,{method:"POST",signal:ctl.signal,headers,body:r.blob});
+      try { risposta=await response.json(); } catch(e) { if(ctl.signal.aborted)throw e; }
     } catch(e) {
-      throw new Error(e&&e.name==="AbortError" ?
-        "Tempo scaduto. Il file e' rimasto sul telefono. Verifica prima di riprovare." :
-        "Servizio cloud non raggiungibile. Il file e' rimasto sul telefono.");
+      throw _cloudError(ctl.signal.aborted ?
+        "Tempo scaduto. Il file è rimasto sul telefono." :
+        "Collegamento interrotto. Il file è rimasto sul telefono.","transient");
     } finally { clearTimeout(timer); }
-    let risposta=null;
-    try { risposta=await response.json(); } catch(e) { /* una vecchia versione del Worker potrebbe non mandare JSON */ }
-    if (!response.ok || (risposta && (risposta.ok===false || risposta.errore))) {
-      if (response.status===401 || response.status===403) throw new Error("Chiave del servizio non autorizzata.");
-      throw new Error("Il servizio ha rifiutato il file: " +
-        String((risposta&&(risposta.errore||risposta.error))||("HTTP "+response.status)).slice(0,130));
+    if (!response.ok || risposta?.ok===false || risposta?.errore || (official&&risposta?.ok!==true)) {
+      if (response.status===401 || response.status===403) throw _cloudError("Chiave del servizio non autorizzata.","stop");
+      const detail=String(risposta?.errore||risposta?.error||("HTTP "+response.status)).slice(0,160);
+      if (response.status===429 || /GitHub (?:403|429):/i.test(detail))
+        throw _cloudError("Limite del servizio: riprendi più tardi.","stop");
+      throw _cloudError("Il servizio non ha confermato il file: "+detail,
+        response.status>=500 || response.ok ? "transient" : "file");
     }
     /* Memorizzo il successo: riaprire l'app non deve reinviare l'MP3. */
     r.condiviso=true;
@@ -18237,7 +18247,8 @@ if (sicura) {
     if(!row||!/^songs\/[^/]+\.mp3$/i.test(row.file||""))return false;
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6000);
     try{
-      const response=await fetch(new URL(row.file,location.href).href,{method:"HEAD",cache:"no-store",signal:ctrl.signal});
+      const audioUrl=/^songs\/track-\d+\.mp3$/i.test(row.file) ? BRANI_ONLINE+row.file : _doveStaIlBrano(row.file);
+      const response=await fetch(new URL(audioUrl,location.href).href,{method:"HEAD",cache:"no-store",signal:ctrl.signal});
       return response.ok && /^audio\//i.test(response.headers.get("content-type")||"") &&
         Number(response.headers.get("content-length")||1)>0;
     }catch(_){return false}
@@ -18267,6 +18278,7 @@ if (sicura) {
       let online=0,pending=0,uncertain=0,stale=0;
       const todo=[];
       const ownCatalog=catalog.filter(b=>(b.profile||DEFAULT_PROFILE)===owner);
+      const audioChecks=[];
       let verified=0;
       for(const r of unique){
         _cloudCheck(owner);
@@ -18274,8 +18286,7 @@ if (sicura) {
         if(verified%10===1){_cloudReport(owner+": verifica catalogo "+verified+"/"+unique.length+"…");await _cloudYield();}
         const match=_cloudCatalogMatch(r,ownCatalog,owner);
         if(match){
-          if(await _cloudAudioAvailable(match))online++;
-          else uncertain++;
+          audioChecks.push(match);
           // An existing catalog row is never automatically uploaded again.
           continue;
         }
@@ -18283,6 +18294,14 @@ if (sicura) {
         if(r.condiviso)stale++;
         todo.push(r);
       }
+      for(let i=0;i<audioChecks.length;i+=6){
+        _cloudCheck(owner);
+        _cloudReport(owner+": verifica audio online "+Math.min(i+6,audioChecks.length)+"/"+audioChecks.length+"…");
+        const checked=await Promise.all(audioChecks.slice(i,i+6).map(_cloudAudioAvailable));
+        online+=checked.filter(Boolean).length;
+        uncertain+=checked.filter(x=>!x).length;
+      }
+      _cloudCheck(owner);
       const summary=owner+": "+records.length+" file locali · "+(records.length-unique.length)+" copie identiche · "+online+" riscontrati online · "+pending+" accettati di recente, in attesa · "+uncertain+" nel catalogo ma audio non verificato · "+todo.length+" senza corrispondenza nel catalogo.";
       _cloudReport(summary);
       if(!todo.length)return;
@@ -18291,7 +18310,7 @@ if (sicura) {
         summary+"\n"+(stale?stale+" erano segnati come condivisi: potrebbero essere ancora in pubblicazione. Riprovare puo' creare copie online.\n":"")+
         "Conferma solo se hai il diritto di distribuire questi audio. Gli originali rimangono nel browser.","Pubblica i file");
       if(!confirmed||profile!==owner||_cloudCancelled){_cloudReport(summary+" Nessun invio avviato.");return;}
-      let accepted=0,failed=0,attempted=0,lastError="";
+      let accepted=0,failed=0,attempted=0,lastError="",consecutive=0;
       for(const r of todo){
         if(profile!==owner||_cloudCancelled)break;
         attempted++;
@@ -18301,16 +18320,28 @@ if (sicura) {
           _cloudCheck(owner);
           if(!full?.blob||full.blob.size!==r.size||(full.profile||DEFAULT_PROFILE)!==owner||_branoEliminato(full.id,owner))
             throw new Error("File locale non disponibile o modificato.");
-          await _pubblicaSulSito(full);
-          accepted++;
+          try { await _pubblicaSulSito(full); }
+          catch(e){
+            if(e?.code!=="transient" || SERVIZIO_PUBBLICA!==_cloudDefaultService || navigator.onLine===false)throw e;
+            _cloudCheck(owner);
+            _cloudReport(owner+": collegamento interrotto, riprovo "+String(r.title||"brano")+"…");
+            await new Promise(resolve=>setTimeout(resolve,1500));
+            _cloudCheck(owner);
+            await _pubblicaSulSito(full);
+          }
+          accepted++;consecutive=0;
         }catch(e){
-          failed++;lastError=String(e?.message||e);
-          // Stop instead of repeating an authorization/network failure or
-          // an ambiguous timeout for hundreds of files.
-          break;
+          if(profile!==owner||_cloudCancelled)break;
+          failed++;consecutive++;
+          lastError=String(r.title||"brano")+": "+String(e?.message||e);
+          // Preserve failed records for a later run. A single bad file must
+          // not block the rest; auth, offline or repeated failures still stop.
+          if(e?.code==="stop" || navigator.onLine===false || consecutive>=3 ||
+             SERVIZIO_PUBBLICA!==_cloudDefaultService)break;
+          await _cloudYield();
         }
       }
-      _cloudReport(summary+" Invii accettati: "+accepted+"/"+todo.length+"; errori: "+failed+"; non tentati: "+(todo.length-attempted)+". "+
+      _cloudReport("Controllo iniziale: "+summary+" Invii accettati ora: "+accepted+"/"+todo.length+"; errori: "+failed+"; non tentati: "+(todo.length-attempted)+". "+
         (lastError?"Ultimo errore: "+lastError+". ":"")+"Accettato non significa gia' disponibile online. Gli originali sono conservati.");
       // Do not immediately reload every local blob after the batch;
       // normal catalog sync can refresh when the user chooses.
