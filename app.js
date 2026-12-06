@@ -10026,12 +10026,14 @@ if (!sceltaCopia) updateProfileButton();
   }
 
   let confirmResolve = null;
+  let _cloudRetryRunning=false, _cloudRetryReport="", _cloudCancelled=false;
 
   function syncNoScroll() {
     const open = !$("importPanel").hidden || !$("lyricsPanel").hidden ||
       !$("profilePanel").hidden || !$("confirmPanel").hidden || !$("offlinePanel").hidden ||
       !$("quickPanel").hidden || !$("queuePanel").hidden || !$("youtubeOnlinePanel").hidden ||
-      $("recapPanel")?.hidden===false || $("statsPanel")?.hidden===false;
+      $("recapPanel")?.hidden===false || $("statsPanel")?.hidden===false ||
+      $("cloudPanel")?.hidden===false || $("fabMenu")?.hidden===false;
     document.body.classList.toggle("no-scroll", open);
   }
 
@@ -15249,20 +15251,29 @@ $("fabGuide").addEventListener("click", () => {
 });
 
   function _apriCloudSetup() {
+    // Open only the lightweight dialog; no catalog or database work here.
     _chiudiFabMenu();
     const el=$("cloudPanel");if(!el)return;
-    el.hidden=false;syncNoScroll();
-    $("cloudKey").value="";
-    if (!_cloudRetryRunning && !_cloudRetryReport)
-      $("cloudStatus").textContent=_chiavePubblica()
-        ? "Chiave salvata. Controlla i file locali del profilo corrente e pubblica quelli mancanti."
-        : "Salva qui la chiave privata del servizio online prima di pubblicare.";
-    else if (_cloudRetryReport) $("cloudStatus").textContent=_cloudRetryReport;
+    const key=$("cloudKey"),status=$("cloudStatus");
+    if(key)key.value="";
+    if(status)status.textContent=_cloudRetryReport||(_chiavePubblica()
+      ? "Chiave salvata. Premi il pulsante per controllare i file del profilo corrente."
+      : "Salva qui la chiave privata del servizio online prima di pubblicare.");
+    el.hidden=false;
+    syncNoScroll();
+    try{$("cloudClose")?.focus({preventScroll:true});}catch(_){}
   }
-  function _chiudiCloudSetup(){const el=$("cloudPanel");if(el)el.hidden=true;syncNoScroll();}
+  function _chiudiCloudSetup(){
+    const el=$("cloudPanel");if(el)el.hidden=true;syncNoScroll();
+  }
   $("fabCloud").addEventListener("click",_apriCloudSetup);
   $("cloudClose").addEventListener("click",_chiudiCloudSetup);
   $("cloudPanel").addEventListener("click",e=>{if(e.target===$("cloudPanel"))_chiudiCloudSetup();});
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&$("cloudPanel")?.hidden===false&&$("confirmPanel")?.hidden!==false){
+      e.preventDefault();_chiudiCloudSetup();
+    }
+  });
   $("cloudSave").addEventListener("click",()=>{
     const el=$("cloudKey"),v=String(el.value||"").trim();
     if(!v){$("cloudStatus").textContent="Incolla la chiave privata.";return;}
@@ -18115,12 +18126,10 @@ if (sicura) {
     return risultati;
   }
 
-  let _cloudRetryRunning=false, _cloudRetryReport="";
   function _cloudReport(message){
     _cloudRetryReport=message;
     const out=$("cloudStatus");if(out)out.textContent=message;
   }
-  let _cloudCancelled=false;
   const _cloudYield=()=>new Promise(resolve=>setTimeout(resolve,0));
   function _cloudCheck(owner){
     if(_cloudCancelled||profile!==owner)throw new Error("Operazione annullata");
