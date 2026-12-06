@@ -1202,6 +1202,7 @@
     { title: "Baila Baila Baila", file: "songs/track-1250.mp3", artist: "Ozuna", profile: "Damiano" },
     { title: "Pump It", file: "songs/track-1251.mp3", artist: "Black Eyed Peas", profile: "Damiano" },
     { title: "COME VUOI", file: "songs/track-1252.mp3", artist: "Geolier", profile: "Damiano" },
+    { title: "All in You", file: "songs/track-1253.mp3", artist: "WhoisTano", profile: "Damiano" },
 ];
 
   const PALETTE = [
