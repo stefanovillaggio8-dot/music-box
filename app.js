@@ -1179,6 +1179,7 @@
     { title: "Kerosene", file: "songs/track-1227.mp3", artist: "Crystal Castles", profile: "Damiano" },
     { title: "Gone, Gone, Gone", file: "songs/track-1228.mp3", artist: "Phillip Phillips", profile: "Damiano" },
     { title: "Ginza", file: "songs/track-1229.mp3", artist: "J Balvin", profile: "Damiano" },
+    { title: "Watch Me (Whip _ Nae Nae)", file: "songs/track-1230.mp3", artist: "Silentó", profile: "Damiano" },
 ];
 
   const PALETTE = [
