@@ -1204,6 +1204,7 @@
     { title: "COME VUOI", file: "songs/track-1252.mp3", artist: "Geolier", profile: "Damiano" },
     { title: "All in You", file: "songs/track-1253.mp3", artist: "WhoisTano", profile: "Damiano" },
     { title: "P Secondigliano - 2020 Remaster", file: "songs/track-1254.mp3", artist: "Geolier, Nicola Siciliano", profile: "Damiano" },
+    { title: "PUT YOUR HEAD ON MY SHOULDER", file: "songs/track-1255.mp3", artist: "Owl Zurth", profile: "Damiano" },
 ];
 
   const PALETTE = [
