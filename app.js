@@ -1324,6 +1324,7 @@
     { title: "Quel filo che ci unisce", file: "songs/track-1372.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Il bambino che contava le stelle", file: "songs/track-1373.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Rondini Al Guinzaglio", file: "songs/track-1374.mp3", artist: "Ultimo", profile: "Damiano" },
+    { title: "Sogni appesi", file: "songs/track-1375.mp3", artist: "Ultimo", profile: "Damiano" },
 ];
 
   const PALETTE = [
