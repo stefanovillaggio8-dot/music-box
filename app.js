@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.777";
+  const APP_VERSION = "6.778";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -15253,9 +15253,11 @@ $("fabGuide").addEventListener("click", () => {
     const el=$("cloudPanel");if(!el)return;
     el.hidden=false;syncNoScroll();
     $("cloudKey").value="";
-    $("cloudStatus").textContent=_chiavePubblica()
-      ? "La chiave e' salvata su questo telefono. Puoi caricare gli MP3 senza il PC se il servizio e' raggiungibile."
-      : "Salva qui la chiave privata del servizio online prima di pubblicare.";
+    if (!_cloudRetryRunning && !_cloudRetryReport)
+      $("cloudStatus").textContent=_chiavePubblica()
+        ? "Chiave salvata. Controlla i file locali del profilo corrente e pubblica quelli mancanti."
+        : "Salva qui la chiave privata del servizio online prima di pubblicare.";
+    else if (_cloudRetryReport) $("cloudStatus").textContent=_cloudRetryReport;
   }
   function _chiudiCloudSetup(){const el=$("cloudPanel");if(el)el.hidden=true;syncNoScroll();}
   $("fabCloud").addEventListener("click",_apriCloudSetup);
@@ -18113,22 +18115,123 @@ if (sicura) {
     return risultati;
   }
 
+  let _cloudRetryRunning=false, _cloudRetryReport="";
+  function _cloudReport(message){
+    _cloudRetryReport=message;
+    const out=$("cloudStatus");if(out)out.textContent=message;
+  }
+  async function _cloudUniqueLocal(records) {
+    // Exact bytes only; a matching title alone cannot prove two recordings
+    // are the same. Keep every original record on disk.
+    if(!window.crypto?.subtle)throw new Error("Verifica duplicati non disponibile in questo browser.");
+    const groups=new Map();
+    for(const r of records){
+      const size=r.blob.size;
+      if(!groups.has(size))groups.set(size,[]);
+      groups.get(size).push(r);
+    }
+    const unique=[];
+    const priority=r=>Number(r.condivisoCloudAt||0)||Number(Boolean(r.condiviso));
+    for(const group of groups.values()){
+      if(group.length===1){unique.push(group[0]);continue;}
+      const byHash=new Map();
+      for(const r of group){
+        const bytes=new Uint8Array(await window.crypto.subtle.digest("SHA-256",await r.blob.arrayBuffer()));
+        const hash=Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("");
+        const prior=byHash.get(hash);
+        if(!prior||priority(r)>priority(prior))byHash.set(hash,r);
+      }
+      unique.push(...byHash.values());
+    }
+    return unique;
+  }
+  async function _cloudReadPublishedCatalog(){
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+    try{
+      const response=await fetch("https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box/main/app.js?t="+Date.now(),{cache:"no-store",signal:ctrl.signal});
+      if(!response.ok)throw new Error("Catalogo GitHub HTTP "+response.status);
+      const rows=parseBuiltinFrom(await response.text());
+      if(!rows||!rows.length||rows.length<BUILTIN.length)throw new Error("Catalogo remoto incompleto.");
+      return rows;
+    }finally{clearTimeout(timer)}
+  }
+  function _cloudCatalogMatch(record,rows,owner){
+    const sameOwner=rows.filter(b=>(b.profile||DEFAULT_PROFILE)===owner);
+    // Legacy imports may carry the entire filename as title.
+    const normalize=s=>String(s||"").normalize("NFKC").trim().toLowerCase().replace(/^\d+\s*[-_.]\s*/,"").replace(/\s+/g," ");
+    const name=r=>normalize([r.artist||"",r.title||""].filter(Boolean).join(" - "));
+    const recordName=name(record);
+    return sameOwner.find(b=>stessoBrano(record,b)||(recordName&&name(b)===recordName));
+  }
+  async function _cloudAudioAvailable(row){
+    if(!row||!/^songs\/[^/]+\.mp3$/i.test(row.file||""))return false;
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6000);
+    try{
+      const response=await fetch(new URL(row.file,location.href).href,{method:"HEAD",cache:"no-store",signal:ctrl.signal});
+      return response.ok && /^audio\//i.test(response.headers.get("content-type")||"") &&
+        Number(response.headers.get("content-length")||1)>0;
+    }catch(_){return false}
+    finally{clearTimeout(timer)}
+  }
   async function _riprendiPubblicazioniCloud() {
+    if(_cloudRetryRunning)return;
+    _cloudRetryRunning=true;
     const btn=$("cloudRetry");
     if(btn)btn.disabled=true;
-    const out=$("cloudStatus");
+    const owner=String(profile);
     try {
-      const pendenti=await _braniDaMandare();
-      if(!pendenti.length){if(out)out.textContent="Non ci sono file locali da pubblicare.";return;}
-      if(!_chiavePubblica()){if(out)out.textContent="Prima salva la chiave del servizio.";return;}
-      const r=await _pubblicaDaTelefono(pendenti);
-      if(out)out.textContent=r.ok+"/"+r.total+" file accettati online"+
-        (r.errori.length?". Problema: "+r.errori[0]:"")+
-        ". Controlla la libreria sull'altro dispositivo dopo la sincronizzazione.";
+      _cloudReport("Controllo dei file locali di "+owner+"…");
+      if(!db)db=await openDB();
+      const all=(await dbAll()).filter(r=>r&&r.id&&r.blob&&r.blob.size&&(r.profile||DEFAULT_PROFILE)===owner);
+      const records=all.filter(r=>!_branoEliminato(r.id,owner));
+      if(!records.length){_cloudReport(owner+": "+all.length+" file nel database, "+(all.length-records.length)+" eliminati in precedenza. Nessun file locale attivo da pubblicare.");return;}
+      const unique=await _cloudUniqueLocal(records);
+      _cloudReport(owner+": "+records.length+" file locali, "+unique.length+" unici. Verifico il catalogo online…");
+      const catalog=await _cloudReadPublishedCatalog();
+      let online=0,pending=0,uncertain=0,stale=0;
+      const todo=[];
+      for(const r of unique){
+        if(profile!==owner)throw new Error("Profilo cambiato. Nessun nuovo invio avviato.");
+        const match=_cloudCatalogMatch(r,catalog,owner);
+        if(match){
+          if(await _cloudAudioAvailable(match))online++;
+          else uncertain++;
+          // An existing catalog row is never automatically uploaded again.
+          continue;
+        }
+        if(r.condivisoCloudAt&&Date.now()-Number(r.condivisoCloudAt)<15*60*1000){pending++;continue;}
+        if(r.condiviso)stale++;
+        todo.push(r);
+      }
+      const summary=owner+": "+records.length+" file locali · "+(records.length-unique.length)+" copie identiche · "+online+" riscontrati online · "+pending+" accettati di recente, in attesa · "+uncertain+" nel catalogo ma audio non verificato · "+todo.length+" senza corrispondenza nel catalogo.";
+      _cloudReport(summary);
+      if(!todo.length)return;
+      if(!_chiavePubblica()&&!(await _prendiChiaveDalComputer())){_cloudReport(summary+" Chiave del servizio mancante.");return;}
+      const confirmed=await askConfirm("Pubblicare "+todo.length+" file di "+owner+"?",
+        summary+"\n"+(stale?stale+" erano segnati come condivisi: potrebbero essere ancora in pubblicazione. Riprovare puo' creare copie online.\n":"")+
+        "Conferma solo se hai il diritto di distribuire questi audio. Gli originali rimangono nel browser.","Pubblica i file");
+      if(!confirmed||profile!==owner){_cloudReport(summary+" Nessun invio avviato.");return;}
+      let accepted=0,failed=0,attempted=0,lastError="";
+      for(const r of todo){
+        if(profile!==owner)break;
+        attempted++;
+        _cloudReport(owner+" — invio "+attempted+"/"+todo.length+" · accettati "+accepted+" · errori "+failed+" · "+String(r.title||"brano"));
+        try{
+          await _pubblicaSulSito(r);
+          accepted++;
+        }catch(e){
+          failed++;lastError=String(e?.message||e);
+          // Stop instead of repeating an authorization/network failure or
+          // an ambiguous timeout for hundreds of files.
+          break;
+        }
+      }
+      _cloudReport(summary+" Invii accettati: "+accepted+"/"+todo.length+"; errori: "+failed+"; non tentati: "+(todo.length-attempted)+". "+
+        (lastError?"Ultimo errore: "+lastError+". ":"")+"Accettato non significa gia' disponibile online. Gli originali sono conservati.");
       await _aggiornaNonCondivisi();
-      if(r.ok){await loadAll();render();}
-    } catch(e){if(out)out.textContent="Non riesco a pubblicare: "+String(e.message||e);}
-    finally{if(btn)btn.disabled=false;}
+      if(accepted&&profile===owner){await loadAll();render();}
+    } catch(e){_cloudReport("Controllo/pubblicazione interrotti per "+owner+": "+String(e.message||e)+". Nessun file locale cancellato.");}
+    finally{_cloudRetryRunning=false;if(btn)btn.disabled=false;}
   }
 
   async function _condividiAdesso() {
