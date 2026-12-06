@@ -1329,6 +1329,7 @@
     { title: "BELLA DAVVERO", file: "songs/track-1377.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "22 settembre", file: "songs/track-1378.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Perfect", file: "songs/track-1379.mp3", artist: "Ed Sheeran", profile: "Damiano" },
+    { title: "All of Me", file: "songs/track-1380.mp3", artist: "John Legend", profile: "Damiano" },
 ];
 
   const PALETTE = [
