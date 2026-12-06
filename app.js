@@ -1236,6 +1236,7 @@
     { title: "come", file: "songs/track-1284.mp3", artist: "Adrianne Lenker", profile: "Damiano" },
     { title: "Velvet Ring", file: "songs/track-1285.mp3", artist: "Big Thief", profile: "Damiano" },
     { title: "My Love Mine All Mine", file: "songs/track-1286.mp3", artist: "Mitski", profile: "Damiano" },
+    { title: "LET THE WORLD BURN (with G-Eazy & Ari Abdul) - Remix", file: "songs/track-1287.mp3", artist: "Chris Grey, G-Eazy, Ari Abdul", profile: "Damiano" },
 ];
 
   const PALETTE = [
