@@ -1191,6 +1191,7 @@
     { title: "scandalous (novacaine) - sped up", file: "songs/track-1239.mp3", artist: "CPRCRN, Shiloh Dynasty", profile: "Damiano" },
     { title: "Dandelions - slowed + reverb", file: "songs/track-1240.mp3", artist: "Ruth B., sped up + slowed, slater", profile: "Damiano" },
     { title: "Adonis Interlude (The Montage) (with J. Cole)", file: "songs/track-1241.mp3", artist: "Dreamville, J. Cole", profile: "Damiano" },
+    { title: "Snowman - Slowed Down", file: "songs/track-1242.mp3", artist: "Sia", profile: "Damiano" },
 ];
 
   const PALETTE = [
