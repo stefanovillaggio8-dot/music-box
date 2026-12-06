@@ -1301,6 +1301,7 @@
     { title: "Panda - Luca Lush Remix", file: "songs/track-1349.mp3", artist: "Desiigner, Luca Lush", profile: "Damiano" },
     { title: "Not Afraid", file: "songs/track-1350.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "See You Again (feat. Charlie Puth)", file: "songs/track-1351.mp3", artist: "Wiz Khalifa, Charlie Puth", profile: "Damiano" },
+    { title: "goosebumps", file: "songs/track-1352.mp3", artist: "Travis Scott", profile: "Damiano" },
 ];
 
   const PALETTE = [
