@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.776";
+  const APP_VERSION = "6.777";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -4183,7 +4183,8 @@ function _devoVedereBrano(eMio, b) {
     }
     return true;
   })
-  .map((r, i) => ({
+  .flatMap((r, i) => {
+    try { return [{
   id: r.id,
   aggiunto: _dataAggiuntaBrano(r.aggiunto || r.created_at || r.addedAt || r.date) ||
     _dataAggiuntaBrano(Number((/^u-(\d{13})-/.exec(String(r.id || "")) || [])[1] || 0)),
@@ -4196,9 +4197,16 @@ function _devoVedereBrano(eMio, b) {
      cui l'hai importato e conteneva anche copertine sbagliate. E se questo
      brano e' nella lista di quelli non affidabili, non uso quella salvata. */
   cover: (function (rr) {
-    if (copertinaNonAffidabile(rr.artist, rr.title)) return null;
-    const giusta = coverInfo(rr.artist, rr.title);
-    return (giusta && giusta.cover) || rr.cover || null;
+    // Cover lookup is optional: never discard the entire local library
+    // because one record has a malformed cover or unavailable metadata.
+    try {
+      if (copertinaNonAffidabile(rr.artist, rr.title)) return null;
+      const giusta = coverInfo(rr.artist, rr.title);
+      return (giusta && giusta.cover) || rr.cover || null;
+    } catch (error) {
+      console.warn("Copertina locale non disponibile", rr.id, error);
+      return null;
+    }
   })(r),
   source: r.source || "file",
   url: URL.createObjectURL(r.blob),
@@ -4208,7 +4216,11 @@ function _devoVedereBrano(eMio, b) {
   builtin: false,
   gradient: PALETTE[(builtin.length + Math.abs(hashId(r.id))) % PALETTE.length],
   size: r.size
-  }));
+  }]; } catch (error) {
+      console.warn("Brano locale non caricabile", r.id, error);
+      return [];
+    }
+  });
   } catch (e) {
     console.warn("IndexedDB non disponibile", e);
   }
@@ -4652,7 +4664,7 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
   ];
   function copertinaNonAffidabile(artist, title) {
     for (const x of COPERTINE_NON_AFFIDABILI) {
-      if (titoloDaProvare(artist, title).some((t) => titleMatch(t, x.titolo).score >= 60) &&
+      if (titoliDaProvare(artist, title).some((t) => titleMatch(t, x.titolo).score >= 60) &&
           artistaSimile(artist, x.artista)) return true;
     }
     return false;
