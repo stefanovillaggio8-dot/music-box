@@ -1225,6 +1225,7 @@
     { title: "forwards beckon rebound", file: "songs/track-1273.mp3", artist: "Adrianne Lenker", profile: "Damiano" },
     { title: "Wash", file: "songs/track-1274.mp3", artist: "Bon Iver", profile: "Damiano" },
     { title: "Wolf Like Me", file: "songs/track-1275.mp3", artist: "TV On The Radio", profile: "Damiano" },
+    { title: "VITAMINA", file: "songs/track-1276.mp3", artist: "Jombriel, DFZM, Jøtta", profile: "Damiano" },
 ];
 
   const PALETTE = [
