@@ -1166,6 +1166,7 @@
     { title: "Six Days - Remix", file: "songs/track-1214.mp3", artist: "DJ Shadow, Mos Def", profile: "Damiano" },
     { title: "Rap God", file: "songs/track-1215.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "Suicidal", file: "songs/track-1216.mp3", artist: "YNW Melly", profile: "Damiano" },
+    { title: "Laffy Taffy", file: "songs/track-1217.mp3", artist: "D4L", profile: "Damiano" },
 ];
 
   const PALETTE = [
