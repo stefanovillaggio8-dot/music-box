@@ -1218,6 +1218,7 @@
     { title: "Fake Plastic Trees", file: "songs/track-1266.mp3", artist: "Radiohead", profile: "Damiano" },
     { title: "when the party's over", file: "songs/track-1267.mp3", artist: "Billie Eilish", profile: "Damiano" },
     { title: "Pool - Stripped", file: "songs/track-1268.mp3", artist: "Samia", profile: "Damiano" },
+    { title: "Creep", file: "songs/track-1269.mp3", artist: "Radiohead", profile: "Damiano" },
 ];
 
   const PALETTE = [
