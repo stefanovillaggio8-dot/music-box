@@ -4590,5 +4590,131 @@
     "duration": 168,
     "source": "LRCLIB",
     "indexedAt": "2026-11-06"
+  },
+  "b-track-1266": {
+    "lrclibId": 2247146,
+    "synced": true,
+    "duration": 291,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1267": {
+    "lrclibId": 274461,
+    "synced": true,
+    "duration": 196,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1268": {
+    "lrclibId": 23499076,
+    "synced": true,
+    "duration": 243.014,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1269": {
+    "lrclibId": 4695126,
+    "synced": true,
+    "duration": 239,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1270": {
+    "lrclibId": 28446510,
+    "synced": true,
+    "duration": 134,
+    "source": "LRCLIB",
+    "indexedAt": "2026-11-05"
+  },
+  "b-track-1271": {
+    "lrclibId": 14070,
+    "synced": true,
+    "duration": 300,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1272": {
+    "lrclibId": 4398349,
+    "synced": true,
+    "duration": 222,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1276": {
+    "lrclibId": 17812880,
+    "synced": true,
+    "duration": 208.743,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1278": {
+    "lrclibId": 954885,
+    "synced": true,
+    "duration": 281,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1279": {
+    "lrclibId": 41301016,
+    "synced": true,
+    "duration": 146,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1285": {
+    "lrclibId": 908241,
+    "synced": true,
+    "duration": 156,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1287": {
+    "lrclibId": 26780155,
+    "synced": true,
+    "duration": 165.9075,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1288": {
+    "lrclibId": 9055922,
+    "synced": true,
+    "duration": 274,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1290": {
+    "lrclibId": 9128738,
+    "synced": true,
+    "duration": 154.48,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-06"
+  },
+  "b-track-1323": {
+    "lrclibId": 3205091,
+    "synced": true,
+    "duration": 95,
+    "source": "LRCLIB",
+    "indexedAt": "2026-11-05"
+  },
+  "b-track-1341": {
+    "lrclibId": 3520489,
+    "synced": true,
+    "duration": 126,
+    "source": "LRCLIB",
+    "indexedAt": "2026-11-05"
+  },
+  "b-track-1348": {
+    "lrclibId": 34102995,
+    "synced": true,
+    "duration": 171,
+    "source": "LRCLIB",
+    "indexedAt": "2026-11-05"
+  },
+  "b-track-1395": {
+    "lrclibId": 26055092,
+    "synced": true,
+    "duration": 249.133333,
+    "source": "LRCLIB",
+    "indexedAt": "2026-11-04"
   }
 }
