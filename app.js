@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.779";
+  const APP_VERSION = "6.780";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -1993,6 +1993,16 @@ window.addEventListener("storage", (e) => {
   let lyricsUserScrollAt = 0;
 
   let db = null;
+  let _cloudLocalSnapshot=null;
+  function _cloudSnapshotEntry(r){
+    if(!r?.id||!r.blob?.size)return null;
+    return {id:r.id,profile:r.profile||DEFAULT_PROFILE,title:r.title,artist:r.artist,size:r.blob.size,blob:r.blob,condiviso:r.condiviso,condivisoCloudAt:r.condivisoCloudAt};
+  }
+  function _cloudRememberLoaded(records,owner){
+    const entries=new Map();
+    for(const r of records){if((r.profile||DEFAULT_PROFILE)!==owner)continue;const row=_cloudSnapshotEntry(r);if(row)entries.set(row.id,row);}
+    _cloudLocalSnapshot={owner,entries};
+  }
   const DB_NAME = "musicbox";
   const DB_STORE = "tracks";
   const DB_IMPORTS = "imports";
@@ -2046,7 +2056,14 @@ window.addEventListener("storage", (e) => {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, "readwrite");
       tx.objectStore(DB_STORE).put(rec);
-      tx.oncomplete = resolve;
+      tx.oncomplete = () => {
+        if(_cloudLocalSnapshot){
+          const row=_cloudSnapshotEntry(rec);
+          if(row&&row.profile===_cloudLocalSnapshot.owner)_cloudLocalSnapshot.entries.set(row.id,row);
+          else _cloudLocalSnapshot.entries.delete(rec.id);
+        }
+        resolve();
+      };
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -2064,7 +2081,7 @@ window.addEventListener("storage", (e) => {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, "readwrite");
       tx.objectStore(DB_STORE).delete(id);
-      tx.oncomplete = resolve;
+      tx.oncomplete = () => {_cloudLocalSnapshot?.entries.delete(id);resolve();};
       tx.onerror = () => reject(tx.error);
     });
   }
@@ -4166,6 +4183,7 @@ function _devoVedereBrano(eMio, b) {
   let doppioni = 0;
   try {
     const records = (await dbAll()).filter((r) => r && r.id && r.blob);
+    _cloudRememberLoaded(records,profile);
     added = records
   .filter((r) => (r.profile || DEFAULT_PROFILE) === profile)
   .filter((r) => !_branoEliminato(r.id,profile,eliminati))
@@ -18135,28 +18153,11 @@ if (sicura) {
     if(_cloudCancelled||profile!==owner)throw new Error("Operazione annullata");
   }
   function _cloudLocalMetadata(owner){
-    // Avoid getAll(): reading hundreds of multi-MB blobs at once can
-    // exhaust browser memory. Retain only the metadata from each cursor.
-    return new Promise((resolve,reject)=>{
-      const rows=[];
-      const tx=db.transaction(DB_STORE,"readonly");
-      const req=tx.objectStore(DB_STORE).openCursor();
-      const timer=setTimeout(()=>{try{tx.abort()}catch(_){};reject(new Error("Tempo di lettura database scaduto"));},45000);
-      tx.oncomplete=()=>{clearTimeout(timer);resolve(rows)};
-      tx.onerror=tx.onabort=()=>{clearTimeout(timer);reject(tx.error||new Error("Lettura database interrotta"))};
-      req.onsuccess=()=>{
-        if(_cloudCancelled||profile!==owner){try{tx.abort()}catch(_){};return;}
-        const cursor=req.result;
-        if(!cursor)return;
-        const r=cursor.value;
-        if(r&&r.id&&r.blob&&r.blob.size&&(r.profile||DEFAULT_PROFILE)===owner){
-          rows.push({id:r.id,profile:owner,title:r.title,artist:r.artist,size:r.blob.size,
-            condiviso:r.condiviso,condivisoCloudAt:r.condivisoCloudAt});
-          if(rows.length%20===0)_cloudReport(owner+": "+rows.length+" file locali letti…");
-        }
-        cursor.continue();
-      };
-    });
+    // Reuse the local records already read by loadAll, before display
+    // deduplication. Never start another whole-database cursor scan.
+    if(_cloudLocalSnapshot?.owner!==owner)
+      throw new Error("Archivio del profilo non ancora letto. Apri la libreria e riprova dopo il caricamento.");
+    return [..._cloudLocalSnapshot.entries.values()];
   }
   async function _cloudReadRecord(id){
     let timer;
@@ -18180,8 +18181,10 @@ if (sicura) {
       const byHash=new Map();
       for(const meta of group){
         _cloudCheck(owner);
-        const r=await _cloudReadRecord(meta.id);
-        if(!r?.blob||r.blob.size!==meta.size)throw new Error("File locale cambiato: "+meta.id);
+        // Blob references already exist from the library load; only read
+        // small slices, no additional IndexedDB transaction for hashing.
+        const r=meta;
+        if(!r.blob||r.blob.size!==meta.size)throw new Error("File locale cambiato: "+meta.id);
         const pieces=[];
         // Fixed-size chunks keep peak RAM bounded. Equal ordered chunk
         // hashes and length identify byte-identical copies.
@@ -18242,10 +18245,11 @@ if (sicura) {
     try {
       _cloudReport("Controllo dei file locali di "+owner+"…");
       await _cloudYield();
-      if(!db)db=await openDB();
-      const all=await _cloudLocalMetadata(owner);
+      const all=_cloudLocalMetadata(owner);
       _cloudCheck(owner);
       const records=all.filter(r=>!_branoEliminato(r.id,owner));
+      _cloudReport(owner+": "+records.length+" file locali già letti. Controllo copie…");
+      await _cloudYield();
       if(!records.length){_cloudReport(owner+": "+all.length+" file nel database, "+(all.length-records.length)+" eliminati in precedenza. Nessun file locale attivo da pubblicare.");return;}
       const unique=await _cloudUniqueLocal(records,owner);
       _cloudCheck(owner);
