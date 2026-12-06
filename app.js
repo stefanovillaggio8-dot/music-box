@@ -1318,6 +1318,7 @@
     { title: "Chiara", file: "songs/track-1366.mp3", artist: "Nino D’Angelo", profile: "Damiano" },
     { title: "Si cagnata", file: "songs/track-1367.mp3", artist: "Daniele De Martino e Tony Colombo", profile: "Damiano" },
     { title: "Una donna una storia", file: "songs/track-1368.mp3", artist: "Nico Desideri", profile: "Damiano" },
+    { title: "La stella più fragile dell'universo", file: "songs/track-1369.mp3", artist: "Ultimo", profile: "Damiano" },
 ];
 
   const PALETTE = [
