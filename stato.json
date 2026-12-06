@@ -3704,7 +3704,7 @@
    },
    "[\"romantici\",\"tommaso paradiso\"]": {
     "v": 3,
-    "s": 1023,
+    "s": 1106,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -4934,7 +4934,7 @@
    },
    "m:2026-12|[\"romantici\",\"tommaso paradiso\"]": {
     "v": 1,
-    "s": 167,
+    "s": 251,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -11466,6 +11466,12 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂ¨"
    },
+   "m:2026-12|[\"il giorno che aspettavo\",\"ultimo\"]": {
+    "v": 1,
+    "s": 86,
+    "t": "IL GIORNO CHE ASPETTAVO",
+    "a": "Ultimo"
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -12612,11 +12618,11 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂ¨"
    },
-   "m:2026-12|[\"il giorno che aspettavo\",\"ultimo\"]": {
+   "m:2026-12|[\"futuri possibili\",\"franco126\"]": {
     "v": 1,
-    "s": 86,
-    "t": "IL GIORNO CHE ASPETTAVO",
-    "a": "Ultimo"
+    "s": 94,
+    "t": "Futuri Possibili",
+    "a": "Franco126"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 5,
@@ -13763,12 +13769,6 @@
     "s": 97,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
-   },
-   "m:2026-12|[\"futuri possibili\",\"franco126\"]": {
-    "v": 1,
-    "s": 94,
-    "t": "Futuri Possibili",
-    "a": "Franco126"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
