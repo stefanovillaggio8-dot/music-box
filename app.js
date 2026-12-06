@@ -1250,6 +1250,7 @@
     { title: "watch", file: "songs/track-1298.mp3", artist: "Billie Eilish", profile: "Damiano" },
     { title: "Bandoleros", file: "songs/track-1299.mp3", artist: "Don Omar, Tego Calderón", profile: "Damiano" },
     { title: "El Farsante", file: "songs/track-1300.mp3", artist: "Ozuna", profile: "Damiano" },
+    { title: "Romantic Homicide", file: "songs/track-1301.mp3", artist: "d4vd", profile: "Damiano" },
 ];
 
   const PALETTE = [
