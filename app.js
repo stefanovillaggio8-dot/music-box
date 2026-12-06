@@ -1200,6 +1200,7 @@
     { title: "Freaks", file: "songs/track-1248.mp3", artist: "Surf Curse", profile: "Damiano" },
     { title: "Can't Tell Me Nothing", file: "songs/track-1249.mp3", artist: "Kanye West", profile: "Damiano" },
     { title: "Baila Baila Baila", file: "songs/track-1250.mp3", artist: "Ozuna", profile: "Damiano" },
+    { title: "Pump It", file: "songs/track-1251.mp3", artist: "Black Eyed Peas", profile: "Damiano" },
 ];
 
   const PALETTE = [
