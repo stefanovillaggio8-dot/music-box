@@ -1228,6 +1228,7 @@
     { title: "VITAMINA", file: "songs/track-1276.mp3", artist: "Jombriel, DFZM, Jøtta", profile: "Damiano" },
     { title: "so low", file: "songs/track-1277.mp3", artist: "GenriX, CORBAL, Shiloh Dynasty", profile: "Damiano" },
     { title: "Phenomenal", file: "songs/track-1278.mp3", artist: "Eminem", profile: "Damiano" },
+    { title: "Sequência da Botação", file: "songs/track-1279.mp3", artist: "DJ Ryder, Dj Dudu Coupper, Mc Gw, DJ Victor Falcão", profile: "Damiano" },
 ];
 
   const PALETTE = [
