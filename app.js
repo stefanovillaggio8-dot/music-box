@@ -1281,6 +1281,7 @@
     { title: "Sailor Song", file: "songs/track-1329.mp3", artist: "Gigi Perez", profile: "Damiano" },
     { title: "Locked Out of Heaven", file: "songs/track-1330.mp3", artist: "Bruno Mars", profile: "Damiano" },
     { title: "KEEP UP - Slowed & Reverbed", file: "songs/track-1331.mp3", artist: "ODECORE, Odetari", profile: "Damiano" },
+    { title: "CHEGOU 3", file: "songs/track-1334.mp3", artist: "shonci, Mc Magrinho", profile: "Damiano" },
 ];
 
   const PALETTE = [
