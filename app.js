@@ -1277,6 +1277,7 @@
     { title: "yad", file: "songs/track-1325.mp3", artist: "mikeeysmind", profile: "Damiano" },
     { title: "Miss Alissa", file: "songs/track-1326.mp3", artist: "Eagles Of Death Metal", profile: "Damiano" },
     { title: "Je te laisserai des mots", file: "songs/track-1327.mp3", artist: "Patrick Watson", profile: "Damiano" },
+    { title: "Snowman", file: "songs/track-1328.mp3", artist: "Sia", profile: "Damiano" },
 ];
 
   const PALETTE = [
