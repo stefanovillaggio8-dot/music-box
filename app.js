@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.774";
+  const APP_VERSION = "6.775";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -15059,6 +15059,122 @@ $("fabImporta").addEventListener("click", () => {
   _chiudiFabMenu();
   fileInput.click();
 });
+
+/* Bulk local folder import. Keep the chosen profile fixed throughout the
+   batch, do not upload, and avoid re-importing byte-identical local files. */
+(function installFolderImport() {
+  const ordinary = $("fabImporta");
+  if (!ordinary || $("fabImportaCartella")) return;
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.multiple = true;
+  picker.hidden = true;
+  if (!("webkitdirectory" in picker)) return;
+  picker.webkitdirectory = true;
+  picker.accept = "audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac,.opus,.aiff,.wma";
+  document.body.appendChild(picker);
+  const button = ordinary.cloneNode(true);
+  button.id = "fabImportaCartella";
+  button.classList.remove("fab-option-primary");
+  button.querySelector("strong").textContent = "Importa cartella musicale";
+  button.querySelector("small").textContent = "Scegli una cartella intera dal PC";
+  button.querySelector(".fab-option-note").textContent = "Solo file locali, nessuna pubblicazione automatica";
+  ordinary.after(button);
+  let owner = "", busy = false;
+  const supported = f => f.size > 0 && /\.(mp3|m4a|aac|ogg|wav|flac|opus|aiff|wma)$/i.test(f.name);
+  const metadata = f => {
+    const base = f.name.replace(/\.[^.]+$/, "").replace(/^\d+\s*[-_.]\s*/, "");
+    const sep = base.indexOf(" - ");
+    return sep > 0
+      ? {artist: _riparaTestoMetadati(base.slice(0,sep)), title: _riparaTestoMetadati(base.slice(sep+3))}
+      : {artist: "", title: _riparaTestoMetadati(base)};
+  };
+  const fingerprint = async b => {
+    if (!window.crypto?.subtle) return null;
+    const digest = await window.crypto.subtle.digest("SHA-256", await b.arrayBuffer());
+    return Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2,"0")).join("");
+  };
+  button.addEventListener("click", () => {
+    if (busy) return;
+    owner = profile;
+    picker.value = "";
+    _chiudiFabMenu();
+    picker.click();
+  });
+  picker.addEventListener("change", async () => {
+    const files = Array.from(picker.files || []).filter(supported);
+    picker.value = "";
+    if (!files.length || busy) return;
+    const destination = owner;
+    if (destination !== profile) {
+      toast("Il profilo e' cambiato: seleziona di nuovo la cartella.");
+      return;
+    }
+    busy = true;
+    button.disabled = true;
+    let ok = 0, skipped = 0, failed = 0;
+    try {
+      const confirmed = await askConfirm(
+        "Importare " + files.length + " file in " + destination + "?",
+        "I file saranno salvati solo in questo browser. Nessun caricamento online automatico.",
+        "Importa cartella"
+      );
+      if (!confirmed || profile !== destination) return;
+      const records = (await dbAll()).filter(r => r && r.blob && (r.profile || DEFAULT_PROFILE) === destination);
+      const sizes = new Map(), hashes = new Map();
+      for (const r of records) {
+        const size = r.blob.size;
+        if (!sizes.has(size)) sizes.set(size, []);
+        sizes.get(size).push(r);
+      }
+      for (const file of files) {
+        if (profile !== destination) break;
+        try {
+          const candidates = sizes.get(file.size) || [];
+          const digest = await fingerprint(file);
+          let duplicate = false;
+          if (digest) for (const old of candidates) {
+            let hash = hashes.get(old.id);
+            if (!hash) {
+              hash = await fingerprint(old.blob);
+              hashes.set(old.id,hash);
+            }
+            if (hash === digest) { duplicate = true; break; }
+          }
+          if (duplicate) { skipped++; continue; }
+          const m = metadata(file);
+          const rec = {
+            id: "u-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
+            aggiunto: Date.now(), title: m.title, artist: m.artist,
+            profile: destination, blob: file, size: file.size, source: "file"
+          };
+          if (profile !== destination) break;
+          await dbPut(rec);
+          candidates.push(rec);
+          sizes.set(file.size,candidates);
+          if (digest) hashes.set(rec.id,digest);
+          ok++;
+        } catch (error) {
+          failed++;
+          console.warn("Importazione cartella:", file.name, error);
+        }
+        const done = ok + skipped + failed;
+        if (done % 20 === 0) toast("Importazione " + done + "/" + files.length, 2000);
+      }
+      if (profile === destination && ok) await loadAll();
+      const pending = files.length - ok - skipped - failed;
+      toast(destination + ": " + ok + " aggiunti, " + skipped + " duplicati, " + failed + " errori" +
+        (pending ? ", " + pending + " non elaborati" : "") + ". Solo su questo dispositivo.", 10000);
+    } catch (error) {
+      console.warn("Importazione cartella non completata", error);
+      toast("Importazione cartella interrotta. I file gia' salvati restano disponibili.", 8000);
+    } finally {
+      busy = false;
+      button.disabled = false;
+    }
+  });
+})();
+
 $("fabCercaTitolo").addEventListener("click", () => {
   /* Lo dice lui: vuole scrivere il titolo e fare "cerca brani". Gli metto il
      cursore nella casella di ricerca con il telefono aperto per la tastiera. */
