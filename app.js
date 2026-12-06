@@ -1353,6 +1353,7 @@
     { title: "Non è mai abbastanza", file: "songs/track-1401.mp3", artist: "Modà", profile: "Damiano" },
     { title: "E non c'è mai una fine", file: "songs/track-1402.mp3", artist: "Modà", profile: "Damiano" },
     { title: "Solo Per Te", file: "songs/track-1403.mp3", artist: "Negramaro", profile: "Damiano" },
+    { title: "Superman", file: "songs/track-1404.mp3", artist: "Eminem, Dina Rae", profile: "Damiano" },
 ];
 
   const PALETTE = [
