@@ -1157,6 +1157,7 @@
     { title: "Se Me Nota (Agarrame)", file: "songs/track-1205.mp3", artist: "Omega, Chimbala", profile: "Damiano" },
     { title: "Timarinde", file: "songs/track-1206.mp3", artist: "Megadivo Produce, Bubu Saoco, Luis Manuel", profile: "Damiano" },
     { title: "G&V", file: "songs/track-1207.mp3", artist: "IvanBi", profile: "Damiano" },
+    { title: "Por Mi M�xico (Remix)", file: "songs/track-1208.mp3", artist: "Lefty Sm, Santa Fe Klan, Dharius, C-Kan, MC Davo, Neto Pe�a", profile: "Damiano" },
 ];
 
   const PALETTE = [
