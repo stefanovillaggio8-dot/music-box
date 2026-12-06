@@ -1171,6 +1171,7 @@
     { title: "I Don't Like", file: "songs/track-1219.mp3", artist: "Chief Keef, Lil Reese", profile: "Damiano" },
     { title: "MATHEMATICAL DISRESPECT", file: "songs/track-1220.mp3", artist: "Lil Mabu", profile: "Damiano" },
     { title: "Melbournia", file: "songs/track-1221.mp3", artist: "Timmy Trumpet, Chardy", profile: "Damiano" },
+    { title: "This Side of Paradise", file: "songs/track-1222.mp3", artist: "Coyote Theory", profile: "Damiano" },
 ];
 
   const PALETTE = [
