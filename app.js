@@ -1284,6 +1284,7 @@
     { title: "CHEGOU 3", file: "songs/track-1334.mp3", artist: "shonci, Mc Magrinho", profile: "Damiano" },
     { title: "I'm Still Standing", file: "songs/track-1335.mp3", artist: "Elton John", profile: "Damiano" },
     { title: "Swimming", file: "songs/track-1336.mp3", artist: "Flawed Mangoes", profile: "Damiano" },
+    { title: "The Real Slim Shady", file: "songs/track-1337.mp3", artist: "Eminem", profile: "Damiano" },
 ];
 
   const PALETTE = [
