@@ -1155,6 +1155,7 @@
     { title: "A Milli", file: "songs/track-1203.mp3", artist: "Lil Wayne", profile: "Damiano" },
     { title: "Y Que Fue_", file: "songs/track-1204.mp3", artist: "Don Miguelo", profile: "Damiano" },
     { title: "Se Me Nota (Agarrame)", file: "songs/track-1205.mp3", artist: "Omega, Chimbala", profile: "Damiano" },
+    { title: "Timarinde", file: "songs/track-1206.mp3", artist: "Megadivo Produce, Bubu Saoco, Luis Manuel", profile: "Damiano" },
 ];
 
   const PALETTE = [
