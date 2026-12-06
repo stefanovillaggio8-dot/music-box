@@ -1265,6 +1265,7 @@
     { title: "Amend", file: "songs/track-1313.mp3", artist: "j^p^n", profile: "Damiano" },
     { title: "7 Years", file: "songs/track-1314.mp3", artist: "Lukas Graham", profile: "Damiano" },
     { title: "Praise The Lord (Da Shine) (feat. Skepta)", file: "songs/track-1315.mp3", artist: "A$AP Rocky, Skepta", profile: "Damiano" },
+    { title: "Rechazame", file: "songs/track-1316.mp3", artist: "Prince Royce", profile: "Damiano" },
 ];
 
   const PALETTE = [
