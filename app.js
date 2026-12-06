@@ -1167,6 +1167,7 @@
     { title: "Rap God", file: "songs/track-1215.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "Suicidal", file: "songs/track-1216.mp3", artist: "YNW Melly", profile: "Damiano" },
     { title: "Laffy Taffy", file: "songs/track-1217.mp3", artist: "D4L", profile: "Damiano" },
+    { title: "Empire State Of Mind", file: "songs/track-1218.mp3", artist: "JAŸ-Z, Alicia Keys", profile: "Damiano" },
 ];
 
   const PALETTE = [
