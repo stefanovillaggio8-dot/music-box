@@ -1304,6 +1304,7 @@
     { title: "goosebumps", file: "songs/track-1352.mp3", artist: "Travis Scott", profile: "Damiano" },
     { title: "Till I Collapse", file: "songs/track-1353.mp3", artist: "Eminem, Nate Dogg", profile: "Damiano" },
     { title: "Under The Knife", file: "songs/track-1354.mp3", artist: "Rise Against", profile: "Damiano" },
+    { title: "Lose Yourself", file: "songs/track-1355.mp3", artist: "Eminem", profile: "Damiano" },
 ];
 
   const PALETTE = [
