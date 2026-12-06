@@ -1252,6 +1252,7 @@
     { title: "El Farsante", file: "songs/track-1300.mp3", artist: "Ozuna", profile: "Damiano" },
     { title: "Romantic Homicide", file: "songs/track-1301.mp3", artist: "d4vd", profile: "Damiano" },
     { title: "NUMB", file: "songs/track-1302.mp3", artist: "XXXTENTACION", profile: "Damiano" },
+    { title: "Guantanamo", file: "songs/track-1303.mp3", artist: "Outlandish", profile: "Damiano" },
 ];
 
   const PALETTE = [
