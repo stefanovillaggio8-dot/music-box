@@ -1347,6 +1347,7 @@
     { title: "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)", file: "songs/track-1395.mp3", artist: "Adriano Celentano", profile: "Damiano" },
     { title: "Alta marea (Don't Dream It's Over)", file: "songs/track-1396.mp3", artist: "Antonello Venditti", profile: "Damiano" },
     { title: "Poetica", file: "songs/track-1397.mp3", artist: "Cesare Cremonini", profile: "Damiano" },
+    { title: "Se si potesse non morire", file: "songs/track-1398.mp3", artist: "Modà", profile: "Damiano" },
 ];
 
   const PALETTE = [
