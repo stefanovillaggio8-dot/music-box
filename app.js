@@ -1196,6 +1196,7 @@
     { title: "Hope", file: "songs/track-1244.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "Bum Bum Tam Tam", file: "songs/track-1245.mp3", artist: "MC Fioti, Future, J Balvin, Stefflon Don, Juan Magán", profile: "Damiano" },
     { title: "Mujeriego", file: "songs/track-1246.mp3", artist: "Ryan Castro", profile: "Damiano" },
+    { title: "Stronger", file: "songs/track-1247.mp3", artist: "Kanye West", profile: "Damiano" },
 ];
 
   const PALETTE = [
