@@ -1192,6 +1192,7 @@
     { title: "Dandelions - slowed + reverb", file: "songs/track-1240.mp3", artist: "Ruth B., sped up + slowed, slater", profile: "Damiano" },
     { title: "Adonis Interlude (The Montage) (with J. Cole)", file: "songs/track-1241.mp3", artist: "Dreamville, J. Cole", profile: "Damiano" },
     { title: "Snowman - Slowed Down", file: "songs/track-1242.mp3", artist: "Sia", profile: "Damiano" },
+    { title: "It Was A Good Day", file: "songs/track-1243.mp3", artist: "Ice Cube", profile: "Damiano" },
 ];
 
   const PALETTE = [
