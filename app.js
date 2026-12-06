@@ -1350,6 +1350,7 @@
     { title: "Se si potesse non morire", file: "songs/track-1398.mp3", artist: "Modà", profile: "Damiano" },
     { title: "Estate", file: "songs/track-1399.mp3", artist: "Negramaro", profile: "Damiano" },
     { title: "L'Immenso", file: "songs/track-1400.mp3", artist: "Negramaro", profile: "Damiano" },
+    { title: "Non è mai abbastanza", file: "songs/track-1401.mp3", artist: "Modà", profile: "Damiano" },
 ];
 
   const PALETTE = [
