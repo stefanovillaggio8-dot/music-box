@@ -1295,6 +1295,7 @@
     { title: "Stan", file: "songs/track-1343.mp3", artist: "Eminem, Dido", profile: "Damiano" },
     { title: "Above And Below", file: "songs/track-1344.mp3", artist: "The Bravery", profile: "Damiano" },
     { title: "Ulisse", file: "songs/track-1345.mp3", artist: "lowlow", profile: "Damiano" },
+    { title: "CADILLAC (feat. MV Killa, Geolier, Tony Effe)", file: "songs/track-1346.mp3", artist: "SLF, MV Killa, Geolier, Tony Effe", profile: "Damiano" },
 ];
 
   const PALETTE = [
