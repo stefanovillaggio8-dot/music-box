@@ -1346,6 +1346,7 @@
     { title: "Sei tu", file: "songs/track-1394.mp3", artist: "Fabrizio Moro", profile: "Damiano" },
     { title: "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)", file: "songs/track-1395.mp3", artist: "Adriano Celentano", profile: "Damiano" },
     { title: "Alta marea (Don't Dream It's Over)", file: "songs/track-1396.mp3", artist: "Antonello Venditti", profile: "Damiano" },
+    { title: "Poetica", file: "songs/track-1397.mp3", artist: "Cesare Cremonini", profile: "Damiano" },
 ];
 
   const PALETTE = [
