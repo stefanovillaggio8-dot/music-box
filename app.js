@@ -1294,6 +1294,7 @@
     { title: "Genius (feat. Sia, Diplo, and Labrinth)", file: "songs/track-1340.mp3", artist: "Sia, Diplo, Labrinth, LSD", profile: "Damiano" },
     { title: "Stan", file: "songs/track-1343.mp3", artist: "Eminem, Dido", profile: "Damiano" },
     { title: "Above And Below", file: "songs/track-1344.mp3", artist: "The Bravery", profile: "Damiano" },
+    { title: "Ulisse", file: "songs/track-1345.mp3", artist: "lowlow", profile: "Damiano" },
 ];
 
   const PALETTE = [
