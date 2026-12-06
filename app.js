@@ -1231,6 +1231,7 @@
     { title: "Sequência da Botação", file: "songs/track-1279.mp3", artist: "DJ Ryder, Dj Dudu Coupper, Mc Gw, DJ Victor Falcão", profile: "Damiano" },
     { title: "GOZALO", file: "songs/track-1280.mp3", artist: "Ariis", profile: "Damiano" },
     { title: "A Little Death", file: "songs/track-1281.mp3", artist: "The Neighbourhood", profile: "Damiano" },
+    { title: "MUEVELOU - Best Part", file: "songs/track-1282.mp3", artist: "rudo made it, COSKO", profile: "Damiano" },
 ];
 
   const PALETTE = [
