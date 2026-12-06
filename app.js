@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.775";
+  const APP_VERSION = "6.776";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -15112,7 +15112,8 @@ $("fabImporta").addEventListener("click", () => {
     }
     busy = true;
     button.disabled = true;
-    let ok = 0, skipped = 0, failed = 0;
+    let ok = 0, skipped = 0, failed = 0, repaired = 0, removed = 0;
+    const matched = [];
     try {
       const confirmed = await askConfirm(
         "Importare " + files.length + " file in " + destination + "?",
@@ -15132,17 +15133,36 @@ $("fabImporta").addEventListener("click", () => {
         try {
           const candidates = sizes.get(file.size) || [];
           const digest = await fingerprint(file);
-          let duplicate = false;
+          let duplicate = null;
           if (digest) for (const old of candidates) {
             let hash = hashes.get(old.id);
             if (!hash) {
               hash = await fingerprint(old.blob);
               hashes.set(old.id,hash);
             }
-            if (hash === digest) { duplicate = true; break; }
+            if (hash === digest && (!duplicate || _branoEliminato(duplicate.id,destination))) {
+              duplicate = old;
+              if (!_branoEliminato(old.id,destination)) break;
+            }
           }
-          if (duplicate) { skipped++; continue; }
           const m = metadata(file);
+          if (duplicate) {
+            if (_branoEliminato(duplicate.id,destination)) {
+              removed++;
+              continue;
+            }
+            const legacy = _riparaTestoMetadati(file.name.replace(/\.[^.]+$/, ""));
+            if (!duplicate.artist && m.artist && duplicate.title === legacy &&
+                !_haRinomina(duplicate.id)) {
+              const updated = {...duplicate, title:m.title, artist:m.artist};
+              await dbPut(updated);
+              Object.assign(duplicate,updated);
+              repaired++;
+            }
+            matched.push(duplicate);
+            skipped++;
+            continue;
+          }
           const rec = {
             id: "u-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10),
             aggiunto: Date.now(), title: m.title, artist: m.artist,
@@ -15154,6 +15174,7 @@ $("fabImporta").addEventListener("click", () => {
           sizes.set(file.size,candidates);
           if (digest) hashes.set(rec.id,digest);
           ok++;
+          matched.push(rec);
         } catch (error) {
           failed++;
           console.warn("Importazione cartella:", file.name, error);
@@ -15161,10 +15182,24 @@ $("fabImporta").addEventListener("click", () => {
         const done = ok + skipped + failed;
         if (done % 20 === 0) toast("Importazione " + done + "/" + files.length, 2000);
       }
-      if (profile === destination && ok) await loadAll();
-      const pending = files.length - ok - skipped - failed;
-      toast(destination + ": " + ok + " aggiunti, " + skipped + " duplicati, " + failed + " errori" +
-        (pending ? ", " + pending + " non elaborati" : "") + ". Solo su questo dispositivo.", 10000);
+      let visible = null;
+      if (profile === destination) {
+        query = ""; if(searchEl)searchEl.value = "";
+        LS.set("mb.ricerca","");
+        favOnly = false; soloScaricate = false; soloMaiAscoltati = false;
+        for(const id of ["btnFavFilter","btnMaiAscoltati","btnScaricate"]) $(id)?.classList.remove("on");
+        _cambiaContestoPlaylist("");
+        await loadAll();
+        if (profile === destination) {
+          const rows = visibleTracks().filter(t => (t.profile || DEFAULT_PROFILE) === destination);
+          visible = matched.filter(r => rows.some(t => t.id === r.id || stessoBrano(t,r))).length;
+        }
+      }
+      const pending = files.length - ok - skipped - failed - removed;
+      toast(destination + ": " + ok + " nuovi, " + skipped + " gia' salvati, " + repaired + " metadati riparati, " + failed + " errori" +
+        (removed ? ", " + removed + " eliminati in precedenza" : "") +
+        (visible === null ? "" : ". " + visible + "/" + matched.length + " riscontrati nella libreria") +
+        (pending ? ", " + pending + " non elaborati" : "") + ". Solo su questo dispositivo.", 12000);
     } catch (error) {
       console.warn("Importazione cartella non completata", error);
       toast("Importazione cartella interrotta. I file gia' salvati restano disponibili.", 8000);
