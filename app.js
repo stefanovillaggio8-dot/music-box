@@ -1312,7 +1312,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.782";
+  const APP_VERSION = "6.783";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -4086,7 +4086,7 @@ function _devoVedereBrano(eMio, b) {
         _programmaTestiKaraoke();
     }
   }
-  async function loadAll(forceRemote=false) {
+  async function loadAll(forceRemote=false,localFirst=false) {
   _diag("loadAll");
   _indiceCondiviso=null;
   /* Copertine che ho cercato io dal browser per questi brani (vedi
@@ -4144,7 +4144,7 @@ function _devoVedereBrano(eMio, b) {
      Ora la chiave e' "profilo.id": io elimino "Ste.b-track-12", Diego
      elimina "Diego.b-track-30", e ognuno vede solo le proprie. */
   /* MB_REVIEW_VISIBLE_SAFE_20261030 */
-  const builtin = BUILTIN.concat((await _braniYouTubePubblicati(forceRemote)).filter(x =>
+  const builtin = BUILTIN.concat((localFirst?_ytOnlineCache:await _braniYouTubePubblicati(forceRemote)).filter(x =>
     !BUILTIN.some(b => b.file === x.file && (b.profile || DEFAULT_PROFILE) === x.profile)))
   .filter((b) => !_branoEliminato(_idBranoStabile(b),profile,eliminati))
   /* Ste: "cancello, spariscono e ricompaiono dopo 5 secondi".
@@ -4328,8 +4328,9 @@ function _devoVedereBrano(eMio, b) {
     applicaRinomine();
     try {
       const _nomeYT=String(profile||DEFAULT_PROFILE);
-      const ownLinks=await _ytBraniDalCloud(_nomeYT,forceRemote);
-      await _ytCopieDaAltriProfili(_nomeYT,forceRemote);
+      const cachedLinks=LS.get("mb.youtube.links."+_nomeYT,[]);
+      const ownLinks=localFirst?(Array.isArray(cachedLinks)?cachedLinks:[]):await _ytBraniDalCloud(_nomeYT,forceRemote);
+      if(!localFirst)await _ytCopieDaAltriProfili(_nomeYT,forceRemote);
       if(_nomeYT===profile)_ytAggiornaVociLibreria(ownLinks,_nomeYT,false);
     } catch (_) { /* il caricamento dei link non deve fermare gli MP3 */ }
     /* un brano che avevo segnato come "non scaricato" e' comparso in
@@ -4650,25 +4651,9 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
     const senza = tracks.filter((t) => !t.cover);
     _programmaRicercaCopertine();
     if (!senza.length) return;
-    for (const t of senza) {
-      if (!t.builtin) {
-        // ritrovo la copertina e ridisegno quando arriva, altrimenti
-        // l'immagine resta vuota anche se poi e' stata trovata
-        Promise.resolve(enrichTrack(t.id)).then((fatto) => {
-          if (fatto) {
-            const ora = tracks.find((x) => x.id === t.id);
-            if (ora && !ora.cover) {
-              const gia = coverInfo(ora.artist, ora.title);
-              if (gia && gia.cover) {
-                ora.cover = gia.cover;
-                if (!ora.album) ora.album = gia.album || "";
-                render();
-              }
-            }
-          }
-        }).catch(() => { /* noop */ });
-      }
-    }
+    // The paced cover worker above also handles local tracks. Starting
+    // enrichTrack for every missing cover made each completion reload the
+    // whole IndexedDB library again. Lookup for played/imported tracks is unchanged.
     const dettaglio = senza.slice(0, 8).map((t) => {
       const k = normKey((t.artist || "") + " " + (t.title || ""));
       return (t.artist || "?") + " - " + t.title + " [chiave " + k + (coversData[k] ? ": c'è in covers.json" : ": ASSENTE") + "]";
@@ -20517,9 +20502,10 @@ const st = $("statoSpotify");
     try { loadCovers(); } catch (e) { /* neanche le copertine */ }
     if (db) {
       if (await _ripristinaPreferitiDB(profile)) loadProfileState();
-      await loadLocalLyrics();
     }
-await loadAll();
+    await loadAll(false,true);
+    // Library and controls appear independently of cloud metadata and lyrics.
+    if(db)setTimeout(()=>{if(!document.hidden)loadLocalLyrics().catch(()=>{});},1800);
     /* Collegamento dalla PWA palestra: seleziona Gym senza forzare
        autoplay, che Safari/iOS blocca finche' non tocchi Play. */
     try {
@@ -20546,7 +20532,9 @@ await loadAll();
   /* Appena aperta la pagina, condivido da solo i brani che esistono solo qui:
      non serve ricordarsi di fare niente. Se il PC non c'e' riprovo al prossimo
      avvio, e intanto i brani restano al sicuro qui. */
-  setTimeout(() => { condividiBraniLocali(); }, 1200);
+  setTimeout(async () => {
+    if(!document.hidden && await ponteOnline())void condividiBraniLocali();
+  }, 6500);
   /* Quando sono a casa prendo la chiave dal computer invece di chiederla. */
   setTimeout(() => { _prendiChiaveDalComputer(); }, 2500);
   /* Se il telefono aveva buttato via la pagina, e Ste stava ascoltando,
@@ -20589,7 +20577,7 @@ await loadAll();
         // concurrent requests could overwrite Gym and inflate the count.
         try { await _sincronizzaCatalogoDispositivi(); } catch (_) {}
         try { await _mbConfrontaCatalogoConWorker(true); } catch (_) {}
-      },1600);
+      },5500);
       // Reconcile the shared inventory on returning to an idle device.
       // Never reconstruct object URLs while audio or downloads are active.
       let _lastIdleCatalogSync=Date.now();
