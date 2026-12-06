@@ -1317,6 +1317,7 @@
     { title: "Non dirgli mai", file: "songs/track-1365.mp3", artist: "Gigi D’Alessio", profile: "Damiano" },
     { title: "Chiara", file: "songs/track-1366.mp3", artist: "Nino D’Angelo", profile: "Damiano" },
     { title: "Si cagnata", file: "songs/track-1367.mp3", artist: "Daniele De Martino e Tony Colombo", profile: "Damiano" },
+    { title: "Una donna una storia", file: "songs/track-1368.mp3", artist: "Nico Desideri", profile: "Damiano" },
 ];
 
   const PALETTE = [
