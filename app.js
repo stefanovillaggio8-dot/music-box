@@ -1276,6 +1276,7 @@
     { title: "La Verdolaga", file: "songs/track-1324.mp3", artist: "Totó La Momposina", profile: "Damiano" },
     { title: "yad", file: "songs/track-1325.mp3", artist: "mikeeysmind", profile: "Damiano" },
     { title: "Miss Alissa", file: "songs/track-1326.mp3", artist: "Eagles Of Death Metal", profile: "Damiano" },
+    { title: "Je te laisserai des mots", file: "songs/track-1327.mp3", artist: "Patrick Watson", profile: "Damiano" },
 ];
 
   const PALETTE = [
