@@ -1279,6 +1279,7 @@
     { title: "Je te laisserai des mots", file: "songs/track-1327.mp3", artist: "Patrick Watson", profile: "Damiano" },
     { title: "Snowman", file: "songs/track-1328.mp3", artist: "Sia", profile: "Damiano" },
     { title: "Sailor Song", file: "songs/track-1329.mp3", artist: "Gigi Perez", profile: "Damiano" },
+    { title: "Locked Out of Heaven", file: "songs/track-1330.mp3", artist: "Bruno Mars", profile: "Damiano" },
 ];
 
   const PALETTE = [
