@@ -1177,6 +1177,7 @@
     { title: "Maps", file: "songs/track-1225.mp3", artist: "Maroon 5", profile: "Damiano" },
     { title: "Song 2 - 2012 Remaster", file: "songs/track-1226.mp3", artist: "Blur", profile: "Damiano" },
     { title: "Kerosene", file: "songs/track-1227.mp3", artist: "Crystal Castles", profile: "Damiano" },
+    { title: "Gone, Gone, Gone", file: "songs/track-1228.mp3", artist: "Phillip Phillips", profile: "Damiano" },
 ];
 
   const PALETTE = [
