@@ -1312,7 +1312,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.781";
+  const APP_VERSION = "6.782";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -2084,6 +2084,26 @@ window.addEventListener("storage", (e) => {
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
     });
+  }
+
+  async function _segnaGiaCondivisi(ids){
+    for(const id of ids){
+      try {
+        await new Promise((resolve,reject)=>{
+          const tx=db.transaction(DB_STORE,"readwrite"),store=tx.objectStore(DB_STORE);
+          const req=store.get(id);
+          req.onsuccess=()=>{
+            const r=req.result;
+            if(r&&!r.condiviso&&eGiaCondiviso(r)){
+              r.condiviso=true;
+              store.put(r);
+            }
+          };
+          tx.oncomplete=resolve;
+          tx.onabort=tx.onerror=()=>reject(tx.error);
+        });
+      } catch(_) {}
+    }
   }
 
   function dbDel(id) {
@@ -4068,7 +4088,7 @@ function _devoVedereBrano(eMio, b) {
   }
   async function loadAll(forceRemote=false) {
   _diag("loadAll");
-  _memoCondiviso.clear();
+  _indiceCondiviso=null;
   /* Copertine che ho cercato io dal browser per questi brani (vedi
      "Scarica tutte le copertine mancanti"): valgono solo su questo
      dispositivo, ma cosi' un brano senza copertina la vede comunque. */
@@ -4190,6 +4210,7 @@ function _devoVedereBrano(eMio, b) {
 
   let added = [];
   let doppioni = 0;
+  const daSegnareCondivisi=[];
   try {
     const records = (await dbAll()).filter((r) => r && r.id && r.blob);
     _cloudRememberLoaded(records,profile);
@@ -4203,6 +4224,7 @@ function _devoVedereBrano(eMio, b) {
   .filter((r) => {
     if (eGiaCondiviso({ ...r, profile: r.profile || DEFAULT_PROFILE })) {
       doppioni++;
+      if(!r.condiviso)daSegnareCondivisi.push(r.id);
       /* Non mostro la riga, ma segno il brano come "gia' in lista" cosi'
          handleError puo' usare questa copia se il file online non parte. */
       _copieLocali.set(_chiaveBrano({ artist: r.artist, title: r.title }), r);
@@ -4255,15 +4277,8 @@ function _devoVedereBrano(eMio, b) {
     _ultimiDuplicati = doppioni;
     /* Lo segno come condivisi cosi' non li cerco piu' da condividere e
        non li ricontrollo a ogni avvio. */
-    try {
-      const tutti = await dbAll();
-      for (const r of tutti || []) {
-        if (r && !r.condiviso && eGiaCondiviso({ ...r, profile: r.profile || DEFAULT_PROFILE })) {
-          r.condiviso = true;
-          try { await dbPut(r); } catch (e2) { /* pazienza */ }
-        }
-      }
-    } catch (e3) { /* noop */ }
+    // Metadata can be marked without reading every audio blob twice.
+    if(daSegnareCondivisi.length)void _segnaGiaCondivisi(daSegnareCondivisi);
     segnalaErrore("libreria: nascosti " + doppioni + " doppioni (brani gia' condivisi)");
   }
 
@@ -4275,24 +4290,12 @@ function _devoVedereBrano(eMio, b) {
      col titolo gia' pulito, non veniva riconosciuto e finiva in lista due
      volte. Adesso uso stessoBrano(), che e' la funzione gia' pensata per
      questo e che sa anche tirare l'artista fuori dal titolo. */
-    const visti = [];
-    const senzaDuplicati = [];
-    for (const t of (added || [])) {
-      let doppio = -1;
-      for (let k = 0; k < senzaDuplicati.length; k++) {
-        const g = senzaDuplicati[k];
-        if (stessoBrano(t, g)) {
-          doppio = k; break;
-        }
-      }
-      if (doppio < 0) { senzaDuplicati.push(t); visti.push(t); continue; }
-      /* tengo il brano piu' pesante: di solito e' quello intero */
-      if ((t.size || 0) > (senzaDuplicati[doppio].size || 0)) senzaDuplicati[doppio] = t;
-    }
+    const senzaDuplicati = _dedupLocalePiuCompleto(added);
   tracks = builtin.concat(senzaDuplicati);
     // Un'importazione cloud può finire mentre l'utente elimina un brano:
     // ricontrollo i tombstone dal localStorage immediatamente prima del render.
-    tracks=tracks.filter(t=>t&&!_branoEliminato(t.id,profile));
+    const eliminatiAttuali=LS.get("mb.eliminati",null)||{};
+    tracks=tracks.filter(t=>t&&!_branoEliminato(t.id,profile,eliminatiAttuali));
     try {
       _diChe("libreria: " + tracks.length + " brani, scartati " +
         (BUILTIN.length - builtin.length) + " per eliminazione, profilo " + profile +
@@ -5729,7 +5732,7 @@ function quasiUguali(x, y) {
   }
   /* La lista si ridisegna spesso e il confronto coi brani condivisi gira ogni
      volta: me lo ricordo, cosi' non ripeto lo stesso lavoro. */
-  const _memoCondiviso = new Map();
+  let _indiceCondiviso = null;
   /* Copie nel browser dei brani che esistono gia' nella libreria condivisa.
      Non le mostro in lista (altrimenti ci sarebbero due righe identiche),
      ma le tengo qui: se il file online non si puo' suonare, uso questa. */
@@ -5746,6 +5749,15 @@ function quasiUguali(x, y) {
    Qui li unisco per nome+artista e tengo il primo. Gli id delle copie "in
    piu'" li metto da parte (non cancello niente: se un domani tornassero utili
    sono ancora li'), cosi' non ricompaiono a ogni avvio. */
+function _dedupLocalePiuCompleto(elenco){
+  const indices=new Map(),unici=[];
+  for(const t of elenco||[]){
+    const key=_identitaBrano(t),index=key?indices.get(key):undefined;
+    if(index===undefined){if(key)indices.set(key,unici.length);unici.push(t);}
+    else if((t.size||0)>(unici[index].size||0))unici[index]=t;
+  }
+  return unici;
+}
 function _unisciDuplicatiLocali(elenco) {
   try {
     // Stale device-specific duplicate IDs are not proof of duplicates.
@@ -5753,7 +5765,14 @@ function _unisciDuplicatiLocali(elenco) {
     const previousDuplicates=_duplicatiLocali();
     if(previousDuplicates.length)writeProfileState(profile,{duplicati:[]});
     const nuoviDaRicordare = [];
-    const tenuti = [];
+    const tenuti = [],builtinIndices=new Map(),byOwner=new Map();
+    const indica=(t,i)=>{
+      const owner=t.profile||DEFAULT_PROFILE,key=_identitaBrano(t);
+      if(!key)return;
+      if(!byOwner.has(owner))byOwner.set(owner,new Map());
+      const m=byOwner.get(owner);
+      if(!m.has(key))m.set(key,i);
+    };
     for (const t of elenco) {
       if (!t) continue;
       /* Emanuele: ogni riga BUILTIN e' una posizione Spotify distinta.
@@ -5764,13 +5783,18 @@ function _unisciDuplicatiLocali(elenco) {
       // Published MP3s with different stable IDs remain distinct even if
       // user-adjusted metadata makes their display titles identical.
       if(t.builtin){
-        const index=tenuti.findIndex(x=>x.builtin&&x.id===t.id);
-        if(index>=0){
+        const index=builtinIndices.get(t.id);
+        if(index!==undefined){
           if((t.profile||DEFAULT_PROFILE)===profile &&
-             (tenuti[index].profile||DEFAULT_PROFILE)!==profile)
+             (tenuti[index].profile||DEFAULT_PROFILE)!==profile){
             tenuti[index]=t;
+            byOwner.clear();
+            tenuti.forEach(indica);
+          }
           continue;
         }
+        builtinIndices.set(t.id,tenuti.length);
+        indica(t,tenuti.length);
         tenuti.push(t);
         continue;
       }
@@ -5780,11 +5804,9 @@ function _unisciDuplicatiLocali(elenco) {
          del progetto) e NON con una chiave esatta: con la chiave "Linkin
          Park|In the End" e "|linkin park in the end" non si trovavano mai,
          perche' le due righe hanno nomi diversi ma sono lo stesso brano. */
-      let p = -1;
-      for (let n = 0; n < tenuti.length; n++) {
-        if ((t.profile || DEFAULT_PROFILE) === (tenuti[n].profile || DEFAULT_PROFILE) && stessoBrano(t, tenuti[n])) { p = n; break; }
-      }
-      if (p >= 0) {
+      const key=_identitaBrano(t);
+      const p=key?byOwner.get(t.profile||DEFAULT_PROFILE)?.get(key):undefined;
+      if (p !== undefined) {
         /* Ste: un brano con il nome cambiato deve restare quello. Se il
            gemello che sto scartando ha una rinomina e quello che tengo no,
            tengo quello con la rinomina: altrimenti il nome scelto da lui
@@ -5799,6 +5821,7 @@ function _unisciDuplicatiLocali(elenco) {
         if (!t.builtin) nuoviDaRicordare.push(t.id);
         continue;
       }
+      indica(t,tenuti.length);
       tenuti.push(t);
     }
     if (nuoviDaRicordare.length) {
@@ -5936,16 +5959,16 @@ function _eliminatiRimossiDaMandareSvuota() {
     const owner = t.profile || profile || DEFAULT_PROFILE;
     const identity = _identitaBrano(t);
     if (!identity) return false;
-    const k = JSON.stringify([owner, identity]);
-    if (_memoCondiviso.has(k)) return _memoCondiviso.get(k);
-    let r = false;
-    for (const b of BUILTIN) {
-      if ((b.profile || DEFAULT_PROFILE) !== owner) continue;
-      if (stessoBrano(t, b)) { r = true; break; }
+    if(!_indiceCondiviso){
+      _indiceCondiviso=new Map();
+      for(const row of BUILTIN){
+        const owner=row.profile||DEFAULT_PROFILE,key=_identitaBrano(row);
+        if(!key)continue;
+        if(!_indiceCondiviso.has(owner))_indiceCondiviso.set(owner,new Set());
+        _indiceCondiviso.get(owner).add(key);
+      }
     }
-    if (_memoCondiviso.size > 800) _memoCondiviso.clear();
-    _memoCondiviso.set(k, r);
-    return r;
+    return _indiceCondiviso.get(owner)?.has(identity)||false;
   }
 
   // Building 600+ DOM rows with several buttons per song freezes
@@ -10053,7 +10076,7 @@ if (!sceltaCopia) updateProfileButton();
   }
 
   let confirmResolve = null;
-  let _cloudRetryRunning=false, _cloudRetryReport="", _cloudCancelled=false;
+  let _cloudRetryRunning=false, _cloudRetryReport="", _cloudCancelled=false, _cloudBatchAbort=null;
 
   function syncNoScroll() {
     const open = !$("importPanel").hidden || !$("lyricsPanel").hidden ||
@@ -16709,6 +16732,7 @@ async function checkForNewSongs() {
          rimanda in cima mentre ti muovi. */
       _salvaPuntoLibreria();
 
+      _indiceCondiviso=null;
       BUILTIN.length = 0;
       for (const b of parsed) {
         BUILTIN.push({...b});
@@ -18110,12 +18134,11 @@ if (sicura) {
   const _cloudDefaultService = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
   function _cloudError(message, code) { return Object.assign(new Error(message), {code}); }
   /* Cloud upload: solo MP3 gia' sul telefono, nessuna dipendenza dal PC. */
-  async function _pubblicaSulSito(r) {
+  async function _pubblicaSulSito(r, batchSignal) {
     const key=_chiavePubblica();
     if (!SERVIZIO_PUBBLICA || !key) throw new Error("Configura la chiave del servizio online dal tasto +.");
     if (!r || !r.blob || !r.blob.size) throw new Error("File audio locale non disponibile.");
     const nome=[r.artist||"",r.title||""].join(" - ").replace(/^\s*-\s*/,"").trim() || "brano";
-    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),120000);
     const own=String(r.profile||profile||DEFAULT_PROFILE);
     const endpoint=new URL(SERVIZIO_PUBBLICA+"/aggiungi");
     const official=SERVIZIO_PUBBLICA===_cloudDefaultService;
@@ -18127,6 +18150,10 @@ if (sicura) {
     } else {
       headers["x-nome"]=nome; headers["x-profilo"]=own;
     }
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),120000);
+    const stop=()=>ctl.abort();
+    if(batchSignal?.aborted)stop();
+    else batchSignal?.addEventListener("abort",stop,{once:true});
     let response,risposta=null;
     try {
       response=await fetch(endpoint.href,{method:"POST",signal:ctl.signal,headers,body:r.blob});
@@ -18135,7 +18162,7 @@ if (sicura) {
       throw _cloudError(ctl.signal.aborted ?
         "Tempo scaduto. Il file è rimasto sul telefono." :
         "Collegamento interrotto. Il file è rimasto sul telefono.","transient");
-    } finally { clearTimeout(timer); }
+    } finally { clearTimeout(timer);batchSignal?.removeEventListener("abort",stop); }
     if (!response.ok || risposta?.ok===false || risposta?.errore || (official&&risposta?.ok!==true)) {
       if (response.status===401 || response.status===403) throw _cloudError("Chiave del servizio non autorizzata.","stop");
       const detail=String(risposta?.errore||risposta?.error||("HTTP "+response.status)).slice(0,160);
@@ -18218,7 +18245,7 @@ if (sicura) {
         const prior=byHash.get(hash);
         if(!prior||priority(meta)>priority(prior))byHash.set(hash,meta);
         checked++;
-        _cloudReport(owner+": verifica copie "+checked+"/"+records.length+"…");
+        if(checked%8===0||checked===records.length)_cloudReport(owner+": verifica copie "+checked+"/"+records.length+"…");
         await _cloudYield();
       }
       unique.push(...byHash.values());
@@ -18255,9 +18282,12 @@ if (sicura) {
     finally{clearTimeout(timer)}
   }
   async function _riprendiPubblicazioniCloud() {
-    if(_cloudRetryRunning){_cloudCancelled=true;_cloudReport("Annullamento richiesto…");return;}
+    if(_cloudRetryRunning){
+      _cloudCancelled=true;_cloudBatchAbort?.abort();_cloudReport("Annullamento richiesto…");return;
+    }
     _cloudRetryRunning=true;
     _cloudCancelled=false;
+    const batch=_cloudBatchAbort=new AbortController();
     const btn=$("cloudRetry");
     const oldLabel=btn?.textContent;
     if(btn){btn.disabled=false;btn.textContent="Annulla operazione";}
@@ -18320,14 +18350,14 @@ if (sicura) {
           _cloudCheck(owner);
           if(!full?.blob||full.blob.size!==r.size||(full.profile||DEFAULT_PROFILE)!==owner||_branoEliminato(full.id,owner))
             throw new Error("File locale non disponibile o modificato.");
-          try { await _pubblicaSulSito(full); }
+          try { await _pubblicaSulSito(full,batch.signal); }
           catch(e){
             if(e?.code!=="transient" || SERVIZIO_PUBBLICA!==_cloudDefaultService || navigator.onLine===false)throw e;
             _cloudCheck(owner);
             _cloudReport(owner+": collegamento interrotto, riprovo "+String(r.title||"brano")+"…");
             await new Promise(resolve=>setTimeout(resolve,1500));
             _cloudCheck(owner);
-            await _pubblicaSulSito(full);
+            await _pubblicaSulSito(full,batch.signal);
           }
           accepted++;consecutive=0;
         }catch(e){
@@ -18342,11 +18372,11 @@ if (sicura) {
         }
       }
       _cloudReport("Controllo iniziale: "+summary+" Invii accettati ora: "+accepted+"/"+todo.length+"; errori: "+failed+"; non tentati: "+(todo.length-attempted)+". "+
-        (lastError?"Ultimo errore: "+lastError+". ":"")+"Accettato non significa gia' disponibile online. Gli originali sono conservati.");
+        (_cloudCancelled?"Operazione fermata. ":"")+(lastError?"Ultimo errore: "+lastError+". ":"")+"Accettato non significa gia' disponibile online. Gli originali sono conservati.");
       // Do not immediately reload every local blob after the batch;
       // normal catalog sync can refresh when the user chooses.
     } catch(e){_cloudReport("Controllo/pubblicazione interrotti per "+owner+": "+String(e.message||e)+". Nessun file locale cancellato.");}
-    finally{_cloudRetryRunning=false;_cloudCancelled=false;if(btn){btn.disabled=false;btn.textContent=oldLabel||"Pubblica ora i file rimasti sul telefono";}}
+    finally{_cloudRetryRunning=false;_cloudCancelled=false;_cloudBatchAbort=null;if(btn){btn.disabled=false;btn.textContent=oldLabel||"Pubblica ora i file rimasti sul telefono";}}
   }
 
   async function _condividiAdesso() {
