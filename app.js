@@ -1156,6 +1156,7 @@
     { title: "Y Que Fue_", file: "songs/track-1204.mp3", artist: "Don Miguelo", profile: "Damiano" },
     { title: "Se Me Nota (Agarrame)", file: "songs/track-1205.mp3", artist: "Omega, Chimbala", profile: "Damiano" },
     { title: "Timarinde", file: "songs/track-1206.mp3", artist: "Megadivo Produce, Bubu Saoco, Luis Manuel", profile: "Damiano" },
+    { title: "G&V", file: "songs/track-1207.mp3", artist: "IvanBi", profile: "Damiano" },
 ];
 
   const PALETTE = [
