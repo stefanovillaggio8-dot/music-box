@@ -1336,6 +1336,7 @@
     { title: "Fix You", file: "songs/track-1384.mp3", artist: "Coldplay", profile: "Damiano" },
     { title: "Impossible", file: "songs/track-1385.mp3", artist: "James Arthur", profile: "Damiano" },
     { title: "Orbiter", file: "songs/track-1386.mp3", artist: "Noah Kahan", profile: "Damiano" },
+    { title: "Saturn", file: "songs/track-1387.mp3", artist: "Sleeping At Last", profile: "Damiano" },
 ];
 
   const PALETTE = [
