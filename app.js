@@ -1344,6 +1344,7 @@
     { title: "Guerriero", file: "songs/track-1392.mp3", artist: "Marco Mengoni", profile: "Damiano" },
     { title: "QUANTO FORTE TI PENSAVO", file: "songs/track-1393.mp3", artist: "Madame", profile: "Damiano" },
     { title: "Sei tu", file: "songs/track-1394.mp3", artist: "Fabrizio Moro", profile: "Damiano" },
+    { title: "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)", file: "songs/track-1395.mp3", artist: "Adriano Celentano", profile: "Damiano" },
 ];
 
   const PALETTE = [
