@@ -1175,6 +1175,7 @@
     { title: "Temperature", file: "songs/track-1223.mp3", artist: "Sean Paul", profile: "Damiano" },
     { title: "Mind Over Matter", file: "songs/track-1224.mp3", artist: "Young the Giant", profile: "Damiano" },
     { title: "Maps", file: "songs/track-1225.mp3", artist: "Maroon 5", profile: "Damiano" },
+    { title: "Song 2 - 2012 Remaster", file: "songs/track-1226.mp3", artist: "Blur", profile: "Damiano" },
 ];
 
   const PALETTE = [
