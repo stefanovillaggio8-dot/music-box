@@ -1187,6 +1187,7 @@
     { title: "SICKO MODE", file: "songs/track-1235.mp3", artist: "Travis Scott", profile: "Damiano" },
     { title: "changes", file: "songs/track-1236.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "Thunderstruck", file: "songs/track-1237.mp3", artist: "AC_DC", profile: "Damiano" },
+    { title: "Somewhere Only We Know", file: "songs/track-1238.mp3", artist: "Keane", profile: "Damiano" },
 ];
 
   const PALETTE = [
