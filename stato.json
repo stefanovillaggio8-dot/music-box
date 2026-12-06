@@ -2191,8 +2191,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"bad vibes\",\"nayt\"]": {
-    "v": 4,
-    "s": 474,
+    "v": 5,
+    "s": 513,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -3002,7 +3002,7 @@
    },
    "[\"jolly\",\"kid yugi\"]": {
     "v": 5,
-    "s": 574,
+    "s": 617,
     "t": "Jolly",
     "a": "Kid Yugi"
    },
@@ -5330,7 +5330,7 @@
    },
    "m:2026-12|[\"jolly\",\"kid yugi\"]": {
     "v": 2,
-    "s": 161,
+    "s": 204,
     "t": "Jolly",
     "a": "Kid Yugi"
    },
@@ -11827,8 +11827,8 @@
     "a": "MÃÂ¥neskin"
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
-    "v": 3,
-    "s": 836,
+    "v": 4,
+    "s": 892,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
    },
@@ -12589,8 +12589,8 @@
     "a": "MOSTRO"
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
-    "v": 1,
-    "s": 101,
+    "v": 2,
+    "s": 161,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
    },
@@ -12974,7 +12974,7 @@
    },
    "[\"ti amo ma non posso dirlo\",\"modÃ , bianca atzei\"]": {
     "v": 4,
-    "s": 892,
+    "s": 919,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃ , Bianca Atzei"
    },
@@ -13736,7 +13736,7 @@
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃ , bianca atzei\"]": {
     "v": 2,
-    "s": 161,
+    "s": 188,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃ , Bianca Atzei"
    },
@@ -14921,6 +14921,12 @@
     "s": 97,
     "t": "Torna Da Me",
     "a": "Luchè"
+   },
+   "m:2026-12|[\"bad vibes\",\"nayt\"]": {
+    "v": 1,
+    "s": 43,
+    "t": "Bad vibes",
+    "a": "nayt"
    }
   },
   "Diego": {
