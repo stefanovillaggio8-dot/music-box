@@ -1234,6 +1234,7 @@
     { title: "MUEVELOU - Best Part", file: "songs/track-1282.mp3", artist: "rudo made it, COSKO", profile: "Damiano" },
     { title: "not a lot, just forever", file: "songs/track-1283.mp3", artist: "Adrianne Lenker", profile: "Damiano" },
     { title: "come", file: "songs/track-1284.mp3", artist: "Adrianne Lenker", profile: "Damiano" },
+    { title: "Velvet Ring", file: "songs/track-1285.mp3", artist: "Big Thief", profile: "Damiano" },
 ];
 
   const PALETTE = [
