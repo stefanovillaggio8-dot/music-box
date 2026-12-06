@@ -1313,6 +1313,7 @@
     { title: "Tokyo Drift (Fast & Furious) - From _The Fast And The Furious_ Tokyo Drift_ Soundtrack", file: "songs/track-1361.mp3", artist: "Teriyaki Boyz", profile: "Damiano" },
     { title: "THE SCOTTS", file: "songs/track-1362.mp3", artist: "THE SCOTTS, Travis Scott, Kid Cudi", profile: "Damiano" },
     { title: "Mancavi tu", file: "songs/track-1363.mp3", artist: "Peppe Soks e Janax", profile: "Damiano" },
+    { title: "TRAVESURAS", file: "songs/track-1364.mp3", artist: "SLF", profile: "Damiano" },
 ];
 
   const PALETTE = [
