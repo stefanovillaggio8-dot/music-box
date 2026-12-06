@@ -1244,6 +1244,7 @@
     { title: "NUNCA MUDA_", file: "songs/track-1292.mp3", artist: "Scythermane, NXGHT!, MC Fabinho da Osk", profile: "Damiano" },
     { title: "No. 1 Party Anthem", file: "songs/track-1293.mp3", artist: "Arctic Monkeys", profile: "Damiano" },
     { title: "All The Stars (with SZA) - From _Black Panther_ The Album_", file: "songs/track-1294.mp3", artist: "Kendrick Lamar, SZA", profile: "Damiano" },
+    { title: "Makete Kate", file: "songs/track-1295.mp3", artist: "Irokz", profile: "Damiano" },
 ];
 
   const PALETTE = [
