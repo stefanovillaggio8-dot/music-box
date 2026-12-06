@@ -1288,6 +1288,7 @@
     { title: "Look At Me!", file: "songs/track-1341.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "VOLKSWAGEN FUNK - super slowed", file: "songs/track-1342.mp3", artist: "NVRXMARV, LXSTURY, justforgetme", profile: "Damiano" },
     { title: "Woops", file: "songs/track-1332.mp3", artist: "Dj Bountyhunter", profile: "Damiano" },
+    { title: "FUNK DO BOUNCE", file: "songs/track-1333.mp3", artist: "Ariis", profile: "Damiano" },
 ];
 
   const PALETTE = [
