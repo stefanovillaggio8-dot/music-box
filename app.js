@@ -1216,6 +1216,7 @@
     { title: "I Love You, I'm Sorry", file: "songs/track-1264.mp3", artist: "Gracie Abrams", profile: "Damiano" },
     { title: "WILDFLOWER", file: "songs/track-1265.mp3", artist: "Billie Eilish", profile: "Damiano" },
     { title: "Fake Plastic Trees", file: "songs/track-1266.mp3", artist: "Radiohead", profile: "Damiano" },
+    { title: "when the party's over", file: "songs/track-1267.mp3", artist: "Billie Eilish", profile: "Damiano" },
 ];
 
   const PALETTE = [
