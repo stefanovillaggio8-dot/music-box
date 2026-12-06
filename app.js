@@ -1245,6 +1245,7 @@
     { title: "No. 1 Party Anthem", file: "songs/track-1293.mp3", artist: "Arctic Monkeys", profile: "Damiano" },
     { title: "All The Stars (with SZA) - From _Black Panther_ The Album_", file: "songs/track-1294.mp3", artist: "Kendrick Lamar, SZA", profile: "Damiano" },
     { title: "Makete Kate", file: "songs/track-1295.mp3", artist: "Irokz", profile: "Damiano" },
+    { title: "Die With A Smile", file: "songs/track-1296.mp3", artist: "Lady Gaga, Bruno Mars", profile: "Damiano" },
 ];
 
   const PALETTE = [
