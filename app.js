@@ -1327,6 +1327,7 @@
     { title: "Sogni appesi", file: "songs/track-1375.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Piccola Stella", file: "songs/track-1376.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "BELLA DAVVERO", file: "songs/track-1377.mp3", artist: "Ultimo", profile: "Damiano" },
+    { title: "22 settembre", file: "songs/track-1378.mp3", artist: "Ultimo", profile: "Damiano" },
 ];
 
   const PALETTE = [
