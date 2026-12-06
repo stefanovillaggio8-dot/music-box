@@ -1150,6 +1150,7 @@
     { title: "Cupido (feat. Quavo)", file: "songs/track-1031.mp3", artist: "Sfera Ebbasta, Quavo", profile: "Emanuele", spotifyId: "0dLToDou8YHYJpQltj3Ijy", spotifyAlbum: "Rockstar", spotifyDurationMs: 210000 },
     { title: "Sciroppo (feat. DrefGold)", file: "songs/track-1032.mp3", artist: "Sfera Ebbasta, DrefGold", profile: "Emanuele", spotifyId: "4VVG3HBGaqSNZqIpmewIA6", spotifyAlbum: "Rockstar", spotifyDurationMs: 205000 },
     { title: "Stratos", file: "songs/track-1187.mp3", artist: "Kid Yugi", profile: "Emanuele", spotifyAlbum: "Anche gli Eroi Muoiono Post Mortem" },
+    { title: "Me Quedo", file: "songs/track-1201.mp3", artist: "Daddy Yankee", profile: "Damiano" },
 ];
 
   const PALETTE = [
