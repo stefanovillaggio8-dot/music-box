@@ -1310,6 +1310,7 @@
     { title: "I Wonder", file: "songs/track-1358.mp3", artist: "Kanye West", profile: "Damiano" },
     { title: "Desabafo _ Deixa Eu Dizer", file: "songs/track-1359.mp3", artist: "Marcelo D2, Claudya", profile: "Damiano" },
     { title: "Act A Fool", file: "songs/track-1360.mp3", artist: "Ludacris", profile: "Damiano" },
+    { title: "Tokyo Drift (Fast & Furious) - From _The Fast And The Furious_ Tokyo Drift_ Soundtrack", file: "songs/track-1361.mp3", artist: "Teriyaki Boyz", profile: "Damiano" },
 ];
 
   const PALETTE = [
