@@ -1181,6 +1181,7 @@
     { title: "Ginza", file: "songs/track-1229.mp3", artist: "J Balvin", profile: "Damiano" },
     { title: "Watch Me (Whip _ Nae Nae)", file: "songs/track-1230.mp3", artist: "Silentó", profile: "Damiano" },
     { title: "Runnin (From _Creed II_ Soundtrack) (feat. A$AP Rocky & Jacob Banks)", file: "songs/track-1231.mp3", artist: "Ludwig Göransson, A$AP Rocky, Jacob Banks", profile: "Damiano" },
+    { title: "Til Kingdom Come", file: "songs/track-1232.mp3", artist: "Coldplay", profile: "Damiano" },
 ];
 
   const PALETTE = [
