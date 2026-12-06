@@ -1376,7 +1376,7 @@
    },
    "[\"l'universo tranne noi\",\"max pezzali\"]": {
     "v": 5,
-    "s": 888,
+    "s": 953,
     "t": "L'universo tranne noi",
     "a": "Max Pezzali"
    },
@@ -2695,8 +2695,8 @@
     "a": "thasup"
    },
    "[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
-    "v": 2,
-    "s": 516,
+    "v": 3,
+    "s": 535,
     "t": "Senza Di Me (feat. Venerus & Franco126)",
     "a": "Gemitaiz, Venerus, Franco126"
    },
@@ -5593,8 +5593,8 @@
     "a": "Ultimo"
    },
    "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
-    "v": 1,
-    "s": 81,
+    "v": 2,
+    "s": 106,
     "t": "Senza Di Me (feat. Venerus & Franco126)",
     "a": "Gemitaiz, Venerus, Franco126"
    },
@@ -5618,7 +5618,7 @@
    },
    "m:2026-12|[\"l'universo tranne noi\",\"max pezzali\"]": {
     "v": 2,
-    "s": 198,
+    "s": 262,
     "t": "L'universo tranne noi",
     "a": "Max Pezzali"
    },
@@ -9174,6 +9174,12 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
+   "m:2026-12|[\"il giorno che aspettavo\",\"ultimo\"]": {
+    "v": 1,
+    "s": 86,
+    "t": "IL GIORNO CHE ASPETTAVO",
+    "a": "Ultimo"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -10320,11 +10326,11 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"il giorno che aspettavo\",\"ultimo\"]": {
+   "m:2026-12|[\"futuri possibili\",\"franco126\"]": {
     "v": 1,
-    "s": 86,
-    "t": "IL GIORNO CHE ASPETTAVO",
-    "a": "Ultimo"
+    "s": 94,
+    "t": "Futuri Possibili",
+    "a": "Franco126"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
@@ -11471,12 +11477,6 @@
     "s": 97,
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂ¨"
-   },
-   "m:2026-12|[\"futuri possibili\",\"franco126\"]": {
-    "v": 1,
-    "s": 94,
-    "t": "Futuri Possibili",
-    "a": "Franco126"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
