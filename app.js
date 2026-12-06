@@ -1339,6 +1339,7 @@
     { title: "Saturn", file: "songs/track-1387.mp3", artist: "Sleeping At Last", profile: "Damiano" },
     { title: "Look After You", file: "songs/track-1388.mp3", artist: "The Fray", profile: "Damiano" },
     { title: "I romantici", file: "songs/track-1389.mp3", artist: "Tommaso Paradiso", profile: "Damiano" },
+    { title: "Logico #1", file: "songs/track-1390.mp3", artist: "Cesare Cremonini", profile: "Damiano" },
 ];
 
   const PALETTE = [
