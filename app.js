@@ -1290,6 +1290,7 @@
     { title: "Woops", file: "songs/track-1332.mp3", artist: "Dj Bountyhunter", profile: "Damiano" },
     { title: "FUNK DO BOUNCE", file: "songs/track-1333.mp3", artist: "Ariis", profile: "Damiano" },
     { title: "Pop Corn e patatine", file: "songs/track-1338.mp3", artist: "Pepe", profile: "Damiano" },
+    { title: "Pepas", file: "songs/track-1339.mp3", artist: "Farruko", profile: "Damiano" },
 ];
 
   const PALETTE = [
