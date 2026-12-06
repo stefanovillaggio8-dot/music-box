@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.773";
+  const APP_VERSION = "6.774";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -22052,6 +22052,30 @@ function _spotifyAccodaLista(lista,profilo){
   LS.set("mb.codaSpotify",items);
   return true;
 }
+async function _spotifyInviaAlPonte(base,lista,profilo,signal){
+  const invia=async payload=>{
+    const risposta=await fetch(base+"/spotify-lista",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({profilo,lista:payload}),signal});
+    return {ok:risposta.ok,status:risposta.status,ack:await risposta.json()};
+  };
+  const primo=await invia(lista);
+  // Only retry a known rejection that happened BEFORE the old bridge wrote
+  // a job. A timeout, dropped response or generic failure may hide a
+  // successful import, so automatically resending those can duplicate it.
+  const legacy=primo.status===400&&!primo.ack?.ok&&!primo.ack?.id&&
+    /^la lista (?:e['’]?|è) vuota\.?$/i.test(String(primo.ack?.errore||"").trim());
+  if(!legacy)return primo;
+  const righe=[];
+  for(const brano of lista){
+    const titolo=String(brano?.title||"").replace(/\s+/g," ").trim();
+    const artista=String(brano?.artist||"").replace(/\s+/g," ").trim();
+    if(!titolo||!artista||titolo.includes("|")||artista.includes("|"))
+      return {ok:false,status:400,ack:{errore:"Serve aggiornare il programma sul PC per inviare tutti i titoli senza modificarli."}};
+    righe.push(titolo+"|"+artista);
+  }
+  return righe.length?invia(righe):primo;
+}
 /* Il passaggio vero: il PC può ricevere i soli metadati dei brani.
    La presenza nella coda non equivale a un audio scaricato. */
 async function _spotifyMandaLista(lista, profilo) {
@@ -22072,13 +22096,8 @@ async function _spotifyMandaLista(lista, profilo) {
     }
     _spotifyPnl("Sto mandando al computer",lista.length+" canzoni",'<p class="step-hint">Un attimo...</p>');
     const base = (await trovaPonte()) || INDIRIZZI_PONTE[0];
-    const r = await fetch(base + "/spotify-lista", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profilo: profilo, lista: lista })
-    });
-    const j = await r.json();
-    if (!r.ok || !j?.ok || !j.id) {
+    const {ok,ack:j}=await _spotifyInviaAlPonte(base,lista,profilo);
+    if (!ok || !j?.ok || !j.id) {
       _spotifyPnl("Invio non confermato", "", '<p class="step-hint">' +
         _spotifyEscapeHTML(j?.errore||"Il computer non ha confermato la lista. Riprova senza importarla due volte.") + "</p>");
       return;
@@ -22120,15 +22139,12 @@ async function _spotifyRiprovaCoda(){
         if(!lista.length){removeJob();continue}
         const controller=new AbortController();
         const timeout=setTimeout(()=>controller.abort(),18000);
-        let res;
+        let risultato;
         try{
-          res=await fetch(base+"/spotify-lista",{
-            method:"POST",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({profilo:job.profilo,lista}),signal:controller.signal});
+          risultato=await _spotifyInviaAlPonte(base,lista,job.profilo,controller.signal);
         }finally{clearTimeout(timeout)}
-        if(!res.ok)break;
-        const ack=await res.json();
-        if(!ack?.ok||!ack.id)break;
+        const {ok,ack}=risultato;
+        if(!ok||!ack?.ok||!ack.id)break;
         _spotifyRicordaLavoro(ack.id,job.profilo,lista);
         removeJob();
         toast("Il PC ha accettato "+lista.length+" titoli della playlist in attesa.",5500);
