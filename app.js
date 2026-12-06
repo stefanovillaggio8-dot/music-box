@@ -1331,6 +1331,7 @@
     { title: "Perfect", file: "songs/track-1379.mp3", artist: "Ed Sheeran", profile: "Damiano" },
     { title: "All of Me", file: "songs/track-1380.mp3", artist: "John Legend", profile: "Damiano" },
     { title: "Photograph", file: "songs/track-1381.mp3", artist: "Ed Sheeran", profile: "Damiano" },
+    { title: "To Build A Home", file: "songs/track-1382.mp3", artist: "The Cinematic Orchestra, Patrick Watson", profile: "Damiano" },
 ];
 
   const PALETTE = [
