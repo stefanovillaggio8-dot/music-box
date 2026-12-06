@@ -4949,3 +4949,10 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
   .player-controls .ctl-secondari .ctl{min-width:44px;min-height:44px}
   :root{--player-h:122px}
 }
+
+/* Cloud publication modal: no costly full-screen backdrop blur over large libraries. */
+#cloudPanel{z-index:21900;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(10,10,14,.92);overscroll-behavior:contain}
+#cloudPanel[hidden]{display:none!important}
+#cloudPanel .profile-card{max-height:88vh;max-height:88dvh;display:flex;flex-direction:column}
+#cloudPanel .cloud-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#cloudPanel .import-head{flex-shrink:0}
