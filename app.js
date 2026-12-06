@@ -1213,6 +1213,7 @@
     { title: "Fuck Love", file: "songs/track-1261.mp3", artist: "XXXTENTACION, Trippie Redd", profile: "Damiano" },
     { title: "Jocelyn Flores", file: "songs/track-1262.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "Danza Kuduro", file: "songs/track-1263.mp3", artist: "Don Omar, Lucenzo", profile: "Damiano" },
+    { title: "I Love You, I'm Sorry", file: "songs/track-1264.mp3", artist: "Gracie Abrams", profile: "Damiano" },
 ];
 
   const PALETTE = [
