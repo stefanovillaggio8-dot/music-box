@@ -1303,7 +1303,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.778";
+  const APP_VERSION = "6.779";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -18120,26 +18120,75 @@ if (sicura) {
     _cloudRetryReport=message;
     const out=$("cloudStatus");if(out)out.textContent=message;
   }
-  async function _cloudUniqueLocal(records) {
-    // Exact bytes only; a matching title alone cannot prove two recordings
-    // are the same. Keep every original record on disk.
+  let _cloudCancelled=false;
+  const _cloudYield=()=>new Promise(resolve=>setTimeout(resolve,0));
+  function _cloudCheck(owner){
+    if(_cloudCancelled||profile!==owner)throw new Error("Operazione annullata");
+  }
+  function _cloudLocalMetadata(owner){
+    // Avoid getAll(): reading hundreds of multi-MB blobs at once can
+    // exhaust browser memory. Retain only the metadata from each cursor.
+    return new Promise((resolve,reject)=>{
+      const rows=[];
+      const tx=db.transaction(DB_STORE,"readonly");
+      const req=tx.objectStore(DB_STORE).openCursor();
+      const timer=setTimeout(()=>{try{tx.abort()}catch(_){};reject(new Error("Tempo di lettura database scaduto"));},45000);
+      tx.oncomplete=()=>{clearTimeout(timer);resolve(rows)};
+      tx.onerror=tx.onabort=()=>{clearTimeout(timer);reject(tx.error||new Error("Lettura database interrotta"))};
+      req.onsuccess=()=>{
+        if(_cloudCancelled||profile!==owner){try{tx.abort()}catch(_){};return;}
+        const cursor=req.result;
+        if(!cursor)return;
+        const r=cursor.value;
+        if(r&&r.id&&r.blob&&r.blob.size&&(r.profile||DEFAULT_PROFILE)===owner){
+          rows.push({id:r.id,profile:owner,title:r.title,artist:r.artist,size:r.blob.size,
+            condiviso:r.condiviso,condivisoCloudAt:r.condivisoCloudAt});
+          if(rows.length%20===0)_cloudReport(owner+": "+rows.length+" file locali letti…");
+        }
+        cursor.continue();
+      };
+    });
+  }
+  async function _cloudReadRecord(id){
+    let timer;
+    try{return await Promise.race([dbGet(id),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error("Lettura file locale scaduta")),15000);
+    })]);}finally{clearTimeout(timer)}
+  }
+  async function _cloudUniqueLocal(records,owner) {
     if(!window.crypto?.subtle)throw new Error("Verifica duplicati non disponibile in questo browser.");
     const groups=new Map();
     for(const r of records){
-      const size=r.blob.size;
-      if(!groups.has(size))groups.set(size,[]);
-      groups.get(size).push(r);
+      if(!groups.has(r.size))groups.set(r.size,[]);
+      groups.get(r.size).push(r);
     }
     const unique=[];
     const priority=r=>Number(r.condivisoCloudAt||0)||Number(Boolean(r.condiviso));
+    let checked=0;
     for(const group of groups.values()){
-      if(group.length===1){unique.push(group[0]);continue;}
+      _cloudCheck(owner);
+      if(group.length===1){unique.push(group[0]);checked++;continue;}
       const byHash=new Map();
-      for(const r of group){
-        const bytes=new Uint8Array(await window.crypto.subtle.digest("SHA-256",await r.blob.arrayBuffer()));
-        const hash=Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("");
+      for(const meta of group){
+        _cloudCheck(owner);
+        const r=await _cloudReadRecord(meta.id);
+        if(!r?.blob||r.blob.size!==meta.size)throw new Error("File locale cambiato: "+meta.id);
+        const pieces=[];
+        // Fixed-size chunks keep peak RAM bounded. Equal ordered chunk
+        // hashes and length identify byte-identical copies.
+        for(let offset=0;offset<meta.size;offset+=1024*1024){
+          _cloudCheck(owner);
+          const data=await r.blob.slice(offset,offset+1024*1024).arrayBuffer();
+          const bytes=new Uint8Array(await window.crypto.subtle.digest("SHA-256",data));
+          pieces.push(Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join(""));
+          await _cloudYield();
+        }
+        const hash=pieces.join(":");
         const prior=byHash.get(hash);
-        if(!prior||priority(r)>priority(prior))byHash.set(hash,r);
+        if(!prior||priority(meta)>priority(prior))byHash.set(hash,meta);
+        checked++;
+        _cloudReport(owner+": verifica copie "+checked+"/"+records.length+"…");
+        await _cloudYield();
       }
       unique.push(...byHash.values());
     }
@@ -18174,25 +18223,34 @@ if (sicura) {
     finally{clearTimeout(timer)}
   }
   async function _riprendiPubblicazioniCloud() {
-    if(_cloudRetryRunning)return;
+    if(_cloudRetryRunning){_cloudCancelled=true;_cloudReport("Annullamento richiesto…");return;}
     _cloudRetryRunning=true;
+    _cloudCancelled=false;
     const btn=$("cloudRetry");
-    if(btn)btn.disabled=true;
+    const oldLabel=btn?.textContent;
+    if(btn){btn.disabled=false;btn.textContent="Annulla operazione";}
     const owner=String(profile);
     try {
       _cloudReport("Controllo dei file locali di "+owner+"…");
+      await _cloudYield();
       if(!db)db=await openDB();
-      const all=(await dbAll()).filter(r=>r&&r.id&&r.blob&&r.blob.size&&(r.profile||DEFAULT_PROFILE)===owner);
+      const all=await _cloudLocalMetadata(owner);
+      _cloudCheck(owner);
       const records=all.filter(r=>!_branoEliminato(r.id,owner));
       if(!records.length){_cloudReport(owner+": "+all.length+" file nel database, "+(all.length-records.length)+" eliminati in precedenza. Nessun file locale attivo da pubblicare.");return;}
-      const unique=await _cloudUniqueLocal(records);
+      const unique=await _cloudUniqueLocal(records,owner);
+      _cloudCheck(owner);
       _cloudReport(owner+": "+records.length+" file locali, "+unique.length+" unici. Verifico il catalogo online…");
       const catalog=await _cloudReadPublishedCatalog();
       let online=0,pending=0,uncertain=0,stale=0;
       const todo=[];
+      const ownCatalog=catalog.filter(b=>(b.profile||DEFAULT_PROFILE)===owner);
+      let verified=0;
       for(const r of unique){
-        if(profile!==owner)throw new Error("Profilo cambiato. Nessun nuovo invio avviato.");
-        const match=_cloudCatalogMatch(r,catalog,owner);
+        _cloudCheck(owner);
+        verified++;
+        if(verified%10===1){_cloudReport(owner+": verifica catalogo "+verified+"/"+unique.length+"…");await _cloudYield();}
+        const match=_cloudCatalogMatch(r,ownCatalog,owner);
         if(match){
           if(await _cloudAudioAvailable(match))online++;
           else uncertain++;
@@ -18210,14 +18268,18 @@ if (sicura) {
       const confirmed=await askConfirm("Pubblicare "+todo.length+" file di "+owner+"?",
         summary+"\n"+(stale?stale+" erano segnati come condivisi: potrebbero essere ancora in pubblicazione. Riprovare puo' creare copie online.\n":"")+
         "Conferma solo se hai il diritto di distribuire questi audio. Gli originali rimangono nel browser.","Pubblica i file");
-      if(!confirmed||profile!==owner){_cloudReport(summary+" Nessun invio avviato.");return;}
+      if(!confirmed||profile!==owner||_cloudCancelled){_cloudReport(summary+" Nessun invio avviato.");return;}
       let accepted=0,failed=0,attempted=0,lastError="";
       for(const r of todo){
-        if(profile!==owner)break;
+        if(profile!==owner||_cloudCancelled)break;
         attempted++;
         _cloudReport(owner+" — invio "+attempted+"/"+todo.length+" · accettati "+accepted+" · errori "+failed+" · "+String(r.title||"brano"));
         try{
-          await _pubblicaSulSito(r);
+          const full=await _cloudReadRecord(r.id);
+          _cloudCheck(owner);
+          if(!full?.blob||full.blob.size!==r.size||(full.profile||DEFAULT_PROFILE)!==owner||_branoEliminato(full.id,owner))
+            throw new Error("File locale non disponibile o modificato.");
+          await _pubblicaSulSito(full);
           accepted++;
         }catch(e){
           failed++;lastError=String(e?.message||e);
@@ -18228,10 +18290,10 @@ if (sicura) {
       }
       _cloudReport(summary+" Invii accettati: "+accepted+"/"+todo.length+"; errori: "+failed+"; non tentati: "+(todo.length-attempted)+". "+
         (lastError?"Ultimo errore: "+lastError+". ":"")+"Accettato non significa gia' disponibile online. Gli originali sono conservati.");
-      await _aggiornaNonCondivisi();
-      if(accepted&&profile===owner){await loadAll();render();}
+      // Do not immediately reload every local blob after the batch;
+      // normal catalog sync can refresh when the user chooses.
     } catch(e){_cloudReport("Controllo/pubblicazione interrotti per "+owner+": "+String(e.message||e)+". Nessun file locale cancellato.");}
-    finally{_cloudRetryRunning=false;if(btn)btn.disabled=false;}
+    finally{_cloudRetryRunning=false;_cloudCancelled=false;if(btn){btn.disabled=false;btn.textContent=oldLabel||"Pubblica ora i file rimasti sul telefono";}}
   }
 
   async function _condividiAdesso() {
