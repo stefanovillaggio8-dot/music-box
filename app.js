@@ -1280,6 +1280,7 @@
     { title: "Snowman", file: "songs/track-1328.mp3", artist: "Sia", profile: "Damiano" },
     { title: "Sailor Song", file: "songs/track-1329.mp3", artist: "Gigi Perez", profile: "Damiano" },
     { title: "Locked Out of Heaven", file: "songs/track-1330.mp3", artist: "Bruno Mars", profile: "Damiano" },
+    { title: "KEEP UP - Slowed & Reverbed", file: "songs/track-1331.mp3", artist: "ODECORE, Odetari", profile: "Damiano" },
 ];
 
   const PALETTE = [
