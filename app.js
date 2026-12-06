@@ -1221,6 +1221,7 @@
     { title: "Creep", file: "songs/track-1269.mp3", artist: "Radiohead", profile: "Damiano" },
     { title: "Vidrado Em Você", file: "songs/track-1270.mp3", artist: "Dj Guuga, Mc Livinho", profile: "Damiano" },
     { title: "Let Down", file: "songs/track-1271.mp3", artist: "Radiohead", profile: "Damiano" },
+    { title: "Black Friday", file: "songs/track-1272.mp3", artist: "Tom Odell", profile: "Damiano" },
 ];
 
   const PALETTE = [
