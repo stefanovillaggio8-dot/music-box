@@ -1242,6 +1242,7 @@
     { title: "EL PIBE DE ORO", file: "songs/track-1290.mp3", artist: "Geolier, POISON", profile: "Damiano" },
     { title: "Chubina", file: "songs/track-1291.mp3", artist: "East Duo", profile: "Damiano" },
     { title: "NUNCA MUDA_", file: "songs/track-1292.mp3", artist: "Scythermane, NXGHT!, MC Fabinho da Osk", profile: "Damiano" },
+    { title: "No. 1 Party Anthem", file: "songs/track-1293.mp3", artist: "Arctic Monkeys", profile: "Damiano" },
 ];
 
   const PALETTE = [
