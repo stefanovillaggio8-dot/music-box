@@ -1260,6 +1260,7 @@
     { title: "Rápido Soy", file: "songs/track-1308.mp3", artist: "Clave Especial", profile: "Damiano" },
     { title: "MONTAGEM LADRAO - Ultra Slowed", file: "songs/track-1309.mp3", artist: "ATLXS, MXZI, Itamar Mc", profile: "Damiano" },
     { title: "Automotivo da Turbulencia", file: "songs/track-1310.mp3", artist: "Mc Oliver, MC ZKW, DJ RD DA DZ7, DJ VYZ", profile: "Damiano" },
+    { title: "The Cut That Always Bleeds", file: "songs/track-1311.mp3", artist: "Conan Gray", profile: "Damiano" },
 ];
 
   const PALETTE = [
