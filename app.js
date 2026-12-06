@@ -1334,6 +1334,7 @@
     { title: "To Build A Home", file: "songs/track-1382.mp3", artist: "The Cinematic Orchestra, Patrick Watson", profile: "Damiano" },
     { title: "Stella cadente", file: "songs/track-1383.mp3", artist: "Modà", profile: "Damiano" },
     { title: "Fix You", file: "songs/track-1384.mp3", artist: "Coldplay", profile: "Damiano" },
+    { title: "Impossible", file: "songs/track-1385.mp3", artist: "James Arthur", profile: "Damiano" },
 ];
 
   const PALETTE = [
