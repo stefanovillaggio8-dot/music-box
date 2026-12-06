@@ -1375,8 +1375,8 @@
     "a": "nayt"
    },
    "[\"l'universo tranne noi\",\"max pezzali\"]": {
-    "v": 4,
-    "s": 812,
+    "v": 5,
+    "s": 888,
     "t": "L'universo tranne noi",
     "a": "Max Pezzali"
    },
@@ -5617,8 +5617,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"l'universo tranne noi\",\"max pezzali\"]": {
-    "v": 1,
-    "s": 118,
+    "v": 2,
+    "s": 198,
     "t": "L'universo tranne noi",
     "a": "Max Pezzali"
    },
@@ -10320,6 +10320,12 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
+   "m:2026-12|[\"il giorno che aspettavo\",\"ultimo\"]": {
+    "v": 1,
+    "s": 86,
+    "t": "IL GIORNO CHE ASPETTAVO",
+    "a": "Ultimo"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -11466,11 +11472,11 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂ¨"
    },
-   "m:2026-12|[\"il giorno che aspettavo\",\"ultimo\"]": {
+   "m:2026-12|[\"futuri possibili\",\"franco126\"]": {
     "v": 1,
-    "s": 86,
-    "t": "IL GIORNO CHE ASPETTAVO",
-    "a": "Ultimo"
+    "s": 94,
+    "t": "Futuri Possibili",
+    "a": "Franco126"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
@@ -12617,12 +12623,6 @@
     "s": 97,
     "t": "Torna Da Me",
     "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"futuri possibili\",\"franco126\"]": {
-    "v": 1,
-    "s": 94,
-    "t": "Futuri Possibili",
-    "a": "Franco126"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 5,
