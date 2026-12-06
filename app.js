@@ -1275,6 +1275,7 @@
     { title: "Everybody Dies In Their Nightmares", file: "songs/track-1323.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "La Verdolaga", file: "songs/track-1324.mp3", artist: "Totó La Momposina", profile: "Damiano" },
     { title: "yad", file: "songs/track-1325.mp3", artist: "mikeeysmind", profile: "Damiano" },
+    { title: "Miss Alissa", file: "songs/track-1326.mp3", artist: "Eagles Of Death Metal", profile: "Damiano" },
 ];
 
   const PALETTE = [
