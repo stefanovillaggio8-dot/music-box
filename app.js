@@ -1186,6 +1186,7 @@
     { title: "The Night We Met", file: "songs/track-1234.mp3", artist: "Lord Huron", profile: "Damiano" },
     { title: "SICKO MODE", file: "songs/track-1235.mp3", artist: "Travis Scott", profile: "Damiano" },
     { title: "changes", file: "songs/track-1236.mp3", artist: "XXXTENTACION", profile: "Damiano" },
+    { title: "Thunderstruck", file: "songs/track-1237.mp3", artist: "AC_DC", profile: "Damiano" },
 ];
 
   const PALETTE = [
