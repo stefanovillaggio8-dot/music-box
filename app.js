@@ -1259,6 +1259,7 @@
     { title: "Two Birds", file: "songs/track-1307.mp3", artist: "Regina Spektor", profile: "Damiano" },
     { title: "Rápido Soy", file: "songs/track-1308.mp3", artist: "Clave Especial", profile: "Damiano" },
     { title: "MONTAGEM LADRAO - Ultra Slowed", file: "songs/track-1309.mp3", artist: "ATLXS, MXZI, Itamar Mc", profile: "Damiano" },
+    { title: "Automotivo da Turbulencia", file: "songs/track-1310.mp3", artist: "Mc Oliver, MC ZKW, DJ RD DA DZ7, DJ VYZ", profile: "Damiano" },
 ];
 
   const PALETTE = [
