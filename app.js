@@ -1227,6 +1227,7 @@
     { title: "Wolf Like Me", file: "songs/track-1275.mp3", artist: "TV On The Radio", profile: "Damiano" },
     { title: "VITAMINA", file: "songs/track-1276.mp3", artist: "Jombriel, DFZM, Jøtta", profile: "Damiano" },
     { title: "so low", file: "songs/track-1277.mp3", artist: "GenriX, CORBAL, Shiloh Dynasty", profile: "Damiano" },
+    { title: "Phenomenal", file: "songs/track-1278.mp3", artist: "Eminem", profile: "Damiano" },
 ];
 
   const PALETTE = [
