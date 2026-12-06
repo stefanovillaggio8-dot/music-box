@@ -1306,6 +1306,7 @@
     { title: "Under The Knife", file: "songs/track-1354.mp3", artist: "Rise Against", profile: "Damiano" },
     { title: "Lose Yourself", file: "songs/track-1355.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "The Slam", file: "songs/track-1356.mp3", artist: "TobyMac", profile: "Damiano" },
+    { title: "Beggin - Original Version", file: "songs/track-1357.mp3", artist: "Madcon", profile: "Damiano" },
 ];
 
   const PALETTE = [
