@@ -1257,6 +1257,7 @@
     { title: "Feel It (From “Invincible”)", file: "songs/track-1305.mp3", artist: "d4vd", profile: "Damiano" },
     { title: "Falling Down - Bonus Track", file: "songs/track-1306.mp3", artist: "Lil Peep, XXXTENTACION", profile: "Damiano" },
     { title: "Two Birds", file: "songs/track-1307.mp3", artist: "Regina Spektor", profile: "Damiano" },
+    { title: "Rápido Soy", file: "songs/track-1308.mp3", artist: "Clave Especial", profile: "Damiano" },
 ];
 
   const PALETTE = [
