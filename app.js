@@ -1262,6 +1262,7 @@
     { title: "Automotivo da Turbulencia", file: "songs/track-1310.mp3", artist: "Mc Oliver, MC ZKW, DJ RD DA DZ7, DJ VYZ", profile: "Damiano" },
     { title: "The Cut That Always Bleeds", file: "songs/track-1311.mp3", artist: "Conan Gray", profile: "Damiano" },
     { title: "redrum", file: "songs/track-1312.mp3", artist: "21 Savage", profile: "Damiano" },
+    { title: "Amend", file: "songs/track-1313.mp3", artist: "j^p^n", profile: "Damiano" },
 ];
 
   const PALETTE = [
