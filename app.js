@@ -1287,6 +1287,7 @@
     { title: "The Real Slim Shady", file: "songs/track-1337.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "Look At Me!", file: "songs/track-1341.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "VOLKSWAGEN FUNK - super slowed", file: "songs/track-1342.mp3", artist: "NVRXMARV, LXSTURY, justforgetme", profile: "Damiano" },
+    { title: "Woops", file: "songs/track-1332.mp3", artist: "Dj Bountyhunter", profile: "Damiano" },
 ];
 
   const PALETTE = [
