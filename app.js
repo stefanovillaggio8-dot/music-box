@@ -1282,6 +1282,7 @@
     { title: "Locked Out of Heaven", file: "songs/track-1330.mp3", artist: "Bruno Mars", profile: "Damiano" },
     { title: "KEEP UP - Slowed & Reverbed", file: "songs/track-1331.mp3", artist: "ODECORE, Odetari", profile: "Damiano" },
     { title: "CHEGOU 3", file: "songs/track-1334.mp3", artist: "shonci, Mc Magrinho", profile: "Damiano" },
+    { title: "I'm Still Standing", file: "songs/track-1335.mp3", artist: "Elton John", profile: "Damiano" },
 ];
 
   const PALETTE = [
