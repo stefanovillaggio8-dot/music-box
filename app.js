@@ -1238,6 +1238,7 @@
     { title: "My Love Mine All Mine", file: "songs/track-1286.mp3", artist: "Mitski", profile: "Damiano" },
     { title: "LET THE WORLD BURN (with G-Eazy & Ari Abdul) - Remix", file: "songs/track-1287.mp3", artist: "Chris Grey, G-Eazy, Ari Abdul", profile: "Damiano" },
     { title: "Not Like Us", file: "songs/track-1288.mp3", artist: "Kendrick Lamar", profile: "Damiano" },
+    { title: "welcome and goodbye", file: "songs/track-1289.mp3", artist: "Dream, Ivory", profile: "Damiano" },
 ];
 
   const PALETTE = [
