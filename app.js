@@ -1229,6 +1229,7 @@
     { title: "so low", file: "songs/track-1277.mp3", artist: "GenriX, CORBAL, Shiloh Dynasty", profile: "Damiano" },
     { title: "Phenomenal", file: "songs/track-1278.mp3", artist: "Eminem", profile: "Damiano" },
     { title: "Sequência da Botação", file: "songs/track-1279.mp3", artist: "DJ Ryder, Dj Dudu Coupper, Mc Gw, DJ Victor Falcão", profile: "Damiano" },
+    { title: "GOZALO", file: "songs/track-1280.mp3", artist: "Ariis", profile: "Damiano" },
 ];
 
   const PALETTE = [
