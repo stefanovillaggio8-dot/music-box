@@ -1248,6 +1248,7 @@
     { title: "Die With A Smile", file: "songs/track-1296.mp3", artist: "Lady Gaga, Bruno Mars", profile: "Damiano" },
     { title: "Married Life", file: "songs/track-1297.mp3", artist: "Michael Giacchino", profile: "Damiano" },
     { title: "watch", file: "songs/track-1298.mp3", artist: "Billie Eilish", profile: "Damiano" },
+    { title: "Bandoleros", file: "songs/track-1299.mp3", artist: "Don Omar, Tego Calderón", profile: "Damiano" },
 ];
 
   const PALETTE = [
