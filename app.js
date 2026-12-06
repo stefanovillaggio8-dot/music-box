@@ -1157,7 +1157,7 @@
     { title: "Se Me Nota (Agarrame)", file: "songs/track-1205.mp3", artist: "Omega, Chimbala", profile: "Damiano" },
     { title: "Timarinde", file: "songs/track-1206.mp3", artist: "Megadivo Produce, Bubu Saoco, Luis Manuel", profile: "Damiano" },
     { title: "G&V", file: "songs/track-1207.mp3", artist: "IvanBi", profile: "Damiano" },
-    { title: "Por Mi M�xico (Remix)", file: "songs/track-1208.mp3", artist: "Lefty Sm, Santa Fe Klan, Dharius, C-Kan, MC Davo, Neto Pe�a", profile: "Damiano" },
+    { title: "Por Mi México (Remix)", file: "songs/track-1208.mp3", artist: "Lefty Sm, Santa Fe Klan, Dharius, C-Kan, MC Davo, Neto Peña", profile: "Damiano" },
     { title: "Crank That (Soulja Boy) - Travis Barker Remix", file: "songs/track-1209.mp3", artist: "Soulja Boy, Travis Barker", profile: "Damiano" },
     { title: "Mama Cry", file: "songs/track-1210.mp3", artist: "YNW Melly", profile: "Damiano" },
     { title: "SAD!", file: "songs/track-1211.mp3", artist: "XXXTENTACION", profile: "Damiano" },
@@ -1508,7 +1508,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.784";
+  const APP_VERSION = "6.785";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -18498,10 +18498,13 @@ if (sicura) {
     if(!row||!/^songs\/[^/]+\.mp3$/i.test(row.file||""))return false;
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6000);
     try{
-      const audioUrl=/^songs\/track-\d+\.mp3$/i.test(row.file) ? BRANI_ONLINE+row.file : _doveStaIlBrano(row.file);
+      const numbered=/^songs\/track-\d+\.mp3$/i.test(row.file);
+      const audioUrl=numbered ? BRANI_ONLINE+row.file : _doveStaIlBrano(row.file);
       const response=await fetch(new URL(audioUrl,location.href).href,{method:"HEAD",cache:"no-store",signal:ctrl.signal});
-      return response.ok && /^audio\//i.test(response.headers.get("content-type")||"") &&
-        Number(response.headers.get("content-length")||1)>0;
+      const type=(response.headers.get("content-type")||"").split(";")[0].trim();
+      const length=response.headers.get("content-length");
+      return response.ok && ((/^audio\//i.test(type) && (length===null||Number(length)>0)) ||
+        (numbered && /^application\/octet-stream$/i.test(type) && Number(length)>0));
     }catch(_){return false}
     finally{clearTimeout(timer)}
   }
