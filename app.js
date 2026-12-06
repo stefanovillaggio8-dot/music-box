@@ -1326,6 +1326,7 @@
     { title: "Rondini Al Guinzaglio", file: "songs/track-1374.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Sogni appesi", file: "songs/track-1375.mp3", artist: "Ultimo", profile: "Damiano" },
     { title: "Piccola Stella", file: "songs/track-1376.mp3", artist: "Ultimo", profile: "Damiano" },
+    { title: "BELLA DAVVERO", file: "songs/track-1377.mp3", artist: "Ultimo", profile: "Damiano" },
 ];
 
   const PALETTE = [
