@@ -1203,6 +1203,7 @@
     { title: "Pump It", file: "songs/track-1251.mp3", artist: "Black Eyed Peas", profile: "Damiano" },
     { title: "COME VUOI", file: "songs/track-1252.mp3", artist: "Geolier", profile: "Damiano" },
     { title: "All in You", file: "songs/track-1253.mp3", artist: "WhoisTano", profile: "Damiano" },
+    { title: "P Secondigliano - 2020 Remaster", file: "songs/track-1254.mp3", artist: "Geolier, Nicola Siciliano", profile: "Damiano" },
 ];
 
   const PALETTE = [
