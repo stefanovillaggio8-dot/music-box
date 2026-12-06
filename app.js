@@ -1341,6 +1341,7 @@
     { title: "I romantici", file: "songs/track-1389.mp3", artist: "Tommaso Paradiso", profile: "Damiano" },
     { title: "Logico #1", file: "songs/track-1390.mp3", artist: "Cesare Cremonini", profile: "Damiano" },
     { title: "Cigno nero", file: "songs/track-1391.mp3", artist: "Fedez, Francesca Michielin", profile: "Damiano" },
+    { title: "Guerriero", file: "songs/track-1392.mp3", artist: "Marco Mengoni", profile: "Damiano" },
 ];
 
   const PALETTE = [
