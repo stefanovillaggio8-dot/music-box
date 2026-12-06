@@ -1194,6 +1194,7 @@
     { title: "Snowman - Slowed Down", file: "songs/track-1242.mp3", artist: "Sia", profile: "Damiano" },
     { title: "It Was A Good Day", file: "songs/track-1243.mp3", artist: "Ice Cube", profile: "Damiano" },
     { title: "Hope", file: "songs/track-1244.mp3", artist: "XXXTENTACION", profile: "Damiano" },
+    { title: "Bum Bum Tam Tam", file: "songs/track-1245.mp3", artist: "MC Fioti, Future, J Balvin, Stefflon Don, Juan Magán", profile: "Damiano" },
 ];
 
   const PALETTE = [
