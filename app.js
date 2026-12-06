@@ -1273,6 +1273,7 @@
     { title: "sdp interlude", file: "songs/track-1321.mp3", artist: "Travis Scott", profile: "Damiano" },
     { title: "Anthem For The Underdog", file: "songs/track-1322.mp3", artist: "12 Stones", profile: "Damiano" },
     { title: "Everybody Dies In Their Nightmares", file: "songs/track-1323.mp3", artist: "XXXTENTACION", profile: "Damiano" },
+    { title: "La Verdolaga", file: "songs/track-1324.mp3", artist: "Totó La Momposina", profile: "Damiano" },
 ];
 
   const PALETTE = [
