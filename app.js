@@ -1308,6 +1308,7 @@
     { title: "The Slam", file: "songs/track-1356.mp3", artist: "TobyMac", profile: "Damiano" },
     { title: "Beggin - Original Version", file: "songs/track-1357.mp3", artist: "Madcon", profile: "Damiano" },
     { title: "I Wonder", file: "songs/track-1358.mp3", artist: "Kanye West", profile: "Damiano" },
+    { title: "Desabafo _ Deixa Eu Dizer", file: "songs/track-1359.mp3", artist: "Marcelo D2, Claudya", profile: "Damiano" },
 ];
 
   const PALETTE = [
