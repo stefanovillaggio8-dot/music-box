@@ -1211,6 +1211,7 @@
     { title: "Moonlight", file: "songs/track-1259.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "the remedy for a broken heart (why am I so in love)", file: "songs/track-1260.mp3", artist: "XXXTENTACION", profile: "Damiano" },
     { title: "Fuck Love", file: "songs/track-1261.mp3", artist: "XXXTENTACION, Trippie Redd", profile: "Damiano" },
+    { title: "Jocelyn Flores", file: "songs/track-1262.mp3", artist: "XXXTENTACION", profile: "Damiano" },
 ];
 
   const PALETTE = [
