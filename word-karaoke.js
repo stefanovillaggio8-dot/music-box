@@ -127,6 +127,80 @@ function parseLyricsfile(input){
  }
  return normalizeRows(rows);
 }
+function parseLrc(value,allowWords=true){
+ const input=String(value||"").replace(/\r\n?/g,"\n");
+ if(!input||input.length>MAX_TEXT)return [];
+ const offsets=[...input.matchAll(/^\s*\[offset:([+-]?\d{1,8})\]\s*$/gim)];
+ const shift=Number(offsets.at(-1)?.[1]||0)/1000;
+ // LRC convention: a positive offset displays the lyric sooner.
+ const shifted=t=>+Math.max(0,Math.min(MAX_TIME,t-shift)).toFixed(3);
+ const result=[];
+ for(const raw of input.split("\n")){
+  let body=raw.trimStart(),times=[],m;
+  while((m=/^\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\][ \t]*/.exec(body))){
+   const time=timeParts(m);
+   if(time!=null)times.push(time);
+   body=body.slice(m[0].length);
+  }
+  if(!times.length)continue;
+  const t=times[0];
+  let words=[],prefix="",last=-1,lastTime=0;
+  const re=/<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>/g;
+  let match;
+  while(allowWords&&times.length===1&&(match=re.exec(body))){
+   if(last>=0){
+    words.push({t:lastTime,text:body.slice(last,match.index)});
+   }else{prefix=body.slice(0,match.index)}
+   const secs=timeParts(match);
+   if(secs==null){words=[];break}
+   lastTime=secs;last=re.lastIndex;
+  }
+  let end=null;
+  if(last>=0){
+   const tail=body.slice(last);
+   // A closing Enhanced LRC tag marks the end of the last word, rather
+   // than an empty additional word that invalidates the entire phrase.
+   if(!tail.trim()&&words.length&&lastTime>=words[words.length-1].t){
+    end=lastTime;words[words.length-1].end=end;
+   }else words.push({t:lastTime,text:tail});
+  }
+  const text=(last>=0?prefix+words.map(w=>w.text).join(""):body).trim();
+  // Trim leading whitespace of the first token consistently with line text.
+  if(words.length&&prefix.trim()===""&&words[0].text)
+    words[0].text=words[0].text.trimStart();
+  // Enhanced LRC sometimes timestamps the line a little after the
+  // first audible syllable. Preserve the measured word time instead of
+  // discarding the entire word stream and inventing estimated karaoke.
+  const firstWord=words[0]?.t;
+  // Trust the exact first-word cue over an early LRC line marker, in both
+  // directions. A matching word can start up to 1.7s AFTER the line cue.
+  // Never shift a lyric on the basis of malformed/incomplete word tags.
+  const plausible=Number.isFinite(firstWord)&&
+    firstWord>=t-.95&&firstWord<=t+1.70;
+  const adjustedStart=plausible?firstWord:t;
+  const clean=plausible?validWords(words,text,adjustedStart,null):[];
+  // Multiple line timestamps express repeats, not a second set of word
+  // timings. Keep those repetitions at phrase precision only.
+  const plain=body.replace(re,"").trim();
+  if(clean.length){
+   const shiftedWords=clean.map(w=>({...w,t:shifted(w.t),...(w.end==null?{}:{end:shifted(w.end)})}));
+   const shiftedEnd=end==null?null:shifted(end),start=shifted(adjustedStart);
+   const usable=shiftedWords.every((w,i)=>w.end==null||w.end>w.t)&&
+     shiftedWords.every((w,i)=>i===0||w.t>shiftedWords[i-1].t)&&
+     validWords(shiftedWords,text,start,shiftedEnd).length;
+   if(usable)result.push({t:start,text,words:shiftedWords,...(shiftedEnd==null?{}:{end:shiftedEnd})});
+   else result.push({t:shifted(t),text:plain});
+  }else for(const time of times){
+   if(result.length>=MAX_ROWS)break;
+   result.push({t:shifted(time),text:plain});
+  }
+  if(result.length>=MAX_ROWS)break;
+ }
+ // Equal-time collisions are ambiguous; prefer a nonempty cue over a
+ // blank marker and retain original order for different translations.
+ return result.sort((a,b)=>a.t-b.t||Number(!!a.text)-Number(!!b.text))
+   .filter((row,i,all)=>i===0||row.t!==all[i-1].t||row.text!==all[i-1].text);
+}
 function parseEnhancedLrc(value){
  const input=String(value||"");
  if(!input||input.length>MAX_TEXT)return [];
@@ -192,10 +266,10 @@ function validAcousticSpans(row){
  return out;
 }
 function hasPartialTiming(row){return validAcousticSpans(row).length>=4;}
-function fromRecord(entry){
+function fromRecord(entry,{useCorrectedLrc=false}={}){
  if(!entry||typeof entry!=="object")return [];
  const full=entry.lyricsfile?parseLyricsfile(entry.lyricsfile):[];
- const fromEnhanced=entry.syncedLyrics?parseEnhancedLrc(entry.syncedLyrics):[];
+ const fromEnhanced=entry.syncedLyrics?(useCorrectedLrc?parseLrc:parseEnhancedLrc)(entry.syncedLyrics):[];
  const words=full.filter(hasWordTiming).length;
  const enhanced=fromEnhanced.filter(hasWordTiming).length;
  return words>0&&words>=enhanced?full:enhanced>0?fromEnhanced:[];
@@ -311,6 +385,6 @@ function timingCoverage(rows){
  return result;
 }
 root.MusicBoxWordKaraoke={
- parseLyricsfile,parseEnhancedLrc,fromRecord,normalizeRows,toLrc,estimateRows,spanWords,paintWords,timingCoverage,hasWordTiming,hasPartialTiming,validAcousticSpans
+ parseLyricsfile,parseEnhancedLrc,parseLrc,fromRecord,normalizeRows,toLrc,estimateRows,spanWords,paintWords,timingCoverage,hasWordTiming,hasPartialTiming,validAcousticSpans
 };
 })(typeof window!=="undefined"?window:globalThis);

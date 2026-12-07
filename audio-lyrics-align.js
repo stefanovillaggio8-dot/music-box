@@ -341,11 +341,19 @@ function pcmSlice(buffer,from,seconds=WINDOW){
  }
  return pcm;
 }
+function mobileDevice(){
+ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent||"")||
+   (/Macintosh/i.test(navigator.userAgent||"")&&Number(navigator.maxTouchPoints)>1)||
+   navigator.userAgentData?.mobile===true;
+}
 function canRun(){
  if(typeof navigator==="undefined"||typeof document==="undefined"||
     navigator.onLine===false||document.hidden||!navigator.gpu||
     navigator.connection?.saveData||!window.Worker)return false;
  if(/2g|3g/.test(navigator.connection?.effectiveType||""))return false;
+ // Ste's phone reads cached/precomputed verified cues only; never load
+ // the speech model or decode a source for browser-side alignment.
+ if(window.MusicBoxBridge?.profile?.()==="Ste"&&mobileDevice())return false;
  return true;
 }
 function canReadProof(){

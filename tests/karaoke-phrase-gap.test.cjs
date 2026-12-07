@@ -18,11 +18,12 @@ test("unknown or estimated word endings never fabricate a pause; close and susta
  assert.equal(choose([{t:2,end:10.9},{t:12}])(10.8),0,"Sustained final vowel stays active");
  assert.equal(choose([{t:2,words:[{t:2,end:3}]},{t:12}])(7),-1,"Existing acoustic word metadata may identify an end without rendering words");
 });
-test("final-phrase expiry and phrase-only rendering from PR65 remain unchanged",()=>{
+test("final-phrase expiry and phrase fallback remain; known words can render without analysis",()=>{
  const pick=choose([{t:2,end:3},{t:12,end:13}]);
  assert.equal(pick(15.49),1);assert.equal(pick(15.501),-1);
  const a=app.indexOf("  function openLyrics() {"),b=app.indexOf("  /* Lo sfondo prende",a),render=app.slice(a,b);
  assert.ok(render.includes('p.textContent=line.text;'));
- assert.ok(render.includes('const elements=[]; // Phrase-only karaoke'));
- assert.doesNotMatch(render,/\.spanWords\(|MusicBoxAudioAlign[^;]*\.request\(/);
+ assert.match(render,/line\.estimated!==true&&\(_haTempiParole\(line\)\|\|words\.hasPartialTiming/);
+ assert.match(render,/words\.spanWords\(document,line,p\)/);
+ assert.doesNotMatch(render,/MusicBoxAudioAlign[^;]*\.request\(/);
 });

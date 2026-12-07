@@ -541,3 +541,32 @@ test("iPhone cancel always restores a ducked original, including certified revea
  assert.equal(stopped,1);
  stop();assert.equal(restored,1,"cleanup remains idempotent");
 });
+
+test("iPhone Smart Mix uses prepared analysis or a short verified clip, never fetches a whole unindexed song",async()=>{
+ const sourceUrl="https://example.test/audio.mp3";
+ let deep=null,saved=null,clips=0,downloaded=0;
+ const build=new Function("f","isIOS","fetch",
+  "const enabled=true,deepIndex={},djPlaybackEpoch=3;let mobileDecodeQueue=Promise.resolve();"+
+  "const unavailableAnalysis=new Map(),mobileClipRetryAt=new Map(),mobileIntroClips=new Map(),cache=new Map(),pending=new Map();"+
+  "const navigator={},mobileDJMayWork=()=>true,djFetchControllers=new Set(),STALE_MOBILE_PREVIEW=Symbol();"+
+  "const bridge=()=>null,steMixEnabled=()=>f.profile===\"Ste\",deepLookup=()=>f.deep,savedAnalysis=async()=>f.saved,withValidatedVoice=(a)=>a,scheduleDeepVoice=()=>{};"+
+  "const decodeMobileIntroRange=async()=>{f.clip();return f.deep};"+
+  excerpt("async function decode(","// Singing is common in music;")+
+  "return decode;");
+ const f={profile:"Ste",get deep(){return deep},get saved(){return saved},clip(){clips++}};
+ const decode=build(f,true,async()=>{downloaded++;throw Error("unexpected whole-track download")});
+ assert.equal(await decode({url:sourceUrl}),null);
+ assert.equal(await decode({url:sourceUrl},true),null);
+ saved={duration:170,bpm:120};
+ assert.equal(await decode({url:sourceUrl}),saved);
+ deep={duration:171,bpm:121};
+ assert.equal(await decode({url:sourceUrl},true),deep);
+ assert.equal(clips,1);
+ assert.equal(downloaded,0);
+ deep=null;saved=null;f.profile="Diego";
+ assert.equal(await decode({url:sourceUrl+"?other"}),null);
+ assert.equal(downloaded,1,"non-Ste keeps the original decode policy");
+ f.profile="Ste";
+ assert.equal(await decode({url:sourceUrl+"?switch-back"}),null);
+ assert.equal(downloaded,1,"returning to Ste restores desktop-only full analysis");
+});

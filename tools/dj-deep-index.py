@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Music Box deep DJ index: analysis of real MP3 waveform, not filenames.
-Runs in bounded batches on GitHub Actions. Never edits audio or uploads PCM.
-Output is lightweight versioned musical metadata used by the browser DJ.
+"""Waveform analysis for GitHub Actions or a bounded, fully offline PC batch.
+Never edits audio or uploads PCM. Output is versioned musical metadata.
 """
-import argparse, datetime as dt, json, os, pathlib, tempfile, urllib.parse, urllib.request
+import argparse, datetime as dt, hashlib, json, os, pathlib, re, tempfile, urllib.parse, urllib.request
 import numpy as np
 import librosa
 
@@ -359,10 +358,57 @@ def analyze(mp3):
       "confidentTail":confident,"durationMismatch":False,
       "precomputed":True,"analyzer":"librosa-onsets-chroma-rms-v8-harmonic-sections"}
     return out
+def analyze_local_batch(manifest, output):
+    """Reuse the production analyzer; require the exact Git identity per file."""
+    manifest = pathlib.Path(manifest).resolve(strict=True)
+    output = pathlib.Path(output).resolve()
+    if output == DEST.resolve() or output == manifest or output.suffix.lower() != ".json":
+        raise ValueError("Choose a separate staging JSON file")
+    if output.exists():
+        raise FileExistsError("Use a new staging file; no existing index is overwritten")
+    records = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    if not isinstance(records, list) or not 1 <= len(records) <= 75:
+        raise ValueError("A local batch must contain 1–75 recordings")
+    entries = {}
+    timestamp = dt.datetime.now(dt.timezone.utc).isoformat()
+    for row in records:
+        key, expected = row["key"], row["sha"]
+        if (not re.fullmatch(r"(?:audio|app|mobile)/songs/[^\\\\?#]+\.mp3", key, re.I)
+                or any(segment in ("", ".", "..") for segment in key.split("/"))
+                or not re.fullmatch(r"[a-f0-9]{40}", expected)
+                or key in entries):
+            raise ValueError("Invalid or repeated recording identity")
+        filename = (manifest.parent / row["file"]).resolve(strict=True)
+        if not filename.is_file() or not 8192 <= filename.stat().st_size <= 24_000_000:
+            raise ValueError("Unexpected local MP3 size")
+        data = filename.read_bytes()
+        blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+        if blob != expected:
+            raise ValueError("Local MP3 does not match the catalog identity")
+        # Analyze the checked bytes, not a local file that could change.
+        with tempfile.TemporaryDirectory(prefix="musicbox-dj-") as directory:
+            copy = pathlib.Path(directory) / "checked.mp3"
+            copy.write_bytes(data)
+            measured = analyze(copy)
+        entries[key] = {"sha": blob, "status": "ok", "checkedAt": timestamp, **measured}
+    artifact = {"version": VERSION, "sourceCount": len(entries), "analyzed": len(entries),
+                "remaining": 0, "updatedAt": timestamp, "entries": entries}
+    with output.open("x", encoding="utf-8") as file:
+        file.write(json.dumps(artifact, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
+    return artifact
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--batch",type=int,default=30)
+    ap.add_argument("--local-manifest",type=pathlib.Path)
+    ap.add_argument("--output",type=pathlib.Path)
     args=ap.parse_args()
+    if bool(args.local_manifest) != bool(args.output):
+        ap.error("--local-manifest and --output must be supplied together")
+    if args.local_manifest:
+        result = analyze_local_batch(args.local_manifest, args.output)
+        print(json.dumps({"analyzed": result["analyzed"], "mode": "local"}), flush=True)
+        return
     if DEST.exists():
         try: index=json.loads(DEST.read_text(encoding="utf8"))
         except Exception:index={}
@@ -396,7 +442,6 @@ def main():
             if len(data)<8192 or len(data)>24000000:raise ValueError("Unexpected MP3 size")
             # The branch can advance between catalog discovery and fetch.
             # Never attach the previous file's identity to replacement PCM.
-            import hashlib
             blob=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
             if blob!=item['sha']:raise ValueError("Original MP3 Git identity changed during analysis")
             with tempfile.NamedTemporaryFile(suffix=".mp3",delete=False) as f:

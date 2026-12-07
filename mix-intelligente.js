@@ -667,21 +667,54 @@ function verifiedIndexedGridTempo(entry){
  return {...entry,bpm:+measured.toFixed(3),
   indexedBpmOriginal:old,tempoVerifiedByGrid:true};
 }
+function steMixEnabled(app=typeof bridge==="function"?bridge():null){
+ return app?.profile?.()==="Ste";
+}
 function deepLookup(track){
  if(!deepIndex||!track)return null;
- const raw=String(track.file||track.url||"");
- const path=raw.match(/(?:^|\/)(songs\/[A-Za-z0-9/_-]+\.mp3)(?:[?#]|$)/i)?.[1];
- if(!path)return null;
- // The same songs/name.mp3 can exist in THREE different Git repos.
- // For a known source URL its own decoded waveform must be used; do not
- // silently substitute a same-named recording with different beats.
- const address=String(track.url||track.file||"");
- const origin=/\/stefanovillaggio8-dot\/music-box-brani\/(?:main|refs\/heads\/main)\//i.test(address)?
-  "audio":/\/stefanovillaggio8-dot\/music-box\/(?:mobile-audio|refs\/heads\/mobile-audio)\//i.test(address)?
-  "mobile":/\/stefanovillaggio8-dot\/music-box\/(?:main|refs\/heads\/main)\//i.test(address)?
-  "app":null;
- const keys=origin?[origin+"/"+path]:
-  ["audio/"+path,"mobile/"+path,"app/"+path];
+ let keys;
+ if(steMixEnabled()){
+  // Use the effective playback path, not the catalogue filename. The
+  // Gym profile can substitute songs/bassi/* without changing the track ID.
+  const source=String((typeof bridge==="function"&&bridge()?.mixUrl?.(track))||
+   track.url||track.file||"").split(/[?#]/,1)[0];
+  const canonical=source.match(/^https:\/\/raw\.githubusercontent\.com\/stefanovillaggio8-dot\/(music-box-brani|music-box)\/(?:refs\/heads\/)?(main|mobile-audio)\/(songs\/[A-Za-z0-9/_-]+\.mp3)$/i);
+  if(canonical){
+   const [,repo,branch,path]=canonical;
+   const origin=repo.toLowerCase()==="music-box-brani"?
+    (branch==="main"?"audio":null):branch==="main"?"app":"mobile";
+   if(!origin)return null;
+   keys=[origin+"/"+path];
+  }else{
+   // Relative and home-server mirrors cannot prove which repository
+   // supplied a same-named recording. A collision is safe only when all
+   // records identify the exact same bytes (Git blob SHA).
+   const local=source.match(/^(?:\.\/|\/)?(songs\/[A-Za-z0-9/_-]+\.mp3)$/i)||
+    source.match(/^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]|(?:10|100|192\.168|172\.(?:1[6-9]|2[0-9]|3[01]))(?:\.\d{1,3}){1,3}|[A-Za-z0-9.-]+\.(?:local|ts\.net))(?::[0-9]{1,5})?\/(songs\/[A-Za-z0-9/_-]+\.mp3)$/i);
+   if(!local)return null;
+   keys=["audio/"+local[1],"mobile/"+local[1],"app/"+local[1]];
+   const matches=keys.map(key=>deepIndex.entries?.[key]).filter(Boolean);
+   if(matches.length>1){
+    const sha=matches[0]?.sha;
+    if(!/^[a-f0-9]{40}$/i.test(sha||"")||
+       matches.some(value=>value.sha!==sha))return null;
+   }
+  }
+ }else{
+  const raw=String(track.file||track.url||"");
+  const path=raw.match(/(?:^|\/)(songs\/[A-Za-z0-9/_-]+\.mp3)(?:[?#]|$)/i)?.[1];
+  if(!path)return null;
+  // The same songs/name.mp3 can exist in THREE different Git repos.
+  // For a known source URL its own decoded waveform must be used; do not
+  // silently substitute a same-named recording with different beats.
+  const address=String(track.url||track.file||"");
+  const origin=/\/stefanovillaggio8-dot\/music-box-brani\/(?:main|refs\/heads\/main)\//i.test(address)?
+   "audio":/\/stefanovillaggio8-dot\/music-box\/(?:mobile-audio|refs\/heads\/mobile-audio)\//i.test(address)?
+   "mobile":/\/stefanovillaggio8-dot\/music-box\/(?:main|refs\/heads\/main)\//i.test(address)?
+   "app":null;
+  keys=origin?[origin+"/"+path]:
+   ["audio/"+path,"mobile/"+path,"app/"+path];
+ }
  for(const key of keys){
   let value=deepIndex.entries?.[key];
   // Old offline metadata predates the entrance revocations. Keep its basic
@@ -718,8 +751,8 @@ function deepStatus(){
  const count=Number(deepIndex?.analyzed)||0,total=Number(deepIndex?.sourceCount)||0;
  const el=$("mixDeepStatus");
  if(el)el.textContent=total?
-   "Audio reale analizzato: "+count+"/"+total+" brani. "+(djLyricBoundaries?Object.keys(djLyricBoundaries).length+" finali vocali protetti da testi sincronizzati (stime prudenti). ":"")+"I nuovi MP3 vengono elaborati progressivamente; gli altri usano il controllo locale.":
-   "Indice audio avanzato in preparazione. Intanto Music Box analizza localmente le transizioni.";
+   "Audio reale analizzato: "+count+"/"+total+" brani. "+(djLyricBoundaries?Object.keys(djLyricBoundaries).length+" finali vocali protetti da testi sincronizzati (stime prudenti). ":"")+"I nuovi MP3 vengono elaborati progressivamente; "+(isIOS&&steMixEnabled()?"su iPhone i brani senza analisi pronta passano normalmente.":steMixEnabled()?"su PC è disponibile l’analisi locale.":"gli altri usano il controllo locale."):
+   (isIOS&&steMixEnabled()?"Indice audio avanzato in preparazione. Riproduzione normale finché non è pronto.":"Indice audio avanzato in preparazione. Intanto Music Box analizza localmente le transizioni.");
 }
 // A large real-audio index must survive slow Safari connections and retry
 // independently of the native HTML audio player's buffering.
@@ -1076,7 +1109,7 @@ try{
  if(Number.isFinite(secs)&&secs>=3&&secs<=12)mixSeconds=secs;
 }catch(e){}
 const KEY_NAMES=["Do","Do♯","Re","Mi♭","Mi","Fa","Fa♯","Sol","La♭","La","Si♭","Si"];
-let active=null,previousId="",plan=null,plannedFor="",mixing=false,boundAudio=null;
+let active=null,previousId="",plan=null,plannedFor="",plannedSources=null,mixing=false,boundAudio=null;
 // A user seek or Safari range seek always gets exclusive decoder/network
 // priority. Planning returns after playback stabilizes, not during buffering.
 let seekRecoveryUntil=0,lastSeekCancelledAt=0,lastSeekCancelledTrack="";
@@ -1860,7 +1893,7 @@ async function decode(track,needClip=false){
  // Never decode a full MP3 or download the giant index just to play an
  // optional Safari intro. The native song is always highest priority.
  if(isIOS&&needClip&&!deepIndex)return null;
- if(isIOS&&!needClip&&bridge()?.audio?.()&&!bridge().audio().paused){
+ if(isIOS&&!steMixEnabled()&&!needClip&&bridge()?.audio?.()&&!bridge().audio().paused){
   const measured=deepLookup(track)||cache.get(key);
   if(measured)return measured;
   // Only genuinely new, unindexed tracks may be examined while music
@@ -1906,6 +1939,10 @@ async function decode(track,needClip=false){
  // A second caller may have begun the same analysis while IndexedDB loaded.
  if(cache.has(key)&&(!needClip||mobileIntroClips.has(key)))return cache.get(key);
  if(pending.has(key))return pending.get(key);
+ // All whole-track analysis is desktop-only. This also covers the
+ // manual suggestion panel and shuffle, not just automatic transitions.
+ // Safari may still use the bounded intro range above for a certified cue.
+ if(isIOS&&steMixEnabled())return null;
  // Offline/saved analyses still work in data-saving mode. Only network
  // downloads are suppressed.
  const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
@@ -7147,6 +7184,24 @@ function tick(){
   cancel();
  }
  if(mixing){stopSnapPrecision();return}
+ const nowTrack=app.allTracks()?.find(t=>t.id===id);
+ const sourceOf=track=>track?String(app.mixUrl?.(track)||track.url||""):"";
+ const ste=steMixEnabled(app);
+ const fromSource=ste?sourceOf(nowTrack):"",nextSource=sourceOf(next);
+ const currentSourceMismatch=()=>/^blob:/i.test(fromSource)?
+  String(audio.currentSrc||audio.src||"")!==fromSource:
+  app.mixSourceMatches?.(id,audio)===false;
+ if(plannedFor===next.id&&plannedSources&&(ste||plannedSources.ste)&&
+    (plannedSources.ste!==ste||plannedSources.from!==fromSource||plannedSources.to!==nextSource)){
+  cancel();plannedFor="";plan=null;
+  planEpoch++;planRetryAt=0;planRetryCount=0;lastPlanMissing=false;
+ }
+ // If the app swapped source while the old master keeps playing, mixing
+ // plans for the new file cannot safely drive the current audio element.
+ if(ste&&currentSourceMismatch()){
+  if(plan||prepared){cancel();plannedFor="";plan=null;planEpoch++}
+  return;
+ }
  if(previousId!==id){
   cancel();previousId=id;plannedFor="";plan=null;
   planEpoch++;planRetryAt=0;planRetryCount=0;lastPlanMissing=false;
@@ -7159,7 +7214,7 @@ function tick(){
     Date.now()>=planRetryAt&&audio.duration-audio.currentTime>12)
   plannedFor="";
  if(plannedFor!==next.id){
-  cancel();plannedFor=next.id;
+  cancel();plannedFor=next.id;plannedSources={ste,from:fromSource,to:nextSource};
   const epoch=++planEpoch;
   planRetryCount++;
   planRetryAt=Date.now()+Math.min(24000,9000+planRetryCount*3000);
@@ -7169,7 +7224,10 @@ function tick(){
   const update=()=>{
    if(!enabled||epoch!==planEpoch||previousId!==fromId||
       plannedFor!==target||app.currentId()!==fromId||
-      app.mixNext()?.id!==target||mixing)return;
+      app.mixNext()?.id!==target||mixing||
+      ste!==steMixEnabled(app)||
+      (ste&&(sourceOf(nowTrack)!==fromSource||sourceOf(next)!==nextSource||
+       currentSourceMismatch())))return;
    const lyricA=app.mixLyricCues?.(fromId),lyricB=app.mixLyricCues?.(target);
    const currentAnalysis=a?{...a,mixPosition:audio.currentTime,
     ...(lyricA?{lastLyricAt:Math.max(Number(a.lastLyricAt)||0,Number(lyricA.last)||0),lyricStarts:lyricA.starts||[]}:{} )}:a;
@@ -7186,7 +7244,7 @@ function tick(){
   // real final beat. Prebuffer the next MP3 separately, but never
   // play an uncertified overlap.
   plan=null;
-  const now=app.allTracks()?.find(t=>t.id===id);
+  const now=nowTrack;
   // A seek near the next transition must not wait for IndexedDB or a
   // full MP3 decode; that used to miss the complete mixing window.
   // update() still enforces every musical, lyric and vocal safety gate.
@@ -7223,8 +7281,6 @@ function tick(){
  }
  // Don't allow shuffle candidate downloads to monopolize Safari's
  // single decoder while the next track has not been prepared for the mix.
- const nextSource=app.mixUrl?.(next)||next.url;
- const nowTrack=app.allTracks()?.find(t=>t.id===id);
  const canReorder=!isIOS||
    (!!deepLookup(nowTrack)&&audio.duration-audio.currentTime>52&&
     mobileDJMayWork());

@@ -41,3 +41,22 @@ test('background cancels actual pending analysis ownership across repeated hide/
  assert.equal(workers,5);assert.equal(terminated,5);assert.equal(closed,5);assert.equal(saved,0);
  assert.equal(audio.paused,false);assert.equal(audio.currentTime,3);assert.equal(values.size,0,'cancelled inference must not acquire a failed-window cooldown');
 });
+
+test('Ste mobile permits proof-only playback without Whisper while desktop and legacy profiles keep their prior capabilities',()=>{
+ const code=fs.readFileSync(path.join(__dirname,'../audio-lyrics-align.js'),'utf8');
+ const start=code.indexOf('function mobileDevice(){'),end=code.indexOf('let worker=',start);
+ const caps=new Function('navigator','document','window','root',code.slice(start,end)+'return {canRun,canReadProof};');
+ const doc={hidden:false},root={crypto:{subtle:{}},MusicBoxAcousticProof:{available(){}}};
+ let owner='Ste';const window={Worker:function(){},MusicBoxBridge:{profile:()=>owner}};
+ for(const client of [{userAgent:'Mozilla iPhone',maxTouchPoints:1},
+   {userAgent:'Mozilla Macintosh',maxTouchPoints:5},{userAgent:'Desktop',userAgentData:{mobile:true}},
+   {userAgent:'Android',maxTouchPoints:5}]){
+   const flags=caps({...client,gpu:{},onLine:true},doc,window,root);
+   owner='Ste';assert.equal(flags.canRun(),false);assert.equal(flags.canReadProof(),true);
+   for(const name of ['Diego','Damiano','Emanuele','Thomas','Unknown']){
+    owner=name;assert.equal(flags.canRun(),true);assert.equal(flags.canReadProof(),true);
+   }
+ }
+ owner='Ste';
+ assert.equal(caps({userAgent:'Windows',gpu:{},onLine:true},doc,window,root).canRun(),true);
+});

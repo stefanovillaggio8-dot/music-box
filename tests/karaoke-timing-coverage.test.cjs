@@ -218,12 +218,12 @@ test('fine karaoke retries require open-view allowance and completion of the coa
  assert.equal(api.ownedContextWords([word],{kind:'context7',at:0,coreStart:7,coreEnd:14}).length,0);
 });
 
-test('iPhone context refinement uses one inference per visit and the unchanged three-window session cap',async()=>{
+test('legacy-profile iPhone context refinement uses one inference per visit and the unchanged three-window session cap',async()=>{
  let now=Date.now(),calls=[];const values=new Map(),pcm=new Float32Array(16000*40);
  class Clock extends Date{static now(){return now}}
  class Worker{postMessage(message){calls.push(message.pcm.length);queueMicrotask(()=>this.onmessage({data:{id:message.id,chunks:[]}}))}terminate(){}}
  class Offline{async decodeAudioData(){return {sampleRate:16000,duration:40,length:pcm.length,numberOfChannels:1,getChannelData:()=>pcm}}}
- const bridge={currentId:()=> 'song',profile:()=> 'Ste',audio:()=>({currentTime:0,duration:40}),
+ const bridge={currentId:()=> 'song',profile:()=> 'Diego',audio:()=>({currentTime:0,duration:40}),
   allTracks:()=>[{id:'song'}],mixUrl:()=> 'https://example.test/song.mp3',lyricsData:()=>({synced:[
    {t:1,text:'the words you know and never want'},
    {t:7,text:'your heart will always be with me'},

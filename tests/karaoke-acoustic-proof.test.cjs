@@ -113,7 +113,7 @@ test('proof-only karaoke works without a GPU, decoder or worker and does not rep
 test('a superseded track during proof download cannot decode audio or save stale lyrics',{timeout:3000},async()=>{
  let id='song',release,decoded=0,saved=0;const values=new Map();
  let started;const waiting=new Promise(resolve=>started=resolve);
- const window={Worker:class{},crypto:crypto.webcrypto,MusicBoxAcousticProof:{load:()=>new Promise(resolve=>{release=resolve;started()})},
+ const window={Worker:class{},crypto:crypto.webcrypto,MusicBoxAcousticProof:{available:async()=>true,load:()=>new Promise(resolve=>{release=resolve;started()})},
   OfflineAudioContext:class{decodeAudioData(){decoded++}},MusicBoxBridge:{currentId:()=>id,profile:()=> 'Ste',audio:()=>({duration:40}),
    allTracks:()=>[{id:'song'}],mixUrl:()=> 'https://example.test/song.mp3',saveAudioWordRows:()=>saved++,lyricsData:()=>({synced:[
     {t:1,text:'the words you know and never want'},{t:7,text:'your heart will always be with me'},{t:16,text:'another first verse when we are here'}]})}};

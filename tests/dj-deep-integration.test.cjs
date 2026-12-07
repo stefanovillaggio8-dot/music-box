@@ -5,8 +5,8 @@ const text=fs.readFileSync(path.join(__dirname,"..","mix-intelligente.js"),"utf8
 const start=text.indexOf("function verifiedIndexedGridTempo(");
 const end=text.indexOf("function deepStatus(){",start);
 assert.ok(start>0&&end>start);
-const lookup=(entries,revision)=>new Function("deepIndex",text.slice(start,end)+"return deepLookup")({
- version:1,entries,introExposureRevision:revision});
+const lookup=(entries,revision,profile)=>new Function("deepIndex","bridge",text.slice(start,end)+"return deepLookup")({
+ version:1,entries,introExposureRevision:revision},()=>({profile:()=>profile}));
 const features={sha:"test",status:"ok",duration:160,analyzer:"librosa-onsets-chroma-rms-v1",
  chroma:Array.from({length:12},(_,i)=>i/78),bpm:120,introDrive:.8};
 test('an old offline index keeps basic measurements but cannot reactivate pre-screen static plans',()=>{
@@ -70,6 +70,75 @@ test("same MP3 filename in different repos never borrows unrelated waveform",()=
  assert.equal(missing({file:"songs/shared.mp3",
   url:"https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box/mobile-audio/songs/shared.mp3"}),null,
   "known mobile source must not use a different main-audio recording");
+});
+test("the actual Gym audio variant uses its own real MP3 analysis, not the catalogue master",()=>{
+ const index=JSON.parse(fs.readFileSync(path.join(__dirname,"..","dj-deep-analysis.json"),"utf8"));
+ const root="https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/";
+ const track={file:"songs/track-257.mp3",url:root+"songs/track-257.mp3"};
+ let effective=track.url;
+ const get=new Function("deepIndex","bridge",text.slice(start,end)+"return deepLookup")(
+  index,()=>({profile:()=>"Ste",mixUrl:()=>effective}));
+ const normal=get(track);
+ assert.ok(normal&&Number.isFinite(normal.bpm));
+ effective=root+"songs/bassi/track-257.mp3";
+ const boosted=get(track);
+ assert.ok(boosted&&Number.isFinite(boosted.bpm));
+ assert.notEqual(boosted.sha,normal.sha);
+ assert.ok(Math.abs(boosted.bpm-normal.bpm)>15,"different recordings cannot share a beat plan");
+ effective=root+"songs/bassi/missing.mp3";
+ assert.equal(get(track),null,"do not fall back to the catalogue master");
+ effective=track.url;
+ assert.equal(get(track).sha,normal.sha);
+});
+test("the deployed planner selects the real Gym bridge only for the matching pair of masters",()=>{
+ const vm=require("node:vm");
+ const fixtureIndex=JSON.parse(fs.readFileSync(path.join(__dirname,"..","dj-deep-analysis.json"),"utf8"));
+ const root="https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/";
+ const tracks=[53,51].map(id=>({id,file:"songs/track-"+id+".mp3",url:root+"songs/track-"+id+".mp3"}));
+ const boosted=new Set();
+ let profile="Ste";
+ const sandbox={fixtureIndex,navigator:{userAgent:"Linux x64"},
+  localStorage:{getItem:()=>null},document:{readyState:"loading",addEventListener(){},getElementById:()=>null},
+  window:{MusicBoxBridge:{profile:()=>profile,allTracks:()=>tracks,
+   mixUrl:t=>boosted.has(t.id)?t.url.replace("/songs/","/songs/bassi/"):t.url}}};
+ const code=text.replace('if(document.readyState==="loading")',
+  'deepIndex=fixtureIndex; if(document.readyState==="loading")');
+ assert.notEqual(code,text,"inject precomputed index without fetching");
+ vm.runInNewContext(code,sandbox);
+ const inspect=()=>sandbox.window.MusicBoxMix.inspectPair(53,51).cue;
+ let cue=inspect();
+ assert.equal(cue.kind,"underlay");
+ assert.ok(Math.abs(cue.begin-198.057)<.01);
+ boosted.add(53);
+ assert.notEqual(inspect()?.structuralBeat,true,"never use a two-bass cue with a different incoming master");
+ boosted.add(51);
+ cue=inspect();
+ assert.equal(cue.kind,"beat");
+ assert.equal(cue.structuralBeat,true);
+ assert.equal(cue.metricalRhythmic,true);
+ assert.ok(Math.abs(cue.begin-193.061)<.01);
+ assert.ok(Math.abs(cue.fade-14.154)<.01);
+ assert.ok(Math.abs(cue.tempo-.985)<.001);
+ for(profile of ["Diego","Emanuele","Damiano","Thomas",null])
+  assert.equal(inspect()?.kind,"underlay","all other profiles retain the 6.815 path");
+ profile="Ste";
+ assert.equal(inspect()?.structuralBeat,true,"the same application can return to Ste");
+
+ boosted.delete(53);
+ assert.notEqual(inspect()?.structuralBeat,true,"never use a two-bass cue with a different outgoing master");
+});
+test("unknown origins and ambiguous local mirrors cannot borrow a recording by filename",()=>{
+ const first={...features,sha:"a".repeat(40)},second={...features,sha:"b".repeat(40)};
+ const ambiguous=lookup({"audio/songs/shared.mp3":first,"mobile/songs/shared.mp3":second},2,"Ste");
+ assert.equal(ambiguous({file:"songs/shared.mp3"}),null);
+ assert.equal(ambiguous({file:"songs/shared.mp3",url:"http://192.168.1.1:8080/songs/shared.mp3"}),null);
+ const exact=lookup({"audio/songs/shared.mp3":first,"mobile/songs/shared.mp3":first},2,"Ste");
+ for(const url of [
+  "https://example.test/songs/shared.mp3",
+  "https://example.test/stefanovillaggio8-dot/music-box-brani/main/songs/shared.mp3",
+  "blob:https://example.test/temporary-file"
+ ])assert.equal(exact({file:"songs/shared.mp3",url}),null);
+ assert.equal(exact({file:"songs/shared.mp3"}),first);
 });
 test("index analyzed asynchronously, unindexed songs retain local analysis",()=>{
  assert.match(text,/fetch\(indexUrl,/);

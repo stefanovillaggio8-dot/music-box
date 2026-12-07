@@ -1510,7 +1510,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.815";
+  const APP_VERSION = "6.816";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -2194,7 +2194,8 @@ window.addEventListener("storage", (e) => {
   let karaokeIndex = {};
   let coversData = {};
   let spotifyCoversData = {}; /* Copertine per ID Spotify univoco. */
-  let localLyrics = {};
+  let localLyrics = {},_testiKaraokeSte=Object.create(null);
+  const _PREFISSO_KARAOKE_STE="karaoke-ste-v1:";
   let lyricLines = [];
   let lyricActive = -1;
   let lyricsUserScrollAt = 0;
@@ -5448,6 +5449,7 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
 
   async function loadLocalLyrics() {
     localLyrics = {};
+    _testiKaraokeSte=Object.create(null);
     try {
       const rows = await dbAllLyrics();
       for (const r of rows) {
@@ -5455,9 +5457,14 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
            che Ste ha cambiato (vedi _salvaRinomineSulDisco), e non devono
            finire fra i testi. */
         if (!r || r.id === _ID_RINOMI) continue;
-        localLyrics[r.id] = { title:r.title, artist:r.artist||"", text:r.text,
-          synced:r.synced||"", source:r.source||"", wordRows:r.wordRows||[],
-          audioWordSynced:r.audioWordSynced===true };
+        const value={title:r.title,artist:r.artist||"",text:r.text,
+          synced:r.synced||"",source:r.source||"",wordRows:r.wordRows||[],
+          audioWordSynced:r.audioWordSynced===true};
+        if(String(r.id).startsWith(_PREFISSO_KARAOKE_STE)){
+          if(_karaokePilotaSte())_testiKaraokeSte[String(r.id).slice(_PREFISSO_KARAOKE_STE.length)]=value;
+          continue;
+        }
+        localLyrics[r.id]=value;
       }
     } catch (e) {
       localLyrics = {};
@@ -9010,6 +9017,8 @@ box.innerHTML = "";
     return ok;
   }
   function _testoLocaleVerificato(id){
+    const scoped=_karaokePilotaSte()?_testiKaraokeSte[id]:null;
+    if(_testoAppartieneAlBrano(id,scoped))return scoped;
     const saved=localLyrics[id];
     return _testoAppartieneAlBrano(id,saved)?saved:null;
   }
@@ -9031,6 +9040,11 @@ box.innerHTML = "";
     return null;
   }
 
+  function _salvaTestoPilotaSte(id,entry){
+    _testiKaraokeSte[id]=entry;
+    return db?dbPutLyrics({...entry,id:_PREFISSO_KARAOKE_STE+id}):Promise.resolve();
+  }
+
   // A foreground, rate-limited upgrade of already line-synced lyrics.
   // Correct timestamps are sourced, not fabricated from syllable counts.
   const _ricercheParoleInCorso=new Set();
@@ -9043,7 +9057,8 @@ box.innerHTML = "";
        (existing.wordRows?.some?.(row=>_haTempiParole(row))&&!existing.audioWordSynced)||
        _ricercheParoleInCorso.has(id)||document.hidden||
        navigator.onLine===false||Date.now()<_lrclibNonPrimaDi)return;
-    const key="mb.karaoke.wordSearch.v1."+id;
+    const owner=profile,pilot=_karaokePilotaSte();
+    const key="mb.karaoke.wordSearch.v1."+(pilot?"Ste|":"")+id;
     if(Date.now()-(Number(LS.get(key,0))||0)<48*3600000)return;
     _ricercheParoleInCorso.add(id);
     try{
@@ -9053,6 +9068,7 @@ box.innerHTML = "";
         wordSyncOnly:true,syncedOnly:true,trackId:id,
         durationMs:track.spotifyDurationMs||0,album:track.spotifyAlbum||track.album||""
       });
+      if(profile!==owner&&(pilot||_karaokePilotaSte()))return;
       if(Date.now()>=_lrclibNonPrimaDi)LS.set(key,Date.now());
       if(!result?.synced||!result.wordRows?.some?.(r=>_haTempiParole(r)))return;
       // A perfectly timed karaoke for another song is still WRONG.
@@ -9066,8 +9082,11 @@ box.innerHTML = "";
       const updated={...(newest||existing),id,title:track.title,artist:track.artist,
         text:result.text||existing.text,synced:result.synced,
         wordRows:result.wordRows,source:result.source,audioWordSynced:false};
-      localLyrics[id]=updated;
-      try{if(db)await dbPutLyrics(updated)}catch(_){}
+      try{
+        if(pilot)await _salvaTestoPilotaSte(id,updated);
+        else {localLyrics[id]=updated;if(db)await dbPutLyrics(updated);}
+      }catch(_){}
+      if(profile!==owner&&(pilot||_karaokePilotaSte()))return;
       if(id===currentId&&!$("lyricsPanel").hidden)openLyrics();
       render();
     }catch(_){/* Ordinary karaoke keeps working even with no word timing. */}
@@ -9144,9 +9163,18 @@ box.innerHTML = "";
     if(!added)return 0;
     const updated={...existing,id,wordRows:joined,audioWordSynced:true,
       source:existing.source||"LRC + analisi audio locale"};
-    localLyrics[id]=updated;
-    try{if(db)await dbPutLyrics({...updated,title:updated.title||current()?.title||"",
-      artist:updated.artist||current()?.artist||""})}catch(_){}
+    const owner=typeof profile==="undefined"?null:profile;
+    const pilot=typeof _karaokePilotaSte==="function"&&_karaokePilotaSte();
+    try{
+      if(pilot)await _salvaTestoPilotaSte(id,{...updated,title:updated.title||current()?.title||"",
+        artist:updated.artist||current()?.artist||""});
+      else {
+        localLyrics[id]=updated;
+        if(db)await dbPutLyrics({...updated,title:updated.title||current()?.title||"",
+          artist:updated.artist||current()?.artist||""});
+      }
+    }catch(_){}
+    if(typeof profile!=="undefined"&&profile!==owner&&(pilot||_karaokePilotaSte()))return added;
     if(!$("lyricsPanel").hidden&&!_vistaTestiCompleta){
       // Patch only newly verified phrases. Rebuilding every lyric row
       // mid-song produced an expensive DOM reset and visible karaoke freeze.
@@ -9156,12 +9184,18 @@ box.innerHTML = "";
       if(inPlace){
         for(const i of changedRows){
           const p=lyricLines[i],row=joined[i];
+          const pilot=_karaokePilotaSte();
+          const translation=pilot?p.querySelector(".lyr-traduzione"):null;
           p.replaceChildren();
-          const elements=[]; // Preserve phrase-only rendering after async lyric updates.
-          p.textContent=row.text;
+          const words=window.MusicBoxWordKaraoke;
+          const elements=pilot&&words&&row.estimated!==true&&(_haTempiParole(row)||words.hasPartialTiming?.(row))
+            ? words.spanWords(document,row,p):[];
+          if(!elements.length)p.textContent=row.text;
+          if(translation)p.appendChild(translation);
           p.dataset.t=String(row.t);
           _lyricWordParts[i]={row,elements};
         }
+        if(_karaokePilotaSte())_aggiornaModalitaKaraoke();
         if(lyricActive>=0)lyricLines[lyricActive]?.classList.remove("on");
         lyricActive=-1;
         tickLyrics();
@@ -9180,7 +9214,7 @@ box.innerHTML = "";
   const _testiTentati = new Map();
   function _chiaveTentativoTesto(id, syncedOnly) {
     /* Un testo normale non deve bloccare il recupero del karaoke. */
-    return String(id) + (syncedOnly ? "|karaoke" : "|testo");
+    return (typeof _karaokePilotaSte==="function"&&_karaokePilotaSte()?"Ste|":"")+String(id) + (syncedOnly ? "|karaoke" : "|testo");
   }
   function _ricercaTestoRecente(id, syncedOnly) {
     const v = _testiTentati.get(_chiaveTentativoTesto(id, syncedOnly));
@@ -9233,6 +9267,7 @@ box.innerHTML = "";
     if (_testiInRicerca.has(t.id) || _ricercaTestoRecente(t.id, soloTempi)) return;
     if (Date.now() < _lrclibNonPrimaDi && soloTempi) return;
     _testiInRicerca.add(t.id);
+    const owner=profile,pilot=_karaokePilotaSte();
     try {
       const titoloVerificato = _eAudioYouTubePerTesti(t)
         ? stripArtistPrefix(t.artist, t.title) : t.title;
@@ -9242,6 +9277,7 @@ box.innerHTML = "";
         album: _eAudioYouTubePerTesti(t) ? "" : (t.spotifyAlbum || t.album || ""),
         durationMs: t.spotifyDurationMs || 0, trackId: t.id
       });
+      if(profile!==owner&&(pilot||_karaokePilotaSte()))return;
       if (!risultato || !risultato.text) {
         if (Date.now() >= _lrclibNonPrimaDi) _registraTentativoTesto(t.id, soloTempi, false);
         return;
@@ -9262,9 +9298,12 @@ box.innerHTML = "";
         _registraTentativoTesto(t.id, soloTempi, false);
         return;
       }
-      localLyrics[t.id] = entry;
       _registraTentativoTesto(t.id, soloTempi, true);
-      try { if (db) await dbPutLyrics(entry); } catch (e) { /* Conservato almeno nella sessione. */ }
+      try {
+        if(pilot)await _salvaTestoPilotaSte(t.id,entry);
+        else {localLyrics[t.id]=entry;if(db)await dbPutLyrics(entry);}
+      } catch (e) { /* Conservato almeno nella sessione. */ }
+      if(profile!==owner&&(pilot||_karaokePilotaSte()))return;
       if (currentId === t.id) {
         updateLyricsButton();
         const sub = $("hudSub");
@@ -10656,6 +10695,10 @@ if (!sceltaCopia) updateProfileButton();
       _offlineStorageRun?.abort();
       for(const id of ["offlineSpaceSummary","offlineCopyEstimate","offlineReportBox"])if($(id))$(id).hidden=true;
       saveCurrentState();
+      if(profile==="Ste"||name==="Ste"){
+        window.MusicBoxAudioAlign?.cancel?.();
+        if($("lyricsPanel")?.hidden===false)closeLyrics();
+      }
       profile = name;
       _pcRefreshVisibleQueue();
       _azzeraCasuale(); // The other account has its own saved cycle.
@@ -10766,8 +10809,12 @@ function openProfile() {
   }
 
   /* ---------- Testi ---------- */
+  function _karaokePilotaSte(){
+    return typeof profile!=="undefined"&&profile==="Ste";
+  }
   function syncedToText(synced) {
-    return String(synced || "")
+    const source=String(synced||"");
+    return (_karaokePilotaSte()?source.replace(/^\s*\[offset:[+-]?\d+\]\s*$/gim,""):source)
       .replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, "")
       .replace(/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/g, "")
       .replace(/\n{3,}/g, "\n\n")
@@ -10775,8 +10822,10 @@ function openProfile() {
   }
 
   function parseSynced(synced) {
+    const engine=window.MusicBoxWordKaraoke;
+    if(typeof _karaokePilotaSte==="function"&&_karaokePilotaSte()&&engine?.parseLrc)return engine.parseLrc(synced);
     if(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/.test(String(synced||""))){
-      const parsed=window.MusicBoxWordKaraoke?.parseEnhancedLrc(synced)||[];
+      const parsed=engine?.parseEnhancedLrc(synced)||[];
       if(parsed.length)return parsed;
     }
     const out = [];
@@ -10794,7 +10843,8 @@ function openProfile() {
   function _righeTestoConParole(l){
     const e=window.MusicBoxWordKaraoke;
     const saved=e?.normalizeRows(l?.wordRows||[])||[];
-    const enhanced=e?.parseEnhancedLrc(l?.synced||"")||[];
+    const enhanced=(typeof _karaokePilotaSte==="function"&&_karaokePilotaSte()?
+      e?.parseLrc(l?.synced||""):e?.parseEnhancedLrc(l?.synced||""))||[];
     const baseline=(saved.some(_haTempiParole)||saved.some(row=>e?.hasPartialTiming?.(row)))?saved:
       (enhanced.some(_haTempiParole))?enhanced:parseSynced(l?.synced||"");
     return baseline; // Never fabricate per-word display progress from line timestamps.
@@ -11085,6 +11135,24 @@ function openProfile() {
      pressione esplicita del pulsante Traduci. MyMemory riceve solo le righe
      richieste, non copertine, account o dati di ascolto. */
   const _testiTradotti = new Map();
+  const _CACHE_TRADUZIONI_TESTI="mb.lyrics.translations.v1.";
+  function _traduzioniSalvate(owner){
+    if(typeof LS==="undefined")return [];
+    const stored=LS.get(_CACHE_TRADUZIONI_TESTI+owner,[]);
+    return Array.isArray(stored)?stored:[];
+  }
+  function _memorizzaTraduzione(owner,key,results){
+    if(owner!=="Ste"){_testiTradotti.set(key,results);return;}
+    _testiTradotti.delete(key);
+    _testiTradotti.set(key,results);
+    if(_testiTradotti.size>24)_testiTradotti.delete(_testiTradotti.keys().next().value);
+    if(typeof LS==="undefined")return;
+    try {
+      const entries=[{key,results},..._traduzioniSalvate(owner).filter(entry=>entry?.key!==key)].slice(0,12);
+      while(entries.length>1&&JSON.stringify(entries).length>95000)entries.pop();
+      if(JSON.stringify(entries).length<=95000)LS.set(_CACHE_TRADUZIONI_TESTI+owner,entries);
+    }catch(_){/* The current session still has the translation. */}
+  }
   let _traduzioneInCorso = false;
   let _traduzioneRichiesta = 0;
   let _traduzioneController = null;
@@ -11136,18 +11204,24 @@ function openProfile() {
       budget-=line.length;richieste.push(line);
     }
     const generation = ++_traduzioneRichiesta;
-    const key = JSON.stringify([t.id,ling,"it",richieste]);
+    const owner=typeof profile==="undefined"?"":profile;
+    const pilot=owner==="Ste";
+    const key = JSON.stringify(pilot?[owner,t.id,ling,"it",richieste]:[t.id,ling,"it",richieste]);
     const controller=new AbortController();
     _traduzioneController=controller;
     const isCurrent=()=>generation===_traduzioneRichiesta&&t.id===currentId&&
+      (!pilot||owner===profile)&&
       !$("lyricsPanel").hidden&&!controller.signal.aborted;
     _traduzioneInCorso = true;
     btn.disabled = true;
     btn.textContent = "Traduco...";
     let done = 0;
     try {
-      let results = _testiTradotti.get(key);
-      if (!results || results.length !== richieste.length) {
+      let results = _testiTradotti.get(key)||
+        (pilot?_traduzioniSalvate(owner).find(entry=>entry?.key===key)?.results:undefined);
+      if (!Array.isArray(results)||results.length!==richieste.length||results.some(value=>typeof value!=="string")) {
+        if(pilot&&typeof navigator!=="undefined"&&navigator.onLine===false)
+          throw new Error("Offline: questa traduzione non è ancora salvata");
         results = [];
         /* Il servizio pubblico ha limiti: per evitare spam non piu' di
            60 righe o 4700 caratteri per richiesta. */
@@ -11170,7 +11244,7 @@ function openProfile() {
           done++;
           btn.textContent = "Traduco " + done + "/" + richieste.length;
         }
-        if (results.length) _testiTradotti.set(key,results);
+        if (results.length) _memorizzaTraduzione(owner,key,results);
       }
       if (!isCurrent()) return;
       for (let i=0;i<results.length;i++) {
@@ -11219,6 +11293,14 @@ function openProfile() {
       Math.round(body.scrollTop/max*100))))+"% letto";
   }
 
+  function _aggiornaModalitaKaraoke(useSynced=true){
+    const mode=$("lyricsMode");
+    if(!mode)return;
+    const precise=useSynced&&_karaokePilotaSte()&&_lyricWordParts.some(part=>part.elements.length>0);
+    mode.textContent=useSynced
+      ?precise?"KARAOKE · PAROLE DOVE DISPONIBILI":"KARAOKE · FRASI SINCRONIZZATE"
+      :"TESTO COMPLETO";
+  }
   function openLyrics() {
     _azzeraVistaTraduzione();
     const l = currentLyrics();
@@ -11261,8 +11343,10 @@ function openProfile() {
       for (const line of synced) {
         const p = document.createElement("p");
         p.className = "lyr-line";
-        const elements=[]; // Phrase-only karaoke: highlight the entire line.
-        p.textContent=line.text;
+        const words=window.MusicBoxWordKaraoke;
+        const elements=_karaokePilotaSte()&&words&&line.estimated!==true&&(_haTempiParole(line)||words.hasPartialTiming?.(line))
+          ? words.spanWords(document,line,p):[];
+        if(!elements.length)p.textContent=line.text;
         p.dataset.t = String(line.t);
         body.appendChild(p);
         lyricLines.push(p);
@@ -11305,8 +11389,7 @@ function openProfile() {
     }
     $("lyricsPanel").hidden = false;
     $("lyricsSyncControls").hidden = !useSynced;
-    $("lyricsMode").textContent=useSynced
-      ?"KARAOKE · FRASI SINCRONIZZATE":"TESTO COMPLETO";
+    _aggiornaModalitaKaraoke(useSynced);
     const switchView=$("lyricsViewToggle");
     if(switchView){
       switchView.hidden=!synced.length;
@@ -11592,22 +11675,37 @@ async function removeTrack(id) {
     return credited.includes(normKey(match[2])) && match[1].trim()
       ? match[1].trim() : original;
   }
+  // Only inspect edition suffixes: "Live Is Life" is an ordinary title.
+  function _edizioneKaraoke(title){
+    const value=String(title||"");
+    const details=[...value.matchAll(/[(\[]([^()\[\]]+)[)\]]/g)].map(m=>m[1]);
+    const separated=value.split(/\s+[-–—]\s+/);
+    if(separated.length>1)details.push(...separated.slice(1));
+    const trailing=value.match(/\b((?:sped[ -]?up|slowed(?:\s*\+\s*reverb)?|nightcore|radio edit|acoustic|instrumental|karaoke|remix|rmx|cover|live)(?:\s+version)?)\s*$/i);
+    if(trailing)details.push(trailing[1]);
+    const specific=details.map(x=>normText(x).replace(/\bversion\b/g,"").trim())
+      .find(x=>/\b(live|acoustic|remix|rmx|cover|instrumental|strumentale|karaoke|medley|sped[ -]?up|slowed|nightcore|edit|demo|clean)\b/.test(x));
+    return specific?.replace(/\brmx\b/g,"remix").replace(/\s+/g," ").trim()||"";
+  }
   async function findLyrics(artist, title, options = {}) {
-    const name = _titoloPulitoPerTesti(artist, title);
+    const pilot=_karaokePilotaSte();
+    const edition=pilot?_edizioneKaraoke(title):"";
+    const name = edition ? String(title).trim() : _titoloPulitoPerTesti(artist, title);
     // The current MP3 may differ from a Spotify edition.
     const playingDuration=options.trackId===currentId&&audio&&
       Number.isFinite(audio.duration)&&audio.duration>20?Number(audio.duration):0;
     const duration=playingDuration||Number(options.durationMs||0)/1000;
     const engine=window.MusicBoxWordKaraoke;
     const lrclibResult=j=>{
-      const wordRows=engine?.fromRecord(j)||[];
+      const wordRows=engine?.fromRecord(j,{useCorrectedLrc:pilot})||[];
       const synced=String(j.syncedLyrics||(wordRows.length?engine.toLrc(wordRows):""));
       return {text:String(j.plainLyrics||syncedToText(synced)||"").trim(),
         synced,wordRows,source:wordRows.some(row=>_haTempiParole(row))
           ?"LRCLIB (parole sincronizzate)":synced?"LRCLIB (karaoke sincronizzato)":"LRCLIB"};
     };
     const validate = (j) => {
-      if (!j || j.instrumental || !j.trackName || !titleCompatible(name, j.trackName)) return false;
+      if (!j || j.instrumental || !j.trackName || !titleCompatible(name, j.trackName) ||
+          (pilot&&_edizioneKaraoke(j.trackName)!==edition)) return false;
       /* Per i feat Spotify elenca piu' artisti, mentre LRCLIB puo'
          riportare solo quello principale. Accetta un match verificato
          sul primo artista, non un artista completamente diverso. */
@@ -11617,7 +11715,7 @@ async function removeTrack(id) {
           !artistaSimile(mainArtist, j.artistName) &&
           !normKey(j.artistName).includes(normKey(mainArtist))) return false;
       if (duration > 0 && Number(j.duration) > 0 &&
-          Math.abs(Number(j.duration) - duration) > (playingDuration?8:16)) return false;
+          Math.abs(Number(j.duration) - duration) > (pilot?(playingDuration?4:6):(playingDuration?8:16))) return false;
       return !!(j.syncedLyrics || j.plainLyrics || j.hasWordSync);
     };
     const choose = (arr) => {
@@ -11715,7 +11813,7 @@ async function removeTrack(id) {
         }catch(_){ /* Keep the existing lyrics.ovh fallback. */ }
       }
     }
-    if (options.syncedOnly||options.wordSyncOnly) return null;
+    if (options.syncedOnly||options.wordSyncOnly||edition) return null;
     /* Un testo non sincronizzato e' utile solo se non esiste gia'
        una versione karaoke affidabile. */
     /* L'API lyrics.ovh richiede un artista singolo. Per i feat
@@ -11830,13 +11928,15 @@ async function removeTrack(id) {
         }
       }
       if (changed) await dbPut(Object.assign({}, rec, patch));
-      if (!localLyrics[rec.id]) {
+      const owner=profile,pilot=_karaokePilotaSte();
+      if (!localLyrics[rec.id]&&(!pilot||!_testiKaraokeSte[rec.id])) {
         const l = await findLyrics(rec.artist, rec.title);
+        if(profile!==owner&&(pilot||_karaokePilotaSte()))return;
         if (l) {
-          localLyrics[rec.id] = { title:rec.title, artist:rec.artist||"", text:l.text,
-            synced:l.synced||"", wordRows:l.wordRows||[], source:l.source };
-          await dbPutLyrics({ id:rec.id, title:rec.title, artist:rec.artist||"",
-            text:l.text, synced:l.synced||"", wordRows:l.wordRows||[], source:l.source });
+          const entry={id:rec.id,title:rec.title,artist:rec.artist||"",text:l.text,
+            synced:l.synced||"",wordRows:l.wordRows||[],source:l.source};
+          if(pilot)await _salvaTestoPilotaSte(rec.id,entry);
+          else {localLyrics[rec.id]=entry;await dbPutLyrics(entry);}
         }
       }
       await loadAll();
