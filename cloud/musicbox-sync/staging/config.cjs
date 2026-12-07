@@ -1,0 +1,15 @@
+const fs=require("node:fs"),{randomBytes}=require("node:crypto");
+const nonce=process.argv[2];if(!/^[a-f0-9]{9}$/.test(nonce))throw Error("nonce");
+const queue="mb-boot-drill-queue-"+nonce;
+const publisher="mb-boot-drill-pub-"+nonce;
+const key=randomBytes(32).toString("base64url"),runner=randomBytes(32).toString("base64url");
+const here=__dirname;
+const path=require("node:path");
+const base={compatibility_date:"2026-11-18",workers_dev:true,preview_urls:false};
+const config=(name,main,class_name,binding)=>({...base,name,main:path.join(here,main),durable_objects:{bindings:[{name:binding,class_name}]},migrations:[{tag:"v1",new_sqlite_classes:[class_name]}]});
+const write=(name,obj)=>fs.writeFileSync(name,JSON.stringify(obj,null,2));
+write("queue.json",config(queue,"queue.mjs","LeaseGate","STATE"));
+write("publisher.json",{...config(publisher,"publisher.mjs","PublisherLedger","PUBLISHER"),compatibility_flags:["nodejs_compat"],services:[{binding:"QUEUE_GATE",service:queue,entrypoint:"PublisherGate"}]});
+write("queue-secrets.json",{BOOT_GRANTS_ENABLED:"true",BOOT_GRANT_KEY:key,FIXTURE_RUNNER:runner});
+write("publisher-secrets.json",{FIXTURE_KEY:key});
+write("fixture.json",{queue,publisher,runner});
