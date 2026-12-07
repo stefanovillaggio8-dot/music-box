@@ -6,6 +6,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright");
+// Run with MB_AB_REVERSE=1 on alternating invocations; MB_AB_RAW=1 prints each query.
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const current=await readFile(path.join(root,"app.js"),"utf8");
 const baselineRef=process.env.MB_LIBRARY_BASELINE||"a8f2e6d";
@@ -76,7 +77,7 @@ try{
    const result=await p.evaluate(async()=>{
     const queries=["k","ki","kid","kid y","kid yugi","BLANCO","me","s!r!","a","città","Frah","Frah Qu","feat Nay","Thasup","Dimmi che", "zzxxy", "!", "", "shiva", "Madame"];
     const frame=()=>new Promise(r=>requestAnimationFrame(r));
-    const states=[];const times=[];const paints=[];const frames=[];
+    const states=[];const times=[];const paints=[];const frames=[];const renderSamples=[];
     let t=performance.now();
     const cold=window.__librarySearch("kid",false);const coldMs=performance.now()-t;
     for(let i=0;i<5;i++)for(const query of queries.filter(x=>x)){
@@ -93,17 +94,22 @@ try{
     const results=[]; let reused=0,displayed=0;
     for(const query of typing){
       await frame();const previous=new Set(nodes());t=performance.now();window.__librarySearch(query,true);
+      const scriptMs=performance.now()-t;
       const a=await frame();paints.push(a-t);const b=await frame();frames.push(b-a);
       const next=nodes(); displayed+=next.length; reused+=next.filter(n=>previous.has(n)).length;
       results.push(next.map(n=>n.querySelector(".track-title").textContent));
+      renderSamples.push({query,rows:next.length,scriptMs,renderToFrameMs:a-t,nextFrameMs:b-a});
     }
-    return {states,times,paints,frames,coldMs,coldCount:cold.length,renamed,results,reused,displayed,focusRetained:!initialActive||document.activeElement===search};
+    return {states,times,paints,frames,renderSamples,coldMs,coldCount:cold.length,renamed,results,reused,displayed,focusRetained:!initialActive||document.activeElement===search};
    });
    const browserCounters=cdp?await counters():null;
    const renderWorkMs=browserCounters?Object.fromEntries(["ScriptDuration","LayoutDuration","RecalcStyleDuration"].map(k=>[k,Math.round((browserCounters[k]-startCounters[k])*1000)])):null;
    if(cdp)await cdp.send("HeapProfiler.collectGarbage");
    const endHeap=cdp?Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1024):null;
+   // The benchmark isolates rendering; this separate smoke check uses the real debounce.
    const input=p.locator("#search");
+   await input.fill("zzxxy");
+   await p.waitForFunction(()=>!document.querySelector("#playlist .track"));
    await input.evaluate(el=>{el.focus();el.value="k";el.dispatchEvent(new Event("input",{bubbles:true}));});
    await p.waitForFunction(()=>document.querySelector("#playlist .track-title")?.textContent?.includes("Sono Ok"));
    all.push({variant,result,startHeap,endHeap,renderWorkMs});
@@ -116,5 +122,7 @@ try{
  assert.ok(all.every(x=>x.result.renamed.length===1&&x.result.renamed[0]==="library-search-0"),"renaming an existing track must invalidate search metadata");
  console.log(JSON.stringify(all.map(({variant,result:r,startHeap,endHeap,renderWorkMs})=>({variant,startHeap,endHeap,renderWorkMs,coldMs:r.coldMs,
   scorerTotal:r.times.reduce((a,b)=>a+b,0),scorerMedian:quantile(r.times,.5),scorerP95:quantile(r.times,.95),
-  reused:r.reused,displayed:r.displayed,renderMedian:quantile(r.paints,.5),renderP95:quantile(r.paints,.95),renderP99:quantile(r.paints,.99),frameMedian:quantile(r.frames,.5),frameP95:quantile(r.frames,.95),frameP99:quantile(r.frames,.99)}))));
+  reused:r.reused,displayed:r.displayed,interactions:r.paints.length,renderJsMedian:quantile(r.renderSamples.map(x=>x.scriptMs),.5),
+  renderJsP95:quantile(r.renderSamples.map(x=>x.scriptMs),.95),renderJsP99:quantile(r.renderSamples.map(x=>x.scriptMs),.99),renderMedian:quantile(r.paints,.5),renderP95:quantile(r.paints,.95),renderP99:quantile(r.paints,.99),frameMedian:quantile(r.frames,.5),frameP95:quantile(r.frames,.95),frameP99:quantile(r.frames,.99),
+  ...(process.env.MB_AB_RAW?{renderSamples:r.renderSamples}:{})}))));
 }finally{await browser.close();await new Promise(r=>server.close(r));}
