@@ -2,7 +2,11 @@
 param(
     [Parameter(Mandatory,ParameterSetName='Capture')][string]$PresentMonPath,
     [Parameter(Mandatory)][ValidateRange(1,2147483647)][int]$GamePid,
-    [Parameter(Mandatory,ParameterSetName='Capture')][ValidateSet('converter-on','converter-off')][string]$Condition,
+    [Parameter(Mandatory,ParameterSetName='Capture')][ValidateSet('disabled','idle','converting','gaming-paused')][string]$Condition,
+    [Parameter(Mandatory,ParameterSetName='Capture')][ValidatePattern('^[a-zA-Z0-9._-]{1,80}$')][string]$SceneId,
+    [Parameter(ParameterSetName='Capture')][ValidateSet('Ste','Diego','Damiano','Thomas','Emanuele')][string]$Profile='Ste',
+    [Parameter(ParameterSetName='Capture')][ValidatePattern('^[a-zA-Z0-9._-]{1,100}$')][string]$TestJobId,
+    [Parameter(ParameterSetName='Capture')][string]$ProfileCodesPath=(Join-Path $env:LOCALAPPDATA 'MusicBox\Sync\Codici profili.json'),
     [Parameter(Mandatory,ParameterSetName='Capture')][string]$OutputDirectory,
     [Parameter(Mandatory,ParameterSetName='Analyse')][string]$ExistingCsv,
     [ValidateRange(1,300)][int]$Seconds=60
@@ -21,6 +25,76 @@ function Stats($values) {
     $m=$set | Measure-Object -Average -Maximum
     [ordered]@{samples=$set.Count;mean=[math]::Round($m.Average,2);max=[math]::Round($m.Maximum,2)}
 }
+function Get-RunnerProcessEvidence {
+    try {
+        $service=Query Win32_Service "Name='MusicBoxSync'" -ThrowOnFailure | Select-Object -First 1
+        $processes=@(Query Win32_Process "Name='node.exe' OR Name='ffmpeg.exe'" -ThrowOnFailure)
+        $servicePid=if ($service -and $service.ProcessId -gt 0){[int]$service.ProcessId}else{0}
+        $runners=@($processes | Where-Object {
+            $_.Name -ieq 'node.exe' -and (
+                ($servicePid -gt 0 -and $_.ParentProcessId -eq $servicePid) -or
+                $_.CommandLine -match '(?i)[\\/]MusicBox[\\/]Sync[\\/]runner\.mjs|[\\/]MusicBox[\\/](?:Bin|Service)[\\/].*runner\.mjs|[\\/]MusicBoxSync[\\/].*runner\.mjs'
+            )
+        })
+        if ($servicePid -gt 0 -and $runners.Count -eq 0) { return $null }
+        $ff=@($processes | Where-Object {$_.Name -ieq 'ffmpeg.exe' -and $_.ParentProcessId -in $runners.ProcessId})
+        $cpu=$null
+        if($ff.Count -eq 1){ $cpu=(Get-Process -Id $ff[0].ProcessId -ErrorAction SilentlyContinue).CPU }
+        [pscustomobject]@{runnerCount=$runners.Count;ffmpegCount=$ff.Count;ffmpegCpuSeconds=$cpu;ffmpegPid=if($ff.Count -eq 1){[int]$ff[0].ProcessId}}
+    }catch{ $null }
+}
+function Get-QueueEvidence {
+    $codes=Get-Content -Raw -LiteralPath $ProfileCodesPath | ConvertFrom-Json
+    $secret=$codes.PSObject.Properties[$Profile].Value
+    if([string]::IsNullOrWhiteSpace($secret)){throw 'Missing benchmark profile pairing code.'}
+    try {
+        $reply=Invoke-RestMethod -Method Post -Uri 'https://musicbox-sync.stefanovillaggio8.workers.dev/v1' -Headers @{Authorization="Bearer $secret"} -ContentType 'application/json' -Body (@{profile=$Profile;action='list'} | ConvertTo-Json -Compress) -TimeoutSec 5 -MaximumRedirection 0 -ErrorAction Stop
+    }catch{throw 'The read-only Music Box profile queue could not be verified.'}
+    if($reply.ok -ne $true -or $reply.runner -notin @('online','busy','gaming','offline','storage')){throw 'Invalid benchmark queue response.'}
+    $rows=@($reply.items | Where-Object {$_})
+    $job=@($rows | Where-Object {$TestJobId -and $_.id -ceq $TestJobId})
+    if($job.Count -gt 1){throw 'Ambiguous benchmark job.'}
+    # Keep only states/counts in memory and output: no code, job IDs, titles, or links.
+    [pscustomobject]@{
+        runner=[string]$reply.runner
+        active=@($rows|Where-Object {$_.state -eq 'active'}).Count
+        queued=@($rows|Where-Object {$_.state -eq 'queued'}).Count
+        jobState=[string]$job.state
+        jobPhase=[string]$job.phase
+    }
+}
+function Assert-BenchmarkEvidence($condition,$samples,$before,$after,[int]$seconds){
+    $rows=@($samples)
+    if($rows.Count -lt 5 -or $rows[0].elapsedSec -gt 5 -or $rows[-1].elapsedSec -lt ($seconds-6)){
+        throw 'Insufficient converter telemetry coverage; result not comparable.'
+    }
+    for($i=1;$i -lt $rows.Count;$i++){
+        if(($rows[$i].elapsedSec-$rows[$i-1].elapsedSec) -gt 8){throw 'Converter telemetry has a sampling gap.'}
+    }
+    $count=if($condition -eq 'disabled'){0}else{1}
+    $ffcount=if($condition -eq 'converting'){1}else{0}
+    if(@($rows|Where-Object {$null -eq $_.converterProcesses -or $null -eq $_.converterFfmpegCount -or
+        $_.converterProcesses -ne $count -or $_.converterFfmpegCount -ne $ffcount}).Count){
+        throw 'Local converter or FFmpeg state changed or could not be verified.'
+    }
+    if($condition -eq 'disabled'){return}
+    foreach($state in @($before,$after)){
+        if($null -eq $state){throw 'Missing queue evidence.'}
+        switch($condition){
+            'idle' {if($state.runner -notin @('online','gaming') -or $state.queued -ne 0 -or $state.active -ne 0){throw 'Runner was not idle on the benchmark profile.'}}
+            'converting' {if($state.runner -ne 'busy' -or $state.active -ne 1 -or $state.jobState -ne 'active' -or $state.jobPhase -ne 'conversion'){throw 'The named benchmark job was not in conversion at both ends.'}}
+            'gaming-paused' {if($state.runner -ne 'gaming' -or $state.active -ne 0 -or $state.jobState -ne 'queued'){throw 'Automatic gaming pause was not observed with the named job queued.'}}
+        }
+    }
+    if($condition -eq 'converting'){
+        if(@($rows|Where-Object {$null -eq $_.converterCpuSeconds -or $_.converterFfmpegPid -ne $rows[0].converterFfmpegPid}).Count){
+            throw 'Conversion subprocess changed or its CPU time could not be sampled.'
+        }
+        if(($rows[-1].converterCpuSeconds-$rows[0].converterCpuSeconds) -le 0.1){
+            throw 'No measurable CPU progress from the conversion subprocess.'
+        }
+    }
+}
 function Collect {
     $proc=Query Win32_PerfFormattedData_PerfProc_Process "IDProcess=$GamePid" | Select-Object -First 1
     $cpu=Query Win32_PerfFormattedData_PerfOS_Processor "Name='_Total'" | Select-Object -First 1
@@ -30,12 +104,7 @@ function Collect {
     $prefix="pid_$($GamePid)_"
     $gpu=@(Query Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine "Name LIKE '$prefix%'" | Where-Object {$_.Name.StartsWith($prefix)})
     $vram=@(Query Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory "Name LIKE '$prefix%'" | Where-Object {$_.Name.StartsWith($prefix)})
-    $runnerCount=$null
-    try {
-      $runner=@(Query Win32_Process "Name='node.exe'" -ThrowOnFailure | Where-Object {
-        $_.CommandLine -match '(?i)[\\/]MusicBox[\\/]Sync[\\/]runner\.mjs|[\\/]MusicBox[\\/](?:Bin|Service)[\\/].*runner\.mjs'})
-      $runnerCount=$runner.Count
-    } catch { }
+    $runnerState=Get-RunnerProcessEvidence
     [pscustomobject]@{
         utc=[DateTime]::UtcNow.ToString('o')
         cpuHostPct=$cpu.PercentProcessorTime
@@ -48,7 +117,11 @@ function Collect {
         diskWriteBytesSec=$disk.DiskWriteBytesPersec
         diskPctTime=$disk.PercentDiskTime
         network=@($net | ForEach-Object {[ordered]@{adapter=$_.Name;rx=$_.BytesReceivedPersec;tx=$_.BytesSentPersec}})
-        converterProcesses=$runnerCount
+        converterProcesses=$runnerState.runnerCount
+        converterFfmpegCount=$runnerState.ffmpegCount
+        converterCpuSeconds=$runnerState.ffmpegCpuSeconds
+        converterFfmpegPid=$runnerState.ffmpegPid
+        elapsedSec=$timer.Elapsed.TotalSeconds
     }
 }
 function Measure-PresentIntervals([string]$CsvPath,[int]$TargetPid,[int]$CaptureSeconds){
@@ -94,6 +167,8 @@ $game=Get-Process -Id $GamePid
 if ($game.SessionId -eq 0 -or $game.Id -eq $PID) { throw 'Target must be an already running game.' }
 $presentMon=(Get-Item -LiteralPath $PresentMonPath).FullName
 if ([IO.Path]::GetExtension($presentMon) -ne '.exe') { throw 'Supply the official PresentMon CLI executable.' }
+if($Condition -in @('converting','gaming-paused') -and !$TestJobId){throw 'Specify the ID of an explicitly authorized test job.'}
+$before=if($Condition -ne 'disabled'){Get-QueueEvidence}
 $folder=[IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $folder) { throw 'Specify a new output directory.' }
 $null=New-Item -Path $folder -ItemType Directory
@@ -121,14 +196,21 @@ if ($collector.ExitCode -ne 0 -or !(Test-Path -LiteralPath $frames)) {
 }
 if (!(Get-Process -Id $GamePid -ErrorAction SilentlyContinue)) { throw 'Game terminated before the capture could be validated.' }
 $frameReport=Measure-PresentIntervals $frames $GamePid $Seconds
-$expectedCount=if ($Condition -eq 'converter-on') {1} else {0}
-$runnerStateSamples=@($samples | Where-Object {$null -ne $_.converterProcesses})
-$runnerConditionVerified=$runnerStateSamples.Count -ge 5 -and !($runnerStateSamples | Where-Object {$_.converterProcesses -ne $expectedCount})
+$after=$null
+$validationError=$null
+try {
+    if($Condition -ne 'disabled'){$after=Get-QueueEvidence}
+    Assert-BenchmarkEvidence $Condition $samples.ToArray() $before $after $Seconds
+}catch{$validationError=$_.Exception.Message}
 $report=[ordered]@{
     condition=$Condition
-    converterProcessConditionVerified=$runnerConditionVerified
-    converterProcessStateSamples=$runnerStateSamples.Count
-    gamingPauseVerified=$false # Process counts alone do not prove a pause. Verify runner status separately.
+    sceneId=$SceneId
+    conditionVerified=$null -eq $validationError
+    validationError=$validationError
+    converterStateSamples=$samples.Count
+    queueBefore=$before
+    queueAfter=$after
+    gamingPauseVerified=$Condition -eq 'gaming-paused' -and $null -eq $validationError
     process=$game.ProcessName
     gamePid=$GamePid
     captureSeconds=$Seconds
@@ -150,4 +232,4 @@ foreach($key in $frameReport.Keys){$report[$key]=$frameReport[$key]}
 $json=$report | ConvertTo-Json -Depth 6
 $json | Set-Content -LiteralPath (Join-Path $folder 'summary.json') -Encoding UTF8
 $json
-if (!$runnerConditionVerified) { throw 'Converter condition was not verified. Raw results are retained but must not be used as evidence in a converter-on/off comparison.' }
+if ($validationError) { throw 'Converter condition was not verified. Raw results were retained but are not comparable.' }
