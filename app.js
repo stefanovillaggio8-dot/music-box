@@ -18737,7 +18737,8 @@ if (sicura) {
   async function _pcSyncCall(owner,token,action,fields={},parentSignal){
     const controller=new AbortController();
     const abort=()=>controller.abort();
-    const timer=setTimeout(abort,10000);
+    let timedOut=false;
+    const timer=setTimeout(()=>{timedOut=true;abort();},10000);
     if(parentSignal?.aborted)abort();
     else parentSignal?.addEventListener("abort",abort,{once:true});
     try{
@@ -18747,6 +18748,9 @@ if (sicura) {
       const data=await res.json().catch(()=>({}));
       if(!res.ok||!data.ok)throw Object.assign(new Error(data.error||"Servizio non disponibile ("+res.status+")."),{status:res.status});
       return data;
+    }catch(error){
+      if(timedOut&&!parentSignal?.aborted)throw Object.assign(new Error("Tempo scaduto nel collegamento con la coda."),{status:504});
+      throw error;
     }finally{
       clearTimeout(timer);
       parentSignal?.removeEventListener("abort",abort);
@@ -19458,11 +19462,18 @@ if (sicura) {
     const active=()=>_pcFollowRun===run&&!signal.aborted&&_pcBatchActive(owner,key)&&
       !document.hidden&&navigator.onLine!==false;
     try{
-      const queue=await _pcReadQueue(owner,key,true);
+      let queue;
+      try{queue=await _pcReadQueue(owner,key,true);}
+      catch(error){
+        if(!active())return;
+        // A temporary queue error should not hide available playlist progress.
+        // Never repeat after auth, quota throttling, cancellation, or disconnect.
+        if(!Number.isInteger(error?.status)||error.status<500||error.status>=600)throw error;
+      }
       if(!active())return;
-      _pcObserveJobs(owner,queue.items);
+      if(queue)_pcObserveJobs(owner,queue.items);
       // Older Workers ignore includePlans; an overlapping plain read may also omit it.
-      const plans=Array.isArray(queue.plans)?queue.plans:(await _pcSyncCall(owner,key,"plan-list",{},signal)).plans;
+      const plans=Array.isArray(queue?.plans)?queue.plans:(await _pcSyncCall(owner,key,"plan-list",{},signal)).plans;
       if(!active())return;
       let failure=null;
       for(const row of plans||[]){

@@ -135,8 +135,8 @@ test("a second paired device follows opted-in plans in the background without re
 
 test("a transient plan failure retries once after backoff, even after hiding and showing the app",async ()=>{
   const {ctx,calls,hooks,advance}=harness();
-  let failures=1;
-  ctx.pcCall=({action})=>action==="list"&&failures-- >0?
+  let failures=2;
+  ctx.pcCall=({action})=>["list","plan-list"].includes(action)&&failures-- >0?
     Promise.reject(Object.assign(Error("temporarily unavailable"),{status:503})):null;
   await ctx._pcFollowPlaylists();
   ctx.document.hidden=true;hooks.visibilitychange();
@@ -202,4 +202,24 @@ test("foreground follow reads one combined snapshot, and an older Worker transpa
   hooks.visibilitychange();await ctx._pcFollowPlaylists();assert.equal(calls.length,0);
   ctx.document.hidden=false;hooks.visibilitychange();
   assert.deepEqual(calls.map(x=>x.action),["list"]);
+});
+
+test("only temporary snapshot unavailability tries the older playlist read",async ()=>{
+  for(const [status,expected] of [[503,["list","plan-list"]],[504,["list","plan-list"]],
+    [401,["list"]],[403,["list"]],[429,["list"]],[undefined,["list"]]]){
+    const {ctx,calls}=harness();
+    ctx.pcCall=({action})=>action==="list"?Promise.reject(Object.assign(Error("fixture"),{status})):null;
+    await ctx._pcFollowPlaylists();
+    assert.deepEqual(calls.map(x=>x.action),expected);
+  }
+  for(const state of ["disconnect","profile"]){
+    const {ctx,calls}=harness();
+    ctx.pcCall=({action})=>{
+      if(action!=="list")return null;
+      if(state==="disconnect")ctx.navigator.onLine=false;else ctx.profile="Diego";
+      return Promise.reject(Object.assign(Error("fixture"),{status:503}));
+    };
+    await ctx._pcFollowPlaylists();
+    assert.deepEqual(calls.map(x=>x.action),["list"]);
+  }
 });
