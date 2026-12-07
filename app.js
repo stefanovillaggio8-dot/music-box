@@ -19198,9 +19198,8 @@ if (sicura) {
     if($("pcSyncPanel").open&&!$("cloudPanel").hidden)_pcSyncPanelRefresh();
   });
   const _pcRefreshVisibleQueue=()=>{
-    if(!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open)void _pcSyncRefresh();
+    if(navigator.onLine!==false&&!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open)void _pcSyncRefresh();
   };
-  window.addEventListener("online",_pcRefreshVisibleQueue);
   window.addEventListener("offline",()=>{
     if($("cloudPanel").hidden||!$("pcSyncPanel").open||!LS.get(_pcKey(profile),""))return;
     _pcQueueRead?.controller.abort();_pcQueueRead=null;
@@ -19208,7 +19207,6 @@ if (sicura) {
     $("pcSyncMetrics").hidden=true;$("pcSyncJobs").replaceChildren();$("pcSyncJobsEmpty").hidden=true;
     _pcSetRunner("unavailable","Coda non raggiungibile","Sei offline. Le richieste restano salvate; la coda si aggiorna quando torna la connessione.");
   });
-  document.addEventListener("visibilitychange",_pcRefreshVisibleQueue);
   $("pcSyncReload").addEventListener("click",()=>_pcSyncPanelRefresh());
   let _pcDiagnostic=null;
   function _pcDiagnosticAction({offline=false,key=false,invalid=false,publisherKey=false,paused=false,publisher=false}={}){
@@ -19807,13 +19805,19 @@ if (sicura) {
     }catch(error){if(owner===profile){status.textContent=error.message;void _pcSpotifyList();}}
     finally{button.disabled=false;}
   });
-  setInterval(()=>{if(!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open){
+  setInterval(()=>{if(navigator.onLine!==false&&!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open){
     _pcSyncPanelRefresh(!$("pcSpotifyTracks").childElementCount&&playlists.some(p=>/^pl-pc2?-/.test(String(p.id))));
   }},25000);
   setInterval(()=>void _pcFollowPlaylists(),65000);
+  function _pcFollowWake(){
+    // Start the combined queue + playlist read before the visible panel joins it.
+    const following=_pcFollowPlaylists();
+    _pcRefreshVisibleQueue();
+    return following;
+  }
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden)_pcFollowPause();
-    else void _pcFollowPlaylists();
+    else return _pcFollowWake();
   });
   window.addEventListener("focus",()=>{
     if(document.hidden||navigator.onLine===false)return;
@@ -19821,12 +19825,10 @@ if (sicura) {
     const retry=_pcFollowBackoff,now=Date.now();
     if(!key||(last?.owner===owner&&last.key===key&&now-last.at<2000)||
       (retry?.owner===owner&&retry.key===key&&retry.until>now))return;
-    void _pcFollowPlaylists();
-    // A visible queue joins the in-flight combined request above.
-    _pcRefreshVisibleQueue();
+    void _pcFollowWake();
   });
   window.addEventListener("offline",_pcFollowPause);
-  window.addEventListener("online",()=>{_pcFollowReset();return _pcFollowPlaylists();});
+  window.addEventListener("online",()=>{_pcFollowReset();return _pcFollowWake();});
   const _cloudDefaultService = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
   function _cloudError(message, code) { return Object.assign(new Error(message), {code}); }
   /* Cloud upload: solo MP3 gia' sul telefono, nessuna dipendenza dal PC. */

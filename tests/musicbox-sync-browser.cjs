@@ -93,11 +93,13 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     await btn.focus();
     await btn.evaluate(el=>el.dataset.keepNode="true");
     const beforeReads=reads;
+    snapshotCalls.length=0;
     await Promise.all([
       page.waitForResponse(r=>r.request().method()==="POST"&&r.request().postDataJSON()?.action==="list"),
       page.evaluate(()=>{window.dispatchEvent(new Event("online"));document.dispatchEvent(new Event("visibilitychange"));})
     ]);
     assert.equal(reads,beforeReads+1,"The same refresh must not send overlapping list requests");
+    assert.deepEqual(snapshotCalls,["combined"],"Reconnect and visibility with the panel open must fetch queue + plans together");
     assert.equal(await btn.getAttribute("data-keep-node"),"true");
     assert.equal(await btn.evaluate(el=>el===document.activeElement),true);
     runner="offline";
