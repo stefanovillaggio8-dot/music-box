@@ -163,6 +163,10 @@ async function run(){
     assert.equal(await page.locator(".recap-theme-focus").count(),1);
     await tap("recapNext");await tap("recapNext");
     assert.equal(await page.locator(".recap-theme-habit").count(),1);
+    assert.equal(await page.locator(".recap-month-dots i").count(),12);
+    assert.equal(await page.locator(".recap-month-dots i.streak").count(),1);
+    assert.equal(await page.locator(".recap-month-period").innerText(),"Gennaio");
+    assert.match(await page.locator(".recap-month-dots").getAttribute("aria-label"),/Gennaio: con ascolti, Febbraio: nessun ascolto/);
     const widths=await stage.evaluate(el=>{
       const content=el.querySelector(".recap-story-content");
       return {stage:el.getBoundingClientRect().width,content:content.getBoundingClientRect().width,

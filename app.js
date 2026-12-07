@@ -3651,6 +3651,16 @@ function _salvaStatistiche() {
       if(u.href!==location.href&&(u.protocol==="https:"||u.origin===location.origin))return '<img class="recap-story-cover" alt="" src="'+_sicuroRecap(u.href)+'">';}catch(_){}
     return '<div class="recap-story-disc" aria-hidden="true">♫</div>';
   }
+  function _recapMesiConsecutivi(mesi){
+    let inizio=0,lunghezza=0,massima=0,primo=0;
+    for(const m of mesi){
+      if(!(m.secondi>0)){lunghezza=0;continue;}
+      if(!lunghezza)inizio=m.numero;
+      lunghezza++;
+      if(lunghezza>massima){massima=lunghezza;primo=inizio;}
+    }
+    return {numero:massima,inizio:primo,fine:massima?primo+massima-1:0};
+  }
   function _recapStoriesPer(d,preview){
     const song=d.topBrani[0],artist=d.topArtisti[0],month=d.mesePiuAscoltato,e=_sicuroRecap,n=x=>Math.round(x).toLocaleString("it-IT");
     const mesiAttivi=d.mesi.filter(m=>m.secondi>0).length;
@@ -3671,7 +3681,10 @@ function _salvaStatistiche() {
     }
     if(month)result.push(card("months","06 / IL TUO RITMO",'<h2>'+_RECAP_MESI[month.numero-1]+' è stato il tuo mese record.</h2><div class="recap-highlight">'+_tempoTesto(month.secondi)+'</div><div class="recap-chart" role="img" aria-label="'+e(d.mesi.map(m=>_RECAP_MESI[m.numero-1]+": "+_tempoTesto(m.secondi)).join(", "))+'">'+d.mesi.map(m=>'<div><i style="height:'+Math.max(0,Math.round(m.secondi/month.secondi*100))+'%"></i><small>'+_RECAP_MESI[m.numero-1].slice(0,1)+'</small></div>').join("")+'</div>'));
     if(mesiAttivi){
-      result.push(card("habit","IL TUO ANNO IN NUMERI",'<h2>'+mesiAttivi+(mesiAttivi===1?' mese con ascolti':' mesi con ascolti')+'</h2><div class="recap-month-dots" aria-hidden="true">'+d.mesi.map(m=>'<i class="'+(m.secondi>0?'active':'')+'"></i>').join('')+'</div><div class="recap-mini-grid recap-2">'+metrica(_tempoTesto(d.secondi/mesiAttivi),'in media per mese attivo')+metrica(n(d.braniDistinti),'brani diversi')+'</div>'));
+      const streak=_recapMesiConsecutivi(d.mesi);
+      const intervallo=streak.numero>1?_RECAP_MESI[streak.inizio-1]+" / "+_RECAP_MESI[streak.fine-1]:_RECAP_MESI[streak.inizio-1];
+      const mesiLabel=d.mesi.map(m=>_RECAP_MESI[m.numero-1]+": "+(m.secondi>0?"con ascolti":"nessun ascolto")).join(", ");
+      result.push(card("habit","IL TUO ANNO IN NUMERI",'<h2>'+mesiAttivi+(mesiAttivi===1?' mese con ascolti':' mesi con ascolti')+'</h2><div class="recap-month-dots" role="img" aria-label="'+e(mesiLabel)+'">'+d.mesi.map(m=>'<i aria-hidden="true" class="'+(m.secondi>0?'active':'')+(m.numero>=streak.inizio&&m.numero<=streak.fine?' streak':'')+'"></i>').join('')+'</div><div class="recap-mini-grid recap-2">'+metrica(_tempoTesto(d.secondi/mesiAttivi),'in media per mese attivo')+metrica(n(streak.numero),streak.numero===1?'mese di fila':'mesi di fila')+'</div><p class="recap-month-period">'+e(intervallo)+'</p>'));
     }
     result.push(card("end","MUSIC BOX / "+d.anno,'<h2>Questo sei tu, in musica.</h2><div class="recap-summary"><b>'+n(d.secondi/60)+' minuti</b><span>'+e(song?.titolo||"Nessun brano")+'</span><span>'+e(artist?.titolo||"Nessun artista")+'</span></div><p>'+(preview?"Il viaggio continua.":"Ci vediamo al prossimo Recap.")+'</p><button class="recap-details-button" type="button" data-recap-action="details">Esplora tutte le statistiche</button><button class="recap-details-button recap-share-button" type="button" data-recap-action="share">↗ Condividi il tuo Recap</button>'));
     return result;

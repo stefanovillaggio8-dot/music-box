@@ -4958,6 +4958,8 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 .recap-month-dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;max-width:290px;margin:19px 0}
 .recap-month-dots i{height:12px;border-radius:20px;background:#fff3}
 .recap-month-dots i.active{background:var(--accent);box-shadow:0 0 15px #8fdbff70;animation:recapNumber .55s .13s both}
+.recap-month-dots i.streak{outline:2px solid currentColor;outline-offset:2px;box-shadow:none}
+.recap-story-content p.recap-month-period{font-size:12px;font-weight:750;margin:10px 0 0}
 .recap-audio-status{margin:0;color:#ffdfa9;font-size:12px;line-height:1.35}
 .recap-experience-tools button,.recap-audio-buttons button{min-height:44px}
 .recap-story-progress button{position:relative}
