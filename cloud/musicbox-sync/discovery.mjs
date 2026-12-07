@@ -231,11 +231,18 @@ function openLicense(meta) {
   } catch {return null;}
 }
 
+// Commons can return large unused descriptions and template data per result.
+// Keep every field used for matching, license checks and attribution.
+const commonsMetadataFields = ['ObjectName','Artist','Album','ISRC','Restrictions','DeletionReason',
+  'NonFree','License','LicenseShortName','AttributionRequired','LicenseUrl','Attribution','Credit',
+  'CopyrightNotice','LicenseNotice','Disclaimer','Modified'].join('|');
+
 async function commons(track, options) {
   const words = [safeQuery(recordingCore(track.title,track.artists)),safeQuery(track.artists[0])].filter(Boolean).join(' ');
   const result = await json(WIKI,{action:'query',generator:'search',gsrnamespace:6,
     gsrsearch:words+' filetype:audio',gsrlimit:12,prop:'imageinfo|videoinfo',viprop:'dimensions',
-    iiprop:'url|extmetadata|mime|sha1',iilimit:1,format:'json',formatversion:2},options,
+    iiprop:'url|extmetadata|mime|sha1',iiextmetadatafilter:commonsMetadataFields,
+    iilocalonly:1,iilimit:1,format:'json',formatversion:2},options,
   {'User-Agent':'MusicBoxSourceDiscovery/1.0 (https://github.com/stefanovillaggio8-dot/music-box)'});
   const items=[];
   for (const page of (result.query?.pages??[])) {

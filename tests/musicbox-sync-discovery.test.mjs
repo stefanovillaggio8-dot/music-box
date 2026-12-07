@@ -33,6 +33,20 @@ test('a Spotify-origin row and unknown provenance never make any network request
   }
   assert.deepEqual(calls,[]);
 });
+test('Commons projects only required matching and rights metadata without accepting restricted audio',async()=>{
+  const meta=cc0({Restrictions:'personality',Artist:'Giulia'});
+  const r=await discoverSources(row,{fetchImpl:async url=>{
+    assert.equal(url.searchParams.get('iilocalonly'),'1');
+    const fields=url.searchParams.get('iiextmetadatafilter').split('|');
+    assert.deepEqual(new Set(fields),new Set(['ObjectName','Artist','Album','ISRC','Restrictions',
+      'DeletionReason','NonFree','License','LicenseShortName','AttributionRequired','LicenseUrl',
+      'Attribution','Credit','CopyrightNotice','LicenseNotice','Disclaimer','Modified']));
+    const projected=Object.fromEntries(Object.entries(meta).filter(([key])=>fields.includes(key)));
+    return data({query:{pages:[page({meta:projected})]}});
+  }});
+  assert.equal(r.status,'no-authorized-source');
+  assert.equal(r.authorized,null);
+});
 test('only an exact licensed original audio source on Commons may be handed to the converter',async()=>{
   const pages=[page({slug:'wrong.ogg',host:'https://upload.wikimedia.org.evil.test'}),
     page({slug:'video.ogg',width:320,height:180}),
