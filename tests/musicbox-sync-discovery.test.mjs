@@ -127,3 +127,35 @@ test('close YouTube candidates stay ambiguous and API limits do not block indepe
   assert.equal(r.youtube.status,'limited');
   assert.equal(r.status,'ready');
 });
+
+
+test('short source matching has a bounded, duration-proportional tolerance',async()=>{
+  const short={...row,durationMs:8000};
+  const pages=[page({slug:'wrong-length.ogg',duration:9.1}),page({slug:'exact.ogg',duration:8.1})];
+  const r=await discoverSources(short,{fetchImpl:scripted({pages})});
+  assert.equal(r.status,'ready');
+  assert.match(r.authorized.url,/exact\.ogg$/);
+  assert.equal(r.commons.candidates.find(x=>x.sourceUrl.includes('wrong-length')).plausible,false);
+});
+
+test('mirrors cannot self-identify as authoritative by copying the official title',async()=>{
+  const videos=[vid('aaaaaaaaaaa','Giulia - Aria Blu (Official Audio)','Giulia Fan Archive'),
+    vid('bbbbbbbbbbb','Giulia - Aria Blu','MusicMirror'),
+    vid('ccccccccccc','Aria Blu','Giulia - Topic','PT3M28S')];
+  let r=await discoverSources(row,{youtubeKey:'test',fetchImpl:scripted({videos:videos.slice(0,2)})});
+  assert.equal(r.youtube.status,'no-match');
+  assert.equal(r.authorized,null);
+  assert.ok(r.youtube.candidates.every(x=>!x.plausible&&!x.officialSignal));
+  r=await discoverSources(row,{youtubeKey:'test',fetchImpl:scripted({videos})});
+  assert.equal(r.youtube.status,'matched');
+  assert.equal(r.youtube.candidates[0].sourceUrl,'https://www.youtube.com/watch?v=ccccccccccc');
+});
+
+test('Commons artist prefix accepts typography separators without removing recording qualifiers',async()=>{
+  const emdash=String.fromCodePoint(0x2014);
+  const pages=[page({slug:'live.ogg',meta:cc0({ObjectName:'Giulia '+emdash+' Aria Blu (Live)'})}),
+    page({slug:'original.ogg',meta:cc0({ObjectName:'Giulia '+emdash+' Aria Blu'})})];
+  const r=await discoverSources(row,{fetchImpl:scripted({pages})});
+  assert.equal(r.status,'ready');
+  assert.match(r.authorized.url,/original\.ogg$/);
+});

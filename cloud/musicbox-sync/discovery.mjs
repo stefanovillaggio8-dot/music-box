@@ -49,12 +49,15 @@ function rank(track, result) {
     .replace(/\b(?:feat|featuring|ft|x|with|by)\b/g,' ').replace(/\s+/g,' ').trim();
   const titleStrict=cleaned===expected || (result.provider==='youtube' && residual===expected);
   const artistText = norm(result.artist), lead = norm(track.artists[0]);
+  const artistChannel = [lead, lead+" topic", lead+" vevo", lead+"vevo"].includes(artistText);
   const artistAligned = result.provider === 'commons' ? artistText === lead :
-    has(artistText,lead) || has(cleaned,lead);
+    artistChannel || has(cleaned,lead);
   const contributors = track.artists.slice(1).every(a=>has(artistText+' '+cleaned,norm(a)));
   const variantAligned = VARIANTS.every(rx=>rx.test(expected) === rx.test(cleaned));
   const durationGap = Math.abs(result.durationMs-track.durationMs);
-  const durationGood = Number.isFinite(durationGap) && durationGap <= 3500;
+  // A fixed 3.5 s window is too permissive for short tracks and samples.
+  const allowedGap = Math.min(3500, Math.max(750, track.durationMs * .075));
+  const durationGood = Number.isFinite(durationGap) && durationGap <= allowedGap;
   const officialSignal = result.provider === 'youtube' && artistAligned && (
     artistText === lead+' topic' || artistText === lead+' vevo' || artistText === lead+'vevo' ||
     (artistText === lead && /\bofficial (?:audio|video|music video)\b/.test(norm(result.title)))
@@ -65,11 +68,11 @@ function rank(track, result) {
     (variantAligned?8:-32) + (officialSignal?6:0) - (contributors?0:10)
   ));
   return {...result, confidence:score, plausible:titleStrict && artistAligned && contributors &&
-    variantAligned && durationGood, officialSignal, durationGap};
+    variantAligned && durationGood && (result.provider !== "youtube" || artistChannel), officialSignal, durationGap};
 }
 
 function sortAndChoose(track, items) {
-  return items.map(x=>rank(track,x)).sort((a,b)=>b.confidence-a.confidence ||
+  return items.map(x=>rank(track,x)).sort((a,b)=>Number(b.plausible)-Number(a.plausible) || b.confidence-a.confidence ||
     a.durationGap-b.durationGap || a.sourceUrl.localeCompare(b.sourceUrl));
 }
 
