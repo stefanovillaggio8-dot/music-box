@@ -64,4 +64,12 @@ retry, native duplicate detection on repeat, matching SHA-256 and Git blob
 identity on readback, and a successful full FFmpeg decode. Both temporary
 refs returned HTTP 404 after cleanup; main did not change.
 The test did not use an iPhone, run at Windows boot, activate a production
-capability, or validate durable recovery after an uncertain GitHub write.
+capability, or validate automatic durable reconciliation in production.
+
+Optional failure drill: set `MB_NATIVE_STAGE_FAULT=LOSE-AUDIO-ACK`. It discards
+the successful GitHub response after the isolated audio ref update and checks
+that the scoped route refuses to repeat an uncertain write. After independently
+checking the audio SHA-256 and unchanged catalog, a local operator-side native
+replay fills the missing catalog reference without uploading or committing the
+audio again. This is a staged manual recovery proof, not an installed automatic
+reconciler; the isolated ledger remains fail-closed.

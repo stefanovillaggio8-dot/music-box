@@ -39,7 +39,9 @@ const gh=async(path,method="GET",input)=>{
 };
 const virtual="https://api.github.com/repos/fixture.invalid/";
 const writeCounter={catalog:0,file:0,blob:0};
-function guardFetch(url, options={}) {
+const fault=process.env.MB_NATIVE_STAGE_FAULT==="LOSE-AUDIO-ACK";
+let lostAudioAck=false;
+async function guardFetch(url, options={}) {
  const u=new URL(String(url));
  const m=/^\/repos\/fixture\.invalid\/(site|audio)(\/.*)$/.exec(u.pathname);
  if(!u.href.startsWith(virtual)||!m||u.username||u.password||u.hash)throw Error("Not permitted: unexpected upstream endpoint");
@@ -60,7 +62,13 @@ function guardFetch(url, options={}) {
  if(method==="PUT")writeCounter.catalog++;
  if(method==="POST"&&route==="/git/blobs")writeCounter.blob++;
  const redirected=git+route.replace(/\/heads\/main$/, "/heads/"+stageBranches[role])+u.search;
- return rawFetch(redirected,{...options,body,redirect:"error"});
+ const reply=await rawFetch(redirected,{...options,body,redirect:"error"});
+ if(fault&&role==="audio"&&method==="PATCH"&&reply.ok&&!lostAudioAck){
+  lostAudioAck=true;
+  await reply.body?.cancel().catch(()=>{});
+  throw Error("Intentional staging failure: lost successful audio ref acknowledgement");
+ }
+ return reply;
 }
 async function seed(){
  const app='const BUILTIN = [\n  { title: "Existing fixture", file: "songs/track-1.mp3", artist: "Fixture", profile: "Other" },\n];\n';
@@ -115,10 +123,28 @@ try {
  const s=await stage.json();
  const stageReplay=await dispatch("stage");
  assert.equal(stageReplay.status,200);assert.deepEqual(await stageReplay.json(),s);
- const finish=await dispatch("finish",s.ticket);assert.equal(finish.status,200);
- const f=await finish.json();assert.equal(f.trackId,"b-track-2");
- const replay=await dispatch("finish",s.ticket);assert.equal(replay.status,200);
- assert.deepEqual(await replay.json(),f);
+ let f;
+ const finish=await dispatch("finish",s.ticket);
+ if(fault) {
+  assert.equal(finish.status,503);assert.equal(lostAudioAck,true);
+  assert.deepEqual(writeCounter,{catalog:0,file:1,blob:1});
+  assert.equal((await dispatch("finish",s.ticket)).status,409,"Do not blindly repeat an uncertain ledger write");
+  const partiallyWritten=await gh("/contents/songs/track-2.mp3?ref="+stageBranches.audio);
+  assert.equal(digest(Buffer.from(partiallyWritten.content,"base64")),sha256);
+  const oldCatalog=await gh("/contents/app.js?ref="+stageBranches.site);
+  assert.equal(Buffer.from(oldCatalog.content,"base64").toString(),app);
+  // Operator-side recovery, after inspecting the exact persisted state;
+  // production must wire durable reconciliation instead of making this a public path.
+  const recovered=await api("finish",s.ticket);
+  assert.equal(recovered.duplicate,false);
+  f={...recovered,trackId:"b-track-"+recovered.numero};
+ }else{
+  assert.equal(finish.status,200);
+  f=await finish.json();
+  const replay=await dispatch("finish",s.ticket);assert.equal(replay.status,200);
+  assert.deepEqual(await replay.json(),f);
+ }
+ assert.equal(f.trackId,"b-track-2");
  // The native handler also independently resolves replay if ledger unavailable.
  const nativeReplay=await api("finish",s.ticket);assert.equal(nativeReplay.duplicate,true);
  assert.equal(nativeReplay.numero,f.numero);
@@ -131,7 +157,7 @@ try {
  assert.match(catalog,/title: "Native staging tone", file: "songs\/track-2\.mp3", artist: "Music Box test", profile: "Fixture"/);
  const finalAudio=join(scratch,"readback.mp3");await writeFile(finalAudio,stored);ff(["-xerror","-i",finalAudio,"-f","null","-"]);
  assert.equal((await gh("/git/ref/heads/main")).object.sha,beforeMain.object.sha,"main must not move during the drill");
- console.log(JSON.stringify({native:"catalog-blob-resume-7 in Node",audioBytes:stored.length,sha256,stageGitBlobs:1,audioCommits:1,catalogWrites:1,idempotentReplay:true,mp3Decode:true,mainUnchanged:true}));
+ console.log(JSON.stringify({native:"catalog-blob-resume-7 in Node",audioBytes:stored.length,sha256,stageGitBlobs:1,audioCommits:1,catalogWrites:1,idempotentReplay:true,mp3Decode:true,mainUnchanged:true,lostAudioAcknowledgementRecoveredInStaging:fault}));
 }finally{
  globalThis.fetch=rawFetch;
  for(const name of created){
