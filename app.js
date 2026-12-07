@@ -3286,7 +3286,9 @@ function _salvaStatistiche() {
       if(!_statsSessione||_statsSessione.id!==t.id||_statsSessione.nome!==profile)
         _statsSessione=_nuovaSessioneAscolto(t.id,profile);
       const secondi=Math.min(quanto,_STATI_MAX);
-      const q=_qualificaAscolto(_statsSessione,secondi,audio.duration,_chiaveMensile("",new Date()));
+      const giornata=new Date(adesso);
+      const q=_qualificaAscolto(_statsSessione,secondi,audio.duration,_chiaveMensile("",giornata));
+      if(q.nuovoMensile)_recapRegistraRitmo(profile,giornata);
       _segnaAscolto(t,secondi,q.nuovo,q.mensili,q.nuovoMensile);
     } catch (e) { /* noop */ }
   }
@@ -3487,10 +3489,43 @@ function _salvaStatistiche() {
     return y>2026&&!(oggi.getMonth()===0&&oggi.getDate()===1)?y-1:y-2;
   }
   function _recapArchivioKey(nome,anno){return "mb.recap.archivio.v1."+nome+"."+anno;}
+  // Aggregate only qualified plays, in four bins, locally. Keep this
+  // separate from synchronized counters and leave prior archives immutable.
+  function _recapRitmoKey(nome,anno){return "mb.recap.ritmo.locale.v1."+nome+"."+anno;}
+  function _recapRegistraRitmo(nome,data){
+    try{
+      if(!_chiaveMensile("",data))return;
+      const key=_recapRitmoKey(nome,data.getFullYear());
+      const giorno=String(data.getMonth()+1).padStart(2,"0")+"-"+String(data.getDate()).padStart(2,"0");
+      const dati=LS.get(key,{});
+      const fasce=Array.isArray(dati[giorno])?dati[giorno]:[0,0,0,0];
+      const i=Math.floor(data.getHours()/6);
+      fasce[i]=(Number(fasce[i])||0)+1;
+      dati[giorno]=fasce;
+      LS.set(key,dati);
+    }catch(_){/* Optional: never interfere with playback counters. */}
+  }
+  function _recapRitmoLocale(nome,anno){
+    const dati=LS.get(_recapRitmoKey(nome,anno),{}),totali=[0,0,0,0],giorni=[];
+    for(const [giorno,fasce] of Object.entries(dati||{})){
+      if(!/^\d{2}-\d{2}$/.test(giorno)||!Array.isArray(fasce)||fasce.length!==4||
+        fasce.some(v=>!Number.isSafeInteger(v)||v<0))continue;
+      const ascolti=fasce.reduce((sum,n,i)=>{totali[i]+=n;return sum+n;},0);
+      if(ascolti>0)giorni.push({giorno,ascolti});
+    }
+    const totale=totali.reduce((a,b)=>a+b,0);
+    if(giorni.length<3||totale<10)return null;
+    const rank=totali.map((ascolti,i)=>({i,ascolti})).sort((a,b)=>b.ascolti-a.ascolti);
+    giorni.sort((a,b)=>b.ascolti-a.ascolti);
+    return {totale,fascia:rank[0].ascolti>rank[1].ascolti?rank[0]:null,
+      record:giorni[0].ascolti>giorni[1].ascolti?giorni[0]:null};
+  }
   function _recapStatsDelProfilo(nome,anno,oggi=new Date()){
     const key=_recapArchivioKey(nome,anno),saved=LS.get(key,null);
     if(saved?.schema===1&&saved.data?.anno===anno&&saved.data.nome===nome)return saved.data;
     const d=_riepilogoAnnoDaStats(statisticheProfilo(nome),anno,nome);
+    const ritmo=_recapRitmoLocale(nome,anno);
+    if(ritmo)d.ritmoLocale=ritmo;
     // Preserve monthly data and synchronization; never delete listening history.
     if(anno>=2026&&anno<=_recapAnnoDaArchiviare(oggi)&&(d.secondi||d.ascolti))
       LS.set(key,{schema:1,archivedAt:oggi.toISOString(),data:d});
@@ -3748,6 +3783,17 @@ function _salvaStatistiche() {
     if(trend?.variety){
       const broad=trend.variety;
       result.push(card("variety","IL MESE PIÙ VARIO",'<h2>'+e(_RECAP_MESI[broad.numero-1])+'</h2><div class="recap-big">'+n(broad.artistiIdentificati)+'</div><p>artisti identificati con ascolti registrati, il massimo nei mesi disponibili di '+d.anno+'.</p>'));
+    }
+    const ritmo=d.ritmoLocale;
+    if(ritmo?.fascia||ritmo?.record){
+      const labels=["00–06","06–12","12–18","18–24"];
+      const boxes=[];
+      if(ritmo.fascia&&labels[ritmo.fascia.i])boxes.push(metrica(labels[ritmo.fascia.i],"fascia con più ascolti"));
+      if(ritmo.record){
+        const [mese,giorno]=String(ritmo.record.giorno).split("-").map(Number);
+        if(giorno&&_RECAP_MESI[mese-1])boxes.push(metrica(giorno+" "+_RECAP_MESI[mese-1],"giorno record · "+n(ritmo.record.ascolti)+" ascolti"));
+      }
+      if(boxes.length)result.push(card("habit","LE ORE DELLA TUA MUSICA",'<h2>Il ritmo su questo dispositivo.</h2><div class="recap-mini-grid recap-2">'+boxes.join("")+'</div><p>Basato sui '+n(ritmo.totale)+' ascolti registrati qui da quando questa funzione è attiva. Gli orari sono locali.</p>'));
     }
     const returning=_recapRitorni(d);
     if(returning){

@@ -34,7 +34,7 @@ function setup(){
     +section("  /* MUSIC BOX RECAP:", "  let _recapStories=")
     +section("  function _recapRitorni(","  function _recapMostraStory(")
     +`return {monthly:_chiaveMensile, archive:_recapArchiviaAnni, read:_recapStatsDelProfilo,
-      select:nome=>{profile=nome}, streak:_recapMesiConsecutivi, stories:_recapStoriesPer};`)(local,raw,epoch);
+      select:nome=>{profile=nome}, streak:_recapMesiConsecutivi, stories:_recapStoriesPer, record:_recapRegistraRitmo, rhythm:_recapRitmoLocale};`)(local,raw,epoch);
   return {api,raw,local,key};
 }
 test("five owners with shared song IDs stay isolated at the local New Year boundary",()=>{
@@ -131,4 +131,26 @@ test("taste changes describe only observed monthly winners and do not claim new 
  assert.equal(api.stories({...data,mesi:[data.mesi[1]]},false).some(x=>x.theme==="shift"||x.theme==="variety"),false);
  const tied={...data.mesi[2],topArtisti:[b,{...a,secondi:b.secondi}]};
  assert.equal(api.stories({...data,mesi:[data.mesi[1],tied]},false).some(x=>x.theme==="shift"),false);
+});
+
+test("device rhythm counts qualified local plays without backfilling, crossing profiles or counting January 1",()=>{
+  const {api,local}=setup();
+  const day=(d,h)=>new Date(2026,11,d,h);
+  for(let i=0;i<5;i++)api.record("Ste",day(28,21));
+  for(let i=0;i<4;i++)api.record("Ste",day(29,20));
+  assert.equal(api.rhythm("Ste",2026),null);
+  api.record("Ste",day(30,8));
+  for(let i=0;i<20;i++)api.record("Diego",day(28,8));
+  api.record("Ste",new Date(2027,0,1,18));
+  assert.equal(local.has("mb.recap.ritmo.locale.v1.Ste.2027"),false);
+  assert.equal(api.rhythm("Diego",2026),null);
+  assert.deepEqual(api.rhythm("Ste",2026),{totale:10,fascia:{i:3,ascolti:9},record:{giorno:"12-28",ascolti:5}});
+  const staged=api.read("Ste",2026,new Date(2027,0,2));
+  const card=api.stories(staged,false).find(x=>x.tag==="LE ORE DELLA TUA MUSICA");
+  assert.match(card.html,/questo dispositivo/);
+  assert.match(card.html,/28 Dicembre/);
+  api.record("Ste",day(29,21));
+  const current=api.rhythm("Ste",2026);
+  assert.equal(current.record,null);
+  assert.equal(api.read("Ste",2026,new Date(2027,0,2)).ritmoLocale.record.giorno,"12-28");
 });
