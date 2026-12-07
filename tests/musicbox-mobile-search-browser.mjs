@@ -25,6 +25,12 @@ function instrument(code){return code.replace(/function render\((?:options)?\) \
    window.__fixedLibraryTracks=tracks;
    _playlistAttiva="";query="";render();
  };
+ window.__librarySearchPersonalFixture=()=>{
+   window.__fixedLibraryTracks=[{...window.__fixedLibraryTracks[0],
+     title:"Brano personale di prova",url:location.origin+"/fixture.mp3",builtin:false}];
+   query="";
+   render();
+ };
  window.__librarySearchRename=()=>{tracks[0].title="Originale rinominato nuova prova";};
  window.__librarySearch=(q,paint)=>{
    tracks=window.__fixedLibraryTracks;
@@ -112,9 +118,19 @@ try{
    await p.waitForFunction(()=>!document.querySelector("#playlist .track"));
    await input.evaluate(el=>{el.focus();el.value="k";el.dispatchEvent(new Event("input",{bubbles:true}));});
    await p.waitForFunction(()=>document.querySelector("#playlist .track-title")?.textContent?.includes("Sono Ok"));
-   all.push({variant,result,startHeap,endHeap,renderWorkMs});
+   // Exercise icon structure with a personal track as well as a shared library.
+   await p.evaluate(()=>window.__librarySearchPersonalFixture());
+   const personal=p.locator("#playlist .track");
+   assert.equal(await personal.count(),1);
+   const actions=await personal.locator("button").evaluateAll(buttons=>buttons.map(button=>({
+     name:button.getAttribute("aria-label"),icon:button.firstElementChild?.outerHTML||""
+   })));
+   assert.ok(actions.some(x=>x.name==="Elimina Brano personale di prova"&&x.icon.includes("<svg")));
+   assert.ok(actions.some(x=>x.name==="Condividi Brano personale di prova"&&x.icon.includes("<svg")));
+   all.push({variant,result,startHeap,endHeap,renderWorkMs,actions});
   }finally{await c.close()}
  }
+ assert.deepEqual(all[0].actions,all[1].actions,"personal track icons and accessible names must remain identical");
  assert.deepEqual(all[0].result.states,all[1].result.states,"track IDs and ranking must match 6.810 exactly");
  assert.deepEqual(all[0].result.results,all[1].result.results,"visible titles and order must match 6.810");
  assert.ok(all.every(x=>x.result.coldCount>20&&x.result.focusRetained));
