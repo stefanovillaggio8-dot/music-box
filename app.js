@@ -1509,7 +1509,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.793";
+  const APP_VERSION = "6.795";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -15592,6 +15592,7 @@ $("fabMenu").addEventListener("click", (e) => {
       toast("Termina lo scaricamento prima di aggiornare.");
       return;
     }
+    if (!navigator.onLine) { toast("Sei offline: collegati a internet per aggiornare."); return; }
     _aggiornaDaVersioneBusy = true;
     const badge = $("appVer");
     if (badge) { badge.disabled = true; badge.title = "Aggiorno Music Box…"; }
@@ -21842,6 +21843,10 @@ function _mostraBarraVecchio(mia, loro) {
       const a = document.createElement("a");
       a.href = "./index.html?forza=" + Date.now();
       a.textContent = "Aggiorna ora";
+      a.addEventListener("click", event => {
+        event.preventDefault();
+        void _aggiornaMusicBoxDaVersione();
+      });
       a.style.cssText = "display:inline-block;margin-top:8px;background:#ff6b6b;color:#3a1414;" +
         "font-weight:800;padding:9px 16px;border-radius:8px;text-decoration:none";
       const t = document.createElement("div");
@@ -21884,8 +21889,7 @@ function avvisoAggiornamento(testo) {
         avviso.textContent = "Aggiorno...";
         /* Se la tocca davvero, la prossima volta la barra puo' ricomparire. */
         _barraAggiornamentoMostrata = false;
-        if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((r) => r && r.update());
-        setTimeout(() => window.location.reload(true), 900);
+        void _aggiornaMusicBoxDaVersione();
       };
       return;
     }
@@ -21898,8 +21902,7 @@ avviso = document.createElement("div");
     avviso.textContent = testo + " Tocca qui per aggiornare adesso.";
     avviso.onclick = () => {
       avviso.textContent = "Aggiorno...";
-      if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((r) => r && r.update());
-      setTimeout(() => window.location.reload(true), 900);
+      void _aggiornaMusicBoxDaVersione();
     };
   }
     function controllaAggiornamenti() {

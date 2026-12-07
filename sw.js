@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6794";
+const CACHE = "spotifynonavraiimieisoldi-v6795";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,7 +45,7 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6794&lyrics=22",
+  "./style.css?v=6795&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -54,10 +54,10 @@ const CORE = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6794",
-  "./playlist-file.js?v=6794",
-  "./upload-outbox.js?v=6794",
-  "./app.js?v=6794&words=22",
+  "./spotify-plan.js?v=6795",
+  "./playlist-file.js?v=6795",
+  "./upload-outbox.js?v=6795",
+  "./app.js?v=6795&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -68,7 +68,7 @@ const CORE = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6794&dj=63", // Refresh the actual URL used by the PWA on worker install
+  "./mix-intelligente.js?v=6795&dj=63", // Refresh the actual URL used by the PWA on worker install
   "./mix-monitor-bridge.js?v=4",
   "./smart-mix-lab/index.html",
   "./smart-mix-lab/app.js",
@@ -105,7 +105,7 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6794&lyrics=22",
+  "./style.css?v=6795&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -114,10 +114,10 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6794",
-  "./playlist-file.js?v=6794",
-  "./upload-outbox.js?v=6794",
-  "./app.js?v=6794&words=22",
+  "./spotify-plan.js?v=6795",
+  "./playlist-file.js?v=6795",
+  "./upload-outbox.js?v=6795",
+  "./app.js?v=6795&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -128,7 +128,7 @@ const OFFLINE_SHELL = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6794&dj=63",
+  "./mix-intelligente.js?v=6795&dj=63",
   "./mix-monitor-bridge.js?v=4",
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",
@@ -1578,10 +1578,10 @@ async function cachedMusicResponse(event) {
 
 // Static shell refreshes when the Service Worker version changes.
 // A phone may still report online while its Wi-Fi has no internet.
-async function fetchShellWithDeadline(request,milliseconds) {
+async function fetchShellWithDeadline(request,milliseconds,{reload=false}={}) {
   const abort=new AbortController();
   const timer=setTimeout(()=>abort.abort(),milliseconds);
-  try{return await fetch(request,{signal:abort.signal})}
+  try{return await fetch(request,{signal:abort.signal,...(reload?{cache:"reload"}:{})})}
   finally{clearTimeout(timer)}
 }
 const _coreRevalidateAfter=new Map();
@@ -1610,6 +1610,7 @@ self.addEventListener("fetch", (event) => {
     const home=new URL("./",self.registration.scope);
     const index=new URL("./index.html",self.registration.scope);
     const appEntry=url.pathname===home.pathname||url.pathname===index.pathname;
+    const forced=appEntry && url.searchParams.has("forza");
     const fallback=async()=>{
       if(appEntry){
         const cache=await caches.open(CACHE);
@@ -1624,10 +1625,11 @@ self.addEventListener("fetch", (event) => {
     let retention=Promise.resolve();
     const navigation=(async()=>{
       try{
-        const response=appEntry?await fetchShellWithDeadline(event.request,4500):await fetch(event.request);
+        const response=appEntry?await fetchShellWithDeadline(event.request,forced?9500:4500,{reload:forced}):await fetch(event.request);
         if(appEntry&&response.ok&&response.status===200){
           const copy=response.clone();
-          retention=caches.open(CACHE).then(c=>c.put(event.request,copy)).catch(()=>{});
+          // Forced refreshes should not create a cache entry for every timestamp.
+          retention=caches.open(CACHE).then(c=>c.put(forced?index.href:event.request,copy)).catch(()=>{});
         }
         if(appEntry&&(response.status>=500||response.status===408||response.status===429))return fallback();
         return response;
