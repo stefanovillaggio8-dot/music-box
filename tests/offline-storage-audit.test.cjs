@@ -181,3 +181,20 @@ test('profiles report aged temporary stream and prefetch separately, with no bod
  assert.deepEqual(plain(d.temporaryAudio.stream.stale),{entries:1,bytes:8192,unknown:0});
  assert.deepEqual(plain(d.temporaryAudio.prefetch.stale),{entries:0,bytes:0,unknown:0});
 });
+
+test("inventory releases every response body without reading it or assigning compressed bytes to disk",async()=>{
+ const names=['spotifynonavraiimieisoldi-brani-Ste','spotifynonavraiimieisoldi-stream-Diego'];
+ let cancelled=0,opened=0,lookups=0;
+ const read=(n)=>({status:200,type:"basic",bodyUsed:false,
+  headers:{get:(k)=>({"content-length":n===2?"1e3":"19000","content-encoding":n===1?"br":"identity","content-type":"audio/mpeg"})[k]},
+  body:{cancel:async()=>cancelled++},blob(){assert.fail("no inventory body read")}});
+ const cacheStorage={keys:async()=>names,open:async()=>{opened++;
+  return {keys:async()=>[1,2,3].map(n=>({url:url(n),n})),match:async k=>{lookups++;return read(k.n);}};
+ }};
+ for(const name of ["Ste","Diego"]){
+  const report=await api().inspect({cacheStorage,profile:name});
+  assert.equal(report.caches[0].groups.audio.declaredBytes,19000);
+  assert.equal(report.caches[0].groups.audio.unknownSizeEntries,2);
+ }
+ assert.equal(opened,4);assert.equal(cancelled,lookups);assert.equal(cancelled,12);
+});

@@ -47,19 +47,30 @@ function addTemporaryAge(buckets,request,response,declared,now){
  if(response?.type!=='opaque'&&Number.isSafeInteger(declared)&&declared>=0)row.bytes+=declared;
  else row.unknown++;
 }
+function declaredPayloadBytes(response){
+ if(!response||response.type==="opaque"||response.type==="opaqueredirect")return NaN;
+ const encoding=(response.headers?.get("content-encoding")||"").trim();
+ const raw=(response.headers?.get("content-length")||"").trim();
+ if(encoding&&!/^identity$/i.test(encoding)||!/^\d+$/.test(raw))return NaN;
+ const bytes=Number(raw);
+ return Number.isSafeInteger(bytes)?bytes:NaN;
+}
+function releaseInventoryBody(response){
+ try{if(response?.body&&!response.bodyUsed)void response.body.cancel().catch(()=>{});}catch(_){}
+}
 async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.storage,signal,profile,verifyCopies=false,now=Date.now()}={}){
  const cancelled=()=>{if(signal?.aborted)throw Error('Storage inventory cancelled');};
  const report={version:1,profile:String(profile||''),origin:root.location?.origin||'',readOnly:true,
   databaseAvailable:!!db,cacheStorageAvailable:!!cacheStorage,
   scope:'Music Box-prefixed CacheStorage and supplied musicbox database; shared HTTP cache and other sites are not attributable.',
-  sizes:'Cache declared Content-Length and IndexedDB Blob sizes/UTF-8 metadata; NOT exact physical disk usage.',
+  sizes:'Cache identity-encoded Content-Length (compressed bodies are not estimated) and IndexedDB Blob sizes/UTF-8 metadata; NOT exact physical disk usage.',
   estimate:null,caches:[],databases:[],sameRequestCopies:[],unattributedCacheCount:0,
   scopeBreakdown:{},verifiedCopies:null,temporaryAudio:profile&&cacheStorage?{
    stream:ageBuckets(),prefetch:ageBuckets(),staleAfterDays:7,
    meaning:'Current profile only. Stale means the cached audio write is at least seven days old and the response headers pass conservative checks. It does not prove the file is unused, intact or safe to remove. Bytes are declared payload, not measured disk savings.'
   }:null};
  try{const e=await storage?.estimate?.();if(e)report.estimate={usage:e.usage,quota:e.quota,originWide:true,approximate:true};}catch(_){}
- const requests=new Map();
+ const requests=new Map();let visited=0;
  for(const name of cacheStorage?await cacheStorage.keys():[]){
   cancelled();if(name!==prefix&&!name.startsWith(prefix+'-')){report.unattributedCacheCount++;continue;}
   const cache=await cacheStorage.open(name),groups={};
@@ -68,12 +79,14 @@ async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.stor
   for(const request of await cache.keys()){
    cancelled();const response=await cache.match(request),kind=category(request.url,response?.headers.get('content-type')||'');
    const group=groups[kind]??={entries:0,declaredBytes:0,unknownSizeEntries:0};group.entries++;
-   const raw=response?.headers.get('content-length'),n=raw!=null&&raw.trim()!==''?Number(raw):NaN;
+   const n=declaredPayloadBytes(response);
    if(response?.type!=='opaque'&&Number.isSafeInteger(n)&&n>=0)group.declaredBytes+=n;else group.unknownSizeEntries++;
    if(temp&&kind==='audio')addTemporaryAge(temp,request,response,n,now);
+   releaseInventoryBody(response);
    // Exact request URL only; identical URLs do not prove identical bytes.
    // URLs, lyrics and credentials never appear in the exported report.
    const prior=requests.get(request.url)||[];prior.push(name);requests.set(request.url,prior);
+   if(++visited%32===0){await new Promise(r=>setTimeout(r,0));cancelled();}
   }
   const role=cacheRole(name,profile);
   report.caches.push({name,groups,role});
