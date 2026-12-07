@@ -1803,7 +1803,7 @@
    },
    "[\"estate\",\"negromaro\"]": {
     "v": 5,
-    "s": 977,
+    "s": 990,
     "t": "Estate",
     "a": "Negromaro"
    },
@@ -8828,8 +8828,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 5,
-    "s": 701,
+    "v": 6,
+    "s": 770,
     "t": "Tappeto di fragole",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -9116,8 +9116,8 @@
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
    "m:2026-12|[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 178,
+    "v": 3,
+    "s": 252,
     "t": "Tappeto di fragole",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -9987,7 +9987,7 @@
    },
    "[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 6,
-    "s": 770,
+    "s": 779,
     "t": "Tappeto di fragole",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10275,7 +10275,7 @@
    },
    "m:2026-12|[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 3,
-    "s": 252,
+    "s": 261,
     "t": "Tappeto di fragole",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -13975,6 +13975,12 @@
     "t": "G&V",
     "a": "ivanBÃ¬"
    },
+   "m:2026-12|[\"estate\",\"negromaro\"]": {
+    "v": 1,
+    "s": 92,
+    "t": "Estate",
+    "a": "Negromaro"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 6,
     "s": 959,
@@ -14102,8 +14108,8 @@
     "a": "Modà"
    },
    "[\"se si potesse non morire\",\"modà\"]": {
-    "v": 4,
-    "s": 939,
+    "v": 5,
+    "s": 1015,
     "t": "Se si potesse non morire",
     "a": "Modà"
    },
@@ -14972,8 +14978,8 @@
     "a": "Luchè"
    },
    "m:2026-12|[\"se si potesse non morire\",\"modà\"]": {
-    "v": 1,
-    "s": 179,
+    "v": 2,
+    "s": 260,
     "t": "Se si potesse non morire",
     "a": "Modà"
    },
@@ -15132,12 +15138,6 @@
     "s": 59,
     "t": "G&V",
     "a": "ivanBì"
-   },
-   "m:2026-12|[\"estate\",\"negromaro\"]": {
-    "v": 1,
-    "s": 79,
-    "t": "Estate",
-    "a": "Negromaro"
    }
   },
   "Diego": {
