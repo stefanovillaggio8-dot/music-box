@@ -6834,30 +6834,38 @@ const playFromRow = () => {
     fragmentBrani.appendChild(li);
     });
     if(_mobileRowsObserver){_mobileRowsObserver.disconnect();_mobileRowsObserver=null}
-    if(append){tail.remove();playlistEl.appendChild(fragmentBrani);}
+    // The existing footer holds keyboard focus. Insert before it instead
+    // of removing and refocusing it, which forces a synchronous layout.
+    const reuseMore=append&&page.more&&tail.firstElementChild?.matches("button.btn-mini");
+    if(reuseMore)playlistEl.insertBefore(fragmentBrani,tail);
+    else if(append){tail.remove();playlistEl.appendChild(fragmentBrani);}
     else playlistEl.replaceChildren(fragmentBrani);
     if(page.more){
-      const more=document.createElement("li");
-      more.className="library-more-row";
-      const btn=document.createElement("button");
-      btn.type="button";btn.className="btn-mini";
-      btn.textContent="Carica altri brani ("+(list.length-displayed.length)+")";
+      const more=reuseMore?tail:document.createElement("li");
+      const btn=reuseMore?more.firstElementChild:document.createElement("button");
+      const totalRows=list.length;
+      btn.textContent="Carica altri brani ("+(totalRows-displayed.length)+")";
       const expand=()=>{
-        if(!more.isConnected||_mobileRowsContext!==pageContext||_mobileRowsLimit>=list.length)return;
+        if(!more.isConnected||_mobileRowsContext!==pageContext||_mobileRowsLimit>=totalRows)return;
         if(_mobileRowsObserver){_mobileRowsObserver.disconnect();_mobileRowsObserver=null}
-        _mobileRowsLimit=Math.min(list.length,_mobileRowsLimit+84);
+        _mobileRowsLimit=Math.min(totalRows,_mobileRowsLimit+84);
         render();
       };
-      btn.addEventListener("click",expand);
-      more.appendChild(btn);
-      playlistEl.appendChild(more);
-      if(moreFocused)btn.focus({preventScroll:true});
+      if(!reuseMore){
+        more.className="library-more-row";
+        btn.type="button";btn.className="btn-mini";
+        btn.addEventListener("click",expand);
+        more.appendChild(btn);
+        playlistEl.appendChild(more);
+        if(moreFocused)btn.focus({preventScroll:true});
+      }
       if(typeof IntersectionObserver!=="undefined"){
-        _mobileRowsObserver=new IntersectionObserver(entries=>{
+        const observer=new IntersectionObserver(entries=>{
           if(entries.some(e=>e.isIntersecting))
-            requestAnimationFrame(expand);
+            requestAnimationFrame(()=>{if(_mobileRowsObserver===observer)expand();});
         },{rootMargin:"500px 0px"});
-        _mobileRowsObserver.observe(more);
+        _mobileRowsObserver=observer;
+        observer.observe(more);
       }
     }
     if(moreFocused&&!page.more){

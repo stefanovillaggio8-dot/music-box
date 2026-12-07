@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright");
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const current=await readFile(path.join(root,"app.js"),"utf8");
-const baselineRef=process.env.MB_LIBRARY_BASELINE||"634be62";
+const baselineRef=process.env.MB_LIBRARY_BASELINE||"59bbf85";
 const baseline=execFileSync("git",["show",baselineRef+":app.js"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
 const baselineCss=execFileSync("git",["show",baselineRef+":style.css"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
 const marker="window.MusicBoxBridge = {";
@@ -57,8 +57,10 @@ try{
    const p=await c.newPage();await p.goto(origin+"/",{waitUntil:"domcontentloaded"});
    await p.waitForFunction(()=>window.__libraryAppendFixture&&document.querySelector("#playlist .track"),null,{timeout:15000});
    const cdp=process.env.MB_TEST_WEBKIT?null:await c.newCDPSession(p);
+   if(cdp)await cdp.send("HeapProfiler.collectGarbage");
    const startHeap=cdp?Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1024):null;
    const result=await p.evaluate(async()=>{
+    await new Promise(r=>setTimeout(r,700));
     window.__libraryAppendFixture();
     const list=document.querySelector("#playlist"),metrics=[];
     const frame=()=>new Promise(r=>requestAnimationFrame(r));
@@ -71,8 +73,9 @@ try{
       const t=performance.now();
       button.click();
       const elapsed=performance.now()-t;
-      await frame();
+      const frameA=await frame();
       const nextFrameMs=performance.now()-t;
+      const frameB=await frame(),frameIntervalMs=frameB-frameA;
       const after=[...list.querySelectorAll(".track")];
       if(after.length!==Math.min(1000,before.length+84))throw Error("bad page size");
       if(before.some((row,j)=>row.querySelector(".track-title")?.textContent!==after[j].querySelector(".track-title")?.textContent))throw Error("reordered existing rows");
@@ -80,18 +83,21 @@ try{
       await frame();
       metrics.push({total:after.length,created:after.filter((row,j)=>row!==before[j]).length,retained:before.filter((row,j)=>row===after[j]).length,
        handlerMs:Number(elapsed.toFixed(2)),nextFrameMs:Number(nextFrameMs.toFixed(2)),
-       focusStarted,focused:document.activeElement?.classList.contains("btn-mini")||document.activeElement?.classList.contains("track")});
+       frameIntervalMs,footerRetained:button===list.querySelector(".library-more-row button"),focusStarted,focused:document.activeElement?.classList.contains("btn-mini")||document.activeElement?.classList.contains("track")});
     }
     return metrics;
    });
+   if(cdp)await cdp.send("HeapProfiler.collectGarbage");
    const endHeap=cdp?Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1024):null;
    assert.equal(result.at(-1).total,1000);
    if(variant==="append"){
     assert.ok(result.every(x=>x.created<=84&&x.retained>0)&&result.filter(x=>x.focusStarted&&x.focused).length>=8,JSON.stringify(result));
     assert.equal(result.reduce((sum,x)=>sum+x.created,0),916);
+    assert.ok(result.slice(0,-1).every(x=>x.footerRetained),"focused pagination button must not be replaced");
+    assert.equal(result.at(-1).footerRetained,false,"footer is removed only after the last page");
    }
    all.push({variant,startHeapKiB:startHeap,endHeapKiB:endHeap,created:result.reduce((sum,x)=>sum+x.created,0),handlerMs:result.reduce((sum,x)=>sum+x.handlerMs,0),
-    nextFrameMs:result.map(x=>x.nextFrameMs).sort((a,b)=>a-b)[5],p95NextFrameMs:Math.max(...result.map(x=>x.nextFrameMs)),last:result.at(-1)});
+    nextFrameMs:result.map(x=>x.nextFrameMs).sort((a,b)=>a-b)[5],p95NextFrameMs:Math.max(...result.map(x=>x.nextFrameMs)),frameIntervalMedian:result.map(x=>x.frameIntervalMs).sort((a,b)=>a-b)[5],estimatedMissed60Hz:result.reduce((sum,x)=>sum+Math.max(0,Math.round(x.frameIntervalMs/(1000/60))-1),0),last:result.at(-1)});
   }finally{await c.close();}
  }
  console.log(JSON.stringify(all));
