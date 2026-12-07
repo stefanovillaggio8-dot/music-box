@@ -259,3 +259,105 @@ test("merged result windows preserve duplicate IDs and positions across sparse 7
  assert.equal((await call("plan-results",p,key,{id,page:2}))[0],400);
  assert.equal((await call("plan-results","Damiano","d".repeat(48),{id,page:1}))[0],404);
 });
+
+test("Web Push is off without valid secrets; endpoints cannot redirect or select arbitrary hosts", async () => {
+  const {pushConfig,pushEndpoint}=await import("../cloud/musicbox-sync/push.mjs");
+  const shared="a".repeat(36), apple="https://web.push.apple.com/"+shared;
+  assert.equal(pushEndpoint(apple)?.href,apple);
+  assert(pushEndpoint("https://fcm.googleapis.com/fcm/send/foo:"+shared));
+  for (const endpoint of [
+    "https://127.0.0.1/"+shared, "http://web.push.apple.com/"+shared,
+    "https://web.push.apple.com.evil.example/"+shared,"https://web.push.apple.com@evil.example/"+shared,
+    apple+"?redirect=https://localhost",apple+"#private",apple+"/path",
+    "https://web.push.apple.com:444/"+shared,"https://web.push.apple.com/%2f"+shared
+  ]) assert.equal(pushEndpoint(endpoint),null,endpoint);
+  assert.equal(await pushConfig({MUSICBOX_PUSH_ENABLED:"true"}),null);
+  assert.deepEqual(await call("push-status","Test","t".repeat(48)),[200,{ok:true,enabled:false,publicKey:""}]);
+  assert.equal((await call("push-subscribe","Test","t".repeat(48)))[0],503);
+  assert.equal((await call("push-unsubscribe","Test","t".repeat(48),{endpoint:apple}))[0],200);
+});
+test("Web Push encrypts and signs a privacy-safe payload verifiable with independent Node crypto", async () => {
+  const {createECDH,hkdfSync,createDecipheriv,createPublicKey,verify}=await import("node:crypto");
+  const {pushConfig,sendPush,readPushSubscription}=await import("../cloud/musicbox-sync/push.mjs");
+  const signing=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const privateJwk=await crypto.subtle.exportKey("jwk",signing.privateKey);
+  const config=await pushConfig({MUSICBOX_PUSH_ENABLED:"true",PUSH_VAPID_SUBJECT:"mailto:dev@example.org",
+    PUSH_VAPID_PRIVATE_JWK:JSON.stringify(privateJwk)});
+  const client=createECDH("prime256v1"), clientPublic=client.generateKeys(), auth=Buffer.alloc(16,87);
+  const endpoint="https://web.push.apple.com/"+"x".repeat(40);
+  const sub={endpoint,keys:{auth:auth.toString("base64url"),p256dh:clientPublic.toString("base64url")}};
+  assert.deepEqual(await readPushSubscription(sub),sub);
+  assert.equal(await readPushSubscription({...sub,keys:{...sub.keys,p256dh:Buffer.alloc(65,4).toString("base64url")}}),null);
+  const status=await sendPush(sub,"ready",config,{fetcher:async(url,request)=>{
+    assert.equal(url,endpoint);
+    assert.equal(request.redirect,"error");
+    assert.equal(request.headers["Content-Encoding"],"aes128gcm");
+    const [,jwt,pub]=/^vapid t=(\S+), k=(\S+)$/.exec(request.headers.Authorization);
+    assert.equal(pub,config.publicKey);
+    const [header,data,sig]=jwt.split(".");
+    const {aud,sub,exp}=JSON.parse(Buffer.from(data,"base64url"));
+    assert.equal(aud,"https://web.push.apple.com");assert.equal(sub,"mailto:dev@example.org");
+    assert(exp>Math.floor(Date.now()/1000));
+    const key=createPublicKey({format:"jwk",key:{kty:"EC",crv:"P-256",x:privateJwk.x,y:privateJwk.y}});
+    assert(verify("sha256",Buffer.from(header+"."+data),{key,dsaEncoding:"ieee-p1363"},Buffer.from(sig,"base64url")));
+    const body=Buffer.from(request.body);
+    assert.equal(body.readUInt32BE(16),4096);assert.equal(body[20],65);
+    const salt=body.subarray(0,16), server=body.subarray(21,86), common=client.computeSecret(server);
+    const ikm=hkdfSync("sha256",common,auth,Buffer.concat([Buffer.from("WebPush: info\0"),clientPublic,server]),32);
+    const cek=hkdfSync("sha256",ikm,salt,"Content-Encoding: aes128gcm\0",16);
+    const nonce=hkdfSync("sha256",ikm,salt,"Content-Encoding: nonce\0",12);
+    const cipher=createDecipheriv("aes-128-gcm",cek,nonce);
+    cipher.setAuthTag(body.subarray(-16));
+    const plain=Buffer.concat([cipher.update(body.subarray(86,-16)),cipher.final()]);
+    assert.equal(plain.at(-1),2);
+    assert.deepEqual(JSON.parse(plain.subarray(0,-1).toString()),{v:1,kind:"ready"});
+    return new Response(null,{status:201});
+  }});
+  assert.equal(status,201);
+});
+test("Web Push subscribes per profile, sends only after trusted final result and prunes expired endpoints", async () => {
+  const signing=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const temporaryEnv={...env, MUSICBOX_PUSH_ENABLED:"true",PUSH_VAPID_SUBJECT:"mailto:dev@example.org",
+    PUSH_VAPID_PRIVATE_JWK:JSON.stringify(await crypto.subtle.exportKey("jwk",signing.privateKey))};
+  const users=new Map(), background=[];
+  temporaryEnv.QUEUE={idFromName:x=>x,get(name){
+    if(!users.has(name)){
+      const map=new Map();
+      const queue=new SyncQueue({waitUntil(p){background.push(p);},storage:{transaction(fn){
+        return fn({get:async k=>structuredClone(map.get(k)),put:async(k,v)=>map.set(k,structuredClone(v))});
+      }}},temporaryEnv);
+      users.set(name,{map,fetch:(url,init)=>queue.fetch(new Request(url,init))});
+    }
+    return users.get(name);
+  }};
+  const request=async (action,profile,token,extra={})=>{
+    const res=await worker.fetch(new Request("https://example.test/v1",{method:"POST",
+      headers:{authorization:"Bearer "+token},body:JSON.stringify({profile,action,...extra})}),temporaryEnv);
+    return [res.status,await res.json()];
+  };
+  const b64=bytes=>Buffer.from(bytes).toString("base64url");
+  const client=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+  const sub={endpoint:"https://web.push.apple.com/"+"x".repeat(40),
+    keys:{p256dh:b64(await crypto.subtle.exportKey("raw",client.publicKey)),auth:b64(crypto.getRandomValues(new Uint8Array(16)))}};
+  const s="s".repeat(48),d="d".repeat(48),r="r".repeat(48);
+  assert.equal((await request("push-subscribe","Damiano",s,{subscription:sub}))[0],401);
+  assert.equal((await request("push-subscribe","Ste",s,{subscription:sub}))[0],200);
+  assert.equal((await request("push-subscribe","Ste",s,{subscription:sub}))[0],200);
+  const original=globalThis.fetch, calls=[];
+  try{
+    globalThis.fetch=async (url,init)=>{calls.push(url);assert.equal(init.redirect,"error");return new Response(null,{status:410});};
+    const run=async (profile,key)=>{
+      const [,en]=await request("enqueue",profile,key,{rights:true,link:"https://media.example.com/test.mp3"});
+      const [,lease]=await request("claim",profile,r);
+      assert.equal((await request("finish",profile,key,{id:en.id,lease:lease.job.lease,ok:true}))[0],401);
+      assert.equal((await request("finish",profile,r,{id:en.id,lease:"wrong",ok:true}))[0],409);
+      const [status,data]=await request("finish",profile,r,{id:en.id,lease:lease.job.lease,ok:true});
+      assert.equal(status,200);assert.deepEqual(data,{ok:true,id:en.id});
+    };
+    await run("Damiano",d);assert.equal(background.length,0);
+    await run("Ste",s);assert.equal(background.length,1);
+    await Promise.all(background);
+    assert.deepEqual(calls,[sub.endpoint]);
+    assert.deepEqual(users.get("Ste").map.get("push:v1").subscriptions,[]);
+  }finally{globalThis.fetch=original;}
+});

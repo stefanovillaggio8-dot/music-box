@@ -1833,3 +1833,34 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 });
+
+// Web Push is opt-in. The payload cannot select navigation or expose library data.
+const syncPushBodies = Object.freeze({
+  ready: "Una playlist è pronta. Apri Music Box per vederla.",
+  completed: "Una conversione è completata.",
+  action: "Controlla la cronologia: c’è un elemento che richiede attenzione."
+});
+self.addEventListener("push", event => {
+  let payload;
+  try { payload = event.data?.json(); } catch (_) {}
+  const kind = payload?.v === 1 && Object.hasOwn(syncPushBodies, payload.kind) ? payload.kind : "";
+  event.waitUntil(self.registration.showNotification("Music Box", {
+    body: syncPushBodies[kind] || "Apri Music Box per vedere gli aggiornamenti.",
+    icon: new URL("icon-192.png", self.registration.scope).href,
+    tag: "musicbox-sync-" + (kind || "update"), data: {kind: "musicbox-sync"}
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  if (event.notification.data?.kind !== "musicbox-sync") return;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const target = new URL(self.registration.scope);
+    for (const client of await self.clients.matchAll({type: "window", includeUncontrolled: true})) {
+      const current = new URL(client.url);
+      if (current.origin === target.origin && current.pathname.startsWith(target.pathname)) {
+        try { await client.focus(); return; } catch (_) {}
+      }
+    }
+    await self.clients.openWindow(target.href);
+  })());
+});

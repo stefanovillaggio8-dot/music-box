@@ -1,5 +1,8 @@
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
 
+import {pushConfig,pushEndpoint,readPushSubscription,sendPush} from "./push.mjs";
+
+const PUSH_KEY="push:v1", PUSH_LIMIT=6, PUSH_INTERVAL=30000;
 const PROFILE=/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u;
 const BODY_LIMIT=16000, LEASE_MS=180000, RETRIES=5, LIMIT=40;
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
@@ -198,6 +201,18 @@ export default {async fetch(req,env){
   const token=req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
   const workerAction=["claim","heartbeat","progress","finish","batch-read","batch-result"].includes(b.action);
   if(!await secretMatch(token,workerAction?env.RUNNER_TOKEN:profiles[profile]))return error("Accesso non autorizzato",401);
+  if(b.action==="push-status"){
+    const cfg=await pushConfig(env);
+    return json({ok:true,enabled:!!cfg,publicKey:cfg?.publicKey||""});
+  }
+  if(b.action==="push-subscribe"){
+    const cfg=await pushConfig(env);
+    if(!cfg)return error("Notifiche push non configurate",503);
+    const subscription=await readPushSubscription(b.subscription);
+    if(!subscription)return error("Iscrizione push non valida o browser non supportato",400);
+    b.subscription={...subscription,key:cfg.publicKey};
+  }
+  if(b.action==="push-unsubscribe"&&!pushEndpoint(b.endpoint))return error("Iscrizione push non valida",400);
   if(b.action==="spotify-preview"){
     const link=normalizeLink(b.link);
     if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
@@ -220,10 +235,23 @@ export default {async fetch(req,env){
   return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify(b)});
 }};
 export class SyncQueue {
-  constructor(ctx){this.ctx=ctx;}
+  constructor(ctx,env){this.ctx=ctx;this.env=env;}
   async fetch(req){
     const b=await req.json(),now=Date.now();
+    const cfg=b.action==="finish"?await pushConfig(this.env):null;
     const result=await this.ctx.storage.transaction(async tx=>{
+      if(b.action==="push-subscribe"||b.action==="push-unsubscribe"){
+        const record=await tx.get(PUSH_KEY)||{subscriptions:[],at:{}};
+        if(b.action==="push-subscribe"){
+          const incoming=b.subscription;
+          const sameKey=record.subscriptions.filter(s=>s.key===incoming.key&&s.endpoint!==incoming.endpoint);
+          if(sameKey.length>=PUSH_LIMIT)return {message:"Limite dispositivi con avvisi raggiunto",status:409};
+          record.subscriptions=[...sameKey,incoming];
+        }else record.subscriptions=record.subscriptions.filter(s=>s.endpoint!==b.endpoint);
+        await tx.put(PUSH_KEY,record);
+        return {data:{ok:true}};
+      }
+      let pushKind="";
       if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now);
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
@@ -337,12 +365,16 @@ export class SyncQueue {
             i.until=now+LEASE_MS;state.runnerAt=now;state.runnerState="busy";
             if(["discovery","download","conversion","publish"].includes(b.phase))i.phase=b.phase;
           }else{
+            let review=0;
             if(b.ok===true&&i.kind==="manual-batch"){
               const plan=await tx.get(planKey(i.planId));
               if(!plan||plan.published+plan.review!==plan.total)
                 return {message:"Il lotto contiene ancora tracce senza esito",status:409};
+              review=plan.review;
             }
             i.state=b.ok===true?"completed":b.paused===true?"queued":b.retry===true&&i.attempts<RETRIES?"queued":"error";
+            if(i.state==="completed")pushKind=i.kind==="manual-batch"?(review>0?"action":"ready"):"completed";
+            if(i.state==="error")pushKind="action";
             if(b.paused===true)i.attempts=Math.max(0,i.attempts-1);
             i.at=now+(i.state==="queued"&&b.paused!==true?Math.min(300000,10000*2**(i.attempts-1)):0);
             i.detail=String(b.detail||"").slice(0,150);i.finished=now;delete i.lease;
@@ -356,8 +388,33 @@ export class SyncQueue {
           i.state="queued";i.at=0;i.attempts=0;i.detail="";
         }else return {message:"Azione non disponibile",status:409};
       }
-      return save({ok:true,id:b.id});
+      const response=await save({ok:true,id:b.id});
+      if(cfg&&pushKind){
+        const record=await tx.get(PUSH_KEY);
+        const recipients=record?.subscriptions.filter(s=>s.key===cfg.publicKey)||[];
+        if(recipients.length&&now-(record.at[pushKind]||0)>=PUSH_INTERVAL){
+          record.at[pushKind]=now;
+          await tx.put(PUSH_KEY,record);
+          response.push={kind:pushKind,recipients};
+        }
+      }
+      return response;
     });
+    if(cfg&&result.push&&this.ctx.waitUntil)
+      this.ctx.waitUntil(this.deliverPush(result.push,cfg).catch(()=>{}));
     return result.data?json(result.data):error(result.message,result.status);
+  }
+  async deliverPush({kind,recipients},cfg){
+    const stale=(await Promise.all(recipients.map(async sub=>{
+      const status=await sendPush(sub,kind,cfg);
+      return status===404||status===410?sub.endpoint:null;
+    }))).filter(Boolean);
+    if(!stale.length)return;
+    await this.ctx.storage.transaction(async tx=>{
+      const record=await tx.get(PUSH_KEY);
+      if(!record)return;
+      record.subscriptions=record.subscriptions.filter(s=>s.key!==cfg.publicKey||!stale.includes(s.endpoint));
+      await tx.put(PUSH_KEY,record);
+    });
   }
 }
