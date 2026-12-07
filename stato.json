@@ -1539,7 +1539,7 @@
    },
    "[\"albachiara\",\"vasco rossi\"]": {
     "v": 3,
-    "s": 1084,
+    "s": 1112,
     "t": "Albachiara",
     "a": "Vasco Rossi"
    },
@@ -3116,8 +3116,8 @@
     "a": "Elodie"
    },
    "[\"lo so che\",\"capo plaza\"]": {
-    "v": 7,
-    "s": 551,
+    "v": 8,
+    "s": 569,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -4058,8 +4058,8 @@
     "a": "Kid Yugi, Night Skinny & Artie 5ive"
    },
    "[\"doom\",\"nayt, 3d\"]": {
-    "v": 8,
-    "s": 679,
+    "v": 9,
+    "s": 735,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -4676,8 +4676,8 @@
     "a": "Lil Peep"
    },
    "m:2026-12|[\"doom\",\"nayt, 3d\"]": {
-    "v": 3,
-    "s": 173,
+    "v": 4,
+    "s": 235,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -4766,8 +4766,8 @@
     "a": "Ultimo"
    },
    "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
-    "v": 2,
-    "s": 212,
+    "v": 3,
+    "s": 237,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -8804,8 +8804,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "[\"scale\",\"night skinny, luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 639,
+    "v": 6,
+    "s": 708,
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -9044,8 +9044,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"scale\",\"night skinny, luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 3,
-    "s": 214,
+    "v": 4,
+    "s": 288,
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -11671,6 +11671,12 @@
     "t": "G&V",
     "a": "ivanBÃÂÃÂ¬"
    },
+   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
+    "v": 1,
+    "s": 219,
+    "t": "Albachiara",
+    "a": "Vasco Rossi"
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -12828,12 +12834,6 @@
     "s": 59,
     "t": "G&V",
     "a": "ivanBÃÂ¬"
-   },
-   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
-    "v": 1,
-    "s": 191,
-    "t": "Albachiara",
-    "a": "Vasco Rossi"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 6,
