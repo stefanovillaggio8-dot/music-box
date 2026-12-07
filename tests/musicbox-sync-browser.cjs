@@ -118,6 +118,10 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     await page.locator("#pcSyncCheck").click();
     await page.waitForFunction(()=>document.querySelector("#pcSyncCheckResult").textContent.includes("nessun invio di prova"));
     assert.match(await page.locator("#pcSyncCheckResult").innerText(),/nessun invio di prova effettuato/);
+    queueStatus=429;
+    await page.locator('#pcSyncCheck').click();
+    await page.waitForFunction(()=>document.querySelector('#pcSyncCheckResult').textContent.includes('limitando le richieste'));
+    assert.match(await page.locator('#pcSyncCheckResult').innerText(),/download restano disponibili/);
     queueStatus=503;
     await page.locator("#pcSyncReload").click();
     await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="unavailable");
