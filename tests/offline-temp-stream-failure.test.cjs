@@ -23,4 +23,3 @@ for(const mode of ['lookup','write'])test('optional stream releases its own clon
  assert.equal(state.cancelled,1);assert.equal(state.deletions,0);
  assert.equal(state.writes,mode==='write'?1:0);
 });
-
