@@ -1,27 +1,19 @@
-[CmdletBinding()]
+[CmdletBinding(DefaultParameterSetName='Capture')]
 param(
-    [Parameter(Mandatory)][string]$PresentMonPath,
+    [Parameter(Mandatory,ParameterSetName='Capture')][string]$PresentMonPath,
     [Parameter(Mandatory)][ValidateRange(1,2147483647)][int]$GamePid,
-    [Parameter(Mandatory)][ValidateSet('converter-on','converter-off')][string]$Condition,
-    [Parameter(Mandatory)][string]$OutputDirectory,
-    [ValidateRange(30,300)][int]$Seconds=60
+    [Parameter(Mandatory,ParameterSetName='Capture')][ValidateSet('converter-on','converter-off')][string]$Condition,
+    [Parameter(Mandatory,ParameterSetName='Capture')][string]$OutputDirectory,
+    [Parameter(Mandatory,ParameterSetName='Analyse')][string]$ExistingCsv,
+    [ValidateRange(1,300)][int]$Seconds=60
 )
 $ErrorActionPreference='Stop'
-$game=Get-Process -Id $GamePid
-if ($game.SessionId -eq 0 -or $game.Id -eq $PID) { throw 'Target must be an already running game.' }
-$presentMon=(Get-Item -LiteralPath $PresentMonPath).FullName
-if ([IO.Path]::GetExtension($presentMon) -ne '.exe') { throw 'Supply the official PresentMon CLI executable.' }
-$folder=[IO.Path]::GetFullPath($OutputDirectory)
-if (Test-Path -LiteralPath $folder) { throw 'Specify a new output directory.' }
-$null=New-Item -Path $folder -ItemType Directory
-$frames=Join-Path $folder 'frames.csv'
-$session='MusicBoxBench-'+[guid]::NewGuid().ToString('N')
-function Query([string]$Class,[string]$Filter){
+function Query([string]$Class,[string]$Filter,[switch]$ThrowOnFailure){
     try {
         $params=@{ClassName=$Class;OperationTimeoutSec=2;ErrorAction='Stop'}
         if ($Filter) { $params.Filter=$Filter }
         Get-CimInstance @params
-    }catch{}
+    }catch{if($ThrowOnFailure){throw}}
 }
 function Stats($values) {
     $set=@($values | Where-Object {$null -ne $_})
@@ -38,8 +30,12 @@ function Collect {
     $prefix="pid_$($GamePid)_"
     $gpu=@(Query Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine "Name LIKE '$prefix%'" | Where-Object {$_.Name.StartsWith($prefix)})
     $vram=@(Query Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory "Name LIKE '$prefix%'" | Where-Object {$_.Name.StartsWith($prefix)})
-    $runner=@(Query Win32_Process "Name='node.exe'" | Where-Object {
+    $runnerCount=$null
+    try {
+      $runner=@(Query Win32_Process "Name='node.exe'" -ThrowOnFailure | Where-Object {
         $_.CommandLine -match '(?i)[\\/]MusicBox[\\/]Sync[\\/]runner\.mjs|[\\/]MusicBox[\\/](?:Bin|Service)[\\/].*runner\.mjs'})
+      $runnerCount=$runner.Count
+    } catch { }
     [pscustomobject]@{
         utc=[DateTime]::UtcNow.ToString('o')
         cpuHostPct=$cpu.PercentProcessorTime
@@ -52,7 +48,7 @@ function Collect {
         diskWriteBytesSec=$disk.DiskWriteBytesPersec
         diskPctTime=$disk.PercentDiskTime
         network=@($net | ForEach-Object {[ordered]@{adapter=$_.Name;rx=$_.BytesReceivedPersec;tx=$_.BytesSentPersec}})
-        converterProcesses=$runner.Count
+        converterProcesses=$runnerCount
     }
 }
 function Measure-PresentIntervals([string]$CsvPath,[int]$TargetPid,[int]$CaptureSeconds){
@@ -85,6 +81,24 @@ function Measure-PresentIntervals([string]$CsvPath,[int]$TargetPid,[int]$Capture
         frametimePeakMs=$stats.Maximum
     }
 }
+if ($PSCmdlet.ParameterSetName -eq 'Analyse') {
+    $trace=(Get-Item -LiteralPath $ExistingCsv).FullName
+    $report=Measure-PresentIntervals $trace $GamePid $Seconds
+    $report['source']='historical-trace'
+    $report['condition']='unknown'
+    $report | ConvertTo-Json -Depth 3
+    return
+}
+if ($Seconds -lt 30) { throw 'New game captures require at least 30 seconds.' }
+$game=Get-Process -Id $GamePid
+if ($game.SessionId -eq 0 -or $game.Id -eq $PID) { throw 'Target must be an already running game.' }
+$presentMon=(Get-Item -LiteralPath $PresentMonPath).FullName
+if ([IO.Path]::GetExtension($presentMon) -ne '.exe') { throw 'Supply the official PresentMon CLI executable.' }
+$folder=[IO.Path]::GetFullPath($OutputDirectory)
+if (Test-Path -LiteralPath $folder) { throw 'Specify a new output directory.' }
+$null=New-Item -Path $folder -ItemType Directory
+$frames=Join-Path $folder 'frames.csv'
+$session='MusicBoxBench-'+[guid]::NewGuid().ToString('N')
 $argList=@('--process_id',"$GamePid",'--v1_metrics','--timed',"$Seconds",'--terminate_after_timed',
     '--terminate_on_proc_exit','--no_console_stats','--no_track_input','--session_name',$session,
     '--output_file',('"{0}"' -f $frames))
@@ -107,8 +121,14 @@ if ($collector.ExitCode -ne 0 -or !(Test-Path -LiteralPath $frames)) {
 }
 if (!(Get-Process -Id $GamePid -ErrorAction SilentlyContinue)) { throw 'Game terminated before the capture could be validated.' }
 $frameReport=Measure-PresentIntervals $frames $GamePid $Seconds
+$expectedCount=if ($Condition -eq 'converter-on') {1} else {0}
+$runnerStateSamples=@($samples | Where-Object {$null -ne $_.converterProcesses})
+$runnerConditionVerified=$runnerStateSamples.Count -ge 5 -and !($runnerStateSamples | Where-Object {$_.converterProcesses -ne $expectedCount})
 $report=[ordered]@{
     condition=$Condition
+    converterProcessConditionVerified=$runnerConditionVerified
+    converterProcessStateSamples=$runnerStateSamples.Count
+    gamingPauseVerified=$false # Process counts alone do not prove a pause. Verify runner status separately.
     process=$game.ProcessName
     gamePid=$GamePid
     captureSeconds=$Seconds
@@ -130,3 +150,4 @@ foreach($key in $frameReport.Keys){$report[$key]=$frameReport[$key]}
 $json=$report | ConvertTo-Json -Depth 6
 $json | Set-Content -LiteralPath (Join-Path $folder 'summary.json') -Encoding UTF8
 $json
+if (!$runnerConditionVerified) { throw 'Converter condition was not verified. Raw results are retained but must not be used as evidence in a converter-on/off comparison.' }
