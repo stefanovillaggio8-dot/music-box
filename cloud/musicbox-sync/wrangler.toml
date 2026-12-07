@@ -1,0 +1,12 @@
+name = "musicbox-sync"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "QUEUE"
+class_name = "SyncQueue"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncQueue"]

@@ -26,7 +26,7 @@
       } catch (e) { }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6786&amp;lyrics=22" />
+  <link rel="stylesheet" href="style.css?v=6787&amp;lyrics=22" />
     <script>
       /* Ste: "non va ancora, porta sempre ad accedi con spotify".
          Motivo: su iPhone, quando Spotify rimanda all'app, il sistema passa la
@@ -843,10 +843,10 @@
   </div>
 
   <div class="profile-overlay" id="cloudPanel" hidden>
-    <div class="profile-card" role="dialog" aria-modal="true" aria-label="Pubblica senza PC">
+    <div class="profile-card" role="dialog" aria-modal="true" aria-label="Sincronizzazione e conversioni">
       <div class="import-head">
         <div class="import-head-info">
-          <p class="import-title">Pubblica senza PC</p>
+          <p class="import-title">Sincronizzazione e conversioni</p>
           <p class="import-sub">Carica dal telefono direttamente online</p>
         </div>
         <button id="cloudClose" class="import-close" type="button" aria-label="Chiudi">×</button>
@@ -858,6 +858,30 @@
         <input id="cloudKey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Chiave privata"/>
         <button id="cloudSave" class="cloud-btn" type="button">Salva la chiave</button>
         <p id="cloudStatus" role="status" class="cloud-status"></p>
+        <section class="phone-outbox" aria-label="Coda file audio">
+          <h3>Coda file audio</h3>
+          <label><input id="phoneAuto" type="checkbox"/> Pubblica automaticamente i nuovi file</label>
+          <p>La coda riprende quando riapri Music Box e torna la connessione. Tieni l’app aperta durante l’invio.</p>
+          <p id="phoneUploadSummary" role="status"></p>
+          <button id="phonePause" class="cloud-btn" type="button">Pausa coda</button>
+          <ul id="phoneUploadList"></ul>
+        </section>
+        <details class="phone-outbox" id="pcSyncPanel">
+          <summary>Coda conversioni sul PC</summary>
+          <p id="pcSyncState" role="status">Da collegare</p>
+          <label for="pcSyncToken">Codice per il profilo attivo</label>
+          <input id="pcSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="Codice della coda PC"/>
+          <button id="pcSyncConnect" class="cloud-btn" type="button">Collega / verifica</button>
+          <form id="pcSyncForm" hidden>
+            <label for="pcSyncLink">Link diretto di una fonte autorizzata</label>
+            <input id="pcSyncLink" type="url" placeholder="https://…" required maxlength="2048"/>
+            <label for="pcSyncTitle">Titolo (facoltativo)</label>
+            <input id="pcSyncTitle" maxlength="160"/>
+            <label><input id="pcSyncRights" type="checkbox" required/> Ho il permesso di convertire e pubblicare questo file</label>
+            <button type="submit" class="cloud-btn">Metti in coda</button>
+          </form>
+          <ul id="pcSyncJobs"></ul>
+        </details>
         <button id="cloudRetry" class="cloud-btn" type="button">Pubblica ora i file rimasti sul telefono</button>
         <p>Per i link YouTube usa «+ → Link YouTube»: il servizio cloud lavora per tutti i profili senza accesso a GitHub e senza PC. Questo pannello pubblica i file audio che hai già sul telefono.</p>
       </div>
@@ -1639,7 +1663,8 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="audio-lyrics-align.js?v=6738&amp;lang=21"></script>
 <script src="offline-storage-audit.js?v=5"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
-<script src="app.js?v=6786&amp;words=22"></script>
+<script src="upload-outbox.js?v=6787"></script>
+<script src="app.js?v=6787&amp;words=22"></script>
 <script src="stanza.js?v=6570"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>

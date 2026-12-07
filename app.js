@@ -1508,7 +1508,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.786";
+  const APP_VERSION = "6.787";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -10940,8 +10940,13 @@ function openProfile() {
    saperlo. Prima prova col computer (veloce, e' la strada normale); se il
    computer non risponde uso il servizio, che funziona anche a PC spento. */
 async function _chiediDoveMandare(fresh) {
+  const owner=profile;
   const ids=(fresh||[]).filter(t=>t&&!eGiaCondiviso(t)).map(t=>t.id);
   if(!ids.length)return;
+  if (_cloudAutoUploads(profile)) {
+    if(_queuePhoneUploads(profile,fresh.filter(t=>ids.includes(t.id))))toast("Caricamento salvato in coda.");
+    return;
+  }
   const confirmed=await askConfirm(
     (ids.length===1?"1 file aggiunto":"File aggiunti: "+ids.length)+
     ". Vuoi pubblicare online dal telefono?",
@@ -10949,21 +10954,14 @@ async function _chiediDoveMandare(fresh) {
     "Con 'Metto online' invio al servizio cloud SENZA usare il computer.\n"+
     "Se la chiave manca o il servizio non funziona, i file restano sul telefono e puoi riprovare dal tasto +.",
     "Metto online");
-  if(!confirmed){toast("Salvati sul telefono. Puoi pubblicarli anche dopo.");return;}
-  if(!_chiavePubblica()){
-    toast("Per pubblicare col PC spento, apri + → Pubblica senza PC e salva la chiave del servizio.",8000);
-    _apriCloudSetup();
-    return;
-  }
-  const list=[];
-  for(const id of ids){const record=await dbGet(id);if(record&&!record.condiviso)list.push(record);}
-  const r=await _pubblicaDaTelefono(list);
-  if(r.ok){toast(r.ok+" brani accettati dal servizio. Controlla la sincronizzazione.",6000);await _aggiornaNonCondivisi();await loadAll();render();}
-  if(r.errori.length)toast("File non pubblicati: "+r.errori[0]+". Restano sul telefono, puoi riprovare.",9000);
+  if(!confirmed||owner!==profile){toast("Salvati sul telefono. Puoi pubblicarli anche dopo.");return;}
+  if(_queuePhoneUploads(profile,fresh.filter(t=>ids.includes(t.id))))toast("Caricamento salvato in coda. Non serve reimportare.");
+  if(!_chiavePubblica())_apriCloudSetup();
 }
 
 async function addFiles(fileList) {
     const addedIds = [];
+    const importOwner=profile;
     let ok = 0;
     let giaInLista = 0;
     const errors = [];
@@ -10973,7 +10971,7 @@ async function addFiles(fileList) {
         aggiunto: Date.now(),
         title: _riparaTestoMetadati(file.name.replace(/\.[^.]+$/, "")),
         artist: "",
-        profile: profile,
+        profile: importOwner,
         blob: file,
         size: file.size
       };
@@ -11021,7 +11019,7 @@ async function addFiles(fileList) {
       }
 for (const t of fresh) enrichTrack(t.id);
       /* Niente due upload concorrenti: solo dopo aver chiesto il consenso. */
-      await _chiediDoveMandare(fresh);
+      if(profile===importOwner)await _chiediDoveMandare(fresh);
       }
     if (errors.length) toast("Errore con: " + errors.slice(0, 2).join(", "));
   }
@@ -12550,9 +12548,6 @@ async function removeTrack(id) {
        dato la canzone al computer: non mi metto in attesa i secondi che seguono,
        guardo subito se e' gia' arrivata in libreria (il computer ci mette poco). */
     try { _ultimoControllo = 0; } catch (e) { /* noop */ }
-    /* Ogni brano nuovo lo condivido subito con gli altri dispositivi, senza
-       aspettare che venga ricaricata la pagina. */
-    condividiBraniLocali(true);
     enrichTrack(id);
     return rec;
   }
@@ -15491,6 +15486,8 @@ $("fabGuide").addEventListener("click", () => {
       ? "Chiave salvata. Premi il pulsante per controllare i file del profilo corrente."
       : "Salva qui la chiave privata del servizio online prima di pubblicare.");
     el.hidden=false;
+    _renderPhoneUploads();
+    if($("pcSyncPanel").open)void _pcSyncRefresh();
     syncNoScroll();
     try{$("cloudClose")?.focus({preventScroll:true});}catch(_){}
   }
@@ -15510,6 +15507,7 @@ $("fabGuide").addEventListener("click", () => {
     if(!v){$("cloudStatus").textContent="Incolla la chiave privata.";return;}
     LS.set("mb.chiave",v);
     el.value="";
+    _kickPhoneUploads();
     $("cloudStatus").textContent="Chiave salvata su questo telefono. Viene verificata dal servizio durante l'invio: non occorre riavviare l'app.";
   });
   $("cloudRetry").addEventListener("click",_riprendiPubblicazioniCloud);
@@ -18227,14 +18225,13 @@ function _aggiornaBadgePlaylist() {
     }
   }
   let _nonCondivisiCache = 0;
-  let _tempoRiprova = null;
 
   /* Aggiorna il contatore e il bottone. */
   async function _aggiornaNonCondivisi() {
     try {
       if (!db) return;
       const tutti = await dbAll();
-      const daMandare = (tutti || []).filter((r) => r && r.blob && !r.condiviso &&
+      const daMandare = (tutti || []).filter((r) => r && (r.profile || DEFAULT_PROFILE)===profile && r.blob && !r.condiviso &&
         !eGiaCondiviso({ ...r, profile: r.profile || DEFAULT_PROFILE }));
       _nonCondivisiCache = daMandare.length;
       const b = $("btnCondividi");
@@ -18246,18 +18243,8 @@ function _aggiornaBadgePlaylist() {
     } catch (e) { /* pazienza */ }
   }
 
-  /* Riprovo da sola ogni 2 minuti: se il computer e' acceso e siamo
-     sulla pagina locale, i brani salgono senza che io debba fare niente.
-     Non controllo prima se il computer risponde: condividiBraniLocali() lo
-     fa gia' e, se non risponde, esce in silenzio senza rompere niente. */
-  function _riprovaCondivisione() {
-    if (_tempoRiprova) clearInterval(_tempoRiprova);
-    _tempoRiprova = setInterval(() => {
-      if (document.hidden) return;
-      if (!_quantiNonCondivisi()) return;
-      condividiBraniLocali();
-    }, 120000);
-  }
+  // Old timers must not publish files from another profile or skip consent.
+  function _riprovaCondivisione() { _kickPhoneUploads(); }
 
   /* Spiega come si fa quando il computer non risponde. Sulla pagina online
      (https) il browser non permette di chiamare il computer (http): li' il
@@ -18312,6 +18299,175 @@ if (sicura) {
   function _chiavePubblica() { return String(LS.get("mb.chiave", "") || "").trim(); }
 
 
+  const _phoneOwnerKey = (name,owner) => "mb.outbox.v1."+name+"."+encodeURIComponent(owner);
+  function _cloudAutoUploads(owner) { return LS.get(_phoneOwnerKey("auto",owner),false)===true; }
+  function _phoneRows(owner) { const rows=LS.get(_phoneOwnerKey("rows",owner),[]);return Array.isArray(rows)?rows:[]; }
+  let _phoneSending=null,_phoneTimer=0;
+  function _phoneUpdate(owner,event){
+    const rows=MusicBoxOutbox.change(_phoneRows(owner),event);
+    LS.set(_phoneOwnerKey("rows",owner),rows);
+    if(JSON.stringify(_phoneRows(owner))!==JSON.stringify(rows))throw new Error("Non posso salvare la coda su questo dispositivo.");
+    if(owner===profile)_renderPhoneUploads();
+  }
+  function _queuePhoneUploads(owner,rows){
+    try{_phoneUpdate(owner,{type:"add",rows});_kickPhoneUploads();return true;}
+    catch(e){toast("Coda non salvata. Gli originali restano sul telefono.",7000);return false;}
+  }
+  function _renderPhoneUploads(){
+    const el=$("phoneUploadList");if(!el)return;
+    const owner=profile,rows=_phoneRows(owner);
+    $("phoneAuto").checked=_cloudAutoUploads(owner);
+    $("phonePause").textContent=LS.get(_phoneOwnerKey("pause",owner),false)?"Riprendi coda":"Pausa coda";
+    const counts=Object.fromEntries(["queued","accepted","error"].map(k=>[k,rows.filter(r=>r.state===k).length]));
+    $("phoneUploadSummary").textContent=counts.queued+" in coda · "+counts.accepted+" accettati · "+counts.error+" con errore";
+    el.replaceChildren();
+    for(const row of rows.filter(r=>r.state==="queued"||r.state==="error").slice(0,25)){
+      const li=document.createElement("li"),name=document.createElement("span"),button=document.createElement("button");
+      name.textContent=row.title+(_phoneSending?.id===row.id&&_phoneSending.owner===owner?" · Invio…":row.detail?" · "+row.detail:"");
+      button.type="button";button.className="cloud-btn";
+      button.textContent=row.state==="error"?"Riprova":"Annulla";
+      button.onclick=()=>{
+        if(owner!==profile)return;
+        if(_phoneSending?.id===row.id&&_phoneSending.owner===owner)_phoneSending.controller.abort();
+        _phoneUpdate(owner,{type:row.state==="error"?"retry":"cancel",id:row.id});
+        _kickPhoneUploads();
+      };
+      li.append(name,button);el.append(li);
+    }
+  }
+  function _kickPhoneUploads(delay=200){
+    clearTimeout(_phoneTimer);
+    _phoneTimer=setTimeout(()=>void _flushPhoneUploads(),delay);
+  }
+  async function _flushPhoneUploads(){
+    if(_phoneSending||document.hidden)return;
+    try{
+      if(navigator.locks)await navigator.locks.request("mb-phone-outbox-v1",{ifAvailable:true},async lock=>{
+        if(lock)await _flushPhoneUploadsLocked();
+      });
+      else await _flushPhoneUploadsLocked();
+    }catch(_){}
+  }
+  async function _flushPhoneUploadsLocked(){
+    if(_phoneSending||!window.MusicBoxOutbox||!db||document.hidden||navigator.onLine===false||!_chiavePubblica()||_cloudRetryRunning)return;
+    const owner=profile,rows=_phoneRows(owner);
+    if(LS.get(_phoneOwnerKey("pause",owner),false))return;
+    const entry=MusicBoxOutbox.next(rows);
+    if(!entry){
+      const soon=Math.min(...rows.filter(r=>r.state==="queued").map(r=>r.at));
+      if(Number.isFinite(soon))_kickPhoneUploads(Math.max(1000,soon-Date.now()));
+      return;
+    }
+    const controller=new AbortController();
+    _phoneSending={id:entry.id,owner,controller};
+    _renderPhoneUploads();
+    try{
+      const record=await _cloudReadRecord(entry.id);
+      if(!record?.blob?.size||record.profile!==owner)throw new Error("File non disponibile in questo profilo.");
+      if(record.blob.size>25*1024*1024)throw new Error("File oltre 25 MB: usa Pubblica ora per verificare il limite del servizio.");
+      if(owner!==profile||controller.signal.aborted)return;
+      if(!record.condiviso){
+        const hash=await MusicBoxOutbox.digest(record.blob);
+        const done=_phoneRows(owner).some(r=>r.state==="accepted"&&r.digest===hash);
+        if(!done){
+          if(owner!==profile||controller.signal.aborted)return;
+          await _pubblicaSulSito(record,controller.signal);
+        }
+        const updated=MusicBoxOutbox.change(_phoneRows(owner),{type:"accept",id:entry.id})
+          .map(r=>r.id===entry.id&&r.state==="accepted"?{...r,digest:hash}:r);
+        LS.set(_phoneOwnerKey("rows",owner),updated);
+      }else _phoneUpdate(owner,{type:"accept",id:entry.id});
+      if(owner===profile)toast("Invio accettato: "+entry.title,4000);
+    }catch(error){
+      if(!controller.signal.aborted&&owner===profile)try{_phoneUpdate(owner,{type:"fail",id:entry.id,
+        transient:error?.code==="transient"||error?.code==="stageExpired",detail:error?.message});}catch(_){}
+    }finally{
+      _phoneSending=null;
+      _renderPhoneUploads();
+      _kickPhoneUploads(1200);
+    }
+  }
+  $("phoneAuto").addEventListener("change",async e=>{
+    const owner=profile,checked=e.target.checked;
+    if(checked&&!(await askConfirm("Pubblicare automaticamente i nuovi file di "+owner+"?",
+      "Solo i nuovi file importati su questo dispositivo. Il file originale resta qui se un invio fallisce.","Attiva"))){_renderPhoneUploads();return;}
+    if(profile!==owner)return;
+    LS.set(_phoneOwnerKey("auto",owner),checked);
+    _renderPhoneUploads();_kickPhoneUploads();
+  });
+  $("phonePause").addEventListener("click",()=>{
+    const owner=profile,key=_phoneOwnerKey("pause",owner),pause=!LS.get(key,false);
+    LS.set(key,pause);
+    if(pause&&_phoneSending?.owner===owner)_phoneSending.controller.abort();
+    _renderPhoneUploads();_kickPhoneUploads();
+  });
+  window.addEventListener("online",()=>_kickPhoneUploads());
+  window.addEventListener("storage",e=>{if(e.key?.includes("mb.outbox.v1."))_kickPhoneUploads();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)_kickPhoneUploads();});
+  setInterval(()=>{if(!document.hidden)_kickPhoneUploads();},15000);
+  const _pcSyncBase="https://musicbox-sync.stefanovillaggio8.workers.dev";
+  const _pcKey=owner=>"mb.pcSync.v1."+encodeURIComponent(owner);
+  let _pcReq=0;
+  async function _pcSyncCall(owner,token,action,fields={}){
+    const res=await fetch(_pcSyncBase+"/v1",{method:"POST",headers:{"content-type":"application/json",
+      authorization:"Bearer "+token},body:JSON.stringify({profile:owner,action,...fields}),cache:"no-store",
+      redirect:"error",signal:AbortSignal.timeout(10000)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok||!data.ok)throw new Error(data.error||"Servizio non disponibile ("+res.status+").");
+    return data;
+  }
+  async function _pcSyncRefresh(){
+    const seq=++_pcReq,owner=profile,key=LS.get(_pcKey(owner),"");
+    const state=$("pcSyncState"),form=$("pcSyncForm"),jobs=$("pcSyncJobs");
+    if(!key){form.hidden=true;jobs.replaceChildren();state.textContent="Da collegare. Serve il codice del profilo.";return;}
+    try{
+      const data=await _pcSyncCall(owner,key,"list");
+      if(seq!==_pcReq||owner!==profile)return;
+      form.hidden=false;
+      const heads={offline:"PC non raggiungibile: la coda resta salvata",online:"PC online",busy:"PC in lavorazione",gaming:"In pausa per gaming"};
+      const labels={queued:"In coda",active:"In corso",completed:"Accettato per pubblicazione",error:"Errore",paused:"In pausa",cancelled:"Annullato"};
+      const phases={download:"Download",conversion:"Conversione MP3",publish:"Pubblicazione"};
+      state.textContent=(heads[data.runner]||"Stato PC non disponibile")+" · "+data.items.filter(row=>row.state==="queued").length+" in coda";
+      jobs.replaceChildren();
+      for(const row of [...data.items].reverse()){
+        const li=document.createElement("li"),title=document.createElement("span");
+        title.textContent=(row.title||"Brano")+" · "+(row.state==="active"?(phases[row.phase]||labels.active):labels[row.state])+(row.detail?" · "+row.detail:"");
+        li.append(title);
+        for(const [action,label] of ({queued:[["pause","Pausa"],["cancel","Annulla"]],paused:[["retry","Riprendi"],["cancel","Annulla"]],error:[["retry","Riprova"]]}[row.state]||[])){
+          const b=document.createElement("button");b.type="button";b.className="cloud-btn";b.textContent=label;
+          b.onclick=async()=>{if(owner!==profile)return;b.disabled=true;
+            try{await _pcSyncCall(owner,key,action,{id:row.id});await _pcSyncRefresh();}
+            catch(e){if(owner===profile)state.textContent=e.message;}finally{b.disabled=false;}
+          };li.append(b);
+        }
+        jobs.append(li);
+      }
+    }catch(e){if(seq===_pcReq&&owner===profile)state.textContent="Coda non raggiungibile o accesso non valido. Nessun dato rimosso.";}
+  }
+  $("pcSyncPanel").addEventListener("toggle",()=>{if($("pcSyncPanel").open)void _pcSyncRefresh();});
+  $("pcSyncConnect").addEventListener("click",async()=>{
+    const owner=profile,el=$("pcSyncToken"),token=el.value.trim();
+    if(!token){void _pcSyncRefresh();return;}
+    try{
+      await _pcSyncCall(owner,token,"list");
+      if(owner!==profile)return;
+      LS.set(_pcKey(owner),token);el.value="";void _pcSyncRefresh();
+    }catch(e){if(owner===profile)$("pcSyncState").textContent="Collegamento non riuscito: "+e.message;}
+  });
+  $("pcSyncForm").addEventListener("submit",async e=>{
+    e.preventDefault();const owner=profile,key=LS.get(_pcKey(owner),"");
+    const link=$("pcSyncLink"),title=$("pcSyncTitle"),rights=$("pcSyncRights"),button=e.currentTarget.querySelector("button");
+    button.disabled=true;
+    try{
+      const data=await _pcSyncCall(owner,key,"enqueue",{link:link.value,title:title.value,rights:rights.checked});
+      if(owner!==profile)return;
+      link.value="";title.value="";rights.checked=false;
+      toast(data.existing?"Link già in coda o elaborato.":"Richiesta salvata online.",4500);
+      await _pcSyncRefresh();
+    }catch(error){if(owner===profile)$("pcSyncState").textContent=error.message;}
+    finally{button.disabled=false;}
+  });
+  setInterval(()=>{if(!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open)void _pcSyncRefresh();},25000);
   const _cloudDefaultService = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
   function _cloudError(message, code) { return Object.assign(new Error(message), {code}); }
   /* Cloud upload: solo MP3 gia' sul telefono, nessuna dipendenza dal PC. */
@@ -18509,6 +18665,7 @@ if (sicura) {
     finally{clearTimeout(timer)}
   }
   async function _riprendiPubblicazioniCloud() {
+    if(_phoneSending){toast("Un invio è in corso. Metti in pausa la coda o attendi.",4500);return;}
     if(_cloudRetryRunning){
       _cloudCancelled=true;_cloudBatchAbort?.abort();_cloudReport("Annullamento richiesto…");return;
     }
@@ -18607,39 +18764,9 @@ if (sicura) {
   }
 
   async function _condividiAdesso() {
-    const b = $("btnCondividi");
-    if (b) { b.disabled = true; }
-    try {
-      const daMandare = await _braniDaMandare();
-      if (!daMandare.length) { toast("Non ci sono brani da mandare"); return; }
-      toast("Sto pubblicando " + daMandare.length + " brani...");
-      /* Prima provo col computer acceso: e' piu' veloce e mantiene anche la
-         copia nella cartella. Se il computer non c'e', vado sul servizio. */
-      const online = await ponteOnline();
-      if (online) {
-        await condividiBraniLocali(true);
-        setTimeout(_aggiornaNonCondivisi, 4000);
-        return;
-      }
-      let fatti = 0;
-      const problemi = [];
-      for (const r of daMandare) {
-        try {
-          await _pubblicaSulSito(r);
-          r.condiviso = true;
-          try { await dbPut(r); } catch (e2) { /* va bene anche senza */ }
-          fatti++;
-        } catch (e) {
-          problemi.push(String((e && e.message) || e).slice(0, 60));
-        }
-      }
-      toast(fatti
-        ? "Pubblicati " + fatti + (fatti === 1 ? " brano" : " brani") + ": sono sul sito e si sentono subito"
-        : "Pubblicazione fallita: " + (problemi[0] || "errore sconosciuto"), problemi.length ? 7000 : 0);
-      await _aggiornaNonCondivisi();
-    } finally {
-      if (b) { b.disabled = false; }
-    }
+    // All profile uploads now use the scoped cloud queue or the explicit batch.
+    // The old LAN endpoint treated account switches as the default Windows folder.
+    _apriCloudSetup();
   }
 
   /* I brani che ho qui e che il computer (o il sito) non hanno ancora. */
@@ -20771,12 +20898,7 @@ const st = $("statoSpotify");
     window.addEventListener("focus", () => { _ricaricaCopertineSeCambiano("ritorno"); });
   } catch (e) { /* noop */ }
 
-  /* Appena aperta la pagina, condivido da solo i brani che esistono solo qui:
-     non serve ricordarsi di fare niente. Se il PC non c'e' riprovo al prossimo
-     avvio, e intanto i brani restano al sicuro qui. */
-  setTimeout(async () => {
-    if(!document.hidden && await ponteOnline())void condividiBraniLocali();
-  }, 6500);
+  _kickPhoneUploads();
   /* Quando sono a casa prendo la chiave dal computer invece di chiederla. */
   setTimeout(() => { _prendiChiaveDalComputer(); }, 2500);
   /* Se il telefono aveva buttato via la pagina, e Ste stava ascoltando,

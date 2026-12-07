@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6786";
+const CACHE = "spotifynonavraiimieisoldi-v6787";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,7 +45,7 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6786&lyrics=22",
+  "./style.css?v=6787&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -54,7 +54,8 @@ const CORE = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6786&words=22",
+  "./upload-outbox.js?v=6787",
+  "./app.js?v=6787&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -102,7 +103,7 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6786&lyrics=22",
+  "./style.css?v=6787&lyrics=22",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6734&words=13",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -111,7 +112,8 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./app.js?v=6786&words=22",
+  "./upload-outbox.js?v=6787",
+  "./app.js?v=6787&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
