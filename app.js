@@ -3568,7 +3568,7 @@ function _salvaStatistiche() {
       _recapPrivateWrites.delete(key);return;
     }
     const last=LS.get(key,null);
-    if((last?.ms||0)<Math.floor(draft.ms)&&LS.set(key,{track:draft.track,ms:Math.floor(draft.ms),sent:last?.sent||0})===false){
+    if((last?.ms||0)<Math.floor(draft.ms)&&LS.set(key,{track:draft.track,ms:Math.floor(draft.ms),sent:last?.sent||0,localOnly:last?.localOnly===true})===false){
       _recapPrivateErrors.add(draft.owner);return;
     }
     draft.saved=draft.ms;_recapPrivateWrites.delete(key);
@@ -19058,8 +19058,10 @@ if (sicura) {
         const prefix=_recapPrivatePrefix(owner,opt.id),monthOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
         const current=monthOf(now);
         const months=new Map([[current,[]]]);
+        let localOnly=false,limitedDevices=false;
         for(const key of _recapPrivateKeys(prefix)){
           const [month,id]=key.slice(prefix.length).split("."),item=LS.get(key,null);
+          if(item?.localOnly){localOnly=true;continue;}
           if(!/^\d{4}-\d{2}$/.test(month)||!/^[a-f0-9]{32}$/.test(id)||!(item?.ms>(item.sent||0)))continue;
           if(!months.has(month))months.set(month,[]);
           months.get(month).push({key,id,item});
@@ -19080,16 +19082,25 @@ if (sicura) {
             if(!still())return;
             if(++requests>16){message="Sincronizzazione parziale. Gli ascolti in coda restano su questo dispositivo.";return;}
             const batch=entries.slice(i,i+48),events=batch.map(({id,item})=>[opt.id+":"+id,item.track,item.ms]);
-            const result=await _pcSyncCall(owner,token,"recap-events-v1",{operation:"sync",month,install:opt.id,events});
-            if(!still()||!Array.isArray(result.remote))return;
-            LS.set(prefix+month+".remote",result.remote);
-            for(const {key,item} of batch){
+            const includeRemote=i+48>=entries.length;
+            const result=await _pcSyncCall(owner,token,"recap-events-v1",{operation:"sync",month,install:opt.id,events,includeRemote});
+            if(!still())return;
+            if(!Array.isArray(result.acks)||!Array.isArray(result.full)||!Array.isArray(result.capacity)||(includeRemote&&!Array.isArray(result.remote)))
+              throw Error("Risposta Recap non valida");
+            if(includeRemote)LS.set(prefix+month+".remote",result.remote);
+            const ack=new Set(result.acks),full=new Set(result.full);
+            if(result.capacity.length)limitedDevices=true;
+            for(const {key,id,item} of batch){
               const latest=LS.get(key,null);
-              if(latest?.ms>=item.ms)LS.set(key,{...latest,sent:item.ms});
+              if(!(latest?.ms>=item.ms))continue;
+              if(ack.has(id))LS.set(key,{...latest,sent:item.ms});
+              else if(full.has(id)){LS.set(key,{...latest,localOnly:true});localOnly=true;}
             }
           }
         }
         LS.set(seenKey,true);
+        if(limitedDevices)message="Limite dispositivi Recap raggiunto. Esci dal cloud su un altro dispositivo per sincronizzare.";
+        else if(localOnly)message="Spazio cloud Recap esaurito per alcuni ascolti. Restano visibili su questo dispositivo.";
       });
       if(_recapPrivateErrors.has(owner))message="Spazio locale insufficiente: alcuni ascolti non sono ancora salvati.";
     }catch(error){message=error.status===404?"Recap cloud non disponibile sul server. Gli ascolti restano sul dispositivo.":

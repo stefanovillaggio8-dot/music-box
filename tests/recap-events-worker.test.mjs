@@ -1,5 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {serialize} from "node:v8";
 import worker,{SyncQueue} from "../cloud/musicbox-sync/worker.mjs";
 const action="recap-events-v1",month=new Date().toISOString().slice(0,7);
 const A="a".repeat(32),B="b".repeat(32),D="d".repeat(32),eid="9".repeat(32);
@@ -49,4 +50,33 @@ test("overlapping/offline replay changes seconds monotonically without counted c
   assert.equal((await send(A,[],{del:true})).status,200);
   assert.equal((await send(A,[[event,"song-12",23000]])).status,409);
   assert.deepEqual((await send(B)).data.remote,[]);
+});
+
+test("a full shard rejects only new events there and does not lose valid updates or peers",async()=>{
+  const {send}=fixture(),track="z".repeat(72);
+  const event=(n,prefix="0")=>prefix+n.toString(16).padStart(31,"0");
+  const rows=Array.from({length:900},(_,i)=>[A+":"+event(i),track,21000000]);
+  const stored=Object.fromEntries(rows.map(([id,t,ms])=>[id.slice(33),[t,ms]]));
+  assert.ok(Buffer.byteLength(JSON.stringify(stored))<128*1024);
+  assert.ok(serialize(stored).byteLength<128*1024);
+  for(let i=0;i<rows.length;i+=48){
+    const r=await send(A,rows.slice(i,i+48),{extra:{includeRemote:false}});
+    assert.equal(r.status,200);assert.equal(r.data.acks.length,Math.min(48,rows.length-i));assert.equal(r.data.remote,undefined);
+  }
+  const rejected=event(901),newShard=event(1,"1"),existing=event(2);
+  const mix=await send(A,[[A+":"+rejected,track,21000000],[A+":"+existing,track,21500000],[A+":"+newShard,track,21000000]]);
+  assert.equal(mix.status,200);
+  assert.deepEqual(mix.data.full,[rejected]);
+  assert.deepEqual(mix.data.acks,[existing,newShard]);
+  assert.deepEqual((await send(B)).data.remote,[[track,901,901*21000000+500000]]);
+});
+
+test("installation capacity is retryable after another installation opts out",async()=>{
+  const {send}=fixture(),track="test",devices=Array.from({length:13},(_,i)=>i.toString(16).padStart(32,"f"));
+  const event=id=>[[id+":"+eid,track,10000]];
+  for(const id of devices.slice(0,12))assert.deepEqual((await send(id,event(id))).data.acks,[eid]);
+  const newcomer=devices[12],out=await send(newcomer,event(newcomer));
+  assert.equal(out.status,200);assert.deepEqual(out.data.capacity,[eid]);assert.deepEqual(out.data.full,[]);
+  assert.equal((await send(devices[0],[],{del:true})).status,200);
+  assert.deepEqual((await send(newcomer,event(newcomer))).data.acks,[eid]);
 });

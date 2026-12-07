@@ -105,7 +105,7 @@ try{
   assert.equal(await pageA.evaluate(()=>window.test.opt()),null);
   await pageB.evaluate(()=>window.test.sync());
   assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{});
-  for(const p of posts)assert.ok(Object.keys(p).every(k=>["profile","action","operation","month","install","events"].includes(k)));
+  for(const p of posts)assert.ok(Object.keys(p).every(k=>["profile","action","operation","month","install","events","includeRemote"].includes(k)));
   assert.deepEqual(errors,[]);
   console.log("OK actual WebKit + Chromium: explicit opt-in, qualified vs skipped, offline/concurrent/replayed, profile isolation, archive, removal");
 }finally{
