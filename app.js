@@ -18945,6 +18945,38 @@ if (sicura) {
     }catch(error){if(_pcBatchActive(owner,key)){status.textContent=error.message+" Se l’elenco non è completo, ricarica lo stesso JSON per riprendere.";void _pcSpotifyList();}}
     finally{button.disabled=false;}
   });
+  // Match each surviving existing occurrence to one anchor, including repeated
+  // recordings. The reverse pass finds the next anchor without copying tails.
+  function _pcMergePlaylistPositions(current,ready,already){
+    const occurrences=new Map(),used=new Map(),anchors=new Map();
+    for(let i=0;i<current.length;i++){
+      const id=current[i];
+      if(!occurrences.has(id))occurrences.set(id,[]);
+      occurrences.get(id).push(i);
+    }
+    for(const row of ready){
+      if(already.size&&already.get(row.position)!==row.id)continue;
+      const usedCount=used.get(row.id)||0,at=occurrences.get(row.id)?.[usedCount];
+      if(at!==undefined){anchors.set(row.position,at);used.set(row.id,usedCount+1);}
+    }
+    const nextSlots=new Array(ready.length);
+    let next=current.length;
+    for(let i=ready.length-1;i>=0;i--){
+      nextSlots[i]=next;
+      const at=anchors.get(ready[i].position);
+      if(at!==undefined)next=at;
+    }
+    const slots=new Map();
+    let added=0;
+    for(let i=0;i<ready.length;i++){
+      const row=ready[i];
+      if(already.get(row.position)===row.id||anchors.has(row.position))continue;
+      const slot=nextSlots[i];
+      if(!slots.has(slot))slots.set(slot,[]);
+      slots.get(slot).push(row.id);added++;
+    }
+    return {slots,added};
+  }
   async function _pcRebuildPlaylist(owner,key,plan,button,signal){
     const lock=owner+"|"+plan.id,playlistId=_pcPlaylistId(plan.id),quiet=!button;
     const active=()=>_pcBatchActive(owner,key)&&(!signal||!signal.aborted&&!document.hidden&&navigator.onLine!==false);
@@ -19016,21 +19048,10 @@ if (sicura) {
         playlists.push(existing);added=ready.length;created=true;
       }else{
         // Never reorder/delete existing tracks; insert new positions before their next surviving anchor.
-        const current=existing.tracks.slice(),anchors=new Map(),claimed=new Set();
-        for(const row of ready){
-          if(already.size&&already.get(row.position)!==row.id)continue;
-          const at=current.findIndex((id,i)=>id===row.id&&!claimed.has(i));
-          if(at>=0){anchors.set(row.position,at);claimed.add(at);}
-        }
-        const slots=new Map();
-        for(let i=0;i<ready.length;i++){
-          const row=ready[i];
-          if(already.get(row.position)===row.id||anchors.has(row.position))continue;
-          const next=ready.slice(i+1).find(r=>anchors.has(r.position));
-          const slot=next?anchors.get(next.position):current.length;
-          if(!slots.has(slot))slots.set(slot,[]);
-          slots.get(slot).push(row.id);added++;
-        }
+        const current=existing.tracks.slice();
+        const merge=_pcMergePlaylistPositions(current,ready,already);
+        const slots=merge.slots;
+        added=merge.added;
         if(added){
           existing.tracks=[];
           for(let i=0;i<=current.length;i++){
