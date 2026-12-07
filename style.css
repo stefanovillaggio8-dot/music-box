@@ -3449,6 +3449,14 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 .im-entry:hover{border-color:#d4a8ff;background:rgba(124,68,211,.3)}
 .im-root{position:fixed;inset:0;z-index:21000;isolation:isolate;display:flex;justify-content:center;align-items:center;overflow:auto;padding:20px clamp(14px,4vw,52px);background:#0a0714;color:#fff;overscroll-behavior:contain}
 .im-root[hidden]{display:none!important}
+/* Reveal the player controls without delaying focus, playback or dismissal. */
+@media (prefers-reduced-motion:no-preference){
+  .im-root:not([hidden]) .im-shell{animation:im-panel-reveal .18s cubic-bezier(.22,.74,.34,1)}
+}
+@keyframes im-panel-reveal{
+  from{opacity:.78;translate:0 6px}
+  to{opacity:1;translate:0 0}
+}
 .im-backdrop{position:absolute;inset:-8%;z-index:-3;background-position:center;background-size:cover;filter:blur(75px) saturate(1.65) brightness(.42);opacity:.66;transform:scale(1.18);pointer-events:none;transition:background-image .4s}
 .im-backdrop.im-no-cover{background:radial-gradient(ellipse at 20% 30%,#6e2795,transparent 55%),radial-gradient(ellipse at 85% 75%,#15417d,transparent 60%);filter:blur(55px);opacity:.92}
 .im-root::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(100deg,rgba(10,7,25,.76),rgba(13,12,37,.42) 55%,rgba(3,7,22,.82))}
