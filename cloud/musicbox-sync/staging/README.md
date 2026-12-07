@@ -38,3 +38,30 @@ publication receipts to the stable job and reconcile uncertain writes.
 Then verify against a disposable publication target and test controlled
 Windows cold boot. This drill does not install or validate service startup
 before PIN, change the existing converter, or deploy the real publisher.
+
+## Native publishing + real GitHub readback (separate drill)
+
+The earlier remote two-Worker drill uses a deliberately dummy writer. This
+secondary staging drill runs the recovered deployed `catalog-blob-resume-7`
+publisher module in a local Node process, rather than deploying the native
+publisher source or copying its credentials. The signing, queue revalidation,
+scoped publisher ingress and test ledger execute locally; the native GitHub
+blob, tree, commit, contents update, and byte readback use the real GitHub API.
+
+On the authorized Windows PC use the protected, previously recovered source
+bundle (never add that bundle or a credential to Git) and the existing signed-in
+GitHub CLI. Opt in by setting `MB_NATIVE_STAGE_RUN=YES-STAGING-ONLY`. Set
+`MB_NATIVE_PUBLISHER_SOURCE` to the protected bundle's absolute path and execute
+`node cloud/musicbox-sync/staging/native-publisher-drill.mjs` with FFmpeg on PATH.
+The script refuses all other upstream requests and translates the native
+publisher's two virtual repository targets to two random orphan staging refs
+containing fixtures only. The live main ref is read for an invariant, never
+a write target. The test removes the precisely matched refs in a finally block.
+
+Observed: one 6,536-byte locally synthesized MP3, one blob preparation, one
+audio ref commit, one catalog update, identical stage/finish receipts on
+retry, native duplicate detection on repeat, matching SHA-256 and Git blob
+identity on readback, and a successful full FFmpeg decode. Both temporary
+refs returned HTTP 404 after cleanup; main did not change.
+The test did not use an iPhone, run at Windows boot, activate a production
+capability, or validate durable recovery after an uncertain GitHub write.
