@@ -31,7 +31,9 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     const errors=[];
     page.on("pageerror",error=>errors.push(String(error)));
     const fixture={provider_name:"Spotify",title:"Playlist di prova"};
-    let runner="busy",queueStatus=200,phase="conversion",reads=0;
+    let runner="busy",queueStatus=200,phase="conversion",reads=0,legacyWorker=false,planTitle="Piano iniziale";
+    const snapshotCalls=[];
+    const plans=()=>[{id:"fixture",origin:"manual",title:planTitle,total:1,received:1,state:"ready"}];
     const jobs=()=>[
       {id:"q1",kind:"audio",title:"Brano in coda",state:"queued"},
       {id:"x2",kind:"audio",title:"Brano dall’iPhone",state:"active",phase},
@@ -44,10 +46,12 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
         const body=route.request().postDataJSON(),headers={"access-control-allow-origin":"*"};
         if(body.action==="list"){
           reads++;
+          snapshotCalls.push(body.includePlans===true?"combined":"queue");
           if(queueStatus!==200)return route.fulfill({status:queueStatus,json:{error:"unavailable"},headers});
-          return route.fulfill({json:{ok:true,runner,items:jobs()},headers});
+          return route.fulfill({json:{ok:true,runner,items:jobs(),...(body.includePlans===true&&!legacyWorker?{plans:plans()}:{})},headers});
         }
-        return route.fulfill({json:{ok:true,plans:[]},headers});
+        if(body.action==="plan-list")snapshotCalls.push("plans");
+        return route.fulfill({json:{ok:true,plans:plans()},headers});
       }
       if(url.hostname==="musicbox-dal-telefono.stefanovillaggio8.workers.dev"&&url.pathname==="/health"){
         return route.fulfill({json:{ok:true},headers:{"access-control-allow-origin":"*"}});
@@ -97,7 +101,15 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     assert.equal(await btn.getAttribute("data-keep-node"),"true");
     assert.equal(await btn.evaluate(el=>el===document.activeElement),true);
     runner="offline";
+    snapshotCalls.length=0;planTitle="Piano combinato";
     await page.locator("#pcSyncReload").click();
+    await page.waitForFunction(()=>document.querySelector("#pcSpotifyPlans").textContent.includes("Piano combinato"));
+    assert.deepEqual(snapshotCalls,["combined"]);
+    legacyWorker=true;snapshotCalls.length=0;planTitle="Piano dal Worker precedente";
+    await page.locator("#pcSyncReload").click();
+    await page.waitForFunction(()=>document.querySelector("#pcSpotifyPlans").textContent.includes("Piano dal Worker precedente"));
+    assert.deepEqual(snapshotCalls,["combined","plans"]);
+    legacyWorker=false;
     await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="offline");
     assert.match(await page.locator("#pcSyncHint").innerText(),/Non sappiamo se il PC è spento/);
     assert.equal(await page.locator("#pcSyncMetrics").isVisible(),true);
@@ -120,6 +132,6 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="unavailable");
     assert.match(await page.locator("#pcSyncHint").innerText(),/Sei offline/);
     assert(!errors.some(x=>/SyntaxError|syncPush|pcExport|pcSync/.test(x)),errors.join("\n"));
-    console.log("Headless mobile-layout smoke passed: Spotify no-login preview, open file guide and safe defaults for push, truthful queue and diagnostics, offline recovery and stable focus.");
+    console.log("Headless mobile-layout smoke passed: Spotify no-login preview, open file guide and safe defaults for push, truthful queue and diagnostics, offline recovery, stable focus and 1 vs 2 authenticated read paths.");
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

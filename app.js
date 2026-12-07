@@ -15821,7 +15821,7 @@ $("fabGuide").addEventListener("click", () => {
     el.hidden=false;
     _renderPhoneUploads();
     void _pcPushRefresh();
-    if($("pcSyncPanel").open){void _pcSyncRefresh();void _pcSpotifyList();}
+    if($("pcSyncPanel").open)_pcSyncPanelRefresh();
     syncNoScroll();
     try{$("cloudClose")?.focus({preventScroll:true});}catch(_){}
   }
@@ -19174,8 +19174,13 @@ if (sicura) {
         "Non posso verificare lo stato del PC. Riprova con Aggiorna coda.");
     }}
   }
+  function _pcSyncPanelRefresh(includePlans=true){
+    // Start the optional combined read before the plain queue render joins it.
+    if(includePlans)void _pcSpotifyList({shareQueue:true});
+    void _pcSyncRefresh();
+  }
   $("pcSyncPanel").addEventListener("toggle",()=>{
-    if($("pcSyncPanel").open&&!$("cloudPanel").hidden){void _pcSyncRefresh();void _pcSpotifyList();}
+    if($("pcSyncPanel").open&&!$("cloudPanel").hidden)_pcSyncPanelRefresh();
   });
   const _pcRefreshVisibleQueue=()=>{
     if(!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open)void _pcSyncRefresh();
@@ -19189,7 +19194,7 @@ if (sicura) {
     _pcSetRunner("unavailable","Coda non raggiungibile","Sei offline. Le richieste restano salvate; la coda si aggiorna quando torna la connessione.");
   });
   document.addEventListener("visibilitychange",_pcRefreshVisibleQueue);
-  $("pcSyncReload").addEventListener("click",()=>{void _pcSyncRefresh();void _pcSpotifyList();});
+  $("pcSyncReload").addEventListener("click",()=>_pcSyncPanelRefresh());
   let _pcDiagnostic=null;
   function _pcDiagnosticAction({offline=false,key=false,invalid=false,publisherKey=false,paused=false,publisher=false}={}){
     if(offline)return null;
@@ -19267,7 +19272,7 @@ if (sicura) {
     try{
       await _pcSyncCall(owner,token,"list");
       if(owner!==profile)return;
-      LS.set(_pcKey(owner),token);el.value="";void _pcSyncRefresh();void _pcSpotifyList();
+      LS.set(_pcKey(owner),token);el.value="";_pcSyncPanelRefresh();
       void _pcPushRefresh();
     }catch(e){if(owner===profile)$("pcSyncActionMessage").textContent="Collegamento non riuscito: "+e.message;}
   });
@@ -19511,7 +19516,7 @@ if (sicura) {
     }
     finally{_pcPlaylistSync.delete(lock);if(button)button.disabled=false;}
   }
-  let _pcFollowRun=null,_pcFollowBackoff=null;
+  let _pcFollowRun=null,_pcFollowBackoff=null,_pcFollowStart=null;
   function _pcFollowReset(){
     if(_pcFollowBackoff?.timer!=null)clearTimeout(_pcFollowBackoff.timer);
     _pcFollowBackoff=null;
@@ -19542,6 +19547,7 @@ if (sicura) {
     if(!key||_pcFollowRun||document.hidden||navigator.onLine===false||
         (_pcFollowBackoff?.until||0)>Date.now())return;
     const run=_pcFollowRun={owner,key,controller:new AbortController()};
+    _pcFollowStart={owner,key,at:Date.now()};
     const {signal}=run.controller;
     const active=()=>_pcFollowRun===run&&!signal.aborted&&_pcBatchActive(owner,key)&&
       !document.hidden&&navigator.onLine!==false;
@@ -19578,7 +19584,7 @@ if (sicura) {
       run.controller.abort();
     }
   }
-  async function _pcSpotifyList(){
+  async function _pcSpotifyList({shareQueue=false}={}){
     const owner=profile,key=LS.get(_pcKey(owner),""),seq=++_pcSpotifyReq;
     const ul=$("pcSpotifyPlans");
     ul.replaceChildren();
@@ -19586,8 +19592,16 @@ if (sicura) {
     $("pcSpotifyTracks").replaceChildren();
     if(!key)return;
     try{
-      const data=await _pcSyncCall(owner,key,"plan-list");
-      if(seq!==_pcSpotifyReq||owner!==profile)return;
+      let combined;
+      if(shareQueue){
+        try{combined=await _pcReadQueue(owner,key,true);}
+        catch(error){
+          if(!Number.isInteger(error?.status)||error.status<500||error.status>=600)throw error;
+        }
+      }
+      if(seq!==_pcSpotifyReq||!_pcBatchActive(owner,key))return;
+      const data=Array.isArray(combined?.plans)?combined:await _pcSyncCall(owner,key,"plan-list");
+      if(seq!==_pcSpotifyReq||!_pcBatchActive(owner,key))return;
       for(const row of data.plans){
         const li=document.createElement("li"),name=document.createElement("span");
         const manual=row.origin==="manual",file=row.origin==="spotify-export";
@@ -19771,13 +19785,22 @@ if (sicura) {
     finally{button.disabled=false;}
   });
   setInterval(()=>{if(!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open){
-    void _pcSyncRefresh();
-    if(!$("pcSpotifyTracks").childElementCount&&playlists.some(p=>/^pl-pc2?-/.test(String(p.id))))void _pcSpotifyList();
+    _pcSyncPanelRefresh(!$("pcSpotifyTracks").childElementCount&&playlists.some(p=>/^pl-pc2?-/.test(String(p.id))));
   }},25000);
   setInterval(()=>void _pcFollowPlaylists(),65000);
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden)_pcFollowPause();
     else void _pcFollowPlaylists();
+  });
+  window.addEventListener("focus",()=>{
+    if(document.hidden||navigator.onLine===false)return;
+    const owner=profile,key=LS.get(_pcKey(owner),""),last=_pcFollowStart;
+    const retry=_pcFollowBackoff,now=Date.now();
+    if(!key||(last?.owner===owner&&last.key===key&&now-last.at<2000)||
+      (retry?.owner===owner&&retry.key===key&&retry.until>now))return;
+    void _pcFollowPlaylists();
+    // A visible queue joins the in-flight combined request above.
+    _pcRefreshVisibleQueue();
   });
   window.addEventListener("offline",_pcFollowPause);
   window.addEventListener("online",()=>{_pcFollowReset();return _pcFollowPlaylists();});

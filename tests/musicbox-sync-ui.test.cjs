@@ -31,7 +31,7 @@ function harness(){
     Date:{now:()=>time},setInterval(){},clearTimeout:id=>timers.delete(id),
     setTimeout:(fn,delay)=>{timers.set(++nextTimer,{fn,at:time+delay});return nextTimer;},
     MusicBoxOutbox:{digest:async blob=>createHash("sha256").update(Buffer.from(await blob.arrayBuffer())).digest("hex")},
-    toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},_pcObserveJobs(){},
+    toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},_pcObserveJobs(){},_pcRefreshVisibleQueue(){},
     _cloudReadPublishedCatalog:async()=>ctx.catalog||[],
     _idBranoStabile:row=>"b-"+row.file.split("/").pop().replace(/\.mp3$/,""),
     _cloudAudioAvailable:async row=>!row.notReady,
@@ -222,4 +222,13 @@ test("only temporary snapshot unavailability tries the older playlist read",asyn
     await ctx._pcFollowPlaylists();
     assert.deepEqual(calls.map(x=>x.action),["list"]);
   }
+});
+
+test("returning focus wakes a stale snapshot but does not duplicate a recent visibility poll",async ()=>{
+  const {ctx,calls,hooks,advance}=harness();
+  await ctx._pcFollowPlaylists();
+  hooks.focus();assert.equal(calls.length,1);
+  await advance(2001);hooks.focus();assert.equal(calls.length,2);
+  ctx.document.hidden=true;hooks.focus();assert.equal(calls.length,2);
+  ctx.navigator.onLine=false;ctx.document.hidden=false;hooks.focus();assert.equal(calls.length,2);
 });
