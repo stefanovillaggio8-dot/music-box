@@ -19552,7 +19552,12 @@ if (sicura) {
     }
     finally{_pcPlaylistSync.delete(lock);if(button)button.disabled=false;}
   }
-  let _pcFollowRun=null,_pcFollowBackoff=null,_pcFollowStart=null;
+  let _pcFollowRun=null,_pcFollowBackoff=null,_pcFollowStart=null,_pcFollowQuiet=null;
+  let _pcFollowLastInput=Date.now();
+  function _pcFollowIdle(owner,key,now){
+    return _pcFollowQuiet?.owner===owner&&_pcFollowQuiet.key===key&&
+      now-_pcFollowLastInput>=120000&&($("cloudPanel").hidden||!$("pcSyncPanel").open);
+  }
   function _pcFollowReset(){
     if(_pcFollowBackoff?.timer!=null)clearTimeout(_pcFollowBackoff.timer);
     _pcFollowBackoff=null;
@@ -19584,6 +19589,7 @@ if (sicura) {
         (_pcFollowBackoff?.until||0)>Date.now())return;
     const run=_pcFollowRun={owner,key,controller:new AbortController()};
     _pcFollowStart={owner,key,at:Date.now()};
+    _pcFollowQuiet=null;
     const {signal}=run.controller;
     const active=()=>_pcFollowRun===run&&!signal.aborted&&_pcBatchActive(owner,key)&&
       !document.hidden&&navigator.onLine!==false;
@@ -19612,7 +19618,13 @@ if (sicura) {
       }
       if(!active())return;
       if(failure)_pcFollowSchedule(run,failure);
-      else _pcFollowReset();
+      else{
+        _pcFollowReset();
+        // Only a current combined snapshot establishes an idle queue. Do not slow down
+        // old Workers, pending jobs or opted-in playlists that may get verified tracks.
+        if(Array.isArray(queue?.plans)&&queue.items.every(row=>["completed","cancelled","error"].includes(row.state))&&
+          !plans.some(row=>row.follow))_pcFollowQuiet={owner,key};
+      }
     }catch(error){
       if(active())_pcFollowSchedule(run,error);
     }finally{
@@ -19823,8 +19835,23 @@ if (sicura) {
   setInterval(()=>{if(navigator.onLine!==false&&!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open){
     _pcSyncPanelRefresh(!$("pcSpotifyTracks").childElementCount&&playlists.some(p=>/^pl-pc2?-/.test(String(p.id))));
   }},25000);
-  setInterval(()=>void _pcFollowPlaylists(),65000);
+  function _pcFollowTick(){
+    const owner=profile,key=LS.get(_pcKey(owner),""),last=_pcFollowStart,now=Date.now();
+    if(_pcFollowIdle(owner,key,now)&&last?.owner===owner&&last.key===key&&now-last.at<195000)return;
+    return _pcFollowPlaylists();
+  }
+  setInterval(_pcFollowTick,65000);
+  function _pcFollowInput(event){
+    if(!event.isTrusted||document.hidden||navigator.onLine===false)return;
+    const owner=profile,key=LS.get(_pcKey(owner),""),last=_pcFollowStart,now=Date.now();
+    const stale=_pcFollowIdle(owner,key,now)&&last?.owner===owner&&last.key===key&&now-last.at>=65000;
+    _pcFollowLastInput=now;
+    if(stale)return _pcFollowWake();
+  }
+  window.addEventListener("pointerdown",_pcFollowInput,{capture:true,passive:true});
+  window.addEventListener("keydown",_pcFollowInput,{capture:true,passive:true});
   function _pcFollowWake(){
+    _pcFollowLastInput=Date.now();
     // Start the combined queue + playlist read before the visible panel joins it.
     const following=_pcFollowPlaylists();
     _pcRefreshVisibleQueue();

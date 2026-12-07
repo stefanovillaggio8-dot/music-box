@@ -14,21 +14,21 @@ function harness(){
     addEventListener(_type,fn){this.submit=fn;},reset(){this.resetCount=(this.resetCount||0)+1;},querySelector(){return button;}
   };
   const saved=new Map(),eventSink={addEventListener(){}},hooks={},timers=new Map();
-  let time=100000,nextTimer=0;
+  let time=100000,nextTimer=0;const intervals=new Map();
   const eventTarget={addEventListener:(type,fn)=>{hooks[type]=fn;}};
   async function advance(ms){
     time+=ms;
     for(const [id,timer] of [...timers])if(timer.at<=time&&timers.delete(id))await timer.fn();
   }
   const fields={pcBatchForm:form,pcBatchStatus:status,pcBatchFile:{files:[file]},pcBatchRights:{checked:true},
-    pcExportFile:eventSink,pcExportForm:eventSink};
+    pcExportFile:eventSink,pcExportForm:eventSink,cloudPanel:{hidden:true},pcSyncPanel:{open:false}};
   const ctx=vm.createContext({
     profile:"Damiano",DEFAULT_PROFILE:"Ste",Blob,tracks:[],playlists:[],received:0,
     _pcKey:x=>"pair:"+x,LS:{get:(k,d)=>k.startsWith("pair:")?"paired-"+k.slice(5):saved.get(k)??d,
       set:(k,v)=>saved.set(k,v)},$:(key)=>fields[key],
     _pcPlaylistSync:new Set(),_pcPlaylistId:id=>"pl-pc2-"+id,_pcPlaylistHistory:(o,id)=>"history:"+o+":"+id,MusicBoxPlaylistFile,
     AbortController,document:{...eventTarget,hidden:false},window:eventTarget,navigator:{onLine:true},
-    Date:{now:()=>time},setInterval(){},clearTimeout:id=>timers.delete(id),
+    Date:{now:()=>time},setInterval:(cb,ms)=>intervals.set(ms,cb),clearTimeout:id=>timers.delete(id),
     setTimeout:(fn,delay)=>{timers.set(++nextTimer,{fn,at:time+delay});return nextTimer;},
     MusicBoxOutbox:{digest:async blob=>createHash("sha256").update(Buffer.from(await blob.arrayBuffer())).digest("hex")},
     toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},_pcObserveJobs(){},_pcRefreshVisibleQueue(){},
@@ -44,7 +44,7 @@ function harness(){
       if(override)return override;
       if(action==="plan-create")return {plan:{received:ctx.received}};
       if(action==="plan-read")return {results:ctx.results};
-      if(action==="list")return {items:[],...(fields?.includePlans&&!ctx.oldWorker?{plans:ctx.plans||[]}: { })};
+      if(action==="list")return {items:ctx.items||[],...(fields?.includePlans&&!ctx.oldWorker?{plans:ctx.plans||[]}: { })};
       if(action==="plan-list")return {plans:ctx.plans||[]};
       if(action==="plan-results")return {next:null,rows:(ctx.results||[]).flatMap((t,i)=>t?.state==="published"?
         [{position:i+1,trackId:t.trackId}]:[])};
@@ -54,10 +54,10 @@ function harness(){
   });
   ctx._pcReadQueue=(owner,key,includePlans)=>ctx._pcSyncCall(owner,key,"list",includePlans?{includePlans:true}:{});
   vm.runInContext(part,ctx);
-  const start=app.indexOf("  setInterval(()=>void _pcFollowPlaylists(),65000);");
+  const start=app.indexOf("  function _pcFollowTick(){");
   assert(start>=0);
   vm.runInContext(app.slice(start,app.indexOf("  const _cloudDefaultService",start)),ctx);
-  return {ctx,calls,button,status,file,form,hooks,advance};
+  return {ctx,calls,button,status,file,form,hooks,advance,fields,tick:intervals.get(65000)};
 }
 const manifest={title:"Prova",tracks:Array.from({length:7},(_,i)=>({title:"Brano "+(i+1),artists:["Artista"],durationMs:180000}))};
 
@@ -231,4 +231,45 @@ test("returning focus wakes a stale snapshot but does not duplicate a recent vis
   await advance(2001);hooks.focus();assert.equal(calls.length,2);
   ctx.document.hidden=true;hooks.focus();assert.equal(calls.length,2);
   ctx.navigator.onLine=false;ctx.document.hidden=false;hooks.focus();assert.equal(calls.length,2);
+});
+
+test("idle foreground backs off only with confirmed inactivity, and trusted input wakes it",async ()=>{
+  const {ctx,calls,advance,tick,hooks}=harness();
+  await ctx._pcFollowPlaylists();
+  for(let i=0;i<6;i++){await advance(65000);await tick();}
+  // Baseline always sent seven combined reads including the initial wake.
+  assert.deepEqual(calls.map(x=>x.action),["list","list","list"]);
+  await hooks.pointerdown({isTrusted:false});
+  assert.equal(calls.length,3);
+  await hooks.pointerdown({isTrusted:true});
+  assert.equal(calls.length,4);
+  await advance(65000);await tick();
+  assert.equal(calls.length,5,"interaction restores normal polling");
+  ctx.document.hidden=true;
+  hooks.visibilitychange();
+  await advance(195000);await tick();
+  assert.equal(calls.length,5,"hidden tab stays silent");
+  ctx.navigator.onLine=false;ctx.document.hidden=false;
+  await hooks.visibilitychange();
+  assert.equal(calls.length,5,"offline does not poll");
+  ctx.navigator.onLine=true;
+  await hooks.online();
+  assert.equal(calls.length,6,"reconnect pulls immediately");
+});
+
+test("in-progress jobs, followed playlists, an open panel and an old Worker keep the normal cadence",async ()=>{
+  for(const scenario of [
+    ({ctx})=>{ctx.items=[{state:"queued"}];},
+    ({ctx})=>{ctx.items=[{state:"paused"}];},
+    ({ctx})=>{ctx.plans=[{follow:true,state:"ready"}];},
+    ({fields})=>{fields.cloudPanel.hidden=false;fields.pcSyncPanel.open=true;},
+    ({ctx})=>{ctx.oldWorker=true;},
+  ]){
+    const fixture=harness(),{ctx,calls,advance,tick}=fixture;
+    scenario(fixture);
+    await ctx._pcFollowPlaylists();
+    for(let i=0;i<6;i++){await advance(65000);await tick();}
+    assert.equal(calls.filter(x=>x.action==="list").length,7);
+    assert.equal(calls.filter(x=>x.action==="plan-list").length,ctx.oldWorker?7:0);
+  }
 });
