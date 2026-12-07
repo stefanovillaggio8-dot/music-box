@@ -63,8 +63,10 @@ assert(src.includes('_ytAggiornaVociLibreria(previous,selected,true)'));
 assert(src.includes('if (t.source==="youtube-link" && t.youtubeId)'));
 assert(src.includes('list=list.filter(t=>!t.youtubeId&&!!t.url)'),
        'Auto-next must skip unfinished YouTube imports and songs without usable audio');
-assert(src.includes('if (t.url && !t.youtubeId && !t.preview && !isCached(t) &&'),
-       'Playable non-YouTube audio must retain its caching safeguard');
+assert(/const rowStates=displayed\.map\(t=>\(\{[\s\S]{0,180}cached:isCached\(t\)/.test(src),
+       'Per-row render state must use the same protected download check');
+assert(/if \(t\.url && !t\.youtubeId && !t\.preview && !rowState\.cached &&[\s\S]{0,1100}cacheOneTrack\(t, cloud\)/.test(src),
+       'Only uncached playable non-YouTube audio may offer an offline download');
 assert(src.includes('if(!t.youtubeId) {'));
 assert(!page.includes('id="btnMieiVideoYT"'));
 assert(/<script src="app\.js\?v=\d+(?:&amp;words=\d+)?"><\/script>/.test(page),"App script must be versioned");
