@@ -9681,11 +9681,20 @@ function _iniziaCicloCasuale(lista) {
   });
   let choices=eligible.filter(t=>t.id!==currentId);
   if(!choices.length)choices=eligible;
-  const alternatives=choices.filter(t=>t.id!==starts[context]?.id);
-  if(alternatives.length)choices=alternatives;
   if(!choices.length)return "";
-  const id=choices[Math.floor(Math.random()*choices.length)].id;
-  starts[context]={id,at:Date.now()};
+  const previous=starts[context];
+  const recentIds=Array.isArray(previous?.ids)?previous.ids.slice(0,5):
+    (typeof previous?.id==="string"?[previous.id]:[]);
+  const ranks=new Map(recentIds.map((id,i)=>[id,i]));
+  // Prefer a fresh starter; in tiny playlists fall back to the least recent playable track.
+  let best=-1,pool=[];
+  for(const track of choices){
+    const rank=ranks.get(track.id)??Infinity;
+    if(rank>best){best=rank;pool=[];}
+    if(rank===best)pool.push(track);
+  }
+  const id=pool[Math.floor(Math.random()*pool.length)].id;
+  starts[context]={id,ids:[id,...recentIds.filter(oldId=>typeof oldId==="string"&&oldId!==id)].slice(0,5),at:Date.now()};
   LS.set(recentKey,Object.fromEntries(Object.entries(starts)
     .sort((a,b)=>Number(b[1]?.at||0)-Number(a[1]?.at||0)).slice(0,40)));
   _casualeScelto=id;_casualeDa=currentId;
@@ -9710,14 +9719,20 @@ function _listaProssimiCasuali(lista, quanti = 10) {
      quando l'utente apre e chiude la coda, o l'app precarica l'MP3. */
   // Never fill the ten preview positions with previously heard songs.
   const cap=Math.min(Math.max(0,quanti),_casualeFresche?.size||0);
-  const fresh=new Set(_casualeFresche);
-  for(const id of _casualeProgrammate)fresh.delete(id);
-  while(_casualeProgrammate.length<cap){
-   const choices=ids.filter(id=>id!==currentId&&fresh.has(id)&&
-     !_casualeEscluse.has(id)&&!_casualeProgrammate.includes(id));
-   if(!choices.length)break;
-   const selected=choices[Math.floor(Math.random()*choices.length)];
-   _casualeProgrammate.push(selected);fresh.delete(selected);
+  if(_casualeProgrammate.length<cap){
+   const seen=new Set(_casualeProgrammate);
+   const choices=[];
+   for(const id of ids){
+    if(id===currentId||seen.has(id)||!_casualeFresche.has(id)||_casualeEscluse.has(id))continue;
+    seen.add(id);choices.push(id);
+   }
+   // Sample without replacement in one pass over large libraries.
+   while(_casualeProgrammate.length<cap&&choices.length){
+    const i=Math.floor(Math.random()*choices.length);
+    _casualeProgrammate.push(choices[i]);
+    choices[i]=choices[choices.length-1];
+    choices.pop();
+   }
   }
   return _casualeProgrammate.slice(0, cap);
 }

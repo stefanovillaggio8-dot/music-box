@@ -235,7 +235,7 @@ test("explicit activation samples the full candidate pool, not just the first tr
 test("fresh Play with saved Shuffle uses the full scoped pool, including native Play",async()=>{
  const begin=app.indexOf("  function _avviaPrimaRiproduzione()");
  const end=app.indexOf("  async function togglePlay()",begin);
- const toggleEnd=app.indexOf("  /* Comandi ricevuti",end);
+ const toggleEnd=app.indexOf("  // Same commands for the Safari notification",end);
  assert.ok(begin>0&&end>begin&&toggleEnd>end);
  const factory=new Function("random","shuffle","currentId","list","started",
   'const tracks=[{id:"wrong-first",url:"x"},...list];let _posizionePlaylist=-1,_playlistSuona=[];'+
@@ -252,7 +252,44 @@ test("fresh Play with saved Shuffle uses the full scoped pool, including native 
  await factory(.9,true,"b",list,started).togglePlay();
  assert.deepEqual(started,["c","a","a","resume"]);
  assert.equal(await factory(.5,true,null,[],started).togglePlay(),false);
- assert.match(app,/else _avviaPrimaRiproduzione\(\);/);
+ assert.match(app.slice(toggleEnd,app.indexOf('  window.addEventListener("musicbox-native-control"',toggleEnd)),/return _riproduciVolontaria\(true\);/);
  const remote=app.slice(app.indexOf("  function _riproduciVolontaria("),begin);
  assert.match(remote,/if\(!currentId\)return _avviaPrimaRiproduzione\(\)/);
+});
+
+test("Shuffle avoids the last five starts when six alternatives exist, including across reloads",()=>{
+ const storage=new Map();
+ const starts=[];
+ for(let i=0;i<24;i++){
+  const s=make(storage);
+  for(let n=0;n<12;n++)s.add("large-"+n);
+  const id=s.start();
+  assert.ok(id&&!starts.slice(-5).includes(id));
+  starts.push(id);
+ }
+});
+
+test("Shuffle accepts the old last-start record and always falls back in a tiny list",()=>{
+ const storage=new Map(),initial=make(storage);
+ const oldStarter=initial.start();
+ const key="mb.shuffle.ultimiAvvii.v1.Ste";
+ storage.set(key,JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(storage.get(key)))
+  .map(([k,v])=>[k,{id:v.id,at:v.at}]))));
+ const same=make(storage);
+ assert.notEqual(same.start(),oldStarter);
+ const pool=new Set();
+ for(let i=0;i<9;i++)pool.add(same.start());
+ assert.equal(pool.size,3);
+});
+
+test("large shuffle previews preserve their first choice and contain ten unique playable IDs",()=>{
+ const s=make();
+ for(let i=0;i<2200;i++)s.add("large-"+i);
+ s.add("large-1234");
+ const preview=s.peek();
+ assert.equal(preview.length,10);
+ assert.equal(new Set(preview).size,10);
+ assert.deepEqual(s.peek(),preview);
+ assert.equal(s.next(),preview[0]);
+ assert.ok(!preview.includes("a"));
 });
