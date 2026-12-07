@@ -91,7 +91,7 @@ per-profile installation ID are accepted. Old local counters are never copied.
 Requests piggyback on opening or returning to the Recap, including coming
 online while it is visible; no polling. The client throttles successful or
 failed attempts to one per ten minutes for the current year unless explicitly
-activating. Counts and request retries are reconciled via per-installation
+activating. At year boundaries it also sends the previous year once if this installation still has unacknowledged counters; acknowledged previous-year snapshots are not re-sent. Counts and request retries are reconciled via per-installation
 bin maxima; different installations contribute separately. Opting out stops
 collection locally and deletes that installation's cloud contribution upon
 confirmation; deletion can be retried if the network is down. Clients show

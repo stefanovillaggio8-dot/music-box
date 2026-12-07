@@ -18751,26 +18751,49 @@ if (sicura) {
     button.textContent=opt?.enabled?"Disattiva su questo dispositivo":opt?.deleting?"Riprova cancellazione dal cloud":"Attiva su questo dispositivo";
     status.textContent=message||(!supported&&!opt?"Questo browser non supporta la sincronizzazione sicura tra schede.":opt?.deleting?"Rimozione dal cloud non confermata. Riprova quando sei online.":opt?.enabled?"Attiva per "+profile+".":"Disattivata"+(paired?".":". Collega prima il profilo con il suo codice in Sincronizzazione e conversioni."));
   }
+  function _recapCloudPending(key){
+    const previous=LS.get(key,{}),own=LS.get(key+".last",null)?.own||{};
+    return Object.entries(previous).some(([day,bins])=>bins.some((n,i)=>n>(own[day]?.[i]||0)));
+  }
   async function _recapCloudRefresh(force=false){
     const owner=profile,opt=_recapCloudSettings(owner),token=LS.get(_pcKey(owner),"");
     if(!token||!opt?.enabled||_recapCloudBusy.has(owner)||navigator.onLine===false)return;
-    const year=new Date().getFullYear(),runKey=owner+"|"+opt.id+"|"+year;
-    if(!force&&Date.now()-(_recapCloudLast.get(runKey)||0)<600000)return;
-    _recapCloudLast.set(runKey,Date.now());_recapCloudBusy.add(owner);_recapCloudPaint("Sincronizzazione in corso…");
-    const fullKey=_recapCloudDataKey(owner,opt.id,year);
-    let status="";
+    const year=new Date().getFullYear();
+    const available=y=>_recapCloudDataKey(owner,opt.id,y);
+    const previous=available(year-1),current=available(year);
+    // Previous-year data is sent only if this installation's offline
+    // counters exceed its acknowledgement. No history is reconstructed.
+    const years=[...(_recapCloudPending(previous)?[year-1]:[]),year].filter(y=>
+      force||Date.now()-(_recapCloudLast.get(available(y))||0)>=600000);
+    if(!years.length)return;
+    _recapCloudBusy.add(owner);_recapCloudPaint("Sincronizzazione in corso…");
+    const stillOptedIn=()=>{
+      const active=_recapCloudSettings(owner);
+      return active?.enabled&&active.id===opt.id;
+    };
+    let failed=false,unavailable=false;
     try{
-      const out=await _pcSyncCall(owner,token,"recap-rhythm-v1",{operation:"sync",year,install:opt.id,days:LS.get(fullKey,{})});
-      if(_recapCloudSettings(owner)?.id===opt.id&&_recapCloudSettings(owner)?.enabled)
-        LS.set(fullKey+".last",{days:out.days,own:out.own});
-      status="Aggiornamento riuscito. I dati aggiornati appariranno alla prossima apertura del Recap.";
-    }catch(e){
-      if(e.status===404&&!LS.get(fullKey+".last",null)&&_recapCloudSettings(owner)?.id===opt.id){
-        LS.set(_recapCloudKey(owner),null);
-        status="Sincronizzazione Recap non ancora disponibile sul server. Nessun dato è stato salvato nel cloud.";
-      }else status="Non sincronizzato. I dati restano su questo dispositivo.";
+      for(const y of years){
+        if(!stillOptedIn())break;
+        const fullKey=available(y);
+        _recapCloudLast.set(fullKey,Date.now());
+        try{
+          const out=await _pcSyncCall(owner,token,"recap-rhythm-v1",{operation:"sync",year:y,install:opt.id,days:LS.get(fullKey,{})});
+          if(stillOptedIn())LS.set(fullKey+".last",{days:out.days,own:out.own});
+        }catch(e){
+          failed=true;
+          if(e.status===404){unavailable=true;break;}
+        }
+      }
+      if(unavailable&&stillOptedIn()&&!LS.get(current+".last",null)&&!LS.get(previous+".last",null)&&
+         !_recapCloudPending(current)&&!_recapCloudPending(previous))LS.set(_recapCloudKey(owner),null);
+    }finally{
+      _recapCloudBusy.delete(owner);
+      const status=unavailable?"Sincronizzazione Recap non disponibile sul server. I dati restano sul dispositivo.":
+        failed?"Alcuni ascolti non sono ancora sincronizzati. Restano su questo dispositivo.":
+        "Aggiornamento riuscito. I dati aggiornati appariranno alla prossima apertura del Recap.";
+      if(profile===owner)_recapCloudPaint(status);
     }
-    finally{_recapCloudBusy.delete(owner);if(profile===owner)_recapCloudPaint(status);}
   }
   async function _recapCloudToggle(){
     const owner=profile,opt=_recapCloudSettings(owner),token=LS.get(_pcKey(owner),"");

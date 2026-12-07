@@ -13,6 +13,7 @@ const creds={Ste:"s".repeat(48),Diego:"d".repeat(48)};
 const env={PROFILE_TOKENS:JSON.stringify(creds),RECAP_RHYTHM_V1:"enabled"};
 const origin="https://stefanovillaggio8-dot.github.io";
 const queues=new Map(),posts=[];
+const realNow=Date.now,rollover=new Date(Date.UTC(Math.max(2027,new Date().getUTCFullYear()),0,2,9));
 env.QUEUE={idFromName:x=>x,get(name){
   if(!queues.has(name)){
     const map=new Map();let chain=Promise.resolve();
@@ -52,6 +53,11 @@ const server=createServer(async(req,res)=>{
       toggle:_recapCloudToggle,sync:()=>_recapCloudRefresh(true), opt:()=>_recapCloudSettings(profile),
       plays:async(n,day,h)=>{await Promise.all(Array.from({length:n},()=>_recapRegistraRitmoCloud(profile,new Date(year,1,day,h))));},
       localPlay:()=>_recapRegistraRitmo(profile,new Date(year,1,2,7)),
+      december:async()=>{const d=new Date(year-1,11,31,23);_recapRegistraRitmo(profile,d);await _recapRegistraRitmoCloud(profile,d);},
+      previousAck:()=>LS.get(_recapCloudDataKey(profile,_recapCloudSettings(profile)?.id,year-1)+".last",null),
+      previousArchive:()=>_recapStatsDelProfilo(profile,year-1,new Date(year,0,2)),
+      oldReplay:install=>_pcSyncCall(profile,LS.get(_pcKey(profile),""),"recap-rhythm-v1",{operation:"sync",year:year-1,install,days:{"12-31":[0,0,0,1]}}).catch(e=>e.status),
+      oldPeer:()=>_pcSyncCall(profile,LS.get(_pcKey(profile),""),"recap-rhythm-v1",{operation:"sync",year:year-1,install:_recapCloudSettings(profile).id,days:{}}),
       local:()=>LS.get(_recapRitmoKey(profile,year),{}),
       rows:()=>LS.get(_recapCloudDataKey(profile,_recapCloudSettings(profile)?.id,year),{}),
       ack:()=>LS.get(_recapCloudDataKey(profile,_recapCloudSettings(profile)?.id,year)+".last",null),
@@ -70,6 +76,8 @@ try{
   const pageA=await phone.newPage(), tabA=await phone.newPage(),pageB=await desktop.newPage(),pageD=await other.newPage();
   const pages=[pageA,tabA,pageB,pageD],errors=[];
   pages.forEach(page=>page.on("pageerror",error=>errors.push(error.message)));
+  Date.now=()=>rollover.getTime();
+  await Promise.all(pages.map(page=>page.clock.setFixedTime(rollover)));
   await Promise.all([pageA.goto(base),tabA.goto(base),pageB.goto(base),pageD.goto(base+"?owner=Diego")]);
   await pageA.evaluate(async()=>{window.test.localPlay();await window.test.plays(3,2,8);});
   assert.equal(posts.length,0);
@@ -96,7 +104,21 @@ try{
   assert.equal((await pageA.evaluate(()=>window.test.visible())).totale,53,"cross-device summary exists before archiving");
   const archive=await pageA.evaluate(()=>window.test.archive());
   assert.equal(archive.ritmoCondiviso,undefined);
+  await phone.setOffline(true);
+  await pageA.evaluate(()=>window.test.december());
+  const previousArchive=await pageA.evaluate(()=>window.test.previousArchive());
+  assert.equal(await pageA.evaluate(()=>window.test.previousAck()),null);
+  await phone.setOffline(false);
+  await pageA.evaluate(()=>window.test.sync());
+  await pageA.waitForFunction(()=>window.test.previousAck()?.days?.["12-31"]?.[3]===1);
+  assert.deepEqual(await pageA.evaluate(()=>window.test.previousArchive()),previousArchive);
+  const before=posts.filter(p=>p.days?.["12-31"]).length;
+  await pageA.evaluate(()=>window.test.sync());
+  assert.equal(posts.filter(p=>p.days?.["12-31"]).length,before,"do not resend acknowledged December bins");
+  const revoked=(await pageA.evaluate(()=>window.test.opt())).id;
   await pageA.evaluate(()=>window.test.toggle());
+  assert.deepEqual((await pageB.evaluate(()=>window.test.oldPeer())).days,{});
+  assert.equal(await pageB.evaluate(id=>window.test.oldReplay(id),revoked),409);
   assert.equal(await pageA.evaluate(()=>window.test.opt()),null);
   assert.deepEqual(await pageA.evaluate(()=>window.test.local()),{"02-02":[0,1,0,0]});
   assert.deepEqual(await pageA.evaluate(()=>window.test.archive()),archive);
@@ -106,5 +128,6 @@ try{
   assert.deepEqual(errors,[]);
   console.log("OK real WebKit + Chromium clients, same-install tabs, offline/replay, isolation and opt-out; local Worker and synthetic counts");
 }finally{
+  Date.now=realNow;
   await cr?.close();await wk?.close();server.close();
 }
