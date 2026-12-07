@@ -2,7 +2,7 @@ import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
 
 import {pushConfig,pushEndpoint,readPushSubscription,sendPush} from "./push.mjs";
 
-const PUSH_KEY="push:v1", PUSH_LIMIT=6, PUSH_INTERVAL=30000;
+const PUSH_KEY="push:v1", PUSH_LIMIT=6, PUSH_INTERVAL=30000, PUSH_TEST_INTERVAL=60000;
 const PROFILE=/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u;
 const BODY_LIMIT=16000, LEASE_MS=180000, RETRIES=5, LIMIT=40;
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
@@ -212,7 +212,7 @@ export default {async fetch(req,env){
     if(!subscription)return error("Iscrizione push non valida o browser non supportato",400);
     b.subscription={...subscription,key:cfg.publicKey};
   }
-  if(b.action==="push-unsubscribe"&&!pushEndpoint(b.endpoint))return error("Iscrizione push non valida",400);
+  if((b.action==="push-unsubscribe"||b.action==="push-test")&&!pushEndpoint(b.endpoint))return error("Iscrizione push non valida",400);
   if(b.action==="spotify-preview"){
     const link=normalizeLink(b.link);
     if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
@@ -238,7 +238,8 @@ export class SyncQueue {
   constructor(ctx,env){this.ctx=ctx;this.env=env;}
   async fetch(req){
     const b=await req.json(),now=Date.now();
-    const cfg=b.action==="finish"?await pushConfig(this.env):null;
+    const cfg=b.action==="finish"||b.action==="push-test"?await pushConfig(this.env):null;
+    if(b.action==="push-test")return this.testPush(b.endpoint,cfg,now);
     const result=await this.ctx.storage.transaction(async tx=>{
       if(b.action==="push-subscribe"||b.action==="push-unsubscribe"){
         const record=await tx.get(PUSH_KEY)||{subscriptions:[],at:{}};
@@ -403,6 +404,37 @@ export class SyncQueue {
     if(cfg&&result.push&&this.ctx.waitUntil)
       this.ctx.waitUntil(this.deliverPush(result.push,cfg).catch(()=>{}));
     return result.data?json(result.data):error(result.message,result.status);
+  }
+  async testPush(endpoint,cfg,now){
+    if(!cfg)return error("Notifiche push non configurate",503);
+    // Reserve the per-profile cooldown transactionally before external I/O.
+    // Attempts consume the same budget on every device, even after re-subscription.
+    const result=await this.ctx.storage.transaction(async tx=>{
+      const record=await tx.get(PUSH_KEY);
+      const sub=record?.subscriptions.find(s=>s.endpoint===endpoint&&s.key===cfg.publicKey);
+      if(!sub)return {status:404};
+      const last=record.at?.test;
+      if(Number.isFinite(last)&&now-last<PUSH_TEST_INTERVAL)return {status:429};
+      record.at={...record.at,test:now};
+      await tx.put(PUSH_KEY,record);
+      return {sub};
+    });
+    if(result.status===404)return error("Attiva le notifiche su questo dispositivo prima della prova",404);
+    if(result.status===429)return error("Aspetta un minuto prima di riprovare",429);
+    const status=await sendPush(result.sub,"test",cfg);
+    if(status===404||status===410){
+      await this.ctx.storage.transaction(async tx=>{
+        const record=await tx.get(PUSH_KEY);
+        if(!record)return;
+        const old=result.sub;
+        record.subscriptions=record.subscriptions.filter(s=>!(s.endpoint===old.endpoint&&s.key===old.key&&
+          s.keys.p256dh===old.keys.p256dh&&s.keys.auth===old.keys.auth));
+        await tx.put(PUSH_KEY,record);
+      });
+      return error("Iscrizione scaduta: riattiva le notifiche su questo dispositivo",404);
+    }
+    if(status<200||status>=300)return error("Il servizio notifiche non ha accettato la prova",502);
+    return json({ok:true,accepted:true});
   }
   async deliverPush({kind,recipients},cfg){
     const stale=(await Promise.all(recipients.map(async sub=>{

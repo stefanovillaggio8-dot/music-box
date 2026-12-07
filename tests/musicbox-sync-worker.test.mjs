@@ -274,6 +274,7 @@ test("Web Push is off without valid secrets; endpoints cannot redirect or select
   assert.equal(await pushConfig({MUSICBOX_PUSH_ENABLED:"true"}),null);
   assert.deepEqual(await call("push-status","Test","t".repeat(48)),[200,{ok:true,enabled:false,publicKey:""}]);
   assert.equal((await call("push-subscribe","Test","t".repeat(48)))[0],503);
+  assert.equal((await call("push-test","Test","t".repeat(48),{endpoint:apple}))[0],503);
   assert.equal((await call("push-unsubscribe","Test","t".repeat(48),{endpoint:apple}))[0],200);
 });
 test("Web Push encrypts and signs a privacy-safe payload verifiable with independent Node crypto", async () => {
@@ -343,7 +344,41 @@ test("Web Push subscribes per profile, sends only after trusted final result and
   assert.equal((await request("push-subscribe","Damiano",s,{subscription:sub}))[0],401);
   assert.equal((await request("push-subscribe","Ste",s,{subscription:sub}))[0],200);
   assert.equal((await request("push-subscribe","Ste",s,{subscription:sub}))[0],200);
-  const original=globalThis.fetch, calls=[];
+  const sibling={...sub,endpoint:"https://web.push.apple.com/"+"y".repeat(40)};
+  assert.equal((await request("push-subscribe","Ste",s,{subscription:sibling}))[0],200);
+  const original=globalThis.fetch, calls=[], realNow=Date.now;
+  try {
+    let now=Date.now(), providerStatus=201;
+    Date.now=()=>now;
+    globalThis.fetch=async (url,init)=>{
+      calls.push(url);assert.equal(init.redirect,"error");
+      assert.equal(init.headers.Topic,"musicbox-test");
+      assert.equal(init.headers["Content-Encoding"],"aes128gcm");
+      return new Response(null,{status:providerStatus});
+    };
+    assert.equal((await request("push-test","Damiano",s,{endpoint:sub.endpoint}))[0],401);
+    assert.equal((await request("push-test","Ste",r,{endpoint:sub.endpoint}))[0],401);
+    assert.equal((await request("push-test","Damiano",d,{endpoint:sub.endpoint}))[0],404);
+    assert.equal((await request("push-test","Ste",s,{endpoint:sub.endpoint+"z"}))[0],404);
+    assert.equal((await request("push-test","Ste",s,{endpoint:"https://127.0.0.1/"+"x".repeat(40)}))[0],400);
+    assert.deepEqual(calls,[]);
+    assert.deepEqual(await request("push-test","Ste",s,{endpoint:sub.endpoint,data:{profile:"private"},kind:"ready"}),
+      [200,{ok:true,accepted:true}]);
+    assert.deepEqual(calls,[sub.endpoint]);
+    assert.equal((await request("push-test","Ste",s,{endpoint:sibling.endpoint}))[0],429);
+    assert.equal((await request("push-unsubscribe","Ste",s,{endpoint:sub.endpoint}))[0],200);
+    assert.equal((await request("push-subscribe","Ste",s,{subscription:sub}))[0],200);
+    assert.equal((await request("push-test","Ste",s,{endpoint:sub.endpoint}))[0],429);
+    now+=60001;providerStatus=500;
+    assert.equal((await request("push-test","Ste",s,{endpoint:sub.endpoint}))[0],502);
+    assert.equal((await request("push-test","Ste",s,{endpoint:sub.endpoint}))[0],429);
+    now+=60001;providerStatus=410;
+    assert.equal((await request("push-test","Ste",s,{endpoint:sibling.endpoint}))[0],404);
+    assert.equal((await request("push-test","Ste",s,{endpoint:sibling.endpoint}))[0],404);
+    assert.deepEqual(calls,[sub.endpoint,sub.endpoint,sibling.endpoint]);
+    assert.equal(background.length,0);
+    calls.length=0;
+  }finally{globalThis.fetch=original;Date.now=realNow;}
   try{
     globalThis.fetch=async (url,init)=>{calls.push(url);assert.equal(init.redirect,"error");return new Response(null,{status:410});};
     const run=async (profile,key)=>{

@@ -67,7 +67,7 @@ export async function encodePush(sub,payload){
   const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:nonce},key,join(plain,Uint8Array.of(2))));
   return join(salt,Uint8Array.of(0,0,16,0,65),server,encrypted);
 }
-const KINDS=new Set(["ready","completed","action"]);
+const KINDS=new Set(["ready","completed","action","test"]);
 export async function sendPush(sub,kind,config,{fetcher=fetch,now=Date.now()}={}){
   const url=pushEndpoint(sub?.endpoint);
   if(!url||!KINDS.has(kind)||!config)return 0;
