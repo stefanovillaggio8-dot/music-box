@@ -181,3 +181,17 @@ test('Commons collaborations must explicitly declare every requested artist in r
   const extra=await discoverSources(row,{fetchImpl:scripted({pages:[verified]})});
   assert.equal(extra.authorized,null);
 });
+
+test('licensed collaborations normalize only an exact already-credited feature suffix',async()=>{
+  const collab={...row,artists:['Giulia','Luca','Sara']};
+  const scan=(title,objectName,artist='Giulia feat. Luca & Sara')=>discoverSources({...collab,title},{
+    fetchImpl:scripted({pages:[page({meta:cc0({ObjectName:objectName,Artist:artist})})]})
+  });
+  assert.equal((await scan('Aria Blu (feat. Luca & Sara)','Aria Blu')).status,'ready');
+  assert.equal((await scan('Aria Blu','Giulia feat. Luca & Sara — Aria Blu [ft. Luca & Sara]')).status,'ready');
+  for(const name of ['Aria Blu (feat. Sara & Luca)','Aria Blu [feat. Luca & Sara)', 'Aria Blu (feat. Luca & Sara) (Live)',
+    'Aria Blu (feat. Luca & Sara Live)','Aria Blu (feat. Luca)', 'Aria Blu (feat. Luca & Sara & Marco)']){
+    assert.equal((await scan('Aria Blu',name)).authorized,null,name);
+  }
+  assert.equal((await scan('Aria Blu (feat. Luca & Sara)','Aria Blu','Giulia')).authorized,null);
+});

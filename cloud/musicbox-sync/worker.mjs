@@ -1,5 +1,7 @@
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
 
+import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
+
 import {pushConfig,pushEndpoint,readPushSubscription,sendPush} from "./push.mjs";
 
 const PUSH_KEY="push:v1", PUSH_LIMIT=6, PUSH_INTERVAL=30000, PUSH_TEST_INTERVAL=60000;
@@ -187,20 +189,57 @@ async function smallJSON(req){
   }
   return JSON.parse(await new Blob(chunks).text());
 }
+function profileTokens(env) {
+  const values=JSON.parse(env.PROFILE_TOKENS||"{}");
+  if(!values||typeof values!=="object"||Array.isArray(values))throw Error("Invalid profile configuration");
+  return values;
+}
+function bootLeaseOwner(id,token){return hash(id+":"+token);}
+const runnerActions=new Set(["claim","heartbeat","progress","finish","batch-read","batch-result","publish-grant"]);
+const bootDirectSource=link=>normalizeLink(link,["upload.wikimedia.org"])?.kind==="audio";
+
+// This is called by the separately exported named WorkerEntrypoint, never by HTTP.
+export async function checkPublisherGrant(env,claims){
+  try{
+    const profiles=profileTokens(env),profile=claims?.sub;
+    if(typeof profile!=="string"||!PROFILE.test(profile)||!Object.hasOwn(profiles,profile)||
+      !readBootRunners(env,profiles)||typeof claims.job!=="string"||!planID.test(claims.job))return false;
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    const reply=await stub.fetch("https://queue.internal/",{method:"POST",
+      body:JSON.stringify({action:"boot-revalidate",id:claims.job,profile,claims})});
+    return reply.ok&&(await reply.json())?.valid===true;
+  }catch{return false;}
+}
 export default {async fetch(req,env){
   const origin=req.headers.get("origin");
   if(origin&&origin!==ORIGIN)return error("Origine non autorizzata",403);
   const route=new URL(req.url).pathname;
   if(req.method==="OPTIONS")return json({ok:true});
-  if(route==="/health"&&req.method==="GET")return json({ok:true,version:1,push:Boolean(await pushConfig(env))});
+  if(route==="/health"&&req.method==="GET"){
+    let boot=false;try{boot=!!readBootRunners(env,profileTokens(env));}catch{}
+    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
+  }
   if(route!=="/v1"||req.method!=="POST")return error("Percorso non disponibile",404);
   let b,profiles;
-  try{b=await smallJSON(req);profiles=JSON.parse(env.PROFILE_TOKENS||"{}");}catch{return error("Richiesta non valida",400);}
+  try{b=await smallJSON(req);profiles=profileTokens(env);}catch{return error("Richiesta non valida",400);}
   const profile=b?.profile;
   if(typeof profile!=="string"||!PROFILE.test(profile)||!Object.hasOwn(profiles,profile))return error("Accesso non autorizzato",401);
   const token=req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
-  const workerAction=["claim","heartbeat","progress","finish","batch-read","batch-result"].includes(b.action);
-  if(!await secretMatch(token,workerAction?env.RUNNER_TOKEN:profiles[profile]))return error("Accesso non autorizzato",401);
+  if(typeof b.action!=="string"||b.action==="boot-revalidate")return error("Percorso non disponibile",404);
+  // Never trust a principal supplied by the requester.
+  delete b.bootRunner;
+  if(runnerActions.has(b.action)){
+    const legacy=b.action!=="publish-grant"&&await secretMatch(token,env.RUNNER_TOKEN);
+    if(!legacy){
+      const runners=readBootRunners(env,profiles);
+      const candidates=runners?Object.entries(runners).filter(([,entry])=>entry.profiles.includes(profile)):[];
+      const matches=await Promise.all(candidates.map(([,entry])=>secretMatch(token,entry.token)));
+      const principal=candidates[matches.indexOf(true)];
+      if(!principal)return error("Accesso non autorizzato",401);
+      const [id,entry]=principal;
+      b.bootRunner={id,owner:await bootLeaseOwner(id,entry.token)};
+    }
+  }else if(!await secretMatch(token,profiles[profile]))return error("Accesso non autorizzato",401);
   if(b.action==="push-status"){
     const cfg=await pushConfig(env);
     return json({ok:true,enabled:!!cfg,publicKey:cfg?.publicKey||""});
@@ -265,9 +304,35 @@ export class SyncQueue {
         items.splice(old,1);
         return true;
       };
-      const hasLease=()=>i?.state==="active"&&i.until>now&&typeof b.lease==="string"&&b.lease===i.lease;
+      const hasLease=()=>i?.state==="active"&&i.until>now&&typeof b.lease==="string"&&b.lease===i.lease&&
+        (i.bootRunner?.owner||"")===(b.bootRunner?.owner||"");
+      if(b.action==="publish-grant"||b.action==="boot-revalidate"){
+        const revalidate=b.action==="boot-revalidate";
+        if(!revalidate&&(!b.bootRunner||!hasLease()))return {message:"Invio non più attivo",status:409};
+        const principal=i?.bootRunner;
+        if(!principal||i.kind==="audio"&&!bootDirectSource(i.link)){
+          return revalidate?{data:{valid:false}}:{message:"Invio non più attivo",status:409};
+        }
+        if(revalidate){
+          const runners=readBootRunners(this.env,profileTokens(this.env));
+          const current=runners&&Object.hasOwn(runners,principal.id)?runners[principal.id]:null;
+          if(!current?.profiles.includes(b.profile)||await bootLeaseOwner(principal.id,current.token)!==principal.owner)
+            return {data:{valid:false}};
+        }
+        const position=revalidate?b.claims?.position:b.position;
+        const plan=i.kind==="manual-batch"?await tx.get(planKey(i.planId)):null;
+        let positionPending=false;
+        if(plan&&Number.isInteger(position)&&position>=1&&position<=plan.total){
+          const receipts=await tx.get(resultKey(i.planId,Math.floor((position-1)/6)));
+          positionPending=!receipts?.[(position-1)%6];
+        }
+        const context={profile:b.profile,row:i,plan,positionPending};
+        if(revalidate)return {data:{valid:await isCurrentBootGrant(this.env,b.claims,context,now)}};
+        const grant=await issueBootGrant(this.env,b,context,now);
+        return grant.ok?{data:grant}:{message:"Autorizzazione di pubblicazione non disponibile",status:grant.status};
+      }
       if(b.action==="list")return {data:{ok:true,runner:now-state.runnerAt>90000?"offline":state.runnerState,
-        items:items.map(({lease,link,...r})=>r)}};
+        items:items.map(({lease,link,bootRunner,...r})=>r)}};
       if(b.action==="enqueue"){
         let metadata;
         if(b.planId||b.position){
@@ -349,15 +414,18 @@ export class SyncQueue {
       }else if(b.action==="claim"){
         state.runnerAt=now;state.runnerState="online";
         for(const row of items.filter(r=>r.state==="active"&&r.until<=now)){
-          row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;
+          row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;delete row.bootRunner;
         }
         if(items.some(r=>r.state==="active"))return save({ok:true,job:null});
         const row=items.find(r=>r.state==="queued"&&r.at<=now&&
-          (r.kind!=="manual-batch"||b.manualBatchVersion===1));
+          (r.kind!=="manual-batch"||b.manualBatchVersion===1)&&
+          (!b.bootRunner||r.kind==="manual-batch"||r.kind==="audio"&&bootDirectSource(r.link)));
         if(!row)return save({ok:true,job:null});
         row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";
         state.runnerState="busy";
-        return save({ok:true,job:{...row}});
+        if(b.bootRunner)row.bootRunner=b.bootRunner;
+        const {bootRunner,...job}=row;
+        return save({ok:true,job});
       }else{
         if(!i)return {message:"Richiesta non trovata",status:404};
         if(["progress","finish"].includes(b.action)){
@@ -378,7 +446,7 @@ export class SyncQueue {
             if(i.state==="error")pushKind="action";
             if(b.paused===true)i.attempts=Math.max(0,i.attempts-1);
             i.at=now+(i.state==="queued"&&b.paused!==true?Math.min(300000,10000*2**(i.attempts-1)):0);
-            i.detail=String(b.detail||"").slice(0,150);i.finished=now;delete i.lease;
+            i.detail=String(b.detail||"").slice(0,150);i.finished=now;delete i.lease;delete i.bootRunner;
             state.runnerAt=now;state.runnerState=b.paused===true?(b.storage===true?"storage":"gaming"):"online";
           }
         }else if(b.action==="cancel"){

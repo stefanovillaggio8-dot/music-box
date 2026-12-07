@@ -13,7 +13,13 @@ function harness(){
   const calls=[],button={disabled:false}, status={textContent:""}, file={size:10}, form={
     addEventListener(_type,fn){this.submit=fn;},reset(){this.resetCount=(this.resetCount||0)+1;},querySelector(){return button;}
   };
-  const saved=new Map(),eventSink={addEventListener(){}};
+  const saved=new Map(),eventSink={addEventListener(){}},hooks={},timers=new Map();
+  let time=100000,nextTimer=0;
+  const eventTarget={addEventListener:(type,fn)=>{hooks[type]=fn;}};
+  async function advance(ms){
+    time+=ms;
+    for(const [id,timer] of [...timers])if(timer.at<=time&&timers.delete(id))await timer.fn();
+  }
   const fields={pcBatchForm:form,pcBatchStatus:status,pcBatchFile:{files:[file]},pcBatchRights:{checked:true},
     pcExportFile:eventSink,pcExportForm:eventSink};
   const ctx=vm.createContext({
@@ -21,7 +27,9 @@ function harness(){
     _pcKey:x=>"pair:"+x,LS:{get:(k,d)=>k.startsWith("pair:")?"paired-"+k.slice(5):saved.get(k)??d,
       set:(k,v)=>saved.set(k,v)},$:(key)=>fields[key],
     _pcPlaylistSync:new Set(),_pcPlaylistId:id=>"pl-pc2-"+id,_pcPlaylistHistory:(o,id)=>"history:"+o+":"+id,MusicBoxPlaylistFile,
-    _pcScanBusy:false,document:{hidden:false},navigator:{onLine:true},
+    AbortController,document:{...eventTarget,hidden:false},window:eventTarget,navigator:{onLine:true},
+    Date:{now:()=>time},setInterval(){},clearTimeout:id=>timers.delete(id),
+    setTimeout:(fn,delay)=>{timers.set(++nextTimer,{fn,at:time+delay});return nextTimer;},
     MusicBoxOutbox:{digest:async blob=>createHash("sha256").update(Buffer.from(await blob.arrayBuffer())).digest("hex")},
     toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},
     _cloudReadPublishedCatalog:async()=>ctx.catalog||[],
@@ -30,8 +38,10 @@ function harness(){
     async checkForNewSongs(){},
     _playlistCercata:name=>ctx.playlists.find(x=>x.name===name),
     saveCurrentState(){},_aggiornaBadgePlaylist(){},_disegnaLinguettePlaylist(){},render(){},_salvaPlaylistCondivise(){},
-    _pcSyncCall:async(owner,key,action,fields)=>{
-      calls.push({owner,key,action,fields});
+    _pcSyncCall:async(owner,key,action,fields,signal)=>{
+      calls.push({owner,key,action,fields,signal});
+      const override=ctx.pcCall?.({owner,key,action,fields,signal});
+      if(override)return override;
       if(action==="plan-create")return {plan:{received:ctx.received}};
       if(action==="plan-read")return {results:ctx.results};
       if(action==="plan-list")return {plans:ctx.plans||[]};
@@ -42,7 +52,10 @@ function harness(){
     }
   });
   vm.runInContext(part,ctx);
-  return {ctx,calls,button,status,file,form};
+  const start=app.indexOf("  setInterval(()=>void _pcFollowPlaylists(),65000);");
+  assert(start>=0);
+  vm.runInContext(app.slice(start,app.indexOf("  const _cloudDefaultService",start)),ctx);
+  return {ctx,calls,button,status,file,form,hooks,advance};
 }
 const manifest={title:"Prova",tracks:Array.from({length:7},(_,i)=>({title:"Brano "+(i+1),artists:["Artista"],durationMs:180000}))};
 
@@ -116,6 +129,49 @@ test("a second paired device follows opted-in plans in the background without re
   plan.published=2;
   await ctx._pcFollowPlaylists();
   assert.equal(ctx.playlists.length,0);
+});
+
+test("a transient plan failure retries once after backoff, even after hiding and showing the app",async ()=>{
+  const {ctx,calls,hooks,advance}=harness();
+  let failures=1;
+  ctx.pcCall=({action})=>action==="plan-list"&&failures-- >0?
+    Promise.reject(Object.assign(Error("temporarily unavailable"),{status:503})):null;
+  await ctx._pcFollowPlaylists();
+  ctx.document.hidden=true;hooks.visibilitychange();
+  ctx.document.hidden=false;hooks.visibilitychange();
+  await ctx._pcFollowPlaylists();
+  await advance(5499);
+  assert.equal(calls.filter(x=>x.action==="plan-list").length,1);
+  await advance(1);
+  assert.equal(calls.filter(x=>x.action==="plan-list").length,2);
+  await advance(65000);
+  assert.equal(calls.filter(x=>x.action==="plan-list").length,2);
+});
+
+test("offline aborts a pending playlist request; coming back online resumes without stale writes",async ()=>{
+  const {ctx,calls,hooks}=harness();
+  ctx.plans=[{id:"a".repeat(40),title:"Da seguire",total:2,origin:"manual",state:"ready",published:1,follow:true}];
+  ctx.results=[null,{state:"published",trackId:"b-track-42"}];
+  ctx.catalog=[{file:"songs/track-42.mp3",profile:"Damiano"}];
+  ctx.tracks=[{id:"b-track-42",profile:"Damiano"}];
+  let notify;
+  const started=new Promise(resolve=>{notify=resolve;});
+  let finish;
+  ctx.pcCall=({action,signal})=>action==="plan-results"?new Promise(resolve=>{finish=resolve;notify(signal);}):null;
+  const pending=ctx._pcFollowPlaylists();
+  const old=await started;
+  await ctx._pcFollowPlaylists();
+  assert.equal(calls.filter(x=>x.action==="plan-list").length,1);
+  ctx.navigator.onLine=false;hooks.offline();
+  assert.equal(old.aborted,true);
+  finish({next:null,rows:[{position:2,trackId:"b-track-42"}]});
+  await pending;
+  assert.equal(ctx.playlists.length,0);
+  ctx.pcCall=null;
+  ctx.navigator.onLine=true;
+  await hooks.online();
+  assert.equal(calls.filter(x=>x.action==="plan-list").length,2);
+  assert.deepEqual([...ctx.playlists[0].tracks],["b-track-42"]);
 });
 
 test("public preview falls back to official Spotify oEmbed with no cookies or synthetic rows",async ()=>{

@@ -42,3 +42,12 @@ test("missing, expired and oversized grants never yield publisher headers",async
   }
   await assert.rejects(bootUploadHeaders(async()=>{throw Error("must not call queue")},"Ste",job,{...base,phase:"finish"}),/non valida/);
 });
+
+test("accepts a realistic signed grant but still bounds the authorization header",async()=>{
+  for(const [length,allowed] of [[900,true],[1801,false]]){
+    const give=async()=>({contract:BOOT_CONTRACT,token:"g".repeat(length),expires:Date.now()+60000});
+    const result=bootUploadHeaders(give,"Ste",job,{...base,phase:"stage"});
+    if(allowed)assert.equal((await result).authorization.length,907);
+    else await assert.rejects(result,/non verificabile/);
+  }
+});

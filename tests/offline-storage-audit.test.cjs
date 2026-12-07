@@ -116,3 +116,22 @@ test('preview is explicitly bounded, kept separate from cleanup and aborts witho
  assert.equal((await api().previewVerifiedCopies({profile:'Ste',cacheStorage:f.storage,cancelled:()=>true})).files,0);
  assert.equal(f.deletes.length,0);
 });
+test('visual summary totals exact profile audio only and treats shared fallback separately',()=>{
+ const p='spotifynonavraiimieisoldi';
+ const groups=(entries,declaredBytes,unknownSizeEntries)=>({audio:{entries,declaredBytes,unknownSizeEntries},lyrics:{entries:30,declaredBytes:900000}});
+ const report={profile:'Diego',cacheStorageAvailable:true,caches:[
+  {name:p+'-brani-Diego',groups:groups(2,1200,1)},
+  {name:p+'-stream-Diego',groups:groups(1,800,0)},
+  {name:p+'-prefetch-Diego',groups:groups(2,700,1)},
+  {name:p+'-brani-Ste',groups:groups(3,4000,0)},
+  {name:p+'-brani-Diego-extra',groups:groups(1,10000,0)},
+  {name:p+'-brani',groups:groups(4,2400,0)},
+ ]};
+ const a=api();
+ assert.equal(a.audioSummary(report,'Ste'),null);
+ assert.deepEqual(JSON.parse(JSON.stringify(a.audioSummary(report,'Diego'))),{
+  downloads:{entries:2,bytes:1200,unknown:1},
+  temporary:{entries:3,bytes:1500,unknown:1},
+  shared:{entries:4,bytes:2400,unknown:0}
+ });
+});

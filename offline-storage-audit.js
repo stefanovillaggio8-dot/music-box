@@ -158,5 +158,22 @@ async function visitVerifiedCopies({cacheStorage=root.caches,profile,cancelled=(
 }
 function previewVerifiedCopies(options){return visitVerifiedCopies(options,false);}
 function removeVerifiedCopies(options){return visitVerifiedCopies(options,true);}
-root.MusicBoxStorageAudit={inspect,payload,category,previewVerifiedCopies,removeVerifiedCopies};
+function audioSummary(report,profile){
+ if(!report?.cacheStorageAvailable||!profile||report.profile!==profile||!Array.isArray(report.caches))return null;
+ const totals={downloads:{entries:0,bytes:0,unknown:0},temporary:{entries:0,bytes:0,unknown:0},
+  shared:{entries:0,bytes:0,unknown:0}};
+ const add=(to,item)=>{
+  for(const [key,input] of [['entries','entries'],['bytes','declaredBytes'],['unknown','unknownSizeEntries']]){
+   const n=item?.[input];if(Number.isSafeInteger(n)&&n>=0)to[key]+=n;
+  }
+ };
+ for(const row of report.caches){
+  const name=row?.name;
+  if(name===prefix+'-brani-'+profile)add(totals.downloads,row.groups?.audio);
+  else if(name===prefix+'-stream-'+profile||name===prefix+'-prefetch-'+profile)add(totals.temporary,row.groups?.audio);
+  else if(name===prefix+'-brani')add(totals.shared,row.groups?.audio);
+ }
+ return totals;
+}
+root.MusicBoxStorageAudit={inspect,payload,category,previewVerifiedCopies,removeVerifiedCopies,audioSummary};
 })(typeof window!=='undefined'?window:globalThis);

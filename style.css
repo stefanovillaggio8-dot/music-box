@@ -4993,3 +4993,6 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 .phone-outbox li { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
 .phone-outbox li span { overflow-wrap:anywhere; }
 .phone-outbox li button { flex:none; }
+
+.offline-space-summary{margin:.65rem 0;padding:.85rem 1rem;border:1px solid rgba(135,173,255,.28);border-radius:.9rem;background:rgba(94,117,185,.1)}
+.offline-space-summary dl{display:grid;gap:.45rem;margin:.5rem 0}.offline-space-summary dl div{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap}.offline-space-summary dt,.offline-space-summary p{font-size:.84rem;opacity:.85}.offline-space-summary dd{margin:0;font-variant-numeric:tabular-nums}.offline-space-summary p{margin:.4rem 0 0}

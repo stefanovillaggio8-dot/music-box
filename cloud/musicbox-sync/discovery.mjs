@@ -42,14 +42,29 @@ function commonsArtistsMatch(raw, expected) {
   return names.length===expected.length && names.every((name,i)=>norm(name)===norm(expected[i]));
 }
 
+// An export may put the same exact featured artists in both fields,
+// while the recording registry keeps the suffix in only one. Compare
+// the core title only when the explicit parenthetical suffix agrees
+// with all named collaborators, without ignoring recording qualifiers.
+function recordingTitle(raw, artists) {
+  const title=plain(raw).trim();
+  if(artists.length<2)return norm(title);
+  const feature=/^(.+?)\s*([([])\s*(?:feat\.?|featuring|ft\.?)\s+([^()[\]]+)\s*([)\]])$/iu.exec(title);
+  if(!feature)return norm(title);
+  const [, core, open, credits, close]=feature;
+  if((open==='('?close===')':close===']')&&
+      commonsArtistsMatch(credits.trim(),artists.slice(1)))return norm(core);
+  return norm(title);
+}
+
 function rank(track, result) {
-  const expected = norm(track.title);
-  let cleaned = result.provider==='commons'?norm(result.title):unlabel(result.title);
+  const expected = result.provider==='commons'?recordingTitle(track.title,track.artists):norm(track.title);
+  let cleaned = result.provider==='commons'?recordingTitle(result.title,track.artists):unlabel(result.title);
   if(result.provider==='commons'){
     // Commons often uses the filename as ObjectName. Strip just the
     // authenticated author prefix, not any qualifier of the recording.
     const authorTitle=/^(.+?)\s+[-–—]\s+(.+)$/.exec(result.title);
-    if(authorTitle&&norm(authorTitle[1])===norm(result.artist))cleaned=norm(authorTitle[2]);
+    if(authorTitle&&norm(authorTitle[1])===norm(result.artist))cleaned=recordingTitle(authorTitle[2],track.artists);
   }
   const expectedWords = terms(expected), observedWords = terms(cleaned);
   const overlap = [...expectedWords].filter(w=>observedWords.has(w)).length / expectedWords.size;

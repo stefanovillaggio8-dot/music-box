@@ -1509,7 +1509,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.798";
+  const APP_VERSION = "6.799";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -10215,6 +10215,8 @@ if (!sceltaCopia) updateProfileButton();
       if(offlineBusy&&offlineAbort)offlineAbort.abort();
       if(offlineBackgroundOwner)void _stopWorkerOfflineBatch();
       if(!$("recapPanel").hidden){$("recapPanel").hidden=true;$("recapPanel").classList.remove("recap-cinema");_recapStopClock();_recapAuto=false;_recapHold=false;_recapData=null;_recapFermaAudio(false);_recapAudioTrack=null;}
+      _offlineStorageRun?.abort();
+      for(const id of ["offlineSpaceSummary","offlineCopyEstimate","offlineReportBox"])if($(id))$(id).hidden=true;
       saveCurrentState();
       profile = name;
       _azzeraCasuale(); // The other account has its own saved cycle.
@@ -16456,6 +16458,17 @@ $("fabMenu").addEventListener("click", (e) => {
     }finally{offlineResumeBusy=false}
   }
 
+  function _mostraRiepilogoSpazio(owner,report){
+    const panel=$("offlineSpaceSummary"), name=$("offlineSpaceProfile");
+    const totals=window.MusicBoxStorageAudit.audioSummary(report,owner);
+    if(!totals){panel.hidden=true;return;}
+    name.textContent="Spazio audio · "+owner;
+    for(const [id,value] of [["offlineSpaceKept",totals.downloads],["offlineSpaceTemp",totals.temporary],["offlineSpaceShared",totals.shared]]){
+      $(id).textContent=fmtBytes(value.bytes)+" · "+value.entries+" file"+
+        (value.unknown?" ("+value.unknown+" senza dimensione nota)":"");
+    }
+    panel.hidden=false;
+  }
   let _offlineStorageRun = null;
   async function _rapportoSpazioOffline(verifyCopies=false) {
     if (_offlineStorageRun || document.hidden || !window.MusicBoxStorageAudit) return;
@@ -16482,9 +16495,10 @@ $("fabMenu").addEventListener("click", (e) => {
           copies.files+" copie identiche verificate ("+fmtBytes(copies.bytes)+"). È la dimensione dei file, non una misura dello spazio liberato su iPhone."
           :"Misura non disponibile su questo dispositivo.";
       }
+      _mostraRiepilogoSpazio(owner,report);
       const output=$("offlineReportText"),panel=$("offlineReportBox");
-      if(output&&panel){output.value=JSON.stringify(report,null,2);panel.hidden=false;output.focus();output.select();}
-      toast("Rapporto spazio pronto da copiare. Nessun file eliminato.",6000);
+      if(output&&panel){output.value=JSON.stringify(report,null,2);panel.hidden=false;}
+      toast("Rapporto spazio pronto. Nessun file eliminato.",5000);
     } catch(error) {
       if(!controller.signal.aborted){
         if(estimate&&verifyCopies)estimate.textContent="Non ho potuto misurare le copie.";
@@ -16961,6 +16975,8 @@ async function checkForNewSongs() {
   async function openOffline() {
     $("offlinePanel").hidden = false;
     if($("offlineReportBox")) $("offlineReportBox").hidden=true;
+    $("offlineSpaceSummary").hidden=true;
+    $("offlineCopyEstimate").hidden=true;
     syncNoScroll();
     $("offlineList").innerHTML = "";
     await scanOffline();
@@ -18459,14 +18475,23 @@ if (sicura) {
   const _pcPlaylistSync=new Set();
   const _pcPlaylistId=id=>playlists.some(p=>p.id==="pl-pc-"+id)?"pl-pc-"+id:"pl-pc2-"+id;
   const _pcPlaylistHistory=(owner,id)=>"mb.pcPlaylist.v1."+encodeURIComponent(owner)+"."+id;
-  let _pcScanBusy=false;
-  async function _pcSyncCall(owner,token,action,fields={}){
-    const res=await fetch(_pcSyncBase+"/v1",{method:"POST",headers:{"content-type":"application/json",
-      authorization:"Bearer "+token},body:JSON.stringify({profile:owner,action,...fields}),cache:"no-store",
-      redirect:"error",signal:AbortSignal.timeout(10000)});
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok||!data.ok)throw Object.assign(new Error(data.error||"Servizio non disponibile ("+res.status+")."),{status:res.status});
-    return data;
+  async function _pcSyncCall(owner,token,action,fields={},parentSignal){
+    const controller=new AbortController();
+    const abort=()=>controller.abort();
+    const timer=setTimeout(abort,10000);
+    if(parentSignal?.aborted)abort();
+    else parentSignal?.addEventListener("abort",abort,{once:true});
+    try{
+      const res=await fetch(_pcSyncBase+"/v1",{method:"POST",headers:{"content-type":"application/json",
+        authorization:"Bearer "+token},body:JSON.stringify({profile:owner,action,...fields}),cache:"no-store",
+        redirect:"error",signal:controller.signal});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.ok)throw Object.assign(new Error(data.error||"Servizio non disponibile ("+res.status+")."),{status:res.status});
+      return data;
+    }finally{
+      clearTimeout(timer);
+      parentSignal?.removeEventListener("abort",abort);
+    }
   }
   const _pcPushLocal=owner=>"mb.pcPush.v1."+encodeURIComponent(owner);
   let _pcPushStatus=null,_pcPushRead=0,_pcPushBusy=false,_pcPushTestBusy=false;
@@ -18798,9 +18823,14 @@ if (sicura) {
     }catch(error){if(_pcBatchActive(owner,key)){status.textContent=error.message+" Se l’elenco non è completo, ricarica lo stesso JSON per riprendere.";void _pcSpotifyList();}}
     finally{button.disabled=false;}
   });
-  async function _pcRebuildPlaylist(owner,key,plan,button){
+  async function _pcRebuildPlaylist(owner,key,plan,button,signal){
     const lock=owner+"|"+plan.id,playlistId=_pcPlaylistId(plan.id),quiet=!button;
-    if(!_pcBatchActive(owner,key)||button?.disabled||_pcPlaylistSync.has(lock))return;
+    const active=()=>_pcBatchActive(owner,key)&&(!signal||!signal.aborted&&!document.hidden&&navigator.onLine!==false);
+    if(!active()||button?.disabled)return;
+    if(_pcPlaylistSync.has(lock)){
+      if(signal)throw Error("Verifica playlist già in corso.");
+      return;
+    }
     if(quiet&&!plan.follow&&!playlists.some(p=>p.id===playlistId))return;
     _pcPlaylistSync.add(lock);
     const status=$("pcBatchStatus"),rows=[];
@@ -18813,8 +18843,8 @@ if (sicura) {
       if(quiet&&!existingBefore&&state?.positions?.length)return;
       const already=new Map(existingBefore&&state?.positions?state.positions:[]);
       for(let page=0;page!==null;){
-        if(!_pcBatchActive(owner,key))return;
-        const data=await _pcSyncCall(owner,key,"plan-results",{id:plan.id,page});
+        if(!active())return;
+        const data=await _pcSyncCall(owner,key,"plan-results",{id:plan.id,page},signal);
         if(!Array.isArray(data.rows)||data.next!==null&&(data.next!==page+1||data.next*72>=plan.total))
           throw Error("Elenco verifiche non valido.");
         for(const row of data.rows)if(Number.isInteger(row.position)&&row.position>page*72&&
@@ -18823,22 +18853,22 @@ if (sicura) {
         page=data.next;
       }
       rows.sort((a,b)=>a.position-b.position);
-      if(!_pcBatchActive(owner,key))return;
+      if(!active())return;
       if(!rows.length){report("Nessun file ancora accettato. La playlist può partire appena ne arriva uno.");return;}
       if(quiet&&rows.every(row=>already.get(row.position)===row.id))return;
       report("Verifico i file disponibili…");
       const catalog=await _cloudReadPublishedCatalog();
-      if(!_pcBatchActive(owner,key))return;
+      if(!active())return;
       const published=new Map(catalog.filter(x=>(x.profile||DEFAULT_PROFILE)===owner).map(x=>[_idBranoStabile(x),x]));
       const unique=[...new Set(rows.filter(row=>already.get(row.position)!==row.id).map(row=>row.id))].filter(id=>published.has(id));
       const playable=new Set();
       for(let i=0;i<unique.length;i+=6){
-        if(!_pcBatchActive(owner,key))return;
+        if(!active())return;
         await Promise.all(unique.slice(i,i+6).map(async id=>{
           if(await _cloudAudioAvailable(published.get(id)))playable.add(id);
         }));
       }
-      if(!_pcBatchActive(owner,key))return;
+      if(!active())return;
       const localBefore=new Set(tracks.filter(t=>(t.profile||DEFAULT_PROFILE)===owner).map(t=>t.id));
       const newRows=[...playable].filter(id=>!localBefore.has(id)&&!_branoEliminato(id,owner)).map(id=>published.get(id));
       if(newRows.length){
@@ -18849,7 +18879,7 @@ if (sicura) {
         _indiceCondiviso=null;
         await loadAll();
       }
-      if(!_pcBatchActive(owner,key))return;
+      if(!active())return;
       const liveIds=new Set(tracks.filter(x=>(x.profile||DEFAULT_PROFILE)===owner).map(x=>x.id));
       const ready=rows.filter(({position,id})=>already.get(position)===id||playable.has(id)&&liveIds.has(id));
       let existing=playlists.find(p=>p.id===playlistId);
@@ -18895,26 +18925,71 @@ if (sicura) {
       report((created?"Playlist creata: ":added?"Playlist aggiornata: ":"Playlist già aggiornata: ")+existing.name+
         " · "+already.size+"/"+plan.total+" verificati.");
       if(added)toast(existing.name+" · "+added+" "+(added===1?"brano aggiunto":"brani aggiunti"),5000);
-    }catch(error){if(_pcBatchActive(owner,key))report(error.message);}
+    }catch(error){
+      if(active()){
+        if(signal)throw error;
+        report(error.message);
+      }
+    }
     finally{_pcPlaylistSync.delete(lock);if(button)button.disabled=false;}
   }
+  let _pcFollowRun=null,_pcFollowBackoff=null;
+  function _pcFollowReset(){
+    if(_pcFollowBackoff?.timer!=null)clearTimeout(_pcFollowBackoff.timer);
+    _pcFollowBackoff=null;
+  }
+  function _pcFollowPause(){
+    const obsolete=_pcFollowRun;
+    _pcFollowRun=null;
+    obsolete?.controller.abort();
+  }
+  function _pcFollowSchedule(run,error){
+    const {owner,key}=run;
+    const count=Math.min((_pcFollowBackoff?.count||0)+1,5);
+    _pcFollowReset();
+    // Respect periodic backoff for throttled queues and a stale pairing code.
+    const wait=[401,403].includes(error?.status)?300000:error?.status===429?65000:
+      Math.min(65000,5500*2**(count-1));
+    const retry=_pcFollowBackoff={owner,key,count,until:Date.now()+wait,timer:null};
+    retry.timer=setTimeout(()=>{
+      if(_pcFollowBackoff!==retry)return;
+      retry.timer=null;
+      return _pcFollowPlaylists();
+    },wait);
+  }
   async function _pcFollowPlaylists(){
-    if(_pcScanBusy||document.hidden||navigator.onLine===false)return;
     const owner=profile,key=LS.get(_pcKey(owner),"");
-    if(!key)return;
-    _pcScanBusy=true;
+    if(_pcFollowRun&&(_pcFollowRun.owner!==owner||_pcFollowRun.key!==key))_pcFollowPause();
+    if(_pcFollowBackoff&&(_pcFollowBackoff.owner!==owner||_pcFollowBackoff.key!==key))_pcFollowReset();
+    if(!key||_pcFollowRun||document.hidden||navigator.onLine===false||
+        (_pcFollowBackoff?.until||0)>Date.now())return;
+    const run=_pcFollowRun={owner,key,controller:new AbortController()};
+    const {signal}=run.controller;
+    const active=()=>_pcFollowRun===run&&!signal.aborted&&_pcBatchActive(owner,key)&&
+      !document.hidden&&navigator.onLine!==false;
     try{
-      const [{plans},queue]=await Promise.all([_pcSyncCall(owner,key,"plan-list"),
-        _pcSyncCall(owner,key,"list").catch(()=>null)]);
-      if(Array.isArray(queue?.items)&&_pcBatchActive(owner,key)&&!document.hidden)_pcObserveJobs(owner,queue.items);
+      const [{plans},queue]=await Promise.all([_pcSyncCall(owner,key,"plan-list",{},signal),
+        _pcSyncCall(owner,key,"list",{},signal).catch(()=>null)]);
+      if(!active())return;
+      if(Array.isArray(queue?.items))_pcObserveJobs(owner,queue.items);
+      let failure=null;
       for(const row of plans||[]){
-        if(!_pcBatchActive(owner,key)||document.hidden)return;
+        if(!active())return;
         if(row.origin!=="manual"||row.state!=="ready"||!row.follow||!row.published)continue;
         const history=LS.get(_pcPlaylistHistory(owner,row.id),null);
-        if((history?.verified||0)<row.published)await _pcRebuildPlaylist(owner,key,row,null);
+        if((history?.verified||0)>=row.published)continue;
+        try{await _pcRebuildPlaylist(owner,key,row,null,signal);}
+        catch(error){failure??=error;}
       }
-    }catch(_){/* keep the playable local subset when the queue is offline */}
-    finally{_pcScanBusy=false;}
+      if(!active())return;
+      if(failure)_pcFollowSchedule(run,failure);
+      else _pcFollowReset();
+    }catch(error){
+      if(active())_pcFollowSchedule(run,error);
+    }finally{
+      if(_pcFollowRun===run)_pcFollowRun=null;
+      run.controller.abort();
+    }
   }
   async function _pcSpotifyList(){
     const owner=profile,key=LS.get(_pcKey(owner),""),seq=++_pcSpotifyReq;
@@ -19113,7 +19188,12 @@ if (sicura) {
     if(!$("pcSpotifyTracks").childElementCount&&playlists.some(p=>/^pl-pc2?-/.test(String(p.id))))void _pcSpotifyList();
   }},25000);
   setInterval(()=>void _pcFollowPlaylists(),65000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void _pcFollowPlaylists();});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)_pcFollowPause();
+    else void _pcFollowPlaylists();
+  });
+  window.addEventListener("offline",_pcFollowPause);
+  window.addEventListener("online",()=>{_pcFollowReset();return _pcFollowPlaylists();});
   const _cloudDefaultService = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
   function _cloudError(message, code) { return Object.assign(new Error(message), {code}); }
   /* Cloud upload: solo MP3 gia' sul telefono, nessuna dipendenza dal PC. */
@@ -19141,8 +19221,16 @@ if (sicura) {
     if(memo&&!hash&&r.blob.size<=25*1024*1024){
       try{hash=await window.MusicBoxOutbox?.digest(r.blob)||"";}catch(_){}
     }
-    if(receipt?.digest&&receipt.digest!==hash)receipt=null;
-    const remember=(value)=>{if(memo)try{LS.set(memo,{...value,...(hash?{digest:hash}:{})});}catch(_){}};
+    // Older builds stored staged tickets without binding them to the bytes.
+    // Re-stage those rather than publishing an older same-size copy of this file.
+    if(!hash||receipt?.digest!==hash)receipt=null;
+    const stageTicket=(value)=>{
+      const ticket=value?.ticket,until=value?.until;
+      return typeof ticket==="string"&&/^[A-Za-z0-9._~-]{1,4000}$/.test(ticket)&&
+        typeof until==="number"&&Number.isSafeInteger(until)&&until>Date.now()+1000
+        ?{ticket,until}:null;
+    };
+    const remember=(value)=>{if(memo&&hash)try{LS.set(memo,{...value,digest:hash});}catch(_){}};
     const request=async(phase,body,contentType)=>{
       const url=new URL(endpoint.href);
       if(phase)url.searchParams.set("phase",phase);
@@ -19173,12 +19261,13 @@ if (sicura) {
     };
     let risposta;
     const alreadyAccepted=!!hash&&receipt?.digest===hash&&typeof receipt.acceptedAt==="number"&&
-      receipt.acceptedAt>0&&Date.now()-receipt.acceptedAt<7*86400000;
+      receipt.acceptedAt>0&&receipt.acceptedAt<=Date.now()&&Date.now()-receipt.acceptedAt<7*86400000;
     if(alreadyAccepted){
       risposta={ok:true,acceptedLocally:true};
     }else if(staged){
       try {
-        if(!receipt?.ticket||!(Number(receipt.until)>Date.now()+1000)){
+        receipt=stageTicket(receipt);
+        if(!receipt){
           const data=await new Promise((resolve,reject)=>{
             const reader=new FileReader();
             const stop=()=>{cleanup();try{reader.abort()}catch(_){};reject(_cloudError("Invio fermato.","file"));};
@@ -19193,9 +19282,9 @@ if (sicura) {
           if(comma<0||!data.slice(0,comma).endsWith(";base64"))
             throw _cloudError("Formato audio non leggibile.","file");
           const body=new Blob(['{"encoding":"base64","content":"',data.slice(comma+1),'"}'],{type:"application/json"});
-          receipt=await request("stage",body,"application/json");
-          if(!receipt.ticket||!receipt.until)throw _cloudError("Il servizio non ha confermato la preparazione.","transient");
-          remember({ticket:receipt.ticket,until:receipt.until});
+          receipt=stageTicket(await request("stage",body,"application/json"));
+          if(!receipt)throw _cloudError("Ricevuta di preparazione non valida. Il file è rimasto sul telefono.","transient");
+          remember(receipt);
         }
         risposta=await request("finish",receipt.ticket,"text/plain");
       } catch(e){
