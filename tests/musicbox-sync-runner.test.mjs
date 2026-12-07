@@ -162,7 +162,7 @@ test("live licensed discovery plus native MP3 conversion resumes without resendi
       const original=globalThis.fetch;
       const real=["commons.wikimedia.org","upload.wikimedia.org"];
       const p=process.env.MB_BATCH_PASS, job={id:"a".repeat(40),kind:"manual-batch",lease:"fixture"};
-      let row=null;
+      const rows=[];
       globalThis.fetch=async (href,o={})=>{
         const url=new URL(href);
         if(real.includes(url.hostname)){assert.equal(p,"1");return original(href,o);}
@@ -170,15 +170,15 @@ test("live licensed discovery plus native MP3 conversion resumes without resendi
           const v=JSON.parse(o.body); assert.equal(v.profile,"Fixture");
           if(v.action==="claim")return Response.json({ok:true,job});
           if(v.action==="batch-read")return Response.json({ok:true,
-            plan:{origin:"manual",total:1},tracks:[${JSON.stringify(fixture)}],
-            results:[null],next:null});
+            plan:{origin:"manual",total:2},tracks:[${JSON.stringify(fixture)},${JSON.stringify({...fixture,position:2})}],
+            results:[null,null],next:null});
           if(v.action==="batch-result"){
             if(p==="1")return Response.json({ok:false},{status:503});
-            row=v.result;assert.equal(row.trackId,"b-track-42");
+            rows.push({position:v.position,...v.result});assert.equal(v.result.trackId,"b-track-42");
           }
           if(v.action==="finish"){
             if(p==="1"){assert.equal(v.retry,true);fs.writeFileSync(${JSON.stringify(checkpoint)},"interrupted");}
-            else fs.writeFileSync(${JSON.stringify(done)},JSON.stringify({row,ok:v.ok}));
+            else fs.writeFileSync(${JSON.stringify(done)},JSON.stringify({row:rows[0],rows,ok:v.ok}));
           }
           return Response.json({ok:true});
         }
@@ -209,6 +209,8 @@ test("live licensed discovery plus native MP3 conversion resumes without resendi
     const outcome=JSON.parse(await next(done,child));
     assert.equal(outcome.ok,true);
     assert.equal(outcome.row.state,"published");
+    assert.deepEqual(outcome.rows.map(x=>x.position),[1,2]);
+    assert.match(outcome.rows[1].detail,/Riutilizzato/);
     const probe=path.isAbsolute(ffmpeg)?path.join(path.dirname(ffmpeg),process.platform==="win32"?"ffprobe.exe":"ffprobe"):"ffprobe";
     const audio=JSON.parse(execFileSync(probe,["-v","error","-show_entries","format=duration:format_tags=title,artist,copyright,comment",
       "-of","json",payload],{windowsHide:true,encoding:"utf8"})).format;

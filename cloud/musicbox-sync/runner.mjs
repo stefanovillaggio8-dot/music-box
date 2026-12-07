@@ -195,7 +195,9 @@ async function downloadAndPublish(profile,job){
   try{
     if(await gaming()){paused="gaming";return;}
     if(job.kind==="manual-batch"){
-      let published=0, review=0, positions=0;
+      let published=0, review=0, positions=0, reused=0;
+      const reusePath=base+".reused.json";
+      const completed=await readJSON(reusePath)||{};
       const payload={id:job.id,lease:job.lease};
       for(let page=0;page!==null;){
         const batch=await q(profile,"batch-read",{...payload,page});
@@ -206,6 +208,16 @@ async function downloadAndPublish(profile,job){
           if(++positions>2200||track.position!==page*6+idx+1)throw fail("Posizione di coda non valida");
           const prefix=base+"-"+track.position, lookupFile=prefix+".lookup.json";
           let result=batch.results[idx];
+          const identity=sha(JSON.stringify([track.title,track.artists,track.durationMs,track.album||"",track.isrc||""]));
+          // Exact repeated metadata in this same profile/batch denotes the same
+          // recording after a unique licensed match. Keep both playlist positions,
+          // but never send a second MP3 with a different positional ID3 tag.
+          const prior=completed[identity];
+          if(!result&&prior?.position<track.position&&/^b-track-[1-9]\d{0,9}$/.test(prior.result?.trackId||"")){
+            result={...prior.result,detail:"Riutilizzato il file già pubblicato per la stessa registrazione."};
+            await q(profile,"batch-result",{...payload,position:track.position,result});
+            reused++;
+          }
           if(!result){
             if(await gaming()){paused="gaming";return;}
             await requireSpace(64*1024); // discovery checkpoint; audio budget tested at the write boundaries
@@ -243,6 +255,10 @@ async function downloadAndPublish(profile,job){
                 result={state:"review",detail:e.message};
               }
               if(finished&&!result)result={state:"review",detail:"Audio accettato, ma il servizio non ha restituito un ID verificabile."};
+              if(result.state==="published"){
+                completed[identity]={position:track.position,result};
+                await saveJSON(reusePath,completed);
+              }
               await q(profile,"batch-result",{...payload,position:track.position,result});
               if(finished)await finished.cleanup();
             }else{
@@ -258,7 +274,8 @@ async function downloadAndPublish(profile,job){
         if(batch.next!==null&&batch.next!==page+1)throw fail("Paginazione coda non valida");
         page=batch.next;
       }
-      await q(profile,"finish",{...payload,ok:true,detail:published+" accettati · "+review+" da rivedere"});
+      await q(profile,"finish",{...payload,ok:true,detail:published+" disponibili · "+review+" da rivedere"+(reused?" · "+reused+" duplicati evitati":"")});
+      await Promise.all([reusePath,reusePath+".tmp"].map(f=>unlink(f).catch(()=>{})));
       notify(published,review);
     }else{
       const done=await publishTrack(base,job.link,job.title,job.metadata);
