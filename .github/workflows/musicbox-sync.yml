@@ -1,10 +1,10 @@
 name: Music Box Sync
 on:
   pull_request:
-    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','upload-outbox.js','tests/upload-outbox.test.cjs','.github/workflows/musicbox-sync.yml']
+    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','upload-outbox.js','tests/upload-outbox.test.cjs','.github/workflows/musicbox-sync.yml']
   push:
     branches: [main]
-    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','upload-outbox.js','tests/upload-outbox.test.cjs','.github/workflows/musicbox-sync.yml']
+    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','upload-outbox.js','tests/upload-outbox.test.cjs','.github/workflows/musicbox-sync.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
           sparse-checkout: |
             /cloud/musicbox-sync/
             /tests/musicbox-sync-worker.test.mjs
+            /tests/musicbox-sync-runner.test.mjs
             /tests/upload-outbox.test.cjs
             /upload-outbox.js
           sparse-checkout-cone-mode: false
@@ -24,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/musicbox-sync-worker.test.mjs tests/upload-outbox.test.cjs
+      - run: node --test tests/musicbox-sync-worker.test.mjs tests/musicbox-sync-runner.test.mjs tests/upload-outbox.test.cjs
   deploy:
     needs: verify
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
