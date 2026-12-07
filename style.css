@@ -5022,3 +5022,5 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 #pcSyncJobs .sync-job-actions button{padding:.55rem .65rem}
 @media (max-width:380px){#pcSyncPanel .sync-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:no-preference){#pcSyncPanel[open] .sync-queue-status{animation:sync-card-in .2s ease-out}}
+
+#pcSyncPanel .sync-fix-next:not([hidden]){min-height:44px;width:100%;margin:.3rem 0 .65rem;text-align:center}

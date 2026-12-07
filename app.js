@@ -18678,7 +18678,7 @@ if (sicura) {
     if(changed){
       _pcQueueView={owner,key,signature:null};
       jobs.replaceChildren();metrics.hidden=true;form.hidden=true;batch.hidden=true;$("pcExportForm").hidden=true;
-      $("pcSyncCheckResult").textContent="";$("pcSyncActionMessage").textContent="";
+      $("pcSyncCheckResult").textContent="";$("pcSyncActionMessage").textContent="";_pcShowDiagnosticAction(owner,key,null);
       $("pcSyncJobsEmpty").hidden=true;
       if(key)_pcSetRunner("checking","Verifica del convertitore…");
     }
@@ -18787,11 +18787,42 @@ if (sicura) {
   });
   document.addEventListener("visibilitychange",_pcRefreshVisibleQueue);
   $("pcSyncReload").addEventListener("click",()=>{void _pcSyncRefresh();void _pcSpotifyList();});
+  let _pcDiagnostic=null;
+  function _pcDiagnosticAction({offline=false,key=false,invalid=false,publisherKey=false,paused=false,publisher=false}={}){
+    if(offline)return null;
+    if(!key||invalid)return {label:"Vai al codice del profilo",target:"pcSyncToken",focus:true};
+    if(publisher&&!publisherKey)return {label:"Vai alla chiave di pubblicazione",target:"cloudKey",focus:true};
+    if(publisher&&paused)return {label:"Riprendi gli invii dal telefono",target:"phonePause"};
+    return null;
+  }
+  function _pcShowDiagnosticAction(owner,key,action){
+    const fix=$("pcSyncFix");
+    _pcDiagnostic=action?{owner,key,action}:null;
+    if(!fix)return;
+    fix.hidden=!action;
+    fix.textContent=action?.label||"";
+  }
+  $("pcSyncFix")?.addEventListener("click",()=>{
+    if(!_pcDiagnostic||!_pcBatchActive(_pcDiagnostic.owner,_pcDiagnostic.key))return;
+    const {owner,key,action}=_pcDiagnostic,target=$(action.target);
+    if(action.focus)target?.focus();
+    else if(LS.get(_phoneOwnerKey("pause",owner),false)){
+      target?.click();
+      _pcShowDiagnosticAction(owner,key,null);
+      $("pcSyncCheckResult").textContent="Invii ripresi. Controlla l'avanzamento nella cronologia. Nessun file rimosso.";
+    }
+  });
   $("pcSyncCheck").addEventListener("click",async()=>{
     const owner=profile,key=LS.get(_pcKey(owner),""),button=$("pcSyncCheck"),out=$("pcSyncCheckResult");
     if(button.disabled)return;
+    _pcShowDiagnosticAction(owner,key,null);
+    if(navigator.onLine===false){
+      out.textContent="Sei offline. Riconnettiti e riprova: le richieste e i file restano salvati.";
+      return;
+    }
     button.disabled=true;out.textContent="Controllo i servizi e l’ultimo segnale del PC…";
     try{
+      if(key)void _pcSyncRefresh(); // Shares the diagnostic queue read, without a second request.
       const [queue,upload]=await Promise.allSettled([key?_pcReadQueue(owner,key):Promise.resolve(null),
         fetch("https://musicbox-dal-telefono.stefanovillaggio8.workers.dev/health",{
           cache:"no-store",signal:AbortSignal.timeout(6000)
@@ -18823,7 +18854,8 @@ if (sicura) {
         (!_chiavePubblica()?" Chiave per pubblicare dal telefono non impostata.":"")+
         (LS.get(_phoneOwnerKey("pause",owner),false)?" Riparazione della coda telefono sospesa: hai messo in pausa gli invii.":"")+
         repair+" Nessun file rimosso.";
-      void _pcSyncRefresh();void _pcSpotifyList();
+      _pcShowDiagnosticAction(owner,key,_pcDiagnosticAction({key:!!key,invalid:queueReason?.status===401,
+        publisher:!!publish,publisherKey:!!_chiavePubblica(),paused:LS.get(_phoneOwnerKey("pause",owner),false)}));
     }finally{button.disabled=false;}
   });
   $("pcSyncConnect").addEventListener("click",async()=>{

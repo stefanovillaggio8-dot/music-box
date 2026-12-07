@@ -1942,7 +1942,7 @@ self.addEventListener("push", event => {
   event.waitUntil(self.registration.showNotification("Music Box", {
     body: syncPushBodies[kind] || "Apri Music Box per vedere gli aggiornamenti.",
     icon: new URL("icon-192.png", self.registration.scope).href,
-    tag: "musicbox-sync-" + (kind || "update"), data: {kind: "musicbox-sync"}
+    tag: "musicbox-sync-" + (kind || "update"), renotify:false, data: {kind: "musicbox-sync"}
   }));
 });
 self.addEventListener("notificationclick", event => {
