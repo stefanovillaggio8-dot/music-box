@@ -17,7 +17,7 @@ test('render-only unicode guard strips pathological marks, never rewrites stored
  assert.equal(show('A\u200eB'),'AB');
  assert.equal(show('A\u0301\u0300\u0301\u0300\u0301'), 'Á̀');
  assert.ok(show('A'.repeat(500)).length<260);
- assert.match(code,/testoTitolo\.textContent = _titoloPerSchermo\(t\.title,_titoloOriginalePerSchermo\(t\)\)/);
+ assert.match(code,/testoTitolo\.textContent = _titoloPerSchermo\(t\.title,_titoloOriginalePerSchermo\(t,originals\)\)/);
  assert.match(css,/\.track-testo \{[\s\S]*?max-width: 100%;/);
 });
 
@@ -35,10 +35,10 @@ test('repeated mojibake in titles and album metadata is display-only',()=>{
  assert.equal(show("mi @mio è f@ke"),"mi @mio è f@ke");
  assert.equal(show("s!r!"),"s!r!");
  assert.match(code,/bits\.push\(_titoloPerSchermo\(t\.album,/);
- assert.match(code,/_titoloPerSchermo\(t\.title,_titoloOriginalePerSchermo\(t\)\)/);
+ assert.match(code,/_titoloPerSchermo\(t\.title,_titoloOriginalePerSchermo\(t,originals\)\)/);
 });
 test('healthy single album restores exact titles while corrupt artist uses matching album word',()=>{
- const start=code.indexOf("function _titoloOriginalePerSchermo(t) {");
+ const start=code.indexOf("function _titoloOriginalePerSchermo(t, originalRows) {");
  const end=code.indexOf("  function render() {",start);
  assert.ok(start>=0&&end>start);
  const helpers=vm.runInNewContext("const _originaleDi=()=>({title:'fallback',artist:'fallback'});"+
