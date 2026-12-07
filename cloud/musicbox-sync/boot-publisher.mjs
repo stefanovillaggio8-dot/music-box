@@ -30,7 +30,7 @@ export async function bootUploadHeaders(queue, profile, {id,lease}, {phase,posit
   const payload={id,lease,phase,position,sha256,name,...(phase==="finish"?{ticketDigest:digest(ticket)}:{})};
   const data=await queue(profile,"publish-grant",payload);
   const now=Date.now();
-  if(data?.contract!==BOOT_CONTRACT||!opaque(data.token)||!Number.isSafeInteger(data.expires)||
+  if(data?.contract!==BOOT_CONTRACT||!opaque(data.token,40,1800)||!Number.isSafeInteger(data.expires)||
      data.expires<=now||data.expires>now+180000)
     throw Error("Autorizzazione di pubblicazione non verificabile");
   return {"authorization":"Bearer "+data.token,"x-mb-upload-sha256":sha256};
