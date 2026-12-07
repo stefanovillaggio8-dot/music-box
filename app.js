@@ -1509,7 +1509,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.791";
+  const APP_VERSION = "6.792";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -18420,7 +18420,7 @@ if (sicura) {
       authorization:"Bearer "+token},body:JSON.stringify({profile:owner,action,...fields}),cache:"no-store",
       redirect:"error",signal:AbortSignal.timeout(10000)});
     const data=await res.json().catch(()=>({}));
-    if(!res.ok||!data.ok)throw new Error(data.error||"Servizio non disponibile ("+res.status+").");
+    if(!res.ok||!data.ok)throw Object.assign(new Error(data.error||"Servizio non disponibile ("+res.status+")."),{status:res.status});
     return data;
   }
   async function _pcSyncRefresh(){
@@ -18430,7 +18430,8 @@ if (sicura) {
       _pcExportFilePlan=null;++_pcExportRead;$("pcExportForm").reset();$("pcExportChoice").replaceChildren();
       $("pcExportSave").disabled=true;$("pcExportStatus").textContent="";
       $("pcSpotifyPreviewResult").replaceChildren();}
-    if(!key){form.hidden=true;batch.hidden=true;$("pcSpotifyForm").hidden=true;$("pcExportForm").hidden=true;jobs.replaceChildren();
+    $("pcSpotifyAuthorized").disabled=!key;
+    if(!key){form.hidden=true;batch.hidden=true;$("pcExportForm").hidden=true;jobs.replaceChildren();
       $("pcSpotifyPlans").replaceChildren();$("pcSpotifyTracks").replaceChildren();$("pcSpotifySelection").textContent="";
       state.textContent="Da collegare. Serve il codice del profilo.";return;}
     try{
@@ -18844,25 +18845,41 @@ if (sicura) {
       if(data.next!==null)container.append(_pcSpotifyButton("Avanti",()=>void _pcSpotifyPage(owner,key,plan,data.next)));
     }catch(e){if(owner===profile)$("pcSpotifyStatus").textContent=e.message;}
   }
+  async function _pcReadSpotifyPreview(owner,key,canonical){
+    if(key){
+      try{return (await _pcSyncCall(owner,key,"spotify-preview",{link:canonical})).preview;}
+      catch(error){if(![401,502,503,504].includes(error.status)&&!["TimeoutError","TypeError"].includes(error.name))throw error;}
+    }
+    // Official public oEmbed also supports CORS. Omit cookies even if Safari is logged in.
+    const url=new URL("https://open.spotify.com/oembed");
+    url.searchParams.set("url",canonical);
+    const res=await fetch(url.href,{redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",
+      signal:AbortSignal.timeout(7000),headers:{accept:"application/json"}});
+    if(!res.ok)throw Error(res.status===404?"Spotify non mostra un’anteprima pubblica per questo link.":"Anteprima Spotify non disponibile.");
+    const row=await res.json();
+    if(row.provider_name!=="Spotify"||typeof row.title!=="string"||!row.title.trim())throw Error("Anteprima Spotify non riconosciuta.");
+    return {title:row.title.trim().slice(0,180),cover:typeof row.thumbnail_url==="string"?row.thumbnail_url.slice(0,900):"",
+      complete:false,total:null,tracks:[]};
+  }
   $("pcSpotifyForm").addEventListener("submit",async e=>{
     e.preventDefault();const owner=profile,key=LS.get(_pcKey(owner),""),link=$("pcSpotifyLink").value;
     const authorized=e.submitter?.id==="pcSpotifyAuthorized",button=$(authorized?"pcSpotifyAuthorized":"pcSpotifyPreview");
     const status=$("pcSpotifyStatus"),result=$("pcSpotifyPreviewResult");
-    if(!key||button.disabled)return;
+    if(authorized&&!key||button.disabled)return;
     button.disabled=true;result.replaceChildren();status.textContent="Leggo Spotify…";
     try{
       if(!authorized){
         const ref=MusicBoxSpotifyPlan.link(link);
         if(!ref)throw Error("Incolla un link diretto a un brano o a una playlist Spotify.");
         const canonical="https://open.spotify.com/"+ref.kind+"/"+ref.id;
-        const {preview}=await _pcSyncCall(owner,key,"spotify-preview",{link:canonical});
-        if(!_pcBatchActive(owner,key))return;
+        const preview=await _pcReadSpotifyPreview(owner,key,canonical);
+        if(owner!==profile)return;
         const label=document.createElement("strong"),a=document.createElement("a");
         label.textContent=preview.title;a.textContent="Apri su Spotify";a.href=canonical;a.target="_blank";a.rel="noopener noreferrer";
         const row=preview.complete===true&&ref.kind==="track"?preview.tracks?.[0]:null;
         const details=row?document.createElement("div"):null;
         if(details)details.textContent=[(row.artists||[]).join(", "),row.album,row.durationMs?Math.round(row.durationMs/1000)+" s":"",row.isrc].filter(Boolean).join(" · ");
-        if(/^https:\/\/(?:[a-z0-9]+\.)?scdn\.co\//.test(preview.cover||"")){
+        if(/^https:\/\/(?:i\.scdn\.co|mosaic\.scdn\.co|image-cdn-(?:ak|fa)\.spotifycdn\.com)\//.test(preview.cover||"")){
           const cover=document.createElement("img");cover.src=preview.cover;cover.width=48;cover.height=48;
           cover.alt="";cover.loading="lazy";result.append(cover);
         }

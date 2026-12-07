@@ -117,3 +117,17 @@ test("a second paired device follows opted-in plans in the background without re
   await ctx._pcFollowPlaylists();
   assert.equal(ctx.playlists.length,0);
 });
+
+test("public preview falls back to official Spotify oEmbed with no cookies or synthetic rows",async ()=>{
+  const start=app.indexOf("  async function _pcReadSpotifyPreview"),end=app.indexOf('  $("pcSpotifyForm").addEventListener("submit"',start);
+  const seen=[];
+  const ctx=vm.createContext({URL,AbortSignal,fetch:async(url,options)=>{
+    seen.push({url,options});return Response.json({provider_name:"Spotify",title:"Anteprima",thumbnail_url:""});
+  },_pcSyncCall:async()=>{throw Object.assign(Error("upstream unavailable"),{status:503});}});
+  vm.runInContext(app.slice(start,end),ctx);
+  for(const key of ["","paired"]){
+    const r=await ctx._pcReadSpotifyPreview("Ste",key,"https://open.spotify.com/playlist/"+"a".repeat(22));
+    assert.equal(r.title,"Anteprima");assert.equal(r.total,null);assert.equal(r.tracks.length,0);
+  }
+  assert(seen.every(call=>new URL(call.url).pathname==="/oembed"&&call.options.credentials==="omit"));
+});
