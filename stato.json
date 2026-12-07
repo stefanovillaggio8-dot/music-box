@@ -2774,8 +2774,8 @@
     "a": "THYNA, Nuova Scena"
    },
    "[\"g&v\",\"ivanbÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
-    "v": 5,
-    "s": 422,
+    "v": 6,
+    "s": 452,
     "t": "G&V",
     "a": "ivanBÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
@@ -5474,8 +5474,8 @@
     "a": "Rino Gaetano"
    },
    "m:2026-12|[\"g&v\",\"ivanbÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
-    "v": 1,
-    "s": 27,
+    "v": 2,
+    "s": 59,
     "t": "G&V",
     "a": "ivanBÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
@@ -11972,8 +11972,8 @@
     "a": "Rino Gaetano"
    },
    "[\"coraline\",\"mÃÂ¥neskin\"]": {
-    "v": 8,
-    "s": 1295,
+    "v": 9,
+    "s": 1366,
     "t": "CORALINE",
     "a": "MÃÂ¥neskin"
    },
@@ -12584,8 +12584,8 @@
     "a": "TonyPitony"
    },
    "m:2026-12|[\"coraline\",\"mÃÂ¥neskin\"]": {
-    "v": 2,
-    "s": 398,
+    "v": 3,
+    "s": 475,
     "t": "CORALINE",
     "a": "MÃÂ¥neskin"
    },
@@ -12798,6 +12798,30 @@
     "s": 59,
     "t": "G&V",
     "a": "ivanBÃÂ¬"
+   },
+   "[\"quello che non ti ho detto\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 106,
+    "t": "Quello che non ti ho detto",
+    "a": "ModÃÂ "
+   },
+   "m:2026-11|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 52,
+    "t": "Quello che non ti ho detto",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
+    "v": 1,
+    "s": 61,
+    "t": "Quello che non ti ho detto",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"non ti dimentico\",\"modÃÂ \"]": {
+    "v": 1,
+    "s": 51,
+    "t": "Non ti dimentico",
+    "a": "ModÃÂ "
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 6,
@@ -13609,18 +13633,6 @@
     "t": "Dimmi Che C'Ã¨ (feat. Tedua)",
     "a": "thasup"
    },
-   "[\"quello che non ti ho detto\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 106,
-    "t": "Quello che non ti ho detto",
-    "a": "ModÃÂ "
-   },
-   "m:2026-11|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 52,
-    "t": "Quello che non ti ho detto",
-    "a": "ModÃÂ "
-   },
    "m:2026-12|[\"favola\",\"modÃ \"]": {
     "v": 2,
     "s": 477,
@@ -13831,18 +13843,6 @@
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
-   "m:2026-12|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
-    "v": 1,
-    "s": 61,
-    "t": "Quello che non ti ho detto",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"non ti dimentico\",\"modÃÂ \"]": {
-    "v": 1,
-    "s": 51,
-    "t": "Non ti dimentico",
-    "a": "ModÃÂ "
-   },
    "m:2026-12|[\"il piÃ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 2,
     "s": 224,
@@ -13933,30 +13933,6 @@
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
    },
-   "m:2026-12|[\"arriverÃ \",\"modÃ \"]": {
-    "v": 2,
-    "s": 215,
-    "t": "ArriverÃ ",
-    "a": "ModÃ "
-   },
-   "m:2026-12|[\"Ã¨ sempre bello\",\"coez\"]": {
-    "v": 1,
-    "s": 90,
-    "t": "Ã sempre bello",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"zitti e buoni\",\"mÃ¥neskin\"]": {
-    "v": 1,
-    "s": 93,
-    "t": "ZITTI E BUONI",
-    "a": "MÃ¥neskin"
-   },
-   "m:2026-12|[\"g&v\",\"ivanbÃ¬\"]": {
-    "v": 2,
-    "s": 59,
-    "t": "G&V",
-    "a": "ivanBÃ¬"
-   },
    "[\"quello che non ti ho detto\",\"modÃ \"]": {
     "v": 3,
     "s": 106,
@@ -13969,17 +13945,41 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃ "
    },
+   "m:2026-12|[\"g&v\",\"ivanbÃ¬\"]": {
+    "v": 2,
+    "s": 59,
+    "t": "G&V",
+    "a": "ivanBÃ¬"
+   },
    "m:2026-12|[\"quello che non ti ho detto\",\"modÃ \"]": {
     "v": 1,
     "s": 61,
     "t": "Quello che non ti ho detto",
     "a": "ModÃ "
    },
+   "m:2026-12|[\"Ã¨ sempre bello\",\"coez\"]": {
+    "v": 1,
+    "s": 90,
+    "t": "Ã sempre bello",
+    "a": "Coez"
+   },
    "m:2026-12|[\"non ti dimentico\",\"modÃ \"]": {
     "v": 1,
     "s": 51,
     "t": "Non ti dimentico",
     "a": "ModÃ "
+   },
+   "m:2026-12|[\"arriverÃ \",\"modÃ \"]": {
+    "v": 2,
+    "s": 215,
+    "t": "ArriverÃ ",
+    "a": "ModÃ "
+   },
+   "m:2026-12|[\"zitti e buoni\",\"mÃ¥neskin\"]": {
+    "v": 1,
+    "s": 93,
+    "t": "ZITTI E BUONI",
+    "a": "MÃ¥neskin"
    }
   },
   "Diego": {
@@ -17601,6 +17601,18 @@
     "t": "Esistere (piÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
+   "[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 0,
+    "s": 56,
+    "t": "Esistere (piÃÂÃÂ¹ di me)",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 0,
+    "s": 56,
+    "t": "Esistere (piÃÂÃÂ¹ di me)",
+    "a": "nayt"
+   },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 6,
@@ -17696,18 +17708,6 @@
     "s": 66,
     "t": "NON MI RICONOSCO Ã¢ÂÂ  (con centomilaicarie & Salmo)",
     "a": "MACE, centomilaicarie, Salmo"
-   },
-   "[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 0,
-    "s": 56,
-    "t": "Esistere (piÃÂÃÂ¹ di me)",
-    "a": "nayt"
-   },
-   "m:2026-12|[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 0,
-    "s": 56,
-    "t": "Esistere (piÃÂÃÂ¹ di me)",
-    "a": "nayt"
    },
    "[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
     "v": 0,
@@ -18087,7 +18087,7 @@
    },
    "[\"i tuoi particolari\",\"ultimo\"]": {
     "v": 4,
-    "s": 132,
+    "s": 134,
     "t": "I Tuoi Particolari",
     "a": "Ultimo"
    },
@@ -18122,14 +18122,14 @@
     "a": "Bon Iver"
    },
    "[\"22 settembre\",\"ultimo\"]": {
-    "v": 3,
-    "s": 116,
+    "v": 4,
+    "s": 165,
     "t": "22 settembre",
     "a": "Ultimo"
    },
    "m:2026-12|[\"22 settembre\",\"ultimo\"]": {
-    "v": 3,
-    "s": 135,
+    "v": 4,
+    "s": 190,
     "t": "22 settembre",
     "a": "Ultimo"
    },
@@ -18313,33 +18313,21 @@
     "t": "La stella piÃÂÃÂÃÂÃÂ¹ fragile dell'universo",
     "a": "Ultimo"
    },
-   "[\"modÃ  - non Ã¨ mai abbastanza\",\"03\"]": {
-    "v": 1,
-    "s": 91,
-    "t": "03 - ModÃ  - Non Ã¨ mai abbastanza",
-    "a": ""
-   },
-   "m:2026-12|[\"modÃ  - non Ã¨ mai abbastanza\",\"03\"]": {
-    "v": 1,
-    "s": 98,
-    "t": "03 - ModÃ  - Non Ã¨ mai abbastanza",
-    "a": ""
-   },
    "[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 2,
     "s": 86,
     "t": "La stella piÃÂÃÂ¹ fragile dell'universo",
     "a": "Ultimo"
    },
-   "m:2026-12|[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
+   "[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 2,
-    "s": 96,
-    "t": "La stella piÃÂÃÂ¹ fragile dell'universo",
+    "s": 86,
+    "t": "La stella piÃÂ¹ fragile dell'universo",
     "a": "Ultimo"
    },
-   "[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
-    "v": 1,
-    "s": 41,
+   "m:2026-12|[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
+    "v": 2,
+    "s": 96,
     "t": "La stella piÃÂ¹ fragile dell'universo",
     "a": "Ultimo"
    },
@@ -18355,6 +18343,18 @@
     "t": "La stella piÃ¹ fragile dell'universo",
     "a": "Ultimo"
    },
+   "m:2026-12|[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
+    "v": 2,
+    "s": 96,
+    "t": "La stella piÃÂÃÂ¹ fragile dell'universo",
+    "a": "Ultimo"
+   },
+   "[\"it was a good day\",\"ice cube\"]": {
+    "v": 0,
+    "s": 3,
+    "t": "It Was A Good Day",
+    "a": "Ice Cube"
+   },
    "[\"la stella più fragile dell'universo\",\"ultimo\"]": {
     "v": 2,
     "s": 86,
@@ -18367,17 +18367,17 @@
     "t": "La stella più fragile dell'universo",
     "a": "Ultimo"
    },
-   "m:2026-12|[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
+   "[\"modÃ  - non Ã¨ mai abbastanza\",\"03\"]": {
     "v": 1,
-    "s": 48,
-    "t": "La stella piÃÂ¹ fragile dell'universo",
-    "a": "Ultimo"
+    "s": 91,
+    "t": "03 - ModÃ  - Non Ã¨ mai abbastanza",
+    "a": ""
    },
-   "[\"it was a good day\",\"ice cube\"]": {
-    "v": 0,
-    "s": 2,
-    "t": "It Was A Good Day",
-    "a": "Ice Cube"
+   "m:2026-12|[\"modÃ  - non Ã¨ mai abbastanza\",\"03\"]": {
+    "v": 1,
+    "s": 98,
+    "t": "03 - ModÃ  - Non Ã¨ mai abbastanza",
+    "a": ""
    }
   }
  }
