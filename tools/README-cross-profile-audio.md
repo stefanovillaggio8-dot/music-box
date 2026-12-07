@@ -38,3 +38,31 @@ different paths can still produce different browsers' offline cache entries.
    retention, repair, resume, and reversion on real devices across all five
    profiles. Preserve old URLs for existing offline clients. No deletion or
    Git history rewriting is performed by this audit.
+
+## Catalog paths vs Git blob object payload
+
+To audit a real deployment without downloading or opening audio files, pin the
+application checkout and save a complete metadata-only Git Trees API response
+for the exact media commit referenced by the deployment. Then run:
+
+```text
+node tools/audit-git-audio.mjs <media-tree.json> <app.js>
+```
+
+This checks the static BUILTIN rows only, including rows that inherit the first
+(default) profile. It does not read dynamic online imports or any device's
+library, and a missing path in this tree is not by itself a playback verdict.
+It never evaluates app code, sends a network request or prints track names or
+paths. Only regular MP3 blob paths under songs/ are counted.
+
+- **Repeated path bytes:** how many extra bytes full copies at each distinct URL
+  would add, before compression. Several profiles sharing the same URL do not
+  add distinct path bytes.
+- **Unique blob bytes:** one payload per Git object identity; Git content
+  addressing already shares repeated paths to the same blob. Removing aliases
+  would not remove another identical Git blob. Both the Git pack on disk and
+  the cached bytes on a phone are separate, unmeasured quantities.
+
+Without verified grants and a live offline reference inventory, keep the old
+URLs and the current profile cache boundaries. No registry update, backup
+mutation, alias migration, cache deletion or forced re-download is done here.
