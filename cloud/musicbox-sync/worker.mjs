@@ -1,3 +1,4 @@
+import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
 
@@ -230,7 +231,7 @@ export default {async fetch(req,env){
   }
   if(route==="/health"&&req.method==="GET"){
     let boot=false;try{boot=!!readBootRunners(env,profileTokens(env));}catch{}
-    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),recapRhythmEnabled:env.RECAP_RHYTHM_V1==="enabled",...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
+    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),recapRhythmEnabled:env.RECAP_RHYTHM_V1==="enabled",recapEventsEnabled:env.RECAP_EVENTS_V1==="enabled",...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
   }
   if(route!=="/v1"||req.method!=="POST")return error("Percorso non disponibile",404);
   let b,profiles;
@@ -253,6 +254,13 @@ export default {async fetch(req,env){
       b.bootRunner={id,owner:await bootLeaseOwner(id,entry.token)};
     }
   }else if(!await secretMatch(token,profiles[profile]))return error("Accesso non autorizzato",401);
+  if(b.action===EVENTS_ACTION){
+    if(env.RECAP_EVENTS_V1!=="enabled")return error("Sincronizzazione Recap completa non attiva",404);
+    const command=normalizeEventsRequest(b,Date.now());
+    if(!command)return error("Dati Recap non validi",400);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify(command)});
+  }
   if(b.action===RHYTHM_ACTION){
     if(env.RECAP_RHYTHM_V1!=="enabled")return error("Sincronizzazione Recap non attiva",404);
     const command=normalizeRhythmRequest(b,Date.now());
@@ -301,6 +309,7 @@ export class SyncQueue {
     if(b.action==="push-test")return this.testPush(b.endpoint,cfg,now);
     const result=await this.ctx.storage.transaction(async tx=>{
       if(b.action===RHYTHM_ACTION)return rhythmRequest(tx,b,now);
+      if(b.action===EVENTS_ACTION)return eventsRequest(tx,b,now);
       if(b.action==="push-subscribe"||b.action==="push-unsubscribe"){
         const record=await tx.get(PUSH_KEY)||{subscriptions:[],at:{}};
         if(b.action==="push-subscribe"){

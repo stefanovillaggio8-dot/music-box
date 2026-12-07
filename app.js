@@ -3300,6 +3300,7 @@ function _salvaStatistiche() {
         _recapRegistraRitmo(profile,giornata);
         void _recapRegistraRitmoCloud(profile,giornata,_recapEventoQualificato(_statsSessione,mese));
       }
+      try{_recapPrivateRecord(profile,_statsSessione,t.id,mese,q);}catch(_){/* Never disrupt playback or local stats. */}
       _segnaAscolto(t,secondi,q.nuovo,q.mensili,q.nuovoMensile);
     } catch (e) { /* noop */ }
   }
@@ -3556,6 +3557,73 @@ function _salvaStatistiche() {
     }
     const result=_recapSintetizzaRitmo(all);
     return result?{...result,condiviso:true}:null;
+  }
+  function _recapPrivateKey(owner){return "mb.recap.events.v1."+encodeURIComponent(owner);}
+  function _recapPrivateOpt(owner){return LS.get(_recapPrivateKey(owner),null);}
+  function _recapPrivateId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");}
+  function _recapPrivatePrefix(owner,install){return _recapPrivateKey(owner)+"."+install+".";}
+  const _recapPrivateWrites=new Map(),_recapPrivateErrors=new Set();
+  function _recapPrivatePersist(key,draft){
+    if(_recapPrivateOpt(draft.owner)?.enabled!==true||_recapPrivateOpt(draft.owner).id!==draft.install){
+      _recapPrivateWrites.delete(key);return;
+    }
+    const last=LS.get(key,null);
+    if((last?.ms||0)<Math.floor(draft.ms)&&LS.set(key,{track:draft.track,ms:Math.floor(draft.ms),sent:last?.sent||0})===false){
+      _recapPrivateErrors.add(draft.owner);return;
+    }
+    draft.saved=draft.ms;_recapPrivateWrites.delete(key);
+    _recapPrivateErrors.delete(draft.owner);
+  }
+  function _recapPrivateFlush(owner){
+    for(const [key,draft] of _recapPrivateWrites)if(!owner||draft.owner===owner)_recapPrivatePersist(key,draft);
+  }
+  function _recapPrivateRecord(owner,session,trackId,monthKey,q){
+    if(!(q.mensili>0)||!monthKey)return;
+    const opt=_recapPrivateOpt(owner);
+    if(!opt?.enabled||typeof trackId!=="string"||!/^[a-zA-Z0-9_.:%~-]{1,72}$/.test(trackId))return;
+    const month=monthKey.slice(2),slot=opt.id+":"+month;
+    if(!session.eventiPrivati)session.eventiPrivati=new Map();
+    let draft=session.eventiPrivati.get(slot);
+    if(!draft){
+      // No history backfill. Do not start a cloud event mid-way through a
+      // playback that had qualified before this installation's consent.
+      if(!q.nuovoMensile)return;
+      draft={owner,install:opt.id,id:_recapPrivateId(),track:trackId,ms:0,saved:0};
+      session.eventiPrivati.set(slot,draft);
+    }else if(q.nuovoMensile){
+      // A wall-clock reversal can re-qualify the same playback/month. The
+      // existing event keeps its identity; never re-add the threshold buffer.
+      return;
+    }
+    draft.ms=Math.min(21600000,draft.ms+q.mensili*1000);
+    const key=_recapPrivatePrefix(owner,opt.id)+month+"."+draft.id;
+    _recapPrivateWrites.set(key,draft);
+    if(q.nuovoMensile||draft.ms-draft.saved>=10000)_recapPrivatePersist(key,draft);
+  }
+  function _recapPrivateKeys(prefix){
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix))keys.push(k);}
+    return keys;
+  }
+  function _recapPrivateCurrent(owner,year,catalogo=_statCatalogo()){
+    const opt=_recapPrivateOpt(owner);
+    if(!opt?.enabled)return null;
+    const prefix=_recapPrivatePrefix(owner,opt.id)+year+"-";
+    const ids=new Map(catalogo.map(t=>[t.id,t])),stats={};
+    const push=(month,track,n,ms)=>{
+      const t=ids.get(track),name=t?.title||"Brano non disponibile",artist=t?.artist||"";
+      const id=t?_identitaBrano(t):"cloud-track:"+track;
+      const k="m:"+month+"|"+(owner==="Emanuele"?_EPOCH_EMANUELE:"")+id;
+      const row=stats[k]||{v:0,s:0,t:name,a:artist};
+      row.v+=n;row.s+=ms/1000;stats[k]=row;
+    };
+    for(const key of _recapPrivateKeys(prefix)){
+      const month=key.slice(prefix.length-5,prefix.length+2),item=LS.get(key,null);
+      if(key.endsWith(".remote")){
+        if(Array.isArray(item))for(const [track,n,ms] of item)push(month,track,n,ms);
+      }else if(item?.ms>0)push(month,item.track,1,item.ms);
+    }
+    return _riepilogoAnnoDaStats(stats,year,owner,catalogo);
   }
   function _recapRitmoLocale(nome,anno){
     return _recapSintetizzaRitmo(LS.get(_recapRitmoKey(nome,anno),{}));
@@ -3928,14 +3996,16 @@ function _salvaStatistiche() {
   function _renderRecap(anno) {
     const annoAttuale = new Date().getFullYear();
     const annoValido = Math.max(2026,Math.min(annoAttuale,Number(anno)||annoAttuale));
-    const d = _recapStatsDelProfilo(profile,annoValido);
+    const locale = _recapStatsDelProfilo(profile,annoValido);
+    const privato = annoValido===annoAttuale && $("recapPrivateView")?.checked ? _recapPrivateCurrent(profile,annoValido) : null;
+    const d = privato || locale;
     const cloud=annoValido===annoAttuale?_recapCloudSnapshot(profile,annoValido):null;
     const corpo = $("recapBody");
     if (!corpo) return;
     const inCorso = annoValido === annoAttuale;
     const archiviato=annoValido<=_recapAnnoDaArchiviare(new Date());
     $("recapSub").textContent = profile+" · "+annoValido+
-      (inCorso?" · anteprima in corso":archiviato?" · archivio salvato":" · il tuo anno musicale");
+      (privato?" · solo nuovi ascolti cloud":inCorso?" · anteprima in corso":archiviato?" · archivio salvato":" · il tuo anno musicale");
     const ore = Math.floor(d.secondi/3600);
     const minuti = Math.floor((d.secondi%3600)/60);
     let html = '<section class="recap-hero">'+
@@ -3976,6 +4046,12 @@ function _salvaStatistiche() {
     corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div class="recap-experience-tools"><button type="button" id="recapAutoToggle" data-recap-action="auto" aria-pressed="false">▶ Storie automatiche</button><button type="button" id="recapCinemaToggle" data-recap-action="cinema" aria-pressed="false">⛶ Schermo intero</button></div><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div><div class="recap-audio-dock"><div id="recapAudioLabel" class="recap-audio-label"></div><p id="recapAudioStatus" class="recap-audio-status" role="status" hidden></p><progress id="recapAudioProgress" max="100" value="0" aria-label="Progresso musica del Recap"></progress><div class="recap-audio-buttons"><button type="button" id="recapAudioToggle" data-recap-action="sound">▶ Ascolta</button><button type="button" id="recapAudioMute" data-recap-action="mute" aria-pressed="false">♪ Audio</button></div></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
     _recapMostraStory(0);
     _recapCloudPaint();void _recapCloudRefresh();
+    _recapPrivatePaint();void _recapPrivateRefresh();
+    const privateView=$("recapPrivateView");
+    if(privateView){
+      privateView.disabled=!_recapPrivateOpt(profile)?.enabled||!inCorso;
+      privateView.onchange=()=>_renderRecap(annoValido);
+    }
     const sel = $("recapSelectYear");
     if (sel) {sel.innerHTML = Array.from({length:annoAttuale-2026+1},(_,i)=>2026+i)
       .reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join("");
@@ -18960,6 +19036,97 @@ if (sicura) {
   }
   window.addEventListener("online",_recapCloudIfVisible);
   document.addEventListener("visibilitychange",_recapCloudIfVisible);
+  const _recapPrivateBusy=new Set(),_recapPrivateLast=new Map();
+  function _recapPrivatePaint(message=""){
+    const b=$("recapPrivateToggle"),out=$("recapPrivateStatus");
+    if(!b||!out||$("recapPanel").hidden)return;
+    const opt=_recapPrivateOpt(profile),supported=typeof navigator.locks?.request==="function";
+    b.disabled=_recapPrivateBusy.has(profile)||(!supported&&!opt)||(!LS.get(_pcKey(profile),"")&&!opt);
+    b.textContent=opt?.enabled?"Disattiva Recap cloud":opt?.deleting?"Riprova cancellazione":"Attiva Recap cloud";
+    out.textContent=message||(opt?.deleting?"Eliminazione cloud non confermata. Riprova online.":opt?.enabled?"Attivo per "+profile+".":"Disattivato. Collega il profilo per attivarlo.");
+  }
+  async function _recapPrivateRefresh(force=false){
+    const owner=profile,opt=_recapPrivateOpt(owner),token=LS.get(_pcKey(owner),""),now=new Date();
+    if(!opt?.enabled||!token||typeof navigator.locks?.request!=="function"||navigator.onLine===false||_recapPrivateBusy.has(owner)||
+       (!force&&Date.now()-(_recapPrivateLast.get(owner)||0)<600000))return;
+    _recapPrivateBusy.add(owner);_recapPrivateLast.set(owner,Date.now());
+    let message="Aggiornamento riuscito. Riapri il Recap per vedere le statistiche aggiornate.";
+    try{
+      await _recapCloudLock(_recapPrivateKey(owner),async()=>{
+        _recapPrivateFlush(owner);
+        const still=()=>_recapPrivateOpt(owner)?.enabled&&_recapPrivateOpt(owner).id===opt.id;
+        const prefix=_recapPrivatePrefix(owner,opt.id),monthOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+        const current=monthOf(now);
+        const months=new Map([[current,[]]]);
+        for(const key of _recapPrivateKeys(prefix)){
+          const [month,id]=key.slice(prefix.length).split("."),item=LS.get(key,null);
+          if(!/^\d{4}-\d{2}$/.test(month)||!/^[a-f0-9]{32}$/.test(id)||!(item?.ms>(item.sent||0)))continue;
+          if(!months.has(month))months.set(month,[]);
+          months.get(month).push({key,id,item});
+        }
+        // On first use/reinstall read previous months of the running year as
+        // well; ongoing refreshes read the current month only, or pending rows.
+        const seenKey=prefix+"year."+now.getFullYear();
+        if(force||!LS.get(seenKey,false)){
+          for(let m=1;m<now.getMonth()+1;m++){
+            const month=now.getFullYear()+"-"+String(m).padStart(2,"0");
+            if(!months.has(month))months.set(month,[]);
+          }
+        }
+        // Bounded retry workload per refresh. Never remove unacknowledged rows.
+        let requests=0;
+        for(const [month,entries] of months){
+          for(let i=0;i<Math.max(1,entries.length);i+=48){
+            if(!still())return;
+            if(++requests>16){message="Sincronizzazione parziale. Gli ascolti in coda restano su questo dispositivo.";return;}
+            const batch=entries.slice(i,i+48),events=batch.map(({id,item})=>[opt.id+":"+id,item.track,item.ms]);
+            const result=await _pcSyncCall(owner,token,"recap-events-v1",{operation:"sync",month,install:opt.id,events});
+            if(!still()||!Array.isArray(result.remote))return;
+            LS.set(prefix+month+".remote",result.remote);
+            for(const {key,item} of batch){
+              const latest=LS.get(key,null);
+              if(latest?.ms>=item.ms)LS.set(key,{...latest,sent:item.ms});
+            }
+          }
+        }
+        LS.set(seenKey,true);
+      });
+      if(_recapPrivateErrors.has(owner))message="Spazio locale insufficiente: alcuni ascolti non sono ancora salvati.";
+    }catch(error){message=error.status===404?"Recap cloud non disponibile sul server. Gli ascolti restano sul dispositivo.":
+      error.status===409?"Limite o conflitto Recap cloud. Gli ascolti restano sul dispositivo.":
+      "Recap cloud non aggiornato. Gli ascolti restano sul dispositivo.";}
+    finally{_recapPrivateBusy.delete(owner);if(profile===owner)_recapPrivatePaint(message);}
+  }
+  async function _recapPrivateToggle(){
+    const owner=profile,opt=_recapPrivateOpt(owner),token=LS.get(_pcKey(owner),"");
+    if(_recapPrivateBusy.has(owner))return;
+    if(!opt){
+      if(!token||typeof navigator.locks?.request!=="function")return;
+      await _recapCloudLock(_recapPrivateKey(owner),()=>{
+        if(!_recapPrivateOpt(owner))LS.set(_recapPrivateKey(owner),{id:_recapPrivateId(),enabled:true});
+      });
+      await _recapPrivateRefresh(true);return;
+    }
+    _recapPrivateBusy.add(owner);
+    try{
+      const disable=()=>{if(_recapPrivateOpt(owner)?.id===opt.id)LS.set(_recapPrivateKey(owner),{id:opt.id,deleting:true});};
+      if(typeof navigator.locks?.request==="function")await _recapCloudLock(_recapPrivateKey(owner),disable);else disable();
+      _recapPrivateFlush(owner);
+      if(!token)return;
+      await _pcSyncCall(owner,token,"recap-events-v1",{operation:"delete",install:opt.id});
+      if(_recapPrivateOpt(owner)?.id===opt.id)LS.remove(_recapPrivateKey(owner));
+      for(const key of _recapPrivateKeys(_recapPrivatePrefix(owner,opt.id)))LS.remove(key);
+    }catch(_){/* Retry remote deletion; the archive and local stats are untouched. */}
+    finally{_recapPrivateBusy.delete(owner);if(profile===owner)_recapPrivatePaint();}
+  }
+  $("recapPrivateToggle")?.addEventListener("click",_recapPrivateToggle);
+  $("recapPrivateRefresh")?.addEventListener("click",()=>void _recapPrivateRefresh(true));
+  window.addEventListener("pagehide",()=>_recapPrivateFlush());
+  window.addEventListener("online",()=>{if(!document.hidden&&!$("recapPanel")?.hidden)void _recapPrivateRefresh();});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)_recapPrivateFlush();
+    else if(!$("recapPanel")?.hidden)void _recapPrivateRefresh();
+  });
   const _pcPushLocal=owner=>"mb.pcPush.v1."+encodeURIComponent(owner);
   let _pcPushStatus=null,_pcPushRead=0,_pcPushBusy=false,_pcPushTestBusy=false;
   async function _pcPushRefresh(){

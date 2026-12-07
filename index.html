@@ -1430,6 +1430,14 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
           <button class="recap-details-button" type="button" id="recapCloudToggle">Attiva su questo dispositivo</button>
           <p id="recapCloudStatus" role="status" aria-live="polite"></p>
         </details>
+        <details class="recap-details">
+          <summary>Recap cloud dei nuovi ascolti</summary>
+          <p>Facoltativo. Con il codice del profilo, sincronizza da ora gli ascolti qualificati e i secondi ascoltati fra i dispositivi su cui lo attivi. Invia identificatori dei brani, mese di ascolto e durata ascoltata, non titolo, ora esatta o fuso orario. La vista cloud è separata: la cronologia e gli archivi esistenti non vengono importati o modificati. Disattivando, rimuovi i dati cloud di questo dispositivo.</p>
+          <button class="recap-details-button" type="button" id="recapPrivateToggle">Attiva Recap cloud</button>
+          <button class="recap-details-button" type="button" id="recapPrivateRefresh">Aggiorna Recap cloud</button>
+          <label><input type="checkbox" id="recapPrivateView" disabled> Mostra solo i nuovi ascolti cloud</label>
+          <p id="recapPrivateStatus" role="status" aria-live="polite"></p>
+        </details>
         <div id="recapBody"></div>
       </div>
     </div>
