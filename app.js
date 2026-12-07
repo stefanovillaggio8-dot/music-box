@@ -1509,7 +1509,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.795";
+  const APP_VERSION = "6.796";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -18450,11 +18450,11 @@ if (sicura) {
     return data;
   }
   const _pcPushLocal=owner=>"mb.pcPush.v1."+encodeURIComponent(owner);
-  let _pcPushStatus=null,_pcPushRead=0,_pcPushBusy=false;
+  let _pcPushStatus=null,_pcPushRead=0,_pcPushBusy=false,_pcPushTestBusy=false;
   async function _pcPushRefresh(){
     const seq=++_pcPushRead,owner=profile,key=LS.get(_pcKey(owner),"");
-    const out=$("syncPushStatus"),enable=$("syncPushEnable"),disable=$("syncPushDisable");
-    _pcPushStatus=null;enable.hidden=true;disable.hidden=true;
+    const out=$("syncPushStatus"),enable=$("syncPushEnable"),disable=$("syncPushDisable"),test=$("syncPushTest");
+    _pcPushStatus=null;enable.hidden=true;disable.hidden=true;test.hidden=true;
     const show=text=>{out.textContent=text;};
     if(_pcPushBusy){show("Modifica notifiche in corso.");return;}
     const applePhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||
@@ -18473,7 +18473,8 @@ if (sicura) {
       if(seq!==_pcPushRead||!_pcBatchActive(owner,key))return;
       const subscribed=!!subscription&&!!LS.get(_pcPushLocal(owner),false);
       const ready=!!reg?.active&&data.enabled===true&&/^[A-Za-z0-9_-]{87}$/.test(String(data.publicKey||""));
-      _pcPushStatus={owner,key,reg,subscription,ready,publicKey:data.publicKey};
+      _pcPushStatus={owner,key,reg,subscription,subscribed,ready,publicKey:data.publicKey};
+      test.hidden=!subscribed||!ready||Notification.permission!=="granted";
       disable.hidden=!subscribed;
       enable.hidden=subscribed||!ready||Notification.permission==="denied";
       if(Notification.permission==="denied")show("Notifiche bloccate. Se le vuoi riattivare, controlla il permesso di Music Box nelle impostazioni del dispositivo.");
@@ -18516,6 +18517,24 @@ if (sicura) {
       if(message&&_pcBatchActive(owner,key))out.textContent=message;
     }
   }
+  async function _pcSendTestPush(){
+    const current=_pcPushStatus,button=$("syncPushTest"),out=$("syncPushStatus");
+    if(_pcPushBusy||_pcPushTestBusy||!current?.ready||!current.subscribed||
+        Notification.permission!=="granted"||!_pcBatchActive(current.owner,current.key))return;
+    const {owner,key,subscription}=current;
+    _pcPushTestBusy=true;button.disabled=true;
+    out.textContent="Invio la notifica di prova…";
+    try{
+      const data=await _pcSyncCall(owner,key,"push-test",{endpoint:subscription.endpoint});
+      if(!data.accepted)throw Error("Non accettata");
+      if(_pcBatchActive(owner,key))out.textContent="Prova accettata dal servizio. Controlla se arriva su questo dispositivo.";
+    }catch(error){
+      if(_pcBatchActive(owner,key))out.textContent=error.status===429?"Aspetta un minuto prima di inviare un’altra prova.":
+        error.status===404?"Questo dispositivo non risulta più registrato. Disattiva e riattiva le notifiche per il profilo.":
+        "Non sono riuscito a inviare la prova. Riprova tra poco.";
+    }finally{_pcPushTestBusy=false;button.disabled=false;}
+  }
+  $("syncPushTest").addEventListener("click",()=>void _pcSendTestPush());
   $("syncHistory").addEventListener("toggle",()=>{if($("syncHistory").open)void _pcPushRefresh();});
   $("syncPushEnable").addEventListener("click",()=>void _pcPushChange(true));
   $("syncPushDisable").addEventListener("click",()=>void _pcPushChange(false));

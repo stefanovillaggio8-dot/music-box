@@ -20,7 +20,7 @@ function setup(options={}){
     assert.equal(input.applicationServerKey.length,65);
     events.push("subscribe");subscription=enrollment;return enrollment;
   }}};
-  const Notification={permission:options.denied?"denied":"default",requestPermission(){
+  const Notification={permission:options.denied?"denied":options.granted?"granted":"default",requestPermission(){
     events.push("prompt");return options.decision?options.decision():Promise.resolve("granted");
   }};
   const scope=vm.createContext({
@@ -35,6 +35,7 @@ function setup(options={}){
       wires.push({owner,action,fields});
       events.push(action);
       if(action==="push-status")return {enabled:options.enabled!==false,publicKey:"A".repeat(87)};
+      if(action==="push-test")return {ok:true,accepted:true};
       return {ok:true};
     }
   });
@@ -84,4 +85,20 @@ test("switching profiles while the OS permission prompt is open never sends an e
   io.scope.profile="Diego";finish("granted");await p;
   assert.deepEqual(io.events,["push-status","prompt","push-status"]);
   assert.match(io.element("syncPushStatus").textContent,/Diego/);
+});
+
+test("test push is explicit, scoped to this device and does not claim delivery",async()=>{
+  const io=setup({existing:true,granted:true,apple:true,standalone:true});
+  io.saved.set("mb.pcPush.v1.Ste",true);
+  await io.run("_pcPushRefresh()");
+  assert.deepEqual(io.events,["push-status"]);
+  assert.equal(io.element("syncPushTest").hidden,false);
+  await io.run("_pcSendTestPush()");
+  assert.deepEqual(io.events,["push-status","push-test"]);
+  assert.equal(io.wires[1].owner,"Ste");
+  assert.equal(io.wires[1].fields.endpoint,"https://web.push.apple.com/token");
+  assert.match(io.element("syncPushStatus").textContent,/Prova accettata.*Controlla se arriva/);
+  io.scope.profile="Diego";
+  await io.run("_pcSendTestPush()");
+  assert.deepEqual(io.events,["push-status","push-test"]);
 });
