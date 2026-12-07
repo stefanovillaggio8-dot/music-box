@@ -1252,7 +1252,7 @@ function storeTemporaryStream(profile,url,response){
     headers.set("X-Scaricato",String(Date.now()));
     const cache=await caches.open(cacheStreamName(profile));
     await cache.put(new Request(url),new Response(response.body,{status:200,headers}));
-  });
+  }).finally(()=>discardTemporaryAudioBody(response));
 }
 
 async function scaricaPerContoMio(urls,nomeCache,signal) {
@@ -1649,7 +1649,7 @@ async function cachedMusicResponse(event) {
           if(hit){discardTemporaryAudioBody(cacheCopy);return;}
           await storeTemporaryStream(profile,event.request.url,cacheCopy);
         })
-          .catch(() => {})
+          .catch(() => discardTemporaryAudioBody(cacheCopy))
       );
     }
     return response;
