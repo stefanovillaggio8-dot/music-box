@@ -82,7 +82,7 @@ Windows pauses jobs safely if it cannot verify enough free space;
 
 The default Worker stays off. After a private staging check set the Worker
 variable RECAP_RHYTHM_V1 to enabled; clients still must opt in explicitly on
-each installation. The existing per-profile bearer and Durable Object
+each installation. Browsers must support Web Locks to serialize writes from tabs sharing an installation. The existing per-profile bearer and Durable Object
 partition are used. Do not copy the aggregates into shared state or GitHub.
 No title, artist, track ID, region or exact listening timestamp is accepted.
 Only daily counts in four six-hour local-time intervals, a year and a random
@@ -100,6 +100,6 @@ from other devices become visible after reopening Recap.
 
 Scope limits: no more than twelve contributing installations per profile
 per year; each contact ages out older cloud rows (no perpetual timer). Existing
-annual Recap archives are never overwritten, and the calendar is local to the
+annual Recap archives are never overwritten or populated with cloud aggregates; the current-year cloud story is a separate overlay. The calendar is local to the
 recording device (no timezone or location is transferred). Previous-year
 archives are point-in-time snapshots; this is not a retroactive history sync.

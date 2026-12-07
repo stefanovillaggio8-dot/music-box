@@ -3288,7 +3288,7 @@ function _salvaStatistiche() {
       const secondi=Math.min(quanto,_STATI_MAX);
       const giornata=new Date(adesso);
       const q=_qualificaAscolto(_statsSessione,secondi,audio.duration,_chiaveMensile("",giornata));
-      if(q.nuovoMensile){_recapRegistraRitmo(profile,giornata);_recapRegistraRitmoCloud(profile,giornata);}
+      if(q.nuovoMensile){_recapRegistraRitmo(profile,giornata);void _recapRegistraRitmoCloud(profile,giornata);}
       _segnaAscolto(t,secondi,q.nuovo,q.mensili,q.nuovoMensile);
     } catch (e) { /* noop */ }
   }
@@ -3508,14 +3508,24 @@ function _salvaStatistiche() {
   function _recapCloudKey(nome){return "mb.recap.ritmo.cloud.v1."+encodeURIComponent(nome);}
   function _recapCloudSettings(nome){return LS.get(_recapCloudKey(nome),null);}
   function _recapCloudDataKey(nome,id,anno){return _recapCloudKey(nome)+"."+id+"."+anno;}
-  function _recapRegistraRitmoCloud(nome,data){
+  function _recapCloudLock(nome,work){
+    // localStorage read/modify/write is not atomic across tabs. Never enable
+    // publishing on a browser where we cannot serialize those increments.
+    return typeof navigator.locks?.request==="function"?
+      navigator.locks.request(_recapCloudKey(nome),work):Promise.resolve(null);
+  }
+  async function _recapRegistraRitmoCloud(nome,data){
     try{
       const opt=_recapCloudSettings(nome);
       if(!opt?.enabled||!_chiaveMensile("",data))return;
-      const key=_recapCloudDataKey(nome,opt.id,data.getFullYear()),rows=LS.get(key,{});
-      const day=String(data.getMonth()+1).padStart(2,"0")+"-"+String(data.getDate()).padStart(2,"0");
-      const bins=rows[day]||[0,0,0,0],i=Math.floor(data.getHours()/6);
-      bins[i]=Math.min(1440,bins[i]+1);rows[day]=bins;LS.set(key,rows);
+      return await _recapCloudLock(nome,()=>{
+        const current=_recapCloudSettings(nome);
+        if(!current?.enabled||current.id!==opt.id)return;
+        const key=_recapCloudDataKey(nome,opt.id,data.getFullYear()),rows=LS.get(key,{});
+        const day=String(data.getMonth()+1).padStart(2,"0")+"-"+String(data.getDate()).padStart(2,"0");
+        const bins=rows[day]||[0,0,0,0],i=Math.floor(data.getHours()/6);
+        bins[i]=Math.min(1440,bins[i]+1);rows[day]=bins;LS.set(key,rows);
+      });
     }catch(_){/* Optional, isolated from the local Recap. */}
   }
   function _recapCloudSnapshot(nome,anno){
@@ -3556,8 +3566,6 @@ function _salvaStatistiche() {
     const d=_riepilogoAnnoDaStats(statisticheProfilo(nome),anno,nome);
     const ritmo=_recapRitmoLocale(nome,anno);
     if(ritmo)d.ritmoLocale=ritmo;
-    const cloud=_recapCloudSnapshot(nome,anno);
-    if(cloud)d.ritmoCondiviso=cloud;
     // Preserve monthly data and synchronization; never delete listening history.
     if(anno>=2026&&anno<=_recapAnnoDaArchiviare(oggi)&&(d.secondi||d.ascolti))
       LS.set(key,{schema:1,archivedAt:oggi.toISOString(),data:d});
@@ -3861,6 +3869,7 @@ function _salvaStatistiche() {
     const annoAttuale = new Date().getFullYear();
     const annoValido = Math.max(2026,Math.min(annoAttuale,Number(anno)||annoAttuale));
     const d = _recapStatsDelProfilo(profile,annoValido);
+    const cloud=annoValido===annoAttuale?_recapCloudSnapshot(profile,annoValido):null;
     const corpo = $("recapBody");
     if (!corpo) return;
     const inCorso = annoValido === annoAttuale;
@@ -3903,7 +3912,7 @@ function _salvaStatistiche() {
     _recapSoundOff=false;
     _recapStopClock();_recapAuto=false;_recapHold=false;_recapData=d;
     $("recapPanel")?.classList.remove("recap-cinema");
-    _recapStories=_recapStoriesPer(d,inCorso);_recapStep=0;
+    _recapStories=_recapStoriesPer(cloud?{...d,ritmoCondiviso:cloud}:d,inCorso);_recapStep=0;
     corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div class="recap-experience-tools"><button type="button" id="recapAutoToggle" data-recap-action="auto" aria-pressed="false">▶ Storie automatiche</button><button type="button" id="recapCinemaToggle" data-recap-action="cinema" aria-pressed="false">⛶ Schermo intero</button></div><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div><div class="recap-audio-dock"><div id="recapAudioLabel" class="recap-audio-label"></div><p id="recapAudioStatus" class="recap-audio-status" role="status" hidden></p><progress id="recapAudioProgress" max="100" value="0" aria-label="Progresso musica del Recap"></progress><div class="recap-audio-buttons"><button type="button" id="recapAudioToggle" data-recap-action="sound">▶ Ascolta</button><button type="button" id="recapAudioMute" data-recap-action="mute" aria-pressed="false">♪ Audio</button></div></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
     _recapMostraStory(0);
     _recapCloudPaint();void _recapCloudRefresh();
@@ -18737,9 +18746,10 @@ if (sicura) {
     const button=$("recapCloudToggle"),status=$("recapCloudStatus");
     if(!button||!status||$("recapPanel").hidden)return;
     const opt=_recapCloudSettings(profile),paired=Boolean(LS.get(_pcKey(profile),""));
-    button.disabled=(!paired&&!opt?.enabled)||_recapCloudBusy.has(profile);
+    const supported=typeof navigator.locks?.request==="function";
+    button.disabled=(!paired&&!opt?.enabled)||_recapCloudBusy.has(profile)||(!supported&&!opt);
     button.textContent=opt?.enabled?"Disattiva su questo dispositivo":opt?.deleting?"Riprova cancellazione dal cloud":"Attiva su questo dispositivo";
-    status.textContent=message||(opt?.deleting?"Rimozione dal cloud non confermata. Riprova quando sei online.":opt?.enabled?"Attiva per "+profile+".":"Disattivata"+(paired?".":". Collega prima il profilo con il suo codice in Sincronizzazione e conversioni."));
+    status.textContent=message||(!supported&&!opt?"Questo browser non supporta la sincronizzazione sicura tra schede.":opt?.deleting?"Rimozione dal cloud non confermata. Riprova quando sei online.":opt?.enabled?"Attiva per "+profile+".":"Disattivata"+(paired?".":". Collega prima il profilo con il suo codice in Sincronizzazione e conversioni."));
   }
   async function _recapCloudRefresh(force=false){
     const owner=profile,opt=_recapCloudSettings(owner),token=LS.get(_pcKey(owner),"");
@@ -18766,16 +18776,29 @@ if (sicura) {
     const owner=profile,opt=_recapCloudSettings(owner),token=LS.get(_pcKey(owner),"");
     if(_recapCloudBusy.has(owner)||(!token&&!opt?.enabled))return;
     if(!opt){
+      if(typeof navigator.locks?.request!=="function")return;
       const id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
-      LS.set(_recapCloudKey(owner),{id,enabled:true}); // No backfill from local records.
+      await _recapCloudLock(owner,()=>{
+        if(!_recapCloudSettings(owner))LS.set(_recapCloudKey(owner),{id,enabled:true});
+      }); // No backfill from local records.
       await _recapCloudRefresh(true);return;
     }
-    LS.set(_recapCloudKey(owner),{id:opt.id,deleting:true});
+    const disable=()=>{
+      if(_recapCloudSettings(owner)?.id===opt.id)LS.set(_recapCloudKey(owner),{id:opt.id,deleting:true});
+    };
+    if(typeof navigator.locks?.request==="function")await _recapCloudLock(owner,disable);
+    else disable();
     if(!token){_recapCloudPaint("Disattivata. Ricollega il profilo per confermare la cancellazione dal cloud.");return;}
     _recapCloudBusy.add(owner);_recapCloudPaint("Rimozione dal cloud in corso…");
     try{
       await _pcSyncCall(owner,token,"recap-rhythm-v1",{operation:"delete",install:opt.id});
-      LS.set(_recapCloudKey(owner),null);
+      if(_recapCloudSettings(owner)?.id===opt.id)LS.set(_recapCloudKey(owner),null);
+      // Clear only the private cloud drafts and downloaded aggregates for
+      // this installation. The existing local recap and archives survive.
+      const prefix=_recapCloudKey(owner)+"."+opt.id+".";
+      const stored=[];
+      for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(prefix))stored.push(k);}
+      for(const k of stored)LS.remove(k);
     }catch(_){/* Keep offline opt-out and let the user retry deletion. */}
     finally{_recapCloudBusy.delete(owner);if(profile===owner)_recapCloudPaint();}
   }

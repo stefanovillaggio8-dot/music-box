@@ -25,6 +25,7 @@ function setup(){
   });
   const api=new Function("local","raw","epoch", `
     let profile="Ste";
+    const navigator={locks:{request:async(_,fn)=>fn()}};
     const _EPOCH_EMANUELE=epoch, BUILTIN=[], tracks=[];
     const LS={get:(k,d)=>local.get(k)??d,set:(k,v)=>local.set(k,structuredClone(v))};
     const statisticheProfilo=nome=>raw[nome];
@@ -155,18 +156,18 @@ test("device rhythm counts qualified local plays without backfilling, crossing p
   assert.equal(api.read("Ste",2026,new Date(2027,0,2)).ritmoLocale.record.giorno,"12-28");
 });
 
-test("Recap clouds only newly opted-in qualified counts and adds only unacknowledged local increments",()=>{
+test("Recap clouds only newly opted-in qualified counts and adds only unacknowledged local increments",async()=>{
   const {api,local}=setup();
   const id="a".repeat(32),year=2026,key=api.cloudKey("Ste",id,year);
   const day=(d,h)=>new Date(year,11,d,h);
   api.record("Ste",day(10,21));
-  api.cloudRecord("Ste",day(11,21));
+  await api.cloudRecord("Ste",day(11,21));
   assert.equal(local.has(key),false);
   local.set(api.optKey("Ste"),{enabled:true,id});
-  for(let i=0;i<4;i++)api.cloudRecord("Ste",day(11,21));
-  api.cloudRecord("Ste",day(12,21));
-  api.cloudRecord("Ste",day(13,9));
-  api.cloudRecord("Diego",day(13,9));
+  for(let i=0;i<4;i++)await api.cloudRecord("Ste",day(11,21));
+  await api.cloudRecord("Ste",day(12,21));
+  await api.cloudRecord("Ste",day(13,9));
+  await api.cloudRecord("Diego",day(13,9));
   assert.deepEqual(local.get(key),{"12-11":[0,0,0,4],"12-12":[0,0,0,1],"12-13":[0,1,0,0]});
   assert.equal(api.cloudRead("Ste",year),null,"without server receipt, no cloud claim");
   local.set(key+".last",{days:{"12-11":[0,0,0,7],"12-12":[0,0,0,2],"12-13":[0,2,0,0]},
