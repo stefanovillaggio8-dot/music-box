@@ -13,20 +13,26 @@ function response(size,stamp,headers={},status=200){
 }
 function setup(spec={}) {
  const maps=new Map(Object.entries(spec).map(([label,rows])=>[name(label),new Map(rows)]));
- const opens=[],writes=[],removed=[],backgroundOfflineJobs=new Map(),self={navigator:{onLine:true}};
+ const opens=[],writes=[],removed=[],cancelled=[],backgroundOfflineJobs=new Map(),self={navigator:{onLine:true}};
  const caches={keys:async()=>[...maps.keys()],open:async k=>{
   opens.push(k);
   if(!maps.has(k))maps.set(k,new Map());
   const m=maps.get(k);
-  return {keys:async()=>[...m.keys()].map(x=>new Request(x)),match:async q=>m.get(q.url||q)?.clone(),
+  return {keys:async()=>[...m.keys()].map(x=>new Request(x)),match:async q=>{
+    const ref=m.get(q.url||q);
+    if(!ref)return;
+    const copy=ref.clone();
+    return {status:copy.status,type:copy.type,headers:copy.headers,bodyUsed:false,
+      body:{cancel:()=>{cancelled.push(q.url||q);return copy.body.cancel();}}};
+   },
    delete:async q=>{removed.push([k,q.url]);return m.delete(q.url);},
-   put:async(k,r)=>{writes.push(k.url);m.set(k.url,r);} };
+   put:async(k,r)=>{const data=await r.arrayBuffer();writes.push(k.url);m.set(k.url,new Response(data,{status:r.status,headers:r.headers}));} };
  }};
  const ctx=vm.createContext({caches,self,backgroundOfflineJobs,Request,Response,Headers,
   cacheStreamName:p=>name("stream-"+p),cachePrefetchName:p=>name("prefetch-"+p),
   offlineDownloadAllowed:x=>x.startsWith("https://music.test/songs/")&&x.endsWith(".mp3")});
  vm.runInContext(code.slice(start,end)+";this.trim=trimTemporaryAudioProfile;this.put=storeTemporaryStream;",ctx);
- return {trim:ctx.trim,put:ctx.put,removed,writes,opens,maps,backgroundOfflineJobs,self};
+ return {trim:ctx.trim,put:ctx.put,removed,writes,opens,maps,backgroundOfflineJobs,self,cancelled};
 }
 test("a profile stream cap drops the oldest verified temporary copy only; all durable and other-profile caches stay closed",async()=>{
  const x=setup({
@@ -37,6 +43,7 @@ test("a profile stream cap drops the oldest verified temporary copy only; all du
  const result=await x.trim("Diego","stream",{reserve:15*mb,now:T});
  assert.equal(result.room,true);
  assert.deepEqual(x.removed,[[name("stream-Diego"),url(1)]]);
+ assert.deepEqual(x.cancelled,[url(1),url(2),url(3),url(1)]);
  assert.ok(x.opens.every(k=>k===name("stream-Diego")));
  assert.equal(x.maps.get(name("stream-Ste")).size,1);
  assert.equal(x.maps.get(name("brani-Diego")).size,1);

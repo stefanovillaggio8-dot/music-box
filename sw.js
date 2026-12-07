@@ -1202,10 +1202,11 @@ async function trimTemporaryAudioProfile(profile,kind,{reserve=0,protect="",now=
     if(request.method!=="GET"||!offlineDownloadAllowed(request.url)){unknown=true;continue;}
     const response=await cache.match(request);
     if(!response)continue;
-    const size=temporaryAudioSize(response);
+    const size=temporaryAudioSize(response),stamp=temporaryAudioStamp(response,now);
+    // Metadata-only: release the CacheStorage stream without reading the MP3.
+    discardTemporaryAudioBody(response);
     if(!size){unknown=true;continue;}
     total+=size;
-    const stamp=temporaryAudioStamp(response,now);
     if(stamp&&now-stamp>=TEMP_AUDIO_MIN_AGE&&request.url!==protect)candidates.push({request,stamp,size});
   }
   candidates.sort((a,b)=>a.stamp-b.stamp);
@@ -1214,7 +1215,9 @@ async function trimTemporaryAudioProfile(profile,kind,{reserve=0,protect="",now=
     // A mobile background download may have started while reading cache metadata.
     if(backgroundOfflineJobs.size||self.navigator?.onLine===false)return {room:false};
     const current=await cache.match(row.request);
-    if(temporaryAudioSize(current)!==row.size||temporaryAudioStamp(current,now)!==row.stamp)continue;
+    const unchanged=temporaryAudioSize(current)===row.size&&temporaryAudioStamp(current,now)===row.stamp;
+    discardTemporaryAudioBody(current);
+    if(!unchanged)continue;
     if(await cache.delete(row.request))total-=row.size;
   }
   // With incomplete measurement, do not add more optional bytes.

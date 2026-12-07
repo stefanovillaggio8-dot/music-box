@@ -45,3 +45,17 @@ test("rejects malformed or oversized files instead of silently shifting order or
   assert.throws(()=>parse("a".repeat(5*1024*1024+1)),/grande/);
   assert.throws(()=>parse("Title,Artist\n"+"Track,Band\n".repeat(2201)),/Troppe/);
 });
+
+test("a 1700-track export preserves exact positions and repeated tracks without treating unavailable rows as songs",()=>{
+  const rows=Array.from({length:1700},(_,i)=>({track:{trackName:"Track "+i,artistName:"Band",albumName:"Album"}}));
+  rows[743]={track:null,episode:{episodeName:"Interview"}};
+  rows[1321]=rows[2];
+  const parsed=parse(JSON.stringify({playlists:[{name:"Large playlist",items:rows}]}),{filename:"Playlist1.json"});
+  const tracks=parsed.playlists[0].tracks;
+  assert.equal(parsed.origin,"spotify");
+  assert.equal(tracks.length,1700);
+  assert.deepEqual(tracks[743],{unavailable:true});
+  assert.deepEqual(tracks[1321],tracks[2]);
+  assert.equal(tracks[744].title,"Track 744");
+  assert.equal(tracks.at(-1).title,"Track 1699");
+});
