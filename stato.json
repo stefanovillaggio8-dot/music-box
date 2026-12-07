@@ -2331,7 +2331,7 @@
    },
    "[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
     "v": 6,
-    "s": 709,
+    "s": 751,
     "t": "A Lei",
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
@@ -3176,8 +3176,8 @@
     "a": "Djo"
    },
    "[\"qualcosa di grande\",\"coez\"]": {
-    "v": 3,
-    "s": 358,
+    "v": 4,
+    "s": 398,
     "t": "Qualcosa di grande",
     "a": "Coez"
    },
@@ -10646,8 +10646,8 @@
     "a": "MÃÂÃÂ¥neskin"
    },
    "[\"labirinto\",\"luchÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 924,
+    "v": 6,
+    "s": 969,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11552,8 +11552,8 @@
     "a": "GuÃÂÃÂ¨"
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂÃÂ¨\"]": {
-    "v": 2,
-    "s": 138,
+    "v": 3,
+    "s": 188,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11799,7 +11799,7 @@
    },
    "[\"labirinto\",\"luchÃÂ¨\"]": {
     "v": 6,
-    "s": 969,
+    "s": 1024,
     "t": "Labirinto",
     "a": "LuchÃÂ¨"
    },
@@ -12705,7 +12705,7 @@
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂ¨\"]": {
     "v": 3,
-    "s": 188,
+    "s": 243,
     "t": "Labirinto",
     "a": "LuchÃÂ¨"
    },
@@ -13885,6 +13885,12 @@
     "t": "Ã sempre bello",
     "a": "Coez"
    },
+   "m:2026-12|[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
+    "v": 1,
+    "s": 90,
+    "t": "A Lei",
+    "a": "Papa V, Nerissima Serpe, Fritu"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
     "s": 856,
@@ -15037,11 +15043,11 @@
     "t": "È sempre bello",
     "a": "Coez"
    },
-   "m:2026-12|[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
+   "m:2026-12|[\"qualcosa di grande\",\"coez\"]": {
     "v": 1,
-    "s": 48,
-    "t": "A Lei",
-    "a": "Papa V, Nerissima Serpe, Fritu"
+    "s": 44,
+    "t": "Qualcosa di grande",
+    "a": "Coez"
    }
   },
   "Diego": {
