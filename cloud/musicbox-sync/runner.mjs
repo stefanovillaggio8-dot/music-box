@@ -1,6 +1,6 @@
 import { setPriority } from "node:os";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile, rename, stat, unlink } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rename, stat, statfs, unlink } from "node:fs/promises";
 import { spawn, execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import path from "node:path";
@@ -14,15 +14,28 @@ const file=process.argv[2];
 if(!file)throw Error("Fornisci il percorso del file di configurazione locale");
 const config=JSON.parse((await readFile(file,"utf8")).replace(/^\ufeff/,""));
 const root=path.dirname(path.resolve(file));
+const jobsDir=path.join(root,"jobs");
+const minFreeBytes=config.minFreeBytes??512*1024*1024;
+if(!Number.isSafeInteger(minFreeBytes)||minFreeBytes<64*1024*1024)
+  throw Error("minFreeBytes deve essere un numero di byte intero (almeno 64 MiB)");
 const endpoint=new URL(config.endpoint);
 if(endpoint.protocol!=="https:"||endpoint.username||endpoint.password||endpoint.port||
    !/^musicbox-sync\.[a-z0-9-]+\.workers\.dev$/.test(endpoint.hostname))throw Error("URL coda non valido");
 if(!Array.isArray(config.profiles)||!config.profiles.length||config.profiles.length>15||
  config.profiles.some(x=>typeof x!=="string"||!/^[\p{L}\p{N} _.-]{1,40}$/u.test(x)))throw Error("Profili non validi");
 if(!config.runnerToken||!config.publishKey)throw Error("Mancano le chiavi del servizio");
-await mkdir(path.join(root,"jobs"),{recursive:true});
+await mkdir(jobsDir,{recursive:true});
 try{setPriority(0,10)}catch{}
 const fail=(msg,retry=false)=>Object.assign(Error(msg),{retry});
+const storageMessage="Spazio libero insufficiente o non verificabile sul disco del convertitore.";
+const diskStop=()=>Object.assign(Error(storageMessage),{code:"ENOSPC"});
+async function hasSpace(budget=0){
+  try{
+    const disk=await statfs(jobsDir,{bigint:true});
+    return disk.bsize>0n&&disk.bavail>=0n&&disk.bavail*disk.bsize>=BigInt(minFreeBytes)+BigInt(budget);
+  }catch{return false;} // Never claim or start temporary writes without a measurable user-available budget.
+}
+async function requireSpace(remaining=0){if(!await hasSpace(remaining))throw diskStop();}
 function sha(data){return createHash("sha256").update(data).digest("hex");}
 async function q(profile,action,payload={}){
   const res=await fetch(new URL("/v1",endpoint),{method:"POST",headers:{
@@ -79,9 +92,9 @@ async function verifyMp3(file,expectedMs,signal){
 }
 async function downloadAndPublish(profile,job){
   if(!/^[a-f0-9]{40}$/.test(job.id))throw fail("Identificativo non valido");
-  const base=path.join(root,"jobs",sha(profile).slice(0,16)+"-"+job.id);
+  const base=path.join(jobsDir,sha(profile).slice(0,16)+"-"+job.id);
   const ctl=new AbortController();
-  let paused=false, lost=false, checking=false, phase="download";
+  let paused="", lost=false, checking=false, phase="download";
   const update=()=>q(profile,"progress",{id:job.id,lease:job.lease,phase});
   const changePhase=async next=>{
     ctl.signal.throwIfAborted();phase=next;await update();ctl.signal.throwIfAborted();
@@ -89,24 +102,39 @@ async function downloadAndPublish(profile,job){
   const timer=setInterval(async ()=>{
     if(checking)return;
     checking=true;
-    try{if(await gaming()){paused=true;ctl.abort();}else await update();}
+    try{
+      if(await gaming()){paused="gaming";ctl.abort();}
+      else if(!await hasSpace()){paused="storage";ctl.abort();}
+      else await update();
+    }
     catch{lost=true;ctl.abort();}finally{checking=false;}
   },15000);
   async function publishTrack(prefix,link,title,m={}){
     const audio=prefix+".mp3",part=prefix+".partial.mp3",source=prefix+".source",receipt=prefix+".receipt.json",stageFile=prefix+".ticket.json";
+    const cleanup=()=>Promise.all([audio,source,receipt,receipt+".tmp",stageFile].map(f=>unlink(f).catch(()=>{})));
     try{
+    // A durable publisher receipt is sufficient to reconcile the queue; the
+    // temporary audio is not required again after a crash. If the atomic rename
+    // was interrupted we can still recover the complete flushed receipt.
+    const oldReceipt=await readJSON(receipt);
+    const pendingReceipt=validReceipt(oldReceipt)?null:await readJSON(receipt+".tmp");
+    if(validReceipt(oldReceipt)||validReceipt(pendingReceipt))return {delivery:pendingReceipt||oldReceipt,cleanup};
+    await Promise.all([part,source+".tmp",receipt+".tmp",stageFile+".tmp"].map(f=>unlink(f).catch(()=>{})));
     if(!(await stat(audio).catch(()=>null))?.size){
       if(!(await stat(source).catch(()=>null))?.size){
+        await requireSpace(2*MAX);
         const body=await readAudio(link,ctl.signal);
         if(m.sha1&&createHash("sha1").update(body).digest("hex")!==m.sha1)
           throw fail("Il file non coincide con la revisione autorizzata.",true);
         if(ctl.signal.aborted)throw fail("Invio sospeso",true);
-        await writeFile(source+".tmp",body);await rename(source+".tmp",source);
+        await requireSpace(body.length+MAX);
+        await writeFile(source+".tmp",body,{flush:true});await rename(source+".tmp",source);
       }
       if(m.sha1&&createHash("sha1").update(await readFile(source)).digest("hex")!==m.sha1){
         await unlink(source).catch(()=>{});
         throw fail("Il file temporaneo non coincide con la fonte autorizzata.",true);
       }
+      await requireSpace(MAX);
       await changePhase("conversion");
       const notice=m.licenseUrl?[
         m.credit?"Attribution: "+m.credit:"", "License: "+m.licenseUrl, "Source: "+m.sourceUrl,"Changes: Converted to MP3"
@@ -117,7 +145,7 @@ async function downloadAndPublish(profile,job){
       const tags=Object.entries(labels).filter(([,v])=>v).flatMap(([k,v])=>["-metadata",k+"="+v]);
       const common=["-nostdin","-hide_banner","-loglevel","error","-y","-protocol_whitelist","file,pipe",
         "-format_whitelist","mp3,wav,flac,ogg,mov,aac","-i",source,"-map","0:a:0","-map","0:v?",
-        "-c:v","mjpeg","-id3v2_version","3",...tags];
+        "-c:v","mjpeg","-threads","1","-id3v2_version","3",...tags];
       try{await verifyMp3(source,0,ctl.signal);await ffmpeg([...common,"-c:a","copy",part],ctl.signal);}
       catch(error){
         if(ctl.signal.aborted)throw error;
@@ -128,8 +156,7 @@ async function downloadAndPublish(profile,job){
       await rename(part,audio);
     }
     await changePhase("publish");
-    let delivery=await readJSON(receipt);
-    if(!delivery){
+    await requireSpace(64*1024); // leave room for the durable acceptance receipt
       const data=await readFile(audio);
       const url=new URL("/aggiungi",pub);
       url.searchParams.set("profilo",profile);
@@ -156,16 +183,17 @@ async function downloadAndPublish(profile,job){
       catch(error){if(error.expired)await unlink(stageFile).catch(()=>{});throw error;}
       const numeric=/^[1-9]\d{0,9}$/.test(String(reply.numero||""))?String(reply.numero):"";
       const trackId=/^b-track-[1-9]\d{0,9}$/.test(String(reply.trackId||""))?String(reply.trackId):numeric?"b-track-"+numeric:"";
-      delivery={sha256:sha(data),accepted:Date.now(),trackId};
+      const delivery={sha256:sha(data),accepted:Date.now(),trackId};
       await saveJSON(receipt,delivery);
-    }
-    return {delivery,cleanup:()=>Promise.all([audio,source,receipt,stageFile].map(f=>unlink(f).catch(()=>{})))};
+      return {delivery,cleanup};
     }finally{
-      await Promise.all([part,source+".tmp",receipt+".tmp",stageFile+".tmp"].map(f=>unlink(f).catch(()=>{})));
+      // Do not unlink receipt.tmp until the queue accepted the outcome. A
+      // complete flushed temp receipt alone can prove acceptance on restart.
+      await Promise.all([part,source+".tmp",stageFile+".tmp"].map(f=>unlink(f).catch(()=>{})));
     }
   }
   try{
-    if(await gaming()){paused=true;return;}
+    if(await gaming()){paused="gaming";return;}
     if(job.kind==="manual-batch"){
       let published=0, review=0, positions=0;
       const payload={id:job.id,lease:job.lease};
@@ -179,7 +207,8 @@ async function downloadAndPublish(profile,job){
           const prefix=base+"-"+track.position, lookupFile=prefix+".lookup.json";
           let result=batch.results[idx];
           if(!result){
-            if(await gaming()){paused=true;return;}
+            if(await gaming()){paused="gaming";return;}
+            await requireSpace(64*1024); // discovery checkpoint; audio budget tested at the write boundaries
             await changePhase("discovery");
             let found=await readJSON(lookupFile);
             if(!found){
@@ -189,6 +218,7 @@ async function downloadAndPublish(profile,job){
               if(["unavailable","error","limited","rate-limited","retry"].includes(lookup.commons?.status))
                 throw fail("Catalogo delle fonti temporaneamente non disponibile",true);
               found={status:lookup.status,authorized:lookup.authorized};
+              await requireSpace(64*1024);
               await saveJSON(lookupFile,found);
             }
             if(found.status==="ready"&&found.authorized){
@@ -237,14 +267,20 @@ async function downloadAndPublish(profile,job){
       notify(1,0);
     }
   }catch(e){
+    if(e?.code==="ENOSPC")paused="storage";
     if(!paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,ok:false,
       retry:e.retry===true||e.name==="TimeoutError"||e.name==="TypeError",detail:e.retry!==undefined?e.message:"Errore durante "+phase}).catch(()=>{});
   }finally{
     clearInterval(timer);
-    if(paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,paused:true}).catch(()=>{});
+    if(paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,paused:true,
+      ...(paused==="storage"?{storage:true,detail:storageMessage}:{})}).catch(()=>{});
   }
 }
 async function readJSON(file){return readFile(file,"utf8").then(JSON.parse).catch(()=>null);}
+function validReceipt(value){
+  return value&&/^[a-f0-9]{64}$/.test(value.sha256||"")&&Number.isSafeInteger(value.accepted)&&value.accepted>0&&
+    (value.trackId===""||/^b-track-[1-9]\d{0,9}$/.test(value.trackId||""));
+}
 async function saveJSON(file,value){await writeFile(file+".tmp",JSON.stringify(value),{flush:true});await rename(file+".tmp",file);}
 function notify(published,review){
   if(process.platform!=="win32"||config.notifyOnCompletion!==true)return;
@@ -254,10 +290,10 @@ function notify(published,review){
 let next=0;
 while(true){
   try{
-    const paused=await gaming();
+    const paused=await gaming()?"gaming":!await hasSpace(64*1024)?"storage":"";
     for(let i=0;i<config.profiles.length;i++){
       const profile=config.profiles[(next+i)%config.profiles.length];
-      if(paused){await q(profile,"heartbeat",{gaming:true}).catch(()=>{});continue;}
+      if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
       const {job}=await q(profile,"claim",{manualBatchVersion:1}).catch(()=>({job:null}));
       if(job){next=(next+i+1)%config.profiles.length;await downloadAndPublish(profile,job);break;}
     }

@@ -17,7 +17,7 @@ for ($dir = $resolvedConfig.Directory; $dir; $dir = $dir.Parent) {
     if ($dir.FullName.Equals($expected,[StringComparison]::OrdinalIgnoreCase)) { break }
 }
 $node = (Get-Command node.exe).Source
-$files = 'worker.mjs','runner.mjs','notify-windows.ps1'
+$files = 'worker.mjs','spotify-public.mjs','runner.mjs','notify-windows.ps1'
 if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'discovery.mjs') -PathType Leaf) { $files += 'discovery.mjs' }
 foreach ($name in $files) {
     $target = Join-Path $root $name

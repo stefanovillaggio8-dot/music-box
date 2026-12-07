@@ -24,9 +24,37 @@ async function call(action,profile,token,extra={}){
 }
 test("Spotify normalization is metadata only and untrusted audio is rejected",()=>{
   assert.equal(normalizeLink("https://open.spotify.com/playlist/76psMBJ2hckeIVMvENeXez?si=test").kind,"spotify-playlist");
+  assert.equal(normalizeLink("https://open.spotify.com/intl-it/playlist/76psMBJ2hckeIVMvENeXez?si=test").url,
+    "https://open.spotify.com/playlist/76psMBJ2hckeIVMvENeXez");
   for(const u of ["http://media.example.com/a.mp3","https://user@media.example.com/a.mp3",
     "https://127.0.0.1/a.mp3","https://media.example.com.evil/a.mp3","https://media.example.com/x.php"])
     assert.equal(normalizeLink(u,["media.example.com"]),null);
+});
+test("Spotify preview requires the profile key and validates provider before fetching",async()=>{
+  const link="https://open.spotify.com/playlist/76psMBJ2hckeIVMvENeXez";
+  assert.equal((await call("spotify-preview","Ste","r".repeat(48),{link}))[0],401);
+  assert.equal((await call("spotify-preview","Damiano","s".repeat(48),{link}))[0],401);
+  assert.equal((await call("spotify-preview","Ste","s".repeat(48),{link:"https://open.spotify.com.bad.test/playlist/76psMBJ2hckeIVMvENeXez"}))[0],400);
+  const fetch=globalThis.fetch;
+  try{
+    const calls=[];
+    globalThis.fetch=async (url,init)=>{
+      const target=new URL(url);calls.push(target);
+      assert.equal(init.redirect,"error");
+      assert(!init.headers.authorization);
+      return Response.json({title:"Anteprima",provider_name:"Spotify",html:"<iframe>not to be returned</iframe>"});
+    };
+    const [status,data]=await call("spotify-preview","Ste","s".repeat(48),{link:link+"?si=discard"});
+    assert.equal(status,200);
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].origin+calls[0].pathname,"https://open.spotify.com/oembed");
+    assert.equal(calls[0].searchParams.get("url"),link);
+    assert.equal(data.preview.title,"Anteprima");
+    assert.equal(data.preview.complete,false);
+    assert.equal(data.preview.total,null);
+    assert.equal(data.preview.html,undefined);
+    assert.equal(queues.has("Ste"),false);
+  }finally{globalThis.fetch=fetch;}
 });
 test("queue persists with PC offline, dedupes concurrent inserts and isolates profiles",async()=>{
   const args={rights:true,link:"https://media.example.com/a.mp3"};
@@ -57,7 +85,13 @@ test("only one runner owns the job; after interrupted lease a new runner resumes
     const [,state]=await call("list",profile,key);assert.equal(state.runner,"gaming");
     const [,r]=await call("claim",profile,runner);
     assert.equal(r.job.attempts,2);
-    await call("finish",profile,runner,{id:en.id,lease:r.job.lease,ok:true});
+    await call("finish",profile,runner,{id:en.id,lease:r.job.lease,paused:true,storage:true});
+    assert.equal((await call("list",profile,key))[1].runner,"storage");
+    await call("heartbeat",profile,runner,{storage:true});
+    assert.equal((await call("list",profile,key))[1].runner,"storage");
+    const [,recovered]=await call("claim",profile,runner);
+    assert.equal(recovered.job.attempts,2);
+    await call("finish",profile,runner,{id:en.id,lease:recovered.job.lease,ok:true});
     assert.equal((await call("list",profile,key))[1].items[0].state,"completed");
   }finally{Date.now=original;}
 });
@@ -81,6 +115,8 @@ test("Spotify plans resume chunks without losing order and authorized audio atta
  assert.equal(list.items.find(x=>x.id===added.id).metadata.durationMs,120000);
  assert.equal((await call("enqueue",p,k,{link:"https://youtube.com/watch?v=example",rights:true,planId:id,position:7}))[0],400);
  assert.equal((await call("batch-queue",p,k,{id,rights:true}))[0],404);
+ assert.equal((await call("plan-follow",p,k,{id,enabled:true}))[0],409);
+ assert.equal((await call("plan-results",p,k,{id,page:0}))[0],409);
  assert.equal((await call("plan-create",p,k,{id,origin:"manual",total:7}))[0],409);
 });
 
@@ -112,10 +148,23 @@ test("independent batches need explicit rights and preserve ordered receipts acr
  const init={id,origin:"manual",title:"Indipendente",total:7};
  assert.equal((await call("plan-create",p,key,{...init,link:"https://open.spotify.com/playlist/"+"a".repeat(22)}))[0],400);
  assert.equal((await call("plan-create",p,key,init))[0],200);
+ assert.equal((await call("plan-list",p,key))[1].plans.find(row=>row.id===id).follow,false);
+ assert.equal((await call("plan-follow",p,key,{id,enabled:true}))[0],409);
  assert.equal((await call("batch-queue",p,key,{id,rights:true}))[0],404);
  assert.equal((await call("plan-write",p,key,{id,page:0,tracks:Array(6).fill({...track,durationMs:0})}))[0],400);
  assert.equal((await call("plan-write",p,key,{id,page:0,tracks:Array(6).fill(track)}))[0],200);
  assert.equal((await call("plan-write",p,key,{id,page:1,tracks:[{...track,title:"Ultima"}]}))[0],200);
+ assert.equal((await call("plan-follow",p,key,{id,enabled:"true"}))[0],400);
+ assert.equal((await call("plan-follow",p,runner,{id,enabled:true}))[0],401);
+ assert.equal((await call("plan-follow","Damiano",key,{id,enabled:true}))[0],401);
+ assert.equal((await call("plan-follow","Damiano",other,{id,enabled:true}))[0],404);
+ assert.equal((await call("plan-follow",p,key,{id,enabled:true}))[1].plan.follow,true);
+ assert.equal((await call("plan-list",p,key))[1].plans.find(row=>row.id===id).follow,true);
+ assert.equal((await call("plan-list","Damiano",other))[1].plans.some(row=>row.id===id),false);
+ assert.equal((await call("plan-results","Damiano",other,{id,page:0}))[0],404);
+ assert.equal((await call("plan-results",p,runner,{id,page:0}))[0],401);
+ assert.equal((await call("plan-results",p,key,{id,page:1}))[0],400);
+ assert.deepEqual((await call("plan-results",p,key,{id,page:0}))[1],{ok:true,rows:[],next:null});
  assert.equal((await call("batch-queue",p,key,{id}))[0],400);
  assert.equal((await call("batch-queue","Damiano",other,{id,rights:true}))[0],404);
  const queued=await Promise.all([call("batch-queue",p,key,{id,rights:true}),call("batch-queue",p,key,{id,rights:true})]);
@@ -141,6 +190,8 @@ test("independent batches need explicit rights and preserve ordered receipts acr
    assert.equal((await call("batch-result",p,runner,{...receipt,position:8}))[0],400);
    assert.equal((await call("batch-result",p,runner,{...receipt,result:{state:"published",trackId:""}}))[0],400);
    assert.equal((await call("batch-result",p,runner,receipt))[1].plan.published,1);
+   assert.deepEqual((await call("plan-results",p,key,{id,page:0}))[1],
+     {ok:true,rows:[{position:1,trackId:"b-track-42"}],next:null});
    assert.equal((await call("batch-result",p,runner,receipt))[1].plan.published,1);
    assert.equal((await call("batch-result",p,runner,{...receipt,result:{state:"review"}}))[0],409);
    Date.now=()=>now+190000;
@@ -171,6 +222,10 @@ test("independent batches need explicit rights and preserve ordered receipts acr
    assert.equal(last.tracks[0].title,"Ultima");
    assert.equal(last.results[0].state,"review");
    assert.equal(last.plan.published,2);assert.equal(last.plan.review,5);
+   assert.equal(last.plan.follow,true);
+   assert.equal((await call("plan-follow",p,key,{id,enabled:false}))[1].plan.follow,false);
+   assert.equal((await call("plan-list",p,key))[1].plans.find(row=>row.id===id).follow,false);
+   assert.deepEqual((await call("plan-read",p,key,{id,page:0}))[1].results[1].attribution,attribution);
    assert.equal((await call("batch-queue",p,key,{id,rights:true}))[1].state,"completed");
    assert.equal((await call("batch-retry-source",p,key,{id,position:1}))[0],409);
    assert.equal((await call("batch-retry-source",p,key,{id,position:4}))[0],409);
@@ -182,4 +237,25 @@ test("independent batches need explicit rights and preserve ordered receipts acr
    assert.equal((await call("plan-remove",p,key,{id}))[0],200);
    assert.equal((await call("plan-read",p,key,{id,page:0}))[0],404);
  }finally{Date.now=original;}
+});
+
+test("merged result windows preserve duplicate IDs and positions across sparse 72-track boundaries",async()=>{
+ const p="Test",key="t".repeat(48),runner="r".repeat(48),id="f".repeat(40);
+ const track={title:"Originale",artists:["Artista"],durationMs:1000};
+ assert.equal((await call("plan-create",p,key,{id,origin:"manual",total:73}))[0],200);
+ for(let page=0;page<=12;page++)
+   assert.equal((await call("plan-write",p,key,{id,page,tracks:Array(page===12?1:6).fill(track)}))[0],200);
+ assert.equal((await call("batch-queue",p,key,{id,rights:true}))[0],200);
+ const [,claim]=await call("claim",p,runner,{manualBatchVersion:1});
+ for(const position of [73,72,1])
+   assert.equal((await call("batch-result",p,runner,{id,position,lease:claim.job.lease,
+     result:{state:"published",trackId:"b-track-42"}}))[0],200);
+ assert.equal((await call("batch-result",p,runner,{id,position:30,lease:claim.job.lease,
+   result:{state:"review",reason:"source",detail:"Non presente"}}))[0],200);
+ assert.deepEqual((await call("plan-results",p,key,{id,page:0}))[1],{
+   ok:true,rows:[{position:1,trackId:"b-track-42"},{position:72,trackId:"b-track-42"}],next:1});
+ assert.deepEqual((await call("plan-results",p,key,{id,page:1}))[1],{
+   ok:true,rows:[{position:73,trackId:"b-track-42"}],next:null});
+ assert.equal((await call("plan-results",p,key,{id,page:2}))[0],400);
+ assert.equal((await call("plan-results","Damiano","d".repeat(48),{id,page:1}))[0],404);
 });

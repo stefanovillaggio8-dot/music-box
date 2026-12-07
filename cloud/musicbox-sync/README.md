@@ -40,6 +40,11 @@ upload can resume at the next missing page if the playlist still has the same
 snapshot. The **Importa un elenco da file** form also accepts CSV/TSV, JSON and
 Spotify's account export `Playlist*.json`. Missing durations stay unknown.
 This creates a metadata plan, not an automatically playable Music Box playlist.
+The same link field offers an official oEmbed preview without Spotify login:
+title and cover only, with a link back to Spotify. No complete public playlist
+rows can be obtained from that endpoint. Optional Spotify technical client
+credentials belong only in the queue Worker's secrets and can enrich single
+tracks via the Web API; they do not provide access to playlist contents.
 
 YouTube links lead to searches; neither an official channel nor a matching duration
 grants permission to reuse the audio. The user can associate an approved direct
@@ -68,7 +73,9 @@ Windows avoids starting work if a configured game is active and checks again
 while a job is running. Notifications on Windows are opt-in and depend on
 Windows notification permissions. The app shows completion while in use.
 Playlist creation verifies the profile's published catalog entries and audio
-availability first, then uses the playable subset. On the same paired device,
-reopening/refreshing the queue adds newly verified positions without replacing
-or reordering existing tracks. The created playlist stays profile-local on
-that device; it is not written to the legacy shared playlist endpoint.
+availability first, then uses the playable subset. A profile can opt in to
+following a batch across paired devices. Music Box reconstructs and updates
+the playlist when foregrounded without opening the queue, preserving other
+playlists and local edits. No write to the legacy shared playlist endpoint.
+Windows pauses jobs safely if it cannot verify enough free space;
+`minFreeBytes` is a runner configuration value (default 512 MiB).

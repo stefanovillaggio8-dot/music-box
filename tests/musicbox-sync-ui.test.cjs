@@ -20,7 +20,8 @@ function harness(){
     profile:"Damiano",DEFAULT_PROFILE:"Ste",Blob,tracks:[],playlists:[],received:0,
     _pcKey:x=>"pair:"+x,LS:{get:(k,d)=>k.startsWith("pair:")?"paired-"+k.slice(5):saved.get(k)??d,
       set:(k,v)=>saved.set(k,v)},$:(key)=>fields[key],
-    _pcPlaylistSync:new Set(),_pcPlaylistId:id=>"pl-pc2-"+id,MusicBoxPlaylistFile,
+    _pcPlaylistSync:new Set(),_pcPlaylistId:id=>"pl-pc2-"+id,_pcPlaylistHistory:(o,id)=>"history:"+o+":"+id,MusicBoxPlaylistFile,
+    _pcScanBusy:false,document:{hidden:false},navigator:{onLine:true},
     MusicBoxOutbox:{digest:async blob=>createHash("sha256").update(Buffer.from(await blob.arrayBuffer())).digest("hex")},
     toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},
     _cloudReadPublishedCatalog:async()=>ctx.catalog||[],
@@ -33,6 +34,9 @@ function harness(){
       calls.push({owner,key,action,fields});
       if(action==="plan-create")return {plan:{received:ctx.received}};
       if(action==="plan-read")return {results:ctx.results};
+      if(action==="plan-list")return {plans:ctx.plans||[]};
+      if(action==="plan-results")return {next:null,rows:(ctx.results||[]).flatMap((t,i)=>t?.state==="published"?
+        [{position:i+1,trackId:t.trackId}]:[])};
       if(action==="plan-write"&&ctx.changeProfile)ctx.profile="Diego";
       return {};
     }
@@ -94,4 +98,22 @@ test("a partial playlist grows in source order without touching other playlists 
   await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
   assert.deepEqual([...ctx.playlists[1].tracks],["b-track-7","b-track-2","b-track-42"]);
   assert.equal(ctx.playlists.length,2);assert.deepEqual(ctx.playlists[0].tracks,["old"]);
+});
+
+test("a second paired device follows opted-in plans in the background without restoring a locally deleted playlist",async ()=>{
+  const {ctx}=harness();
+  const plan={id:"a".repeat(40),title:"Da seguire",total:2,origin:"manual",state:"ready",published:1};
+  ctx.plans=[plan];
+  ctx.results=[null,{state:"published",trackId:"b-track-42"}];
+  ctx.catalog=[{file:"songs/track-42.mp3",profile:"Damiano"}];
+  ctx.tracks=[{id:"b-track-42",profile:"Damiano"}];
+  await ctx._pcFollowPlaylists();
+  assert.equal(ctx.playlists.length,0);
+  plan.follow=true;
+  await ctx._pcFollowPlaylists();
+  assert.deepEqual([...ctx.playlists[0].tracks],["b-track-42"]);
+  ctx.playlists.pop();
+  plan.published=2;
+  await ctx._pcFollowPlaylists();
+  assert.equal(ctx.playlists.length,0);
 });

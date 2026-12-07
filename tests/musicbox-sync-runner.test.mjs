@@ -1,11 +1,68 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, writeFile, rm, readFile } from "node:fs/promises";
+import { mkdtemp, writeFile, rm, readFile, readdir, rename, unlink } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+for(const fixture of ["unavailable","filled-after-claim"]){
+  test("runner pauses on disk status "+fixture+" without fetching or publishing audio",async ()=>{
+    const dir=await mkdtemp(path.join(tmpdir(),"mb-runner-check-"));
+    const childPath=fileURLToPath(new URL("../cloud/musicbox-sync/runner.mjs",import.meta.url));
+    const setup=path.join(dir,"disk.mjs"),config=path.join(dir,"config.json"),result=path.join(dir,"state.json");
+    let child;
+    try{
+      await writeFile(config,JSON.stringify({endpoint:"https://musicbox-sync.test.workers.dev",profiles:["Fixture"],
+        runnerToken:"fixture",publishKey:"fixture",authorizedHosts:["media.example.test"],convertWhileGaming:true,
+        minFreeBytes:64*1024*1024}));
+      const pre=fixture==="unavailable";
+      await writeFile(setup,`
+        import fs from "node:fs";
+        import { syncBuiltinESMExports } from "node:module";
+        import assert from "node:assert/strict";
+        let reads=0,calls=[];
+        fs.promises.statfs=async (_p,options)=>{
+          assert.equal(options.bigint,true);
+          if(${pre})throw Object.assign(Error("test"),{code:"EIO"});
+          return {bsize:4096n,bavail:++reads===1?16640n:0n};
+        };
+        syncBuiltinESMExports();
+        globalThis.fetch=async (href,o={})=>{
+          assert.equal(new URL(href).hostname,"musicbox-sync.test.workers.dev");
+          const v=JSON.parse(o.body); assert.equal(v.profile,"Fixture");
+          calls.push(v.action);
+          if(v.action==="claim")return Response.json({ok:true,job:{id:"a".repeat(40),lease:"fixture",
+            link:"https://media.example.test/authorized.wav",title:"Fixture"}});
+          fs.writeFileSync(${JSON.stringify(result)},JSON.stringify({v,calls,reads}));
+          return Response.json({ok:true});
+        };
+      `);
+      child=spawn(process.execPath,["--import",pathToFileURL(setup).href,childPath,config],
+        {windowsHide:true,stdio:["ignore","ignore","pipe"]});
+      let errs="",out;
+      child.stderr.on("data",x=>errs+=x);
+      for(let i=0;i<80;i++){
+        try{out=JSON.parse(await readFile(result,"utf8"));break;}catch{}
+        if(child.exitCode!==null)break;
+        await sleep(100);
+      }
+      assert(out,errs||"Disk status not reported");
+      assert.deepEqual(out.calls,pre?["heartbeat"]:["claim","finish"]);
+      assert.equal(out.v.storage,true);
+      if(!pre){
+        assert.equal(out.v.paused,true);
+        assert.equal(out.v.lease,"fixture");
+        assert.match(out.v.detail,/Spazio libero insufficiente/);
+      }
+      assert.deepEqual(await readdir(path.join(dir,"jobs")),[]);
+    }finally{
+      if(child?.exitCode===null)await new Promise(r=>{child.once("close",r);child.kill();});
+      if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith("mb-runner-check-"))await rm(dir,{recursive:true,force:true});
+    }
+  });
+}
 
 test("Windows runner converts an original fixture with FFmpeg, publishes for the exact profile",async t=>{
   let ffmpeg=process.env.MB_TEST_FFMPEG||"ffmpeg";
@@ -140,6 +197,14 @@ test("live licensed discovery plus native MP3 conversion resumes without resendi
     child=start(1);
     await next(checkpoint,child);
     await stop();
+    // Power-loss recovery: the complete receipt reached disk, but its final
+    // rename and the temporary audio were not available after restart.
+    const jobs=path.join(dir,"jobs"),names=await readdir(jobs);
+    const receipt=names.find(x=>x.endsWith(".receipt.json"));
+    assert(receipt);
+    await rename(path.join(jobs,receipt),path.join(jobs,receipt+".tmp"));
+    for(const name of names.filter(x=>x.endsWith(".source")||x.endsWith(".mp3")))
+      await unlink(path.join(jobs,name));
     child=start(2);
     const outcome=JSON.parse(await next(done,child));
     assert.equal(outcome.ok,true);

@@ -1,3 +1,5 @@
+import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
+
 const PROFILE=/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u;
 const BODY_LIMIT=16000, LEASE_MS=180000, RETRIES=5, LIMIT=40;
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
@@ -19,7 +21,7 @@ export function normalizeLink(raw,allowedHosts=[]){
   let u;try{u=new URL(raw);}catch{return null;}
   if(u.protocol!=="https:"||u.port||u.username||u.password||u.hash)return null;
   if(u.hostname==="open.spotify.com"){
-    const m=/^\/(track|playlist)\/([A-Za-z0-9]{22})\/?$/.exec(u.pathname);
+    const m=/^\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(track|playlist)\/([A-Za-z0-9]{22})\/?$/.exec(u.pathname);
     if(m)return {kind:"spotify-"+m[1],url:"https://open.spotify.com/"+m[1]+"/"+m[2]};
     return null;
   }
@@ -30,6 +32,7 @@ const planID=/^[0-9a-f]{40}$/;
 const planKey=id=>"plan:"+id;
 const rowKey=(id,n)=>planKey(id)+":p:"+n;
 const resultKey=(id,n)=>planKey(id)+":r:"+n;
+const RESULT_PAGES_PER_READ=12;
 const short=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 const attributionLicenses=new Map([
   ["CC0-1.0","https://creativecommons.org/publicdomain/zero/1.0/"],
@@ -83,7 +86,8 @@ async function replacePlan(tx,saved,index){
 async function planRequest(tx,b,now){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
-  if(b.action==="plan-list")return {data:{ok:true,plans:index}};
+  if(b.action==="plan-list")
+    return {data:{ok:true,plans:index.map(p=>p.origin==="manual"?{...p,follow:p.follow===true}:p)}};
   if(!valid)return {message:"Piano non valido",status:400};
   let saved=await tx.get(planKey(b.id));
   if(b.action==="plan-create"){
@@ -100,13 +104,40 @@ async function planRequest(tx,b,now){
     }
     if(index.length>=8)return {message:"Hai già otto piani. Rimuovine uno.",status:409};
     saved={id:b.id,title:short(b.title,160)||(manual?"Playlist indipendente":spotifyExport?"Export Spotify":"Spotify"),
-      ...(manual?{origin,published:0,review:0}:spotifyExport?{origin,...(ref?{link:ref.url}:{})}:{link:ref.url}),
+      ...(manual?{origin,published:0,review:0,follow:false}:spotifyExport?{origin,...(ref?{link:ref.url}:{})}:{link:ref.url}),
       total:b.total,created:now,received:0,state:b.total?"receiving":"ready"};
     await tx.put(planKey(b.id),saved);
     await tx.put("plan-index",[saved,...index]);
     return {data:{ok:true,plan:saved}};
   }
   if(!saved)return {message:"Piano non trovato",status:404};
+  if(b.action==="plan-follow"){
+    if(typeof b.enabled!=="boolean")return {message:"Indica se seguire gli aggiornamenti",status:400};
+    if(saved.origin!=="manual"||saved.state!=="ready")
+      return {message:"Aggiornamento disponibile solo su un piano indipendente pronto",status:409};
+    if(saved.follow!==b.enabled){
+      saved={...saved,follow:b.enabled};
+      await replacePlan(tx,saved,index);
+    }
+    return {data:{ok:true,plan:saved}};
+  }
+  if(b.action==="plan-results"){
+    if(saved.origin!=="manual")return {message:"Esiti disponibili solo per i piani indipendenti",status:409};
+    const windows=Math.ceil(saved.total/(6*RESULT_PAGES_PER_READ));
+    if(!Number.isInteger(b.page)||b.page<0||b.page>=windows)
+      return {message:"Pagina non valida",status:400};
+    const first=b.page*RESULT_PAGES_PER_READ,length=Math.min(RESULT_PAGES_PER_READ,Math.ceil(saved.total/6)-first);
+    const results=await Promise.all(Array.from({length},(_,i)=>tx.get(resultKey(saved.id,first+i))));
+    const rows=[];
+    for(let i=0;i<results.length;i++){
+      const start=(first+i)*6;
+      for(let j=0;j<Math.min(6,saved.total-start);j++){
+        const receipt=results[i]?.[j];
+        if(receipt?.state==="published")rows.push({position:start+j+1,trackId:receipt.trackId});
+      }
+    }
+    return {data:{ok:true,rows,next:b.page+1<windows?b.page+1:null}};
+  }
   if(b.action==="plan-remove"){
     if(saved.origin==="manual"){
       const state=await tx.get("v1"), job=state?.items.find(i=>i.kind==="manual-batch"&&i.planId===b.id);
@@ -167,6 +198,15 @@ export default {async fetch(req,env){
   const token=req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
   const workerAction=["claim","heartbeat","progress","finish","batch-read","batch-result"].includes(b.action);
   if(!await secretMatch(token,workerAction?env.RUNNER_TOKEN:profiles[profile]))return error("Accesso non autorizzato",401);
+  if(b.action==="spotify-preview"){
+    const link=normalizeLink(b.link);
+    if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
+    try{return json({ok:true,preview:await readPublicSpotify(link.url,env)});}
+    catch(e){
+      if(e instanceof SpotifyPublicError&&[400,404,429,502,503,504].includes(e.status))return error(e.message,e.status);
+      return error("Anteprima Spotify momentaneamente non disponibile",502);
+    }
+  }
   if(b.action==="enqueue"){
     if(b.rights!==true)return error("Conferma i diritti sulla copia audio",400);
     const link=normalizeLink(b.link,String(env.AUTHORIZED_AUDIO_HOSTS||"").split(",").map(s=>s.trim()).filter(Boolean));
@@ -276,7 +316,7 @@ export class SyncQueue {
         return save({ok:true,id:i.id,plan:updated});
       }else if(b.action==="heartbeat"){
         state.runnerAt=now;
-        state.runnerState=b.gaming?"gaming":"online";
+        state.runnerState=b.storage===true?"storage":b.gaming?"gaming":"online";
       }else if(b.action==="claim"){
         state.runnerAt=now;state.runnerState="online";
         for(const row of items.filter(r=>r.state==="active"&&r.until<=now)){
@@ -306,7 +346,7 @@ export class SyncQueue {
             if(b.paused===true)i.attempts=Math.max(0,i.attempts-1);
             i.at=now+(i.state==="queued"&&b.paused!==true?Math.min(300000,10000*2**(i.attempts-1)):0);
             i.detail=String(b.detail||"").slice(0,150);i.finished=now;delete i.lease;
-            state.runnerAt=now;state.runnerState=b.paused===true?"gaming":"online";
+            state.runnerAt=now;state.runnerState=b.paused===true?(b.storage===true?"storage":"gaming"):"online";
           }
         }else if(b.action==="cancel"){
           if(!["queued","error","paused"].includes(i.state))return {message:"Non puoi annullare un invio in corso o completato",status:409};
