@@ -123,7 +123,9 @@ async function main() {
   const pushKey = process.env.PUSH_VAPID_PRIVATE_JWK;
   const pushSecrets = pushKey ? {MUSICBOX_PUSH_ENABLED:'true',PUSH_VAPID_PRIVATE_JWK:pushKey,
     PUSH_VAPID_SUBJECT:'https://stefanovillaggio8-dot.github.io/music-box/'} : null;
-  const recapToken = randomBytes(32).toString('hex');
+  const recapConfigured = /^RECAP_EVENTS_V1\s*=\s*"enabled"\s*$/m.test(
+    await readFile(new URL('./wrangler.toml', import.meta.url), 'utf8'));
+  const recapToken = recapConfigured ? randomBytes(32).toString('hex') : null;
   const journal = join(temp, 'musicbox-sync-deployment.json');
   function wrangler(args, structuredOutput) {
     const env = { ...process.env, CI: 'true', WRANGLER_SEND_METRICS: 'false' };
@@ -150,18 +152,20 @@ async function main() {
     await deploy({
       status,
       upload: async () => {
-        await writeFile(secretsPath, JSON.stringify({...pushSecrets, RECAP_PROBE_TOKEN: recapToken,
-          RECAP_PROBE_UNTIL: String(Date.now()+15*60000)}), { mode: 0o600, flag: 'wx' });
+        const versionSecrets = {...pushSecrets, ...(recapToken ? {RECAP_PROBE_TOKEN: recapToken,
+          RECAP_PROBE_UNTIL: String(Date.now()+15*60000)} : {})};
+        const uploadSecrets = Object.keys(versionSecrets).length > 0;
+        if(uploadSecrets)await writeFile(secretsPath,JSON.stringify(versionSecrets),{mode:0o600,flag:'wx'});
         wrangler(['versions', 'upload', '--name', WORKER, '--keep-vars', '--strict',
-          '--secrets-file', secretsPath, '--tag', commit.slice(0, 12), '--message', 'Music Box GitHub ' + commit], output);
+          ...(uploadSecrets ? ['--secrets-file', secretsPath] : []), '--tag', commit.slice(0, 12), '--message', 'Music Box GitHub ' + commit], output);
         return uploadedVersion(await readFile(output, 'utf8'));
       },
       publish: async candidate => wrangler(['versions', 'deploy', candidate + '@100%', '--name', WORKER, '-y']),
       rollback: async prior => wrangler(['rollback', prior, '--name', WORKER, '--message', 'Automatic queue smoke rollback']),
       probe: smoke,
       probeCandidate: async () => {
-        await smoke(fetch,{requirePush:Boolean(pushSecrets),requireRecap:true});
-        await recapProductionSmoke(BASE, PAGES, recapToken);
+        await smoke(fetch,{requirePush:Boolean(pushSecrets),requireRecap:recapConfigured});
+        if(recapToken)await recapProductionSmoke(BASE, PAGES, recapToken);
       },
       record: async data => {
         await writeFile(journal, JSON.stringify({ worker: WORKER, commit, ...data }, null, 2), { mode: 0o600 });
