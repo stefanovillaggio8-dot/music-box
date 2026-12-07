@@ -44,4 +44,3 @@ $publishPreLogon = $preLogon -and $PSBoundParameters.ContainsKey('QueuedFromPhon
     StartBeforeSignInVerified = [bool]$preLogon
     PublishedBeforeSignInVerified = [bool]$publishPreLogon
 }
-
