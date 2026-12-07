@@ -1,5 +1,9 @@
 param([Parameter(Mandatory=$true)][string]$Config)
 $ErrorActionPreference = 'Stop'
+# Refuse to reset/re-enable the interactive task while a boot service exists.
+if (Get-Service -Name 'MusicBoxSync' -ErrorAction SilentlyContinue) {
+    throw 'MusicBoxSync is registered. Use the reviewed service rollback instead of reinstalling this task.'
+}
 $resolvedConfig = Get-Item -LiteralPath $Config
 if ($resolvedConfig.PSIsContainer -or ($resolvedConfig.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
     throw "La configurazione deve essere un file locale, non un collegamento."

@@ -96,3 +96,48 @@ versione attiva (revisionata e recuperabile), senza esportare i suoi segreti.
 
 Esito di questa fase: sorgente host compilabile; nessun servizio, ACL, token,
 task legacy o dato modificato.
+
+## Operatore: interblocco verificabile
+
+`install-windows-boot-service.ps1` in modalita predefinita `-Mode Check` e
+sola lettura: non apre la configurazione, non richiede privilegi e non
+registra avvii. Le altre modalita richiedono PowerShell 7 come amministratore
+e si eseguono nel seguente ordine solo dopo la messa online del contratto
+ristretto e una prova reale di scrittura in un catalogo isolato:
+
+1. Preparare separatamente il bundle sotto `%ProgramFiles%\MusicBoxSync`
+   con i nomi esatti richiesti da `Validate-Bundle` e il file
+   `verified-files.json` (oggetto nome file -> SHA-256 in esadecimale;
+   verificare prima la provenienza di binari e sorgenti). Non dare
+   accesso a `Users` o a tutta `LocalService`: usare il SID restituito da
+   `sc.exe showsid MusicBoxSync`. I proprietari dei percorsi sono
+   amministratori o SYSTEM; ereditarieta disabilitata, nessun link.
+   Dare lettura/esecuzione al SID per bundle e configurazione e modifica
+   solo in `%ProgramData%\MusicBoxSync\jobs`. La configurazione protetta
+   usa il token dedicato del servizio; non copiare quella legacy.
+2. Con entrambe le code inattive, avviare lo script con
+   `-Mode Cutover -VerifyCanary -ConfirmIdle`. Gli switch sono attestazioni
+   esplicite dell'operatore, non prove automatiche. Dopo controllo sanitario
+   dei due Worker, ACL, hash e azione legacy attesa, registra il servizio
+   **disabilitato**, esporta il task e memorizza lo stato, poi disabilita
+   il task e verifica che non esistano processi legacy, neppure un orfano.
+   Solo allora avvia il servizio **manuale**, mai automatico al cutover.
+3. Produrre e confermare un nuovo canary autorizzato mediante il servizio:
+   ricezione, conversione, ricevuta verificata e lettura pubblicata.
+   Solo dopo usare `-Mode EnableAtBoot -VerifyCanary`; rifiuta se il task
+   legacy e attivo o se il servizio non e il canary manuale esclusivo.
+4. Concordare il riavvio a parte. Usare un secondo dispositivo per
+   verificare un altro canary effettivo prima del PIN. Nessuna modalita
+   dello script riavvia, spegne Windows o cambia accesso, PIN e password.
+5. Con `-Mode Rollback`, anche se i Worker non rispondono, il servizio viene
+   disabilitato e fermato **prima** di ripristinare lo stato del task legacy.
+   Se un orfano non termina, lo script si ferma senza riabilitare una
+   seconda istanza. Non cancella la registrazione disabilitata, le
+   ricevute, lo spool o le copie. Conservare il backup XML nel bundle
+   protetto; la modalita legacy install non modifica il task mentre
+   esiste il servizio.
+
+Test non invasivi: `tests/test-musicbox-boot-transition.ps1` esercita le
+transizioni tramite adattatori fittizi, incluso un orfano da ogni lato.
+`tests/test-musicbox-windows-sync-service.ps1` verifica il Job Object
+con figli locali innocui. Nessuno dei due installa il servizio.
