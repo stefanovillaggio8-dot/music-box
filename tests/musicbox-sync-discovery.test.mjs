@@ -1,0 +1,94 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {discoverSources} from '../cloud/musicbox-sync/discovery.mjs';
+
+const row={origin:'manual',title:'Aria Blu',artists:['Giulia'],durationMs:210000};
+const cc0=extra=>Object.fromEntries(Object.entries({ObjectName:'Aria Blu',Artist:'<a>Giulia</a>',
+  License:'cc0',LicenseShortName:'CC0',AttributionRequired:'false',Restrictions:'',
+  LicenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',...extra}).map(([k,v])=>[k,{value:v}]));
+function page({slug='Aria_Blu.ogg',duration=210,meta=cc0(),host='https://upload.wikimedia.org',
+  sha1='c'.repeat(40),width=0,height=0}={}) {
+  return {ns:6,imagerepository:'local',videoinfo:[{duration,width,height}],imageinfo:[{
+    url:host+'/wikipedia/commons/c/c2/'+slug+'?utm_source=x',
+    descriptionurl:'https://commons.wikimedia.org/wiki/File:'+slug,mime:'application/ogg',sha1,extmetadata:meta}]};
+}
+const vid=(id,title,channelTitle,duration='PT3M30S',liveBroadcastContent='none')=>({id,
+  snippet:{title,channelTitle,liveBroadcastContent},contentDetails:{duration},status:{privacyStatus:'public'}});
+const data=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json'}});
+function scripted({pages=[],videos=[],youtubeStatus=200,calls=[]}={}) {
+  return async (u, opts)=>{
+    calls.push({url:u,headers:opts.headers,redirect:opts.redirect});
+    if(u.hostname==='commons.wikimedia.org') return data({query:{pages}});
+    if(u.pathname.endsWith('/search')) return data({items:videos.map(x=>({id:{videoId:x.id}}))},youtubeStatus);
+    if(u.pathname.endsWith('/videos')) return data({items:videos});
+    throw Error('Unexpected request');
+  };
+}
+test('a Spotify-origin row and unknown provenance never make any network request',async()=>{
+  const calls=[];
+  for(const origin of ['spotify',undefined,'external']) {
+    const r=await discoverSources({...row,origin},{youtubeKey:'test',fetchImpl:scripted({calls})});
+    assert.equal(r.status,'unsupported-origin');
+    assert.equal(r.authorized,null);
+  }
+  assert.deepEqual(calls,[]);
+});
+test('only an exact CC0 original audio source on Commons may be handed to the converter',async()=>{
+  const pages=[page({slug:'wrong.ogg',host:'https://upload.wikimedia.org.evil.test'}),
+    page({slug:'video.ogg',width:320,height:180}),
+    page({slug:'ambiguous.ogg',meta:cc0({Artist:'Not Giulia'})}),
+    page({slug:'expired.ogg',meta:cc0({LicenseUrl:'https://creativecommons.org.evil.test/publicdomain/zero/1.0/'})}),
+    page()];
+  const r=await discoverSources(row,{fetchImpl:scripted({pages})});
+  assert.equal(r.status,'ready');
+  assert.deepEqual(r.authorized,{url:'https://upload.wikimedia.org/wikipedia/commons/c/c2/Aria_Blu.ogg',
+    sourceUrl:'https://commons.wikimedia.org/wiki/File:Aria_Blu.ogg',license:'CC0-1.0',confidence:100,
+    title:'Aria Blu',artist:'Giulia',durationMs:210000,sha1:'c'.repeat(40)});
+  assert.equal(r.commons.candidates.find(c=>c.title==='Aria Blu' && c.sourceUrl.includes('expired')).url,undefined);
+  assert.equal(r.youtube.status,'not-configured');
+});
+test('distinct authorized recordings are ambiguous; byte-identical copies are not',async()=>{
+  const second=sha1=>page({slug:'Alternative.ogg',sha1});
+  let r=await discoverSources(row,{fetchImpl:scripted({pages:[page(),second('a'.repeat(40))]})});
+  assert.equal(r.status,'ambiguous');
+  assert.equal(r.authorized,null);
+  r=await discoverSources(row,{fetchImpl:scripted({pages:[page(),second('c'.repeat(40))]})});
+  assert.equal(r.status,'ready');
+});
+test('near matches, different versions, missing terms, and attribution requirements fail closed',async()=>{
+  const pages=[page({duration:203}),page({meta:cc0({ObjectName:'Aria Blu (Live)'})}),
+    page({meta:cc0({License:undefined})}),
+    page({sha1:null}),
+    page({meta:cc0({AttributionRequired:'true'})}),
+    page({meta:cc0({Restrictions:undefined})})];
+  const r=await discoverSources(row,{fetchImpl:scripted({pages})});
+  assert.equal(r.status,'no-authorized-source');
+  assert.equal(r.authorized,null);
+});
+test('YouTube ranks official signals, duration and title-version, without issuing an audio URL',async()=>{
+  const calls=[];
+  const videos=[vid('aaaaaaaaaaa','Giulia - Aria Blu (Live)','Giulia','PT3M30S','live'),
+    vid('bbbbbbbbbbb','Giulia - Aria Blu (Official Music Video)','Giulia','PT4M11S'),
+    vid('ccccccccccc','Aria Blu','Giulia - Topic'),
+    vid('ddddddddddd','Giulia - Aria Blu (Slowed)','Giulia'),
+    vid('eeeeeeeeeee','Giulia - Aria Blu (Rehearsal)','Giulia')];
+  const r=await discoverSources(row,{youtubeKey:'fake-test-key',fetchImpl:scripted({calls,videos})});
+  assert.equal(r.authorized,null);
+  assert.equal(r.youtube.status,'matched');
+  assert.equal(r.youtube.candidates[0].sourceUrl,'https://www.youtube.com/watch?v=ccccccccccc');
+  assert.equal(r.youtube.candidates[0].officialSignal,true);
+  assert.equal(r.youtube.candidates.find(x=>x.sourceUrl.includes('eeee')).plausible,false);
+  assert.ok(r.youtube.candidates.every(x=>x.url===undefined));
+  assert.ok(calls.every(x=>!String(x.url).includes('fake-test-key') && x.redirect==='error'));
+  assert.ok(calls.filter(x=>x.url.hostname==='youtube.googleapis.com').every(x=>x.headers['X-Goog-Api-Key']==='fake-test-key'));
+  assert.equal(calls.find(x=>x.url.hostname==='commons.wikimedia.org').headers['X-Goog-Api-Key'],undefined);
+});
+test('close YouTube candidates stay ambiguous and API limits do not block independently licensed audio',async()=>{
+  const videos=[vid('ccccccccccc','Aria Blu','Giulia - Topic'),
+    vid('ddddddddddd','Giulia - Aria Blu (Official Audio)','Giulia')];
+  let r=await discoverSources(row,{youtubeKey:'test',fetchImpl:scripted({videos})});
+  assert.equal(r.youtube.status,'ambiguous');
+  r=await discoverSources(row,{youtubeKey:'test',fetchImpl:scripted({pages:[page()],youtubeStatus:403})});
+  assert.equal(r.youtube.status,'limited');
+  assert.equal(r.status,'ready');
+});

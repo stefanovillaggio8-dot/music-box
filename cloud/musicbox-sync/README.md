@@ -2,9 +2,9 @@
 
 The SQLite-backed Cloudflare queue is separate from the existing upload Worker;
 deploying it does not replace the legacy upload, OAuth or playlist routes. It
-receives only links from explicitly approved direct audio hosts. Spotify links
-remain metadata-only via the existing Spotify import; authorized matching and
-processing of playlists are not implemented by this runner.
+receives links from explicitly approved direct audio hosts and independent
+track-list jobs. Spotify plans stay metadata-only and cannot be queued as
+automatic discovery jobs.
 
 Configure the Worker secrets `PROFILE_TOKENS` (JSON exact profile name to a
 separate random token per profile) and `RUNNER_TOKEN` (separate random runner
@@ -16,7 +16,8 @@ deployment history to roll back to the prior working Worker version.
 
 The Windows runner expects local JSON containing `endpoint`, `profiles`,
 `authorizedHosts`, `runnerToken`, `publishKey`, and optionally the absolute
-`ffmpeg` command path, `games` and `convertWhileGaming`. Keep the local
+`ffmpeg` command path, `games`, `convertWhileGaming`,
+`notifyOnCompletion` and `youtubeDataApiKey`. Keep the local
 configuration in a user-only folder below LocalAppData/MusicBox/Sync.
 The installer uses a hidden, limited account job at user logon, not a service
 running before the PIN. Do not enable it until the Worker, profile credentials
@@ -43,3 +44,23 @@ grants permission to reuse the audio. The user can associate an approved direct
 file with a specific entry. Windows validates that the resulting file is MP3,
 checks duration against Spotify, copies existing MP3 audio without recompression
 where possible, and writes title, artist, album and ISRC when supplied.
+
+## Independent list processing
+
+Select **Cerca sorgenti autorizzate per un elenco** under the PC queue. Provide
+a JSON file assembled from independent title, artist and duration information,
+not the Spotify API export. Only Wikimedia Commons audio carrying CC0, with
+a unique high-confidence match and a matching file checksum, can be processed
+automatically. YouTube Data API lookup, if configured, ranks metadata only.
+Its results are not used to obtain audio and are not saved to the queue.
+The key belongs only in the private Windows configuration and should be
+restricted to YouTube Data API v3. A CC0 release with no embedded cover keeps
+working without one; Spotify artwork is not applied to independent files.
+
+Per-track recorded results let the next run resume without resending accepted
+tracks. A stop during publishing reuses the publisher ticket while valid.
+Windows avoids starting work if a configured game is active and checks again
+while a job is running. Notifications on Windows are opt-in and depend on
+Windows notification permissions. The app shows completion while in use.
+Playlist creation verifies the profile's published catalog entries and audio
+availability first, then creates a new playlist without editing existing ones.

@@ -29,6 +29,7 @@ export function normalizeLink(raw,allowedHosts=[]){
 const planID=/^[0-9a-f]{40}$/;
 const planKey=id=>"plan:"+id;
 const rowKey=(id,n)=>planKey(id)+":p:"+n;
+const resultKey=(id,n)=>planKey(id)+":r:"+n;
 const short=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 function cleanTrack(t,position){
   const artists=Array.isArray(t?.artists)?t.artists.slice(0,12).map(x=>short(x,80)).filter(Boolean):[];
@@ -40,6 +41,23 @@ function cleanTrack(t,position){
     durationMs:Number.isInteger(t.durationMs)&&t.durationMs>0&&t.durationMs<=86400000?t.durationMs:0,
     isrc:/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(isrc)?isrc:""};
 }
+function cleanManualTrack(t,position){
+  if(!t||t.unavailable||!Number.isInteger(t.durationMs)||t.durationMs<=0||t.durationMs>86400000)return null;
+  const {title,artists,album,durationMs,isrc}=cleanTrack(t,position);
+  if(!title||!artists.length)return null;
+  return {position,title,artists,album,durationMs,isrc,origin:"manual"};
+}
+async function readPlanPage(tx,saved,page){
+  if(!Number.isInteger(page)||page<0||page>=Math.ceil(saved.total/6))return {message:"Pagina non valida",status:400};
+  const tracks=(await tx.get(rowKey(saved.id,page)))||[];
+  const stored=saved.origin==="manual"?(await tx.get(resultKey(saved.id,page))||[]):null;
+  return {data:{ok:true,plan:saved,tracks,next:(page+1)*6<saved.received?page+1:null,
+    ...(stored?{results:tracks.map((_,i)=>stored[i]||null)}:{})}};
+}
+async function replacePlan(tx,saved,index){
+  await tx.put(planKey(saved.id),saved);
+  await tx.put("plan-index",index.map(x=>x.id===saved.id?saved:x));
+}
 async function planRequest(tx,b,now){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
@@ -47,38 +65,54 @@ async function planRequest(tx,b,now){
   if(!valid)return {message:"Piano non valido",status:400};
   let saved=await tx.get(planKey(b.id));
   if(b.action==="plan-create"){
-    const ref=normalizeLink(b.link);
-    if(!ref?.kind.startsWith("spotify")||!Number.isInteger(b.total)||b.total<0||b.total>2200)
-      return {message:"Metadati Spotify non validi",status:400};
-    if(saved)return {data:{ok:true,plan:saved}};
+    const manual=b.origin==="manual";
+    const ref=manual?null:normalizeLink(b.link);
+    if((manual?b.link!=null:!ref?.kind.startsWith("spotify")||b.origin!=null&&b.origin!=="spotify")||
+      !Number.isInteger(b.total)||b.total<(manual?1:0)||b.total>2200)
+      return {message:"Metadati del piano non validi",status:400};
+    if(saved){
+      if((saved.origin==="manual")!==manual||saved.total!==b.total||!manual&&saved.link!==ref.url)
+        return {message:"Identificativo del piano già usato",status:409};
+      return {data:{ok:true,plan:saved}};
+    }
     if(index.length>=8)return {message:"Hai già otto piani. Rimuovine uno.",status:409};
-    saved={id:b.id,title:short(b.title,160)||"Spotify",link:ref.url,total:b.total,created:now,received:0,state:b.total?"receiving":"ready"};
+    saved={id:b.id,title:short(b.title,160)||(manual?"Playlist indipendente":"Spotify"),
+      ...(manual?{origin:"manual",published:0,review:0}:{link:ref.url}),
+      total:b.total,created:now,received:0,state:b.total?"receiving":"ready"};
     await tx.put(planKey(b.id),saved);
     await tx.put("plan-index",[saved,...index]);
     return {data:{ok:true,plan:saved}};
   }
   if(!saved)return {message:"Piano non trovato",status:404};
   if(b.action==="plan-remove"){
-    for(let n=0;n<Math.ceil(saved.total/6);n++)await tx.delete(rowKey(b.id,n));
+    if(saved.origin==="manual"){
+      const state=await tx.get("v1"), job=state?.items.find(i=>i.kind==="manual-batch"&&i.planId===b.id);
+      if(job&&!["cancelled","completed","error"].includes(job.state))return {message:"Annulla prima il lotto",status:409};
+      if(job){
+        state.items=state.items.filter(i=>i!==job);
+        await tx.put("v1",state);
+      }
+    }
+    for(let n=0;n<Math.ceil(saved.received/6);n++){
+      await tx.delete(rowKey(b.id,n));
+      if(saved.origin==="manual")await tx.delete(resultKey(b.id,n));
+    }
     await tx.delete(planKey(b.id));await tx.put("plan-index",index.filter(x=>x.id!==b.id));
     return {data:{ok:true}};
   }
-  if(b.action==="plan-read"){
-    if(!Number.isInteger(b.page)||b.page<0||b.page>=Math.ceil(saved.total/6))return {message:"Pagina non valida",status:400};
-    const tracks=await tx.get(rowKey(b.id,b.page));
-    return {data:{ok:true,plan:saved,tracks:tracks||[],next:(b.page+1)*6<saved.received?b.page+1:null}};
-  }
+  if(b.action==="plan-read")return readPlanPage(tx,saved,b.page);
   if(b.action==="plan-write"){
     if(!Number.isInteger(b.page)||b.page<0||b.page>=Math.ceil(saved.total/6)||
       !Array.isArray(b.tracks)||b.tracks.length!==Math.min(6,saved.total-b.page*6))
       return {message:"Pagina non valida",status:400};
     if(b.page*6<saved.received)return {data:{ok:true,plan:saved}};
     if(b.page*6!==saved.received)return {message:"Salva prima le pagine precedenti",status:409};
-    await tx.put(rowKey(b.id,b.page),b.tracks.map((t,i)=>cleanTrack(t,b.page*6+i+1)));
+    const tracks=b.tracks.map((t,i)=>(saved.origin==="manual"?cleanManualTrack:cleanTrack)(t,b.page*6+i+1));
+    if(tracks.some(t=>!t))return {message:"Servono titolo, artista e durata di ogni traccia",status:400};
+    await tx.put(rowKey(b.id,b.page),tracks);
     saved={...saved,received:saved.received+b.tracks.length};
     if(saved.received===saved.total)saved.state="ready";
-    await tx.put(planKey(b.id),saved);
-    await tx.put("plan-index",index.map(x=>x.id===b.id?saved:x));
+    await replacePlan(tx,saved,index);
     return {data:{ok:true,plan:saved}};
   }
   return {message:"Azione non disponibile",status:409};
@@ -108,7 +142,7 @@ export default {async fetch(req,env){
   const profile=b?.profile;
   if(typeof profile!=="string"||!PROFILE.test(profile)||!Object.hasOwn(profiles,profile))return error("Accesso non autorizzato",401);
   const token=req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
-  const workerAction=["claim","heartbeat","progress","finish"].includes(b.action);
+  const workerAction=["claim","heartbeat","progress","finish","batch-read","batch-result"].includes(b.action);
   if(!await secretMatch(token,workerAction?env.RUNNER_TOKEN:profiles[profile]))return error("Accesso non autorizzato",401);
   if(b.action==="enqueue"){
     if(b.rights!==true)return error("Conferma i diritti sulla copia audio",400);
@@ -132,6 +166,14 @@ export class SyncQueue {
       const items=state.items;
       const save=async data=>{await tx.put("v1",state);return {data};};
       const i=items.find(r=>r.id===b.id);
+      const makeRoom=()=>{
+        if(items.length<LIMIT)return true;
+        const old=items.findIndex(r=>["completed","cancelled"].includes(r.state));
+        if(old<0)return false;
+        items.splice(old,1);
+        return true;
+      };
+      const hasLease=()=>i?.state==="active"&&i.until>now&&typeof b.lease==="string"&&b.lease===i.lease;
       if(b.action==="list")return {data:{ok:true,runner:now-state.runnerAt>90000?"offline":state.runnerState,
         items:items.map(({lease,link,...r})=>r)}};
       if(b.action==="enqueue"){
@@ -141,16 +183,50 @@ export class SyncQueue {
           const plan=await tx.get(planKey(b.planId));
           const rows=await tx.get(rowKey(b.planId,Math.floor((b.position-1)/6)));
           const track=rows?.[(b.position-1)%6];
-          if(plan?.state!=="ready"||!track?.title)return {message:"Traccia Spotify non disponibile",status:400};
+          if(plan?.origin==="manual"||plan?.state!=="ready"||!track?.title)return {message:"Traccia Spotify non disponibile",status:400};
           metadata=track;b.title=track.artists.join(", ")+" - "+track.title;
         }
         if(i)return {data:{ok:true,id:i.id,state:i.state,existing:true}};
-        if(items.length>=LIMIT){
-          const old=items.findIndex(r=>["completed","cancelled"].includes(r.state));
-          if(old<0)return {message:"Coda piena",status:409};
-          items.splice(old,1);
-        }
+        if(!makeRoom())return {message:"Coda piena",status:409};
         items.push({id:b.id,title:b.title,kind:b.kind,link:b.link,state:"queued",attempts:0,created:now,at:0,...(metadata?{metadata,planId:b.planId}:{} )});
+      }else if(b.action==="batch-queue"){
+        if(typeof b.id!=="string"||!planID.test(b.id)||b.rights!==true)
+          return {message:"Piano non valido o diritti non confermati",status:400};
+        const plan=await tx.get(planKey(b.id));
+        if(plan?.origin!=="manual"||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
+        if(i){
+          if(i.kind!=="manual-batch"||i.planId!==b.id)return {message:"Identificativo già usato",status:409};
+          return {data:{ok:true,id:i.id,state:i.state,existing:true}};
+        }
+        if(plan.published+plan.review===plan.total)return {data:{ok:true,id:b.id,state:"completed",existing:true}};
+        if(!makeRoom())return {message:"Coda piena",status:409};
+        items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",state:"queued",attempts:0,created:now,at:0});
+        return save({ok:true,id:b.id,state:"queued"});
+      }else if(b.action==="batch-read"||b.action==="batch-result"){
+        if(i?.kind!=="manual-batch"||!hasLease())return {message:"Lotto non più attivo",status:409};
+        const plan=await tx.get(planKey(i.planId));
+        if(plan?.origin!=="manual"||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
+        if(b.action==="batch-read")return readPlanPage(tx,plan,b.page);
+        if(!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
+          !["published","review"].includes(b.result?.state))return {message:"Esito non valido",status:400};
+        const trackId=b.result.trackId;
+        if(b.result.state==="published"&&(typeof trackId!=="string"||!/^b-track-[1-9]\d{0,9}$/.test(trackId)))
+          return {message:"Identificativo del brano non valido",status:400};
+        const page=Math.floor((b.position-1)/6), offset=(b.position-1)%6;
+        const previous=await tx.get(resultKey(i.planId,page))||[];
+        const receipt={state:b.result.state,detail:short(b.result.detail,150),
+          ...(b.result.state==="published"?{trackId}:{} )};
+        if(previous[offset]){
+          if(previous[offset].state===receipt.state&&previous[offset].trackId===receipt.trackId)
+            return {data:{ok:true,id:i.id,plan,existing:true}};
+          return {message:"È già stato registrato un esito diverso",status:409};
+        }
+        const results=Array.from({length:Math.min(6,plan.total-page*6)},(_,j)=>j===offset?receipt:previous[j]||null);
+        await tx.put(resultKey(i.planId,page),results);
+        const updated={...plan,[receipt.state]:plan[receipt.state]+1};
+        await replacePlan(tx,updated,(await tx.get("plan-index"))||[]);
+        i.until=now+LEASE_MS;state.runnerAt=now;state.runnerState="busy";
+        return save({ok:true,id:i.id,plan:updated});
       }else if(b.action==="heartbeat"){
         state.runnerAt=now;
         state.runnerState=b.gaming?"gaming":"online";
@@ -162,17 +238,22 @@ export class SyncQueue {
         if(items.some(r=>r.state==="active"))return save({ok:true,job:null});
         const row=items.find(r=>r.state==="queued"&&r.at<=now);
         if(!row)return save({ok:true,job:null});
-        row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase="download";
+        row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";
         state.runnerState="busy";
         return save({ok:true,job:{...row}});
       }else{
         if(!i)return {message:"Richiesta non trovata",status:404};
         if(["progress","finish"].includes(b.action)){
-          if(i.state!=="active"||i.until<=now||!b.lease||b.lease!==i.lease)return {message:"Invio non più attivo",status:409};
+          if(!hasLease())return {message:"Invio non più attivo",status:409};
           if(b.action==="progress"){
             i.until=now+LEASE_MS;state.runnerAt=now;state.runnerState="busy";
-            if(["download","conversion","publish"].includes(b.phase))i.phase=b.phase;
+            if(["discovery","download","conversion","publish"].includes(b.phase))i.phase=b.phase;
           }else{
+            if(b.ok===true&&i.kind==="manual-batch"){
+              const plan=await tx.get(planKey(i.planId));
+              if(!plan||plan.published+plan.review!==plan.total)
+                return {message:"Il lotto contiene ancora tracce senza esito",status:409};
+            }
             i.state=b.ok===true?"completed":b.paused===true?"queued":b.retry===true&&i.attempts<RETRIES?"queued":"error";
             if(b.paused===true)i.attempts=Math.max(0,i.attempts-1);
             i.at=now+(i.state==="queued"&&b.paused!==true?Math.min(300000,10000*2**(i.attempts-1)):0);

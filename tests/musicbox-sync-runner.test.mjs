@@ -73,3 +73,83 @@ test("Windows runner converts an original fixture with FFmpeg, publishes for the
     if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith("mb-runner-check-"))await rm(dir,{recursive:true,force:true});
   }
 });
+
+test("live CC0 discovery plus native MP3 conversion resumes without resending the accepted file",{
+  skip:process.env.MB_LIVE_COMMONS!=="1"
+},async ()=>{
+  const dir=await mkdtemp(path.join(tmpdir(),"mb-runner-check-"));
+  const runner=fileURLToPath(new URL("../cloud/musicbox-sync/runner.mjs",import.meta.url));
+  const settings=path.join(dir,"config.json"),preload=path.join(dir,"network.mjs");
+  const checkpoint=path.join(dir,"checkpoint"),done=path.join(dir,"done.json"),payload=path.join(dir,"result.mp3");
+  const ffmpeg=process.env.MB_TEST_FFMPEG||"ffmpeg";
+  const next=async (file,child)=>{
+    for(let i=0;i<320;i++){
+      const state=await readFile(file,"utf8").catch(()=>null);
+      if(state!==null)return state;
+      if(child.exitCode!==null)break;
+      await sleep(100);
+    }
+    throw Error("Batch checkpoint not found");
+  };
+  let child;
+  const stop=async()=>{if(child?.exitCode===null)await new Promise(r=>{child.once("close",r);child.kill();});};
+  try{
+    await writeFile(settings,JSON.stringify({endpoint:"https://musicbox-sync.test.workers.dev",profiles:["Fixture"],
+      runnerToken:"fixture",publishKey:"fixture",authorizedHosts:["upload.wikimedia.org"],convertWhileGaming:true,ffmpeg}));
+    await writeFile(preload,`
+      import fs from "node:fs";
+      import assert from "node:assert/strict";
+      const original=globalThis.fetch;
+      const real=["commons.wikimedia.org","upload.wikimedia.org"];
+      const p=process.env.MB_BATCH_PASS, job={id:"a".repeat(40),kind:"manual-batch",lease:"fixture"};
+      let row=null;
+      globalThis.fetch=async (href,o={})=>{
+        const url=new URL(href);
+        if(real.includes(url.hostname)){assert.equal(p,"1");return original(href,o);}
+        if(url.hostname==="musicbox-sync.test.workers.dev"){
+          const v=JSON.parse(o.body); assert.equal(v.profile,"Fixture");
+          if(v.action==="claim")return Response.json({ok:true,job});
+          if(v.action==="batch-read")return Response.json({ok:true,
+            plan:{origin:"manual",total:1},tracks:[{position:1,title:"Comma",artists:["PierreLa"],durationMs:8000}],
+            results:[null],next:null});
+          if(v.action==="batch-result"){
+            if(p==="1")return Response.json({ok:false},{status:503});
+            row=v.result;assert.equal(row.trackId,"b-track-42");
+          }
+          if(v.action==="finish"){
+            if(p==="1"){assert.equal(v.retry,true);fs.writeFileSync(${JSON.stringify(checkpoint)},"interrupted");}
+            else fs.writeFileSync(${JSON.stringify(done)},JSON.stringify({row,ok:v.ok}));
+          }
+          return Response.json({ok:true});
+        }
+        assert.equal(url.hostname,"musicbox-dal-telefono.stefanovillaggio8.workers.dev");
+        assert.equal(p,"1");
+        if(url.searchParams.get("phase")==="stage"){
+          fs.writeFileSync(${JSON.stringify(payload)},Buffer.from(JSON.parse(o.body).content,"base64"));
+          return Response.json({ok:true,ticket:"fixture-ticket",until:Date.now()+10000});
+        }
+        assert.equal(o.body,"fixture-ticket");
+        return Response.json({ok:true,numero:42});
+      };
+    `);
+    const start=pass=>spawn(process.execPath,["--import",pathToFileURL(preload).href,runner,settings],
+      {windowsHide:true,env:{...process.env,MB_BATCH_PASS:String(pass)},stdio:"ignore"});
+    child=start(1);
+    await next(checkpoint,child);
+    await stop();
+    child=start(2);
+    const outcome=JSON.parse(await next(done,child));
+    assert.equal(outcome.ok,true);
+    assert.equal(outcome.row.state,"published");
+    const probe=path.isAbsolute(ffmpeg)?path.join(path.dirname(ffmpeg),process.platform==="win32"?"ffprobe.exe":"ffprobe"):"ffprobe";
+    const audio=JSON.parse(execFileSync(probe,["-v","error","-show_entries","format=duration:format_tags=title,artist,copyright",
+      "-of","json",payload],{windowsHide:true,encoding:"utf8"})).format;
+    assert(Math.abs(Number(audio.duration)-8)<.2);
+    assert.equal(audio.tags.title,"Comma");
+    assert.equal(audio.tags.artist,"PierreLa");
+    assert.equal(audio.tags.copyright,"CC0-1.0");
+  }finally{
+    await stop();
+    if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith("mb-runner-check-"))await rm(dir,{recursive:true,force:true});
+  }
+});

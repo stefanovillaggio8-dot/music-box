@@ -885,7 +885,21 @@
             <input id="pcSpotifyLink" type="text" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/…" required maxlength="250"/>
             <button type="submit" class="cloud-btn">Leggi e salva da Spotify</button>
           </form>
+          <form id="pcBatchForm" hidden>
+            <h3>Cerca sorgenti autorizzate per un elenco</h3>
+            <p>Carica un elenco JSON ottenuto indipendentemente da Spotify. Il PC cerca copie che consentono la conversione e la ripubblicazione. I risultati YouTube non sono una fonte da scaricare.</p>
+            <label for="pcBatchFile">Elenco JSON</label>
+            <input id="pcBatchFile" type="file" accept=".json,application/json" required/>
+            <details>
+              <summary>Formato dell’elenco</summary>
+              <code>{"title":"La mia playlist","tracks":[{"title":"Titolo","artists":["Artista"],"durationMs":180000}]}</code>
+            </details>
+            <label><input id="pcBatchRights" type="checkbox" required/> L’elenco non proviene dalle API Spotify. Autorizzo la ricerca automatica e la pubblicazione delle sole copie riutilizzabili.</label>
+            <button type="submit" class="cloud-btn">Salva e metti in coda</button>
+            <p id="pcBatchStatus" role="status"></p>
+          </form>
           <div id="pcSpotifyStatus" role="status"></div>
+          <button id="pcSyncReload" class="cloud-btn" type="button">Aggiorna elenco e risultati</button>
           <ul id="pcSpotifyPlans"></ul>
           <div id="pcSpotifyTracks"></div>
           <p id="pcSpotifySelection"></p>
@@ -1672,9 +1686,9 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="audio-lyrics-align.js?v=6738&amp;lang=21"></script>
 <script src="offline-storage-audit.js?v=5"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
-<script src="spotify-plan.js?v=6788"></script>
+<script src="spotify-plan.js?v=6789"></script>
 <script src="upload-outbox.js?v=6787"></script>
-<script src="app.js?v=6788&amp;words=22"></script>
+<script src="app.js?v=6789&amp;words=22"></script>
 <script src="stanza.js?v=6570"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>

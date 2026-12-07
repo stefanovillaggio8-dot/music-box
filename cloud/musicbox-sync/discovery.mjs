@@ -1,0 +1,184 @@
+// Independent source discovery. Spotify API data is not an input.
+const WIKI = 'https://commons.wikimedia.org/w/api.php';
+const YT = 'https://youtube.googleapis.com/youtube/v3/';
+const VIDEO_ID = /^[\w-]{11}$/;
+const VARIANTS = [
+  /\blive\b|\bin concerto\b/, /\bremix\b|\bmix\b/, /\bremaster\w*\b/,
+  /\bkaraoke\b|\binstrumental\b|\bacapella\b|\ba cappella\b/,
+  /\bcover\b|\btribute\b/, /\bspeed up\b|\bsped up\b|\bslowed\b|\bnightcore\b/,
+  /\bacoustic\b|\bunplugged\b/, /\bradio edit\b|\bextended\b|\bdemo\b/,
+];
+const value = (obj, key) => obj?.[key]?.value;
+const compact = input => String(input ?? '').trim().slice(0, 400);
+const plain = input => compact(input).replace(/<[^>]*>/g, ' ')
+  .replace(/&(?:amp|quot|apos|nbsp|lt|gt|#\d+|#x[0-9a-f]+);/gi, token => {
+    const key = token.slice(1, -1).toLowerCase();
+    if (key[0] !== '#') return {amp:'&',quot:'"',apos:"'",nbsp:' ',lt:'<',gt:'>'}[key];
+    const code = key[1] === 'x' ? parseInt(key.slice(2),16) : Number(key.slice(1));
+    return code >= 32 && code <= 0x10ffff ? String.fromCodePoint(code) : ' ';
+  });
+const norm = input => plain(input).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const cappedText = input => plain(input).replace(/\s+/gu,' ').trim().slice(0,180);
+const safeQuery = input => cappedText(input).replace(/[^\p{L}\p{N}\s'’+-]/gu,' ').trim();
+const terms = input => new Set(norm(input).split(' ').filter(Boolean));
+const has = (haystack, needle) => Boolean(needle) && (' '+haystack+' ').includes(' '+needle+' ');
+const unlabel = raw => norm(raw).replace(/\b(?:official (?:music video|video|audio|visualizer|lyric video)|music video|lyric video|lyrics|hq|hd|4k)\b/g,' ').replace(/\s+/g,' ').trim();
+const removeArtistName = (text, name) => (' '+text+' ').replaceAll(' '+norm(name)+' ',' ').trim();
+const seconds = iso => {
+  const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(iso ?? '');
+  return m ? (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0) : 0;
+};
+const usableTrack = t => t?.origin === 'manual' && norm(t.title) && Array.isArray(t.artists) &&
+  t.artists.length > 0 && t.artists.length <= 8 && t.artists.every(a=>typeof a === 'string' && norm(a)) &&
+  typeof t.durationMs === 'number' && t.durationMs >= 1000 && t.durationMs <= 3600000;
+
+function rank(track, result) {
+  const expected = norm(track.title);
+  const cleaned = result.provider==='commons'?norm(result.title):unlabel(result.title);
+  const expectedWords = terms(expected), observedWords = terms(cleaned);
+  const overlap = [...expectedWords].filter(w=>observedWords.has(w)).length / expectedWords.size;
+  const titleExact = result.provider === 'commons' ? cleaned === expected : has(cleaned, expected);
+  const residual=track.artists.reduce(removeArtistName,cleaned)
+    .replace(/\b(?:feat|featuring|ft|x|with|by)\b/g,' ').replace(/\s+/g,' ').trim();
+  const titleStrict=cleaned===expected || (result.provider==='youtube' && residual===expected);
+  const artistText = norm(result.artist), lead = norm(track.artists[0]);
+  const artistAligned = result.provider === 'commons' ? artistText === lead :
+    has(artistText,lead) || has(cleaned,lead);
+  const contributors = track.artists.slice(1).every(a=>has(artistText+' '+cleaned,norm(a)));
+  const variantAligned = VARIANTS.every(rx=>rx.test(expected) === rx.test(cleaned));
+  const durationGap = Math.abs(result.durationMs-track.durationMs);
+  const durationGood = Number.isFinite(durationGap) && durationGap <= 3500;
+  const officialSignal = result.provider === 'youtube' && artistAligned && (
+    artistText === lead+' topic' || artistText === lead+' vevo' || artistText === lead+'vevo' ||
+    (artistText === lead && /\bofficial (?:audio|video|music video)\b/.test(norm(result.title)))
+  );
+  const score = Math.max(0, Math.min(100,
+    (titleStrict?42:titleExact?34:Math.round(overlap*29)) + (artistAligned?27:0) +
+    (durationGood ? (durationGap <= 1200 ? 23 : 17) : durationGap <= 8000 ? 8 : 0) +
+    (variantAligned?8:-32) + (officialSignal?6:0) - (contributors?0:10)
+  ));
+  return {...result, confidence:score, plausible:titleStrict && artistAligned && contributors &&
+    variantAligned && durationGood, officialSignal, durationGap};
+}
+
+function sortAndChoose(track, items) {
+  return items.map(x=>rank(track,x)).sort((a,b)=>b.confidence-a.confidence ||
+    a.durationGap-b.durationGap || a.sourceUrl.localeCompare(b.sourceUrl));
+}
+
+async function json(url, params, options, headers) {
+  const u = new URL(url);
+  for (const [k,v] of Object.entries(params)) u.searchParams.set(k,String(v));
+  const timeout = AbortSignal.timeout(12000);
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+  const res = await (options.fetchImpl ?? fetch)(u,{signal,headers,redirect:'error'});
+  if (!res.ok) {
+    const err = new Error('Discovery HTTP '+res.status);
+    err.httpStatus=res.status;
+    throw err;
+  }
+  const data = await res.json();
+  if (data?.error) throw new Error('Discovery API error');
+  return data;
+}
+
+function endpoints(commonsPage) {
+  try {
+    const file = new URL(commonsPage.url), page = new URL(commonsPage.descriptionurl);
+    if (file.origin !== 'https://upload.wikimedia.org' || file.username || file.password ||
+        page.origin !== 'https://commons.wikimedia.org' || page.username || page.password ||
+        !/^\/wikipedia\/commons\/[a-f]\/[a-f0-9]{2}\/[^/]+$/i.test(file.pathname) ||
+        !page.pathname.startsWith('/wiki/File:')) return null;
+    file.search=''; file.hash=''; page.search=''; page.hash='';
+    return {url:file.href, sourceUrl:page.href};
+  } catch {return null;}
+}
+
+function cc0(meta) {
+  const exact = value(meta,'License') === 'cc0' && value(meta,'LicenseShortName') === 'CC0' &&
+    String(value(meta,'AttributionRequired')).toLowerCase() === 'false' &&
+    value(meta,'Restrictions') === '';
+  if (!exact) return false;
+  try {
+    const uri = new URL(value(meta,'LicenseUrl'));
+    return ['https:','http:'].includes(uri.protocol) && uri.hostname === 'creativecommons.org' &&
+      !uri.username && !uri.password && !uri.port &&
+      /^\/publicdomain\/zero\/1\.0(?:\/(?:deed(?:\.[a-z-]+)?|legalcode)?)?$/i.test(uri.pathname);
+  } catch {return false;}
+}
+
+async function commons(track, options) {
+  const words = [safeQuery(track.title),safeQuery(track.artists[0])].filter(Boolean).join(' ');
+  const result = await json(WIKI,{action:'query',generator:'search',gsrnamespace:6,
+    gsrsearch:words+' filetype:audio',gsrlimit:12,prop:'imageinfo|videoinfo',viprop:'dimensions',
+    iiprop:'url|extmetadata|mime|sha1',iilimit:1,format:'json',formatversion:2},options,
+  {'User-Agent':'MusicBoxSourceDiscovery/1.0 (https://github.com/stefanovillaggio8-dot/music-box)'});
+  const items=[];
+  for (const page of (result.query?.pages??[])) {
+    const info=page.imageinfo?.[0], timing=page.videoinfo?.[0];
+    if (!info || page.ns!==6 || page.imagerepository!=='local' ||
+        !Number.isFinite(timing?.duration) || timing.width!==0 || timing.height!==0 ||
+        !/^(?:audio\/|application\/ogg$)/i.test(info.mime??'')) continue;
+    const urls=endpoints(info);
+    if (!urls) continue;
+    const meta=info.extmetadata;
+    const title=cappedText(value(meta,'ObjectName'));
+    const artist=cappedText(value(meta,'Artist'));
+    if (!title || !artist) continue;
+    const license=cc0(meta)?'CC0-1.0':null;
+    const {url,sourceUrl}=urls;
+    items.push({provider:'commons',title,artist,durationMs:Math.round(timing.duration*1000),sourceUrl,
+      license, ...(license?{url,sha1:/^[a-f0-9]{40}$/i.test(info.sha1??'')?info.sha1:null}:{})});
+  }
+  const candidates=sortAndChoose(track,items);
+  const eligible=candidates.filter(x=>x.license && x.sha1 && x.plausible && x.confidence>=94);
+  const first=eligible[0];
+  const ambiguous=Boolean(first && eligible.some(x=>x!==first && x.url!==first.url &&
+    !(x.sha1 && x.sha1===first.sha1)));
+  return {status:ambiguous?'ambiguous':first?'ready':'no-authorized-source',candidates,
+    authorized:!ambiguous&&first?{url:first.url,license:first.license,sourceUrl:first.sourceUrl,
+      confidence:first.confidence,title:first.title,artist:first.artist,durationMs:first.durationMs,
+      sha1:first.sha1}:null};
+}
+
+async function youtube(track,options) {
+  const key=options.youtubeKey?.trim();
+  if (!key) return {status:'not-configured',candidates:[]};
+  const headers={'X-Goog-Api-Key':key};
+  const query=[safeQuery(track.title),...track.artists.slice(0,3).map(safeQuery),'official audio'].join(' ');
+  const search=await json(YT+'search',{part:'id',type:'video',q:query,maxResults:10,
+    fields:'items(id(videoId))'},options,headers);
+  const ids=[...new Set((search.items??[]).map(x=>x.id?.videoId).filter(x=>typeof x==='string'&&VIDEO_ID.test(x)))];
+  if (!ids.length) return {status:'no-match',candidates:[]};
+  const videos=await json(YT+'videos',{part:'snippet,contentDetails,status',id:ids.join(','),
+    fields:'items(id,snippet(title,channelTitle,liveBroadcastContent),contentDetails(duration),status(privacyStatus))'},
+  options,headers);
+  const wanted=new Set(ids);
+  const rows=(videos.items??[]).filter(x=>wanted.has(x.id)&&x.status?.privacyStatus==='public' &&
+      x.snippet?.liveBroadcastContent==='none' && seconds(x.contentDetails?.duration)>0)
+    .map(x=>({provider:'youtube',title:cappedText(x.snippet.title),artist:cappedText(x.snippet.channelTitle),
+      durationMs:Math.round(seconds(x.contentDetails.duration)*1000),sourceUrl:'https://www.youtube.com/watch?v='+x.id}));
+  const candidates=sortAndChoose(track,rows);
+  const [first,second]=candidates;
+  const status=!(first?.plausible && first.confidence>=92)?'no-match':
+    second?.plausible && first.confidence-second.confidence<8?'ambiguous':'matched';
+  return {status,candidates};
+}
+
+async function safely(provider, track, options) {
+  try {return await provider(track,options);}
+  catch(error) {
+    if (options.signal?.aborted) throw options.signal.reason ?? error;
+    return {status:error.httpStatus===429||error.httpStatus===403?'limited':'unavailable',candidates:[]};
+  }
+}
+
+export async function discoverSources(track, options={}) {
+  if (!usableTrack(track)) return {status:'unsupported-origin',authorized:null,
+    youtube:{status:'skipped',candidates:[]},commons:{status:'skipped',candidates:[]}};
+  options.signal?.throwIfAborted();
+  const [video,open]=await Promise.all([safely(youtube,track,options),safely(commons,track,options)]);
+  const {authorized=null,...licensed}=open;
+  return {status:open.status,authorized,youtube:video,commons:licensed};
+}

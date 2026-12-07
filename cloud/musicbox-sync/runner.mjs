@@ -6,6 +6,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { normalizeLink } from "./worker.mjs";
+import { discoverSources } from "./discovery.mjs";
 
 const exec=promisify(execFile), MAX=25*1024*1024;
 const pub="https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
@@ -73,33 +74,43 @@ async function verifyMp3(file,expectedMs,signal){
   if(report.streams?.[0]?.codec_name!=="mp3"||!Number.isFinite(duration)||duration<250)
     throw fail("Audio mancante, illeggibile o troppo breve");
   if(expectedMs>0&&Math.abs(duration-expectedMs)>Math.max(2000,Math.min(6000,expectedMs*.035)))
-    throw fail("Durata diversa da Spotify. Verifica che il link sia della versione giusta.");
+    throw fail("Durata diversa da quella attesa. Verifica che il link sia della versione giusta.");
   return duration;
 }
 async function downloadAndPublish(profile,job){
   if(!/^[a-f0-9]{40}$/.test(job.id))throw fail("Identificativo non valido");
   const base=path.join(root,"jobs",sha(profile).slice(0,16)+"-"+job.id);
-  const audio=base+".mp3",part=base+".partial.mp3",source=base+".source",receipt=base+".receipt.json";
   const ctl=new AbortController();
   let paused=false, lost=false, checking=false, phase="download";
   const update=()=>q(profile,"progress",{id:job.id,lease:job.lease,phase});
+  const changePhase=async next=>{
+    ctl.signal.throwIfAborted();phase=next;await update();ctl.signal.throwIfAborted();
+  };
   const timer=setInterval(async ()=>{
     if(checking)return;
     checking=true;
     try{if(await gaming()){paused=true;ctl.abort();}else await update();}
     catch{lost=true;ctl.abort();}finally{checking=false;}
   },15000);
-  try{
-    if(await gaming()){paused=true;return;}
+  async function publishTrack(prefix,link,title,m={}){
+    const audio=prefix+".mp3",part=prefix+".partial.mp3",source=prefix+".source",receipt=prefix+".receipt.json",stageFile=prefix+".ticket.json";
+    try{
     if(!(await stat(audio).catch(()=>null))?.size){
       if(!(await stat(source).catch(()=>null))?.size){
-        const body=await readAudio(job.link,ctl.signal);
+        const body=await readAudio(link,ctl.signal);
+        if(m.sha1&&createHash("sha1").update(body).digest("hex")!==m.sha1)
+          throw fail("Il file non coincide con la revisione autorizzata.",true);
         if(ctl.signal.aborted)throw fail("Invio sospeso",true);
         await writeFile(source+".tmp",body);await rename(source+".tmp",source);
       }
-      phase="conversion";await update();
-      const m=job.metadata||{};
-      const labels={title:m.title||job.title||"",artist:m.artists?.join(", "),album:m.album,ISRC:m.isrc};
+      if(m.sha1&&createHash("sha1").update(await readFile(source)).digest("hex")!==m.sha1){
+        await unlink(source).catch(()=>{});
+        throw fail("Il file temporaneo non coincide con la fonte autorizzata.",true);
+      }
+      await changePhase("conversion");
+      const labels={title:m.title||title||"",artist:m.artists?.join(", "),album:m.album,ISRC:m.isrc,
+        track:m.position&&m.total?m.position+"/"+m.total:undefined,copyright:m.license,
+        comment:m.sourceUrl?"Fonte autorizzata: "+m.sourceUrl:undefined};
       const tags=Object.entries(labels).filter(([,v])=>v).flatMap(([k,v])=>["-metadata",k+"="+v]);
       const common=["-nostdin","-hide_banner","-loglevel","error","-y","-protocol_whitelist","file,pipe",
         "-format_whitelist","mp3,wav,flac,ogg,mov,aac","-i",source,"-map","0:a:0","-map","0:v?",
@@ -113,13 +124,13 @@ async function downloadAndPublish(profile,job){
       const n=(await stat(part)).size;if(n<512||n>=MAX)throw fail("MP3 vuoto o troppo grande");
       await rename(part,audio);
     }
-    phase="publish";await update();
-    if(ctl.signal.aborted)throw fail("Invio sospeso",true);
-    if(!(await stat(receipt).catch(()=>null))?.size){
+    await changePhase("publish");
+    let delivery=await readJSON(receipt);
+    if(!delivery){
       const data=await readFile(audio);
       const url=new URL("/aggiungi",pub);
       url.searchParams.set("profilo",profile);
-      const safe=job.title||decodeURIComponent(new URL(job.link).pathname.split("/").pop()).replace(/\.[^.]+$/,"");
+      const safe=title||decodeURIComponent(new URL(link).pathname.split("/").pop()).replace(/\.[^.]+$/,"");
       url.searchParams.set("name",safe.slice(0,140));
       const headers={"x-chiave":config.publishKey,"content-type":"application/json"};
       const call=async (step,body,type)=>{
@@ -127,24 +138,107 @@ async function downloadAndPublish(profile,job){
         const res=await fetch(url,{method:"POST",headers:{...headers,"content-type":type},body,
           signal:AbortSignal.any([ctl.signal,AbortSignal.timeout(120000)]),redirect:"error"});
         const reply=await res.json().catch(()=>null);
-        if(!res.ok||!reply?.ok)throw fail("Pubblicazione HTTP "+res.status,reply?.stageExpired||res.status>=500||[408,429].includes(res.status));
+        if(!res.ok||!reply?.ok)throw Object.assign(fail("Pubblicazione HTTP "+res.status,
+          reply?.stageExpired||res.status>=500||[408,429].includes(res.status)),{expired:reply?.stageExpired===true});
         return reply;
       };
-      const staged=await call("stage",JSON.stringify({encoding:"base64",content:data.toString("base64")}),"application/json");
-      if(!staged.ticket)throw fail("Ricevuta mancante",true);
-      await call("finish",staged.ticket,"text/plain");
-      await writeFile(receipt+".tmp",JSON.stringify({sha256:sha(data),accepted:Date.now()}));await rename(receipt+".tmp",receipt);
+      let staged=await readJSON(stageFile);
+      if(!staged?.ticket||!(Number(staged.until)>Date.now()+1000)){
+        staged=await call("stage",JSON.stringify({encoding:"base64",content:data.toString("base64")}),"application/json");
+        if(!staged.ticket)throw fail("Ricevuta mancante",true);
+        if(Number(staged.until)>Date.now())await saveJSON(stageFile,{ticket:staged.ticket,until:staged.until});
+      }
+      let reply;
+      try{reply=await call("finish",staged.ticket,"text/plain");}
+      catch(error){if(error.expired)await unlink(stageFile).catch(()=>{});throw error;}
+      const numeric=/^[1-9]\d{0,9}$/.test(String(reply.numero||""))?String(reply.numero):"";
+      const trackId=/^b-track-[1-9]\d{0,9}$/.test(String(reply.trackId||""))?String(reply.trackId):numeric?"b-track-"+numeric:"";
+      delivery={sha256:sha(data),accepted:Date.now(),trackId};
+      await saveJSON(receipt,delivery);
     }
-    await q(profile,"finish",{id:job.id,lease:job.lease,ok:true,detail:"Accettato dal servizio; verifica la sincronizzazione nella libreria."});
-    await Promise.all([audio,source,receipt].map(f=>unlink(f).catch(()=>{})));
+    return {delivery,cleanup:()=>Promise.all([audio,source,receipt,stageFile].map(f=>unlink(f).catch(()=>{})))};
+    }finally{
+      await Promise.all([part,source+".tmp",receipt+".tmp",stageFile+".tmp"].map(f=>unlink(f).catch(()=>{})));
+    }
+  }
+  try{
+    if(await gaming()){paused=true;return;}
+    if(job.kind==="manual-batch"){
+      let published=0, review=0, positions=0;
+      const payload={id:job.id,lease:job.lease};
+      for(let page=0;page!==null;){
+        const batch=await q(profile,"batch-read",{...payload,page});
+        if(batch.plan?.origin!=="manual"||!Array.isArray(batch.tracks)||!Array.isArray(batch.results)||
+            batch.tracks.length!==batch.results.length||!batch.tracks.length)throw fail("Lista indipendente non valida");
+        for(const [idx,track] of batch.tracks.entries()){
+          ctl.signal.throwIfAborted();
+          if(++positions>2200||track.position!==page*6+idx+1)throw fail("Posizione di coda non valida");
+          const prefix=base+"-"+track.position, lookupFile=prefix+".lookup.json";
+          let result=batch.results[idx];
+          if(!result){
+            if(await gaming()){paused=true;return;}
+            await changePhase("discovery");
+            let found=await readJSON(lookupFile);
+            if(!found){
+              const lookup=await discoverSources({...track,origin:"manual"},
+                {youtubeKey:typeof config.youtubeDataApiKey==="string"?config.youtubeDataApiKey:undefined,signal:ctl.signal});
+              ctl.signal.throwIfAborted();
+              if(["unavailable","error","limited","rate-limited","retry"].includes(lookup.commons?.status))
+                throw fail("Catalogo delle fonti temporaneamente non disponibile",true);
+              found={status:lookup.status,authorized:lookup.authorized};
+              await saveJSON(lookupFile,found);
+            }
+            if(found.status==="ready"&&found.authorized){
+              const source=found.authorized;
+              let finished;
+              try{
+                if(source.license!=="CC0-1.0"||!/^[a-f0-9]{40}$/i.test(source.sha1||""))throw fail("Licenza o revisione non verificata");
+                finished=await publishTrack(prefix,source.url,track.artists.join(", ")+" - "+track.title,
+                  {...track,total:batch.plan.total,license:source.license,sourceUrl:source.sourceUrl,sha1:source.sha1.toLowerCase()});
+              }catch(e){
+                if(ctl.signal.aborted||e.retry!==false)throw e;
+                result={state:"review",detail:e.message};
+              }
+              if(finished)result=finished.delivery.trackId?
+                {state:"published",trackId:finished.delivery.trackId,detail:"Fonte CC0 · affidabilità "+source.confidence+"/100 · accettato"}:
+                {state:"review",detail:"Audio accettato, ma il servizio non ha restituito un ID verificabile."};
+              await q(profile,"batch-result",{...payload,position:track.position,result});
+              if(finished)await finished.cleanup();
+            }else{
+              result={state:"review",detail:found.status==="ambiguous"?
+                "Più corrispondenze autorizzate: serve una verifica.":
+                "Nessuna registrazione corrispondente con permesso di pubblicazione."};
+              await q(profile,"batch-result",{...payload,position:track.position,result});
+            }
+            await unlink(lookupFile).catch(()=>{});
+          }
+          if(result.state==="published")published++;else review++;
+        }
+        if(batch.next!==null&&batch.next!==page+1)throw fail("Paginazione coda non valida");
+        page=batch.next;
+      }
+      await q(profile,"finish",{...payload,ok:true,detail:published+" accettati · "+review+" da rivedere"});
+      notify(published,review);
+    }else{
+      const done=await publishTrack(base,job.link,job.title,job.metadata);
+      await q(profile,"finish",{id:job.id,lease:job.lease,ok:true,detail:"Accettato dal servizio; verifica la sincronizzazione nella libreria."});
+      await done.cleanup();
+      notify(1,0);
+    }
   }catch(e){
     if(!paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,ok:false,
       retry:e.retry===true||e.name==="TimeoutError"||e.name==="TypeError",detail:e.retry!==undefined?e.message:"Errore durante "+phase}).catch(()=>{});
   }finally{
     clearInterval(timer);
     if(paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,paused:true}).catch(()=>{});
-    await Promise.all([part,source+".tmp",receipt+".tmp"].map(f=>unlink(f).catch(()=>{})));
   }
+}
+async function readJSON(file){return readFile(file,"utf8").then(JSON.parse).catch(()=>null);}
+async function saveJSON(file,value){await writeFile(file+".tmp",JSON.stringify(value));await rename(file+".tmp",file);}
+function notify(published,review){
+  if(process.platform!=="win32"||config.notifyOnCompletion!==true)return;
+  exec("powershell.exe",["-NoProfile","-NonInteractive","-File",path.join(root,"notify-windows.ps1"),
+    "-Published",String(published),"-Review",String(review)],{windowsHide:true,timeout:12000}).catch(()=>{});
 }
 let next=0;
 while(true){
