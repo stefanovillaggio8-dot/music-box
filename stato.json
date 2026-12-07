@@ -1232,8 +1232,8 @@
     "a": "Andrea Bocelli"
    },
    "[\"fix you\",\"coldplay\"]": {
-    "v": 4,
-    "s": 1228,
+    "v": 5,
+    "s": 1238,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -3051,7 +3051,7 @@
    },
    "[\"eva\",\"kid yugi, tedua & junior k\"]": {
     "v": 15,
-    "s": 1424,
+    "s": 1432,
     "t": "Eva",
     "a": "Kid Yugi, Tedua & Junior K"
    },
@@ -4340,8 +4340,8 @@
     "a": "LP"
    },
    "[\"il filmografo\",\"kid yugi\"]": {
-    "v": 13,
-    "s": 607,
+    "v": 14,
+    "s": 671,
     "t": "Il Filmografo",
     "a": "Kid Yugi"
    },
@@ -5367,7 +5367,7 @@
    },
    "m:2026-12|[\"eva\",\"kid yugi, tedua & junior k\"]": {
     "v": 3,
-    "s": 176,
+    "s": 183,
     "t": "Eva",
     "a": "Kid Yugi, Tedua & Junior K"
    },
@@ -5660,8 +5660,8 @@
     "a": "Plain White T's"
    },
    "m:2026-12|[\"fix you\",\"coldplay\"]": {
-    "v": 1,
-    "s": 127,
+    "v": 2,
+    "s": 140,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -8222,8 +8222,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "[\"lasciami\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 7,
-    "s": 1138,
+    "v": 8,
+    "s": 1209,
     "t": "Lasciami",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -8990,8 +8990,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"lasciami\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 194,
+    "v": 4,
+    "s": 269,
     "t": "Lasciami",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -9375,7 +9375,7 @@
    },
    "[\"lasciami\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 8,
-    "s": 1209,
+    "s": 1233,
     "t": "Lasciami",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10143,7 +10143,7 @@
    },
    "m:2026-12|[\"lasciami\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 4,
-    "s": 269,
+    "s": 293,
     "t": "Lasciami",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -11805,7 +11805,7 @@
    },
    "[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 3,
-    "s": 1148,
+    "s": 1186,
     "t": "Il Regalo PiÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -12471,7 +12471,7 @@
    },
    "m:2026-12|[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 2,
-    "s": 250,
+    "s": 289,
     "t": "Il Regalo PiÃÂ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -12957,7 +12957,7 @@
    },
    "[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
     "v": 3,
-    "s": 1186,
+    "s": 1203,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -13623,7 +13623,7 @@
    },
    "m:2026-12|[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
     "v": 2,
-    "s": 289,
+    "s": 306,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -15030,6 +15030,12 @@
     "s": 90,
     "t": "È sempre bello",
     "a": "Coez"
+   },
+   "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 68,
+    "t": "Il Filmografo",
+    "a": "Kid Yugi"
    }
   },
   "Diego": {
