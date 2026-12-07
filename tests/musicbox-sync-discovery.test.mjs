@@ -309,3 +309,13 @@ test('a live word inside a literal track title is not permission to choose the m
   assert.equal(r.status,'ready');
   assert.match(r.authorized.url,/Live_Forever\.ogg$/);
 });
+
+test("licensed batch discovery does not wait on irrelevant YouTube metadata",async()=>{
+  for(const pages of [[page()],[]]){
+    const calls=[];
+    const result=await discoverSources(row,{youtubeKey:"test-key",includeVideoHints:false,fetchImpl:scripted({calls,pages})});
+    assert.equal(result.youtube.status,"skipped");
+    assert.equal(result.status,pages.length?"ready":"no-authorized-source");
+    assert.deepEqual(calls.map(x=>x.url.hostname),["commons.wikimedia.org"]);
+  }
+});

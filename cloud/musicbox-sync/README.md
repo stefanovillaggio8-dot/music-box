@@ -60,11 +60,9 @@ information, not the Spotify API export. Only Wikimedia Commons audio carrying
 CC0, CC BY 3.0 Unported or CC BY 4.0 International, with
 a unique high-confidence match and a matching file checksum, can be processed
 automatically. For CC BY, the MP3 and receipt include attribution, the original,
-the exact license, and a note that the file was converted. YouTube Data API
-lookup, if configured, ranks metadata only.
-Its results are not used to obtain audio and are not saved to the queue.
-The key belongs only in the private Windows configuration and should be
-restricted to YouTube Data API v3. A CC0 release with no embedded cover keeps
+the exact license, and a note that the file was converted. Automatic conversion skips YouTube lookup: it cannot authorize audio extraction and
+would delay each item without affecting the result. The separate metadata ranking
+helper remains available for diagnostics. A CC0 release with no embedded cover keeps
 working without one; Spotify artwork is not applied to independent files.
 
 Per-track recorded results let the next run resume without resending accepted

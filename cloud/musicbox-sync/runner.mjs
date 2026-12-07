@@ -272,7 +272,7 @@ async function downloadAndPublish(profile,job){
             let found=await readJSON(lookupFile);
             if(!found){
               const lookup=await discoverSources({...track,origin:"manual"},
-                {youtubeKey:typeof config.youtubeDataApiKey==="string"?config.youtubeDataApiKey:undefined,signal:ctl.signal});
+                {includeVideoHints:false,signal:ctl.signal});
               ctl.signal.throwIfAborted();
               if(["unavailable","error","limited","rate-limited","retry"].includes(lookup.commons?.status))
                 throw fail("Catalogo delle fonti temporaneamente non disponibile",true);

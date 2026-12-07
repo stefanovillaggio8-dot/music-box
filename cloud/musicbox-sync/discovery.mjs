@@ -314,7 +314,8 @@ export async function discoverSources(track, options={}) {
   if (!usableTrack(track)) return {status:'unsupported-origin',authorized:null,
     youtube:{status:'skipped',candidates:[]},commons:{status:'skipped',candidates:[]}};
   options.signal?.throwIfAborted();
-  const [video,open]=await Promise.all([safely(youtube,track,options),safely(commons,track,options)]);
+  const videoLookup=options.includeVideoHints===false?Promise.resolve({status:"skipped",candidates:[]}):safely(youtube,track,options);
+  const [video,open]=await Promise.all([videoLookup,safely(commons,track,options)]);
   const {authorized=null,...licensed}=open;
   return {status:open.status,authorized,youtube:video,commons:licensed};
 }
