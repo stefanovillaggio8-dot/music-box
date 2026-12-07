@@ -189,7 +189,7 @@ function removeVerifiedCopies(options){return visitVerifiedCopies(options,true);
 function audioSummary(report,profile){
  if(!report?.cacheStorageAvailable||!profile||report.profile!==profile||!Array.isArray(report.caches))return null;
  const totals={downloads:{entries:0,bytes:0,unknown:0},temporary:{entries:0,bytes:0,unknown:0},
-  shared:{entries:0,bytes:0,unknown:0}};
+  shared:{entries:0,bytes:0,unknown:0}, sharedTemporary:{entries:0,bytes:0,unknown:0}};
  const add=(to,item)=>{
   for(const [key,input] of [['entries','entries'],['bytes','declaredBytes'],['unknown','unknownSizeEntries']]){
    const n=item?.[input];if(Number.isSafeInteger(n)&&n>=0)to[key]+=n;
@@ -200,6 +200,7 @@ function audioSummary(report,profile){
   if(name===prefix+'-brani-'+profile)add(totals.downloads,row.groups?.audio);
   else if(name===prefix+'-stream-'+profile||name===prefix+'-prefetch-'+profile)add(totals.temporary,row.groups?.audio);
   else if(name===prefix+'-brani')add(totals.shared,row.groups?.audio);
+  else if(name===prefix+'-prefetch')add(totals.sharedTemporary,row.groups?.audio);
  }
  return totals;
 }

@@ -16464,7 +16464,8 @@ $("fabMenu").addEventListener("click", (e) => {
     const totals=window.MusicBoxStorageAudit.audioSummary(report,owner);
     if(!totals){panel.hidden=true;return;}
     name.textContent="Spazio audio · "+owner;
-    for(const [id,value] of [["offlineSpaceKept",totals.downloads],["offlineSpaceTemp",totals.temporary],["offlineSpaceShared",totals.shared]]){
+    for(const [id,value] of [["offlineSpaceKept",totals.downloads],["offlineSpaceTemp",totals.temporary],["offlineSpaceShared",totals.shared],["offlineSpaceSharedTemp",totals.sharedTemporary]]){
+      if(!$(id)||!value)continue;
       $(id).textContent=fmtBytes(value.bytes)+" · "+value.entries+" file"+
         (value.unknown?" ("+value.unknown+" senza dimensione nota)":"");
     }
@@ -16473,6 +16474,8 @@ $("fabMenu").addEventListener("click", (e) => {
       $(id).textContent=stale?fmtBytes(stale.bytes)+" · "+stale.entries+" file"+
         (unverified?" (+"+unverified+" non verificati)":""):"Non disponibile";
     }
+    const siteUsage=report.estimate?.usage, site=$("offlineSpaceSiteEstimate");
+    if(site)site.textContent=Number.isFinite(siteUsage)&&siteUsage>=0?"Circa "+fmtBytes(siteUsage):"Non disponibile";
     panel.hidden=false;
   }
   let _offlineStorageRun = null;
