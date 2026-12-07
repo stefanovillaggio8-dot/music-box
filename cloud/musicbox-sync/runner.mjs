@@ -247,7 +247,7 @@ while(true){
     for(let i=0;i<config.profiles.length;i++){
       const profile=config.profiles[(next+i)%config.profiles.length];
       if(paused){await q(profile,"heartbeat",{gaming:true}).catch(()=>{});continue;}
-      const {job}=await q(profile,"claim").catch(()=>({job:null}));
+      const {job}=await q(profile,"claim",{manualBatchVersion:1}).catch(()=>({job:null}));
       if(job){next=(next+i+1)%config.profiles.length;await downloadAndPublish(profile,job);break;}
     }
   }catch{}

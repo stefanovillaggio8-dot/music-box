@@ -18548,7 +18548,7 @@ if (sicura) {
       status.textContent="Verifico i file pubblicati prima di creare la playlist…";
       const catalog=await _cloudReadPublishedCatalog();
       if(!_pcBatchActive(owner,key))return;
-      const published=new Map(catalog.filter(x=>(x.profile||DEFAULT_PROFILE)===owner).map(x=>[x.id,x]));
+      const published=new Map(catalog.filter(x=>(x.profile||DEFAULT_PROFILE)===owner).map(x=>[_idBranoStabile(x),x]));
       const unique=[...new Set(ids)];
       if(unique.some(id=>!published.has(id)))throw new Error("Il catalogo non ha ancora ricevuto tutti i brani. Riprova dopo la sincronizzazione.");
       for(let i=0;i<unique.length;i+=6){

@@ -19,6 +19,7 @@ function harness(){
     MusicBoxOutbox:{digest:async blob=>createHash("sha256").update(Buffer.from(await blob.arrayBuffer())).digest("hex")},
     toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},
     _cloudReadPublishedCatalog:async()=>ctx.catalog||[],
+    _idBranoStabile:row=>"b-"+row.file.split("/").pop().replace(/\.mp3$/,""),
     _cloudAudioAvailable:async row=>!row.notReady,
     async checkForNewSongs(){},
     _playlistCercata:name=>ctx.playlists.find(x=>x.name===name),
@@ -67,8 +68,8 @@ test("playlist is never built from a different profile or unavailable file and k
   const {ctx,button,status}=harness();
   const id="a".repeat(40),plan={id,title:"Esistente",total:3};
   ctx.results=["b-track-42","b-track-2","b-track-42"].map(trackId=>({state:"published",trackId}));
-  const wrong={id:"b-track-2",profile:"Diego"}, own={id:"b-track-42",profile:"Damiano"};
-  ctx.catalog=[wrong,own];ctx.tracks=ctx.catalog;
+  const wrong={file:"songs/track-2.mp3",profile:"Diego"}, own={file:"songs/track-42.mp3",profile:"Damiano"};
+  ctx.catalog=[wrong,own];ctx.tracks=[{id:"b-track-2",profile:"Damiano"},{id:"b-track-42",profile:"Damiano"}];
   ctx.playlists.push({id:"keep",name:"Esistente",tracks:["old"]});
   await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
   assert.equal(ctx.playlists.length,1);assert.match(status.textContent,/catalogo/);

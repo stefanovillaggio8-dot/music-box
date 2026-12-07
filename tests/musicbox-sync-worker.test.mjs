@@ -103,7 +103,8 @@ test("independent batches need explicit rights and preserve ordered receipts acr
  const now=Date.now(),original=Date.now;
  try{
    Date.now=()=>now;
-   const [,claim]=await call("claim",p,runner);
+   assert.equal((await call("claim",p,runner))[1].job,null);
+   const [,claim]=await call("claim",p,runner,{manualBatchVersion:1});
    assert.equal(claim.job.phase,"discovery");
    const ref={id,lease:claim.job.lease};
    assert.equal((await call("batch-read",p,key,{...ref,page:0}))[0],401);
@@ -121,7 +122,7 @@ test("independent batches need explicit rights and preserve ordered receipts acr
    assert.equal((await call("batch-result",p,runner,receipt))[1].plan.published,1);
    assert.equal((await call("batch-result",p,runner,{...receipt,result:{state:"review"}}))[0],409);
    Date.now=()=>now+190000;
-   const [,next]=await call("claim",p,runner);
+   const [,next]=await call("claim",p,runner,{manualBatchVersion:1});
    assert.notEqual(next.job.lease,ref.lease);
    assert.equal((await call("batch-result",p,runner,receipt))[0],409);
    const resumed={id,lease:next.job.lease};

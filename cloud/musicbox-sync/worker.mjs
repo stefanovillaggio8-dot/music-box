@@ -236,7 +236,8 @@ export class SyncQueue {
           row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;
         }
         if(items.some(r=>r.state==="active"))return save({ok:true,job:null});
-        const row=items.find(r=>r.state==="queued"&&r.at<=now);
+        const row=items.find(r=>r.state==="queued"&&r.at<=now&&
+          (r.kind!=="manual-batch"||b.manualBatchVersion===1));
         if(!row)return save({ok:true,job:null});
         row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";
         state.runnerState="busy";
