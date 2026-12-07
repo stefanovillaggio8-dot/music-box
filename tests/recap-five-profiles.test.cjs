@@ -32,7 +32,7 @@ function setup(){
     `+section("  function _chiaveMensile(","  function statisticheProfilo(")
     +section("function _titoloPerSchermo","function _riparaMetadatiTraccia")
     +section("  /* MUSIC BOX RECAP:", "  let _recapStories=")
-    +section("  function _recapMesiConsecutivi(","  function _recapMostraStory(")
+    +section("  function _recapRitorni(","  function _recapMostraStory(")
     +`return {monthly:_chiaveMensile, archive:_recapArchiviaAnni, read:_recapStatsDelProfilo,
       select:nome=>{profile=nome}, streak:_recapMesiConsecutivi, stories:_recapStoriesPer};`)(local,raw,epoch);
   return {api,raw,local,key};
@@ -76,4 +76,39 @@ test("calendar highlights only the earliest longest continuous run inside the Re
   assert.match(habit,/role="img" aria-label="Gennaio: con ascolti, Febbraio: nessun ascolto/);
   assert.match(habit,/<b>3<\/b><small>mesi di fila<\/small>/);
   assert.equal(api.stories({...base,secondi:0,mesi:sequence([])},false).some(card=>card.theme==="habit"),false);
+});
+test("monthly returns only use positive top-three observations for the same artist",()=>{
+  const {api}=setup();
+  const a={titolo:"Risveglio",artista:"A",secondi:90};
+  const b={titolo:"Risveglio",artista:"B",secondi:95};
+  const m=(numero,topBrani) => ({numero,secondi:100,topBrani});
+  const data={nome:"Ste",anno:2026,secondi:300,ascolti:3,braniDistinti:2,artistiDistinti:2,
+    topBrani:[b,a],topArtisti:[],mesi:[m(1,[a,b]),m(2,[a,{...a,secondi:2}]),m(3,[{...a,secondi:0}]),m(4,undefined)]};
+  const card=api.stories(data,false).find(x=>x.theme==="returning");
+  assert.match(card.html,/<h2>Risveglio<\/h2><p>A<\/p>/);
+  assert.match(card.html,/<li>Gennaio<\/li><li>Febbraio<\/li>/);
+  assert.doesNotMatch(card.html,/<li>Marzo<\/li>|<li>Aprile<\/li>/);
+  assert.equal(api.stories({...data,mesi:[m(1,[a]),m(2,[b])]},false).some(x=>x.theme==="returning"),false);
+});
+
+test("Recap soundtrack fallback scans once and never picks unrelated or disallowed audio",()=>{
+  const part=section("  function _recapTrovaBrano(","  let _recapAudioStatus");
+  const calls=[];
+  const choose=new Function("tracks","calls","currentId",`
+    const profile="Ste",DEFAULT_PROFILE="Ste";
+    const _mieiCopiati=()=>new Set(["copied"]);
+    const _statNomeNormalizzato=x=>String(x||"").toLowerCase();
+    const _riparaTestoMetadati=x=>x;
+    const _mixPlayableNow=t=>{calls.push(t.id);return !t.unavailable;};
+    `+part+"return _recapTrovaBrano;")([
+    {id:"irrelevant",title:"Other",artist:"A",url:"x"},
+    {id:"wrong-owner",title:"Winner",artist:"A",url:"x",profile:"Diego"},
+    {id:"youtube",title:"Winner",artist:"A",url:"x",youtubeId:"123"},
+    {id:"room",title:"Winner",artist:"A",url:"x",source:"stanza-condivisa"},
+    {id:"offline-unavailable",title:"Winner",artist:"A",url:"x",unavailable:true},
+    {id:"third",title:"Third",artist:"A",url:"x"},
+    {id:"copied",title:"Second",artist:"A",url:"x",profile:"Diego"}
+  ],calls,"");
+  assert.equal(choose(["Winner","Second","Third"].map(titolo=>({titolo,artista:"A"}))).id,"copied");
+  assert.deepEqual(calls,["offline-unavailable","third","copied"]);
 });

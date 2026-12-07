@@ -4951,6 +4951,15 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 /* Recap mobile: distinguish the listening patterns from the two rankings. */
 .recap-theme-focus{background:radial-gradient(ellipse at 92% 10%,#ffb04566,transparent 55%),linear-gradient(145deg,#462031,#a13b36);--accent:#ffe382}
 .recap-theme-habit{background:radial-gradient(ellipse at 20% 5%,#54c4e94a,transparent 63%),linear-gradient(150deg,#143c62,#21245a);--accent:#a9ecff}
+.recap-theme-returning{background:radial-gradient(ellipse at 86% 16%,#efad6559,transparent 58%),linear-gradient(145deg,#41231f,#792742);--accent:#ffd2a0}
+.recap-month-tags{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:16px 0 0}
+.recap-month-tags li{border:1px solid #fff5;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+ .recap-enter-forward{--recap-entry-x:18px}
+ .recap-enter-back{--recap-entry-x:-18px}
+ .recap-story-stage .recap-story-content{animation:recapDirectional .42s cubic-bezier(.22,.75,.22,1) both}
+}
+@keyframes recapDirectional{from{opacity:0;transform:translateX(var(--recap-entry-x,0)) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
 .recap-mini-grid.recap-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .recap-meter{height:9px;margin:17px 0 20px;overflow:hidden;border-radius:20px;background:#fff3}
 .recap-meter i{display:block;width:var(--recap-meter);height:100%;border-radius:inherit;background:var(--accent);transform-origin:left center;animation:recapMeter .9s .18s cubic-bezier(.17,.8,.2,1) both}

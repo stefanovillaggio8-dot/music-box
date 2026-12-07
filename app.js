@@ -3509,14 +3509,24 @@ function _salvaStatistiche() {
 
   // Scoped native audio: the Recap never changes queue, song ID or counters.
   let _recapAudio=null,_recapAudioTrack=null,_recapPlayerBefore=null,_recapAudioStarted=false,_recapSoundOff=false,_recapAnimation=0;
-  function _recapTrovaBrano(row){
-    if(!row)return null;
-    const title=_statNomeNormalizzato(row.titolo),artist=_statNomeNormalizzato(row.artista),copied=_mieiCopiati();
-    const matches=tracks.filter(t=>t?.url&&!t.youtubeId&&t.source!=="stanza-condivisa"&&
-      ((t.profile||DEFAULT_PROFILE)===profile||copied.has(t.id))&&_mixPlayableNow(t)&&
-      _statNomeNormalizzato(_riparaTestoMetadati(t.title))===title&&
-      _statNomeNormalizzato(_riparaTestoMetadati(t.artist))===artist);
-    return matches.find(t=>t.id===currentId)||matches[0]||null;
+  function _recapTrovaBrano(rows){
+    if(!rows.length)return null;
+    const key=(title,artist)=>JSON.stringify([_statNomeNormalizzato(title),_statNomeNormalizzato(artist)]);
+    const ranks=new Map(),copied=_mieiCopiati();
+    rows.slice(0,5).forEach((row,index)=>{
+      const k=key(row.titolo,row.artista);
+      if(!ranks.has(k))ranks.set(k,index);
+    });
+    let best=null,rank=Infinity;
+    for(const t of tracks){
+      if(!t?.url||t.youtubeId||t.source==="stanza-condivisa"||
+          ((t.profile||DEFAULT_PROFILE)!==profile&&!copied.has(t.id)))continue;
+      const r=ranks.get(key(_riparaTestoMetadati(t.title),_riparaTestoMetadati(t.artist)));
+      if(r===undefined||r>rank||(r===rank&&t.id!==currentId)||!_mixPlayableNow(t))continue;
+      best=t;rank=r;
+      if(r===0&&t.id===currentId)break;
+    }
+    return best;
   }
   let _recapAudioStatus="",_recapAudioPending=false,_recapMediaActive=false;
   function _audioRecapPerSistema(){return _recapMediaActive?_recapAudio:null;}
@@ -3603,7 +3613,7 @@ function _salvaStatistiche() {
 
 
   let _recapAuto=false,_recapClock=0,_recapElapsed=0,_recapLastFrame=0,_recapData=null,_recapHold=false;
-  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,focus:8500,months:9500,habit:8500,end:0};
+  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,focus:8500,months:9500,habit:8500,returning:10000,end:0};
   function _recapDuration(theme){return _recapDurations[theme]||0;}
   function _recapStopClock(){cancelAnimationFrame(_recapClock);_recapClock=0;_recapLastFrame=0;}
   function _recapClockUI(){
@@ -3651,6 +3661,27 @@ function _salvaStatistiche() {
       if(u.href!==location.href&&(u.protocol==="https:"||u.origin===location.origin))return '<img class="recap-story-cover" alt="" src="'+_sicuroRecap(u.href)+'">';}catch(_){}
     return '<div class="recap-story-disc" aria-hidden="true">♫</div>';
   }
+  // A monthly top-three is a positive observation, not a complete history.
+  // Never claim a listening streak or frequency from an unlisted month.
+  function _recapRitorni(d){
+    const key=r=>JSON.stringify([r.titolo,r.artista].map(x=>String(x||"").normalize("NFC").trim().toLowerCase()));
+    const ranked=new Map();
+    for(const month of d.mesi){
+      if(!(month.secondi>0))continue;
+      for(const row of month.topBrani||[]){
+        if(!(row.secondi>0)||!row.titolo)continue;
+        const id=key(row),entry=ranked.get(id)||{row,months:new Set()};
+        entry.months.add(month.numero);ranked.set(id,entry);
+      }
+    }
+    // Ties prefer an annual top song when possible; never invent missing plays.
+    let best=null;
+    for(const id of [...(d.topBrani||[]).map(key),...ranked.keys()]){
+      const entry=ranked.get(id);
+      if(entry?.months.size>1&&(!best||entry.months.size>best.months.size))best=entry;
+    }
+    return best?{row:best.row,months:[...best.months]}:null;
+  }
   function _recapMesiConsecutivi(mesi){
     let inizio=0,lunghezza=0,massima=0,primo=0;
     for(const m of mesi){
@@ -3686,14 +3717,21 @@ function _salvaStatistiche() {
       const mesiLabel=d.mesi.map(m=>_RECAP_MESI[m.numero-1]+": "+(m.secondi>0?"con ascolti":"nessun ascolto")).join(", ");
       result.push(card("habit","IL TUO ANNO IN NUMERI",'<h2>'+mesiAttivi+(mesiAttivi===1?' mese con ascolti':' mesi con ascolti')+'</h2><div class="recap-month-dots" role="img" aria-label="'+e(mesiLabel)+'">'+d.mesi.map(m=>'<i aria-hidden="true" class="'+(m.secondi>0?'active':'')+(m.numero>=streak.inizio&&m.numero<=streak.fine?' streak':'')+'"></i>').join('')+'</div><div class="recap-mini-grid recap-2">'+metrica(_tempoTesto(d.secondi/mesiAttivi),'in media per mese attivo')+metrica(n(streak.numero),streak.numero===1?'mese di fila':'mesi di fila')+'</div><p class="recap-month-period">'+e(intervallo)+'</p>'));
     }
+    const returning=_recapRitorni(d);
+    if(returning){
+      const {row,months}=returning;
+      const monthTags=months.map(m=>'<li>'+e(_RECAP_MESI[m-1])+'</li>').join('');
+      result.push(card("returning","IL BRANO CHE RITORNA",'<h2>'+e(row.titolo)+'</h2><p>'+e(row.artista)+'</p><div class="recap-highlight">Nella top 3 di '+n(months.length)+' mesi</div><ul class="recap-month-tags" aria-label="Mesi in classifica">'+monthTags+'</ul>'));
+    }
     result.push(card("end","MUSIC BOX / "+d.anno,'<h2>Questo sei tu, in musica.</h2><div class="recap-summary"><b>'+n(d.secondi/60)+' minuti</b><span>'+e(song?.titolo||"Nessun brano")+'</span><span>'+e(artist?.titolo||"Nessun artista")+'</span></div><p>'+(preview?"Il viaggio continua.":"Ci vediamo al prossimo Recap.")+'</p><button class="recap-details-button" type="button" data-recap-action="details">Esplora tutte le statistiche</button><button class="recap-details-button recap-share-button" type="button" data-recap-action="share">↗ Condividi il tuo Recap</button>'));
     return result;
   }
   function _recapMostraStory(index){
     if(!_recapStories.length)return;
+    const backwards=index<_recapStep;
     _recapStep=Math.max(0,Math.min(index,_recapStories.length-1));
     const s=_recapStories[_recapStep],stage=$("recapStoryStage");if(!stage)return;
-    stage.className="recap-story-stage recap-theme-"+s.theme;
+    stage.className="recap-story-stage recap-theme-"+s.theme+(backwards?" recap-enter-back":" recap-enter-forward");
     stage.innerHTML='<div class="recap-story-content"><div class="recap-story-tag">'+s.tag+'</div>'+s.html+'</div>';
     $("recapStoryProgress").innerHTML=_recapStories.map((_,i)=>'<button type="button" data-recap-step="'+i+'" aria-label="Schermata '+(i+1)+'" '+(i===_recapStep?'aria-current="step"':'')+' class="'+(i<=_recapStep?"done":"")+'"></button>').join("");
     $("recapStoryCount").textContent=(_recapStep+1)+" / "+_recapStories.length;
@@ -3746,11 +3784,11 @@ function _salvaStatistiche() {
     }
     html+='</div><p class="recap-footer">Il nuovo conteggio annuale parte il 2 gennaio. Il 1° gennaio gli ascolti restano nelle statistiche generali. La musica delle storie non viene conteggiata. Le nuove riproduzioni valgono dopo 10 secondi effettivi (metà per i brani sotto i 20 secondi). Gli skip rapidi, le pause e i salti nella traccia non entrano nel Recap. Le copie riconoscibili dello stesso dato corrotto vengono contate una sola volta. Il recap è separato per ogni profilo.</p>';
     _recapFermaAudio(true);
-    _recapAudioTrack=_recapTrovaBrano(d.topBrani[0]);
+    _recapAudioTrack=_recapTrovaBrano(d.topBrani);
     _recapSoundOff=false;
     _recapStopClock();_recapAuto=false;_recapHold=false;_recapData=d;
     $("recapPanel")?.classList.remove("recap-cinema");
-    _recapStories=_recapStoriesPer(d,inCorso);
+    _recapStories=_recapStoriesPer(d,inCorso);_recapStep=0;
     corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div class="recap-experience-tools"><button type="button" id="recapAutoToggle" data-recap-action="auto" aria-pressed="false">▶ Storie automatiche</button><button type="button" id="recapCinemaToggle" data-recap-action="cinema" aria-pressed="false">⛶ Schermo intero</button></div><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div><div class="recap-audio-dock"><div id="recapAudioLabel" class="recap-audio-label"></div><p id="recapAudioStatus" class="recap-audio-status" role="status" hidden></p><progress id="recapAudioProgress" max="100" value="0" aria-label="Progresso musica del Recap"></progress><div class="recap-audio-buttons"><button type="button" id="recapAudioToggle" data-recap-action="sound">▶ Ascolta</button><button type="button" id="recapAudioMute" data-recap-action="mute" aria-pressed="false">♪ Audio</button></div></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
     _recapMostraStory(0);
     const sel = $("recapSelectYear");

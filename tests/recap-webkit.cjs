@@ -82,6 +82,7 @@ async function run(){
         plays:d.ascolti,seconds:d.secondi,distinct:d.braniDistinti,top:d.topBrani.map(t=>t.titolo),
         nowPlaying:navigator.mediaSession?.metadata?.title,registered:["play","pause","nexttrack","previoustrack"].every(a=>typeof window.__recapMediaActions?.[a]==="function")};},
       rememberPlayer(){window.__mbNativePlayer=audio;},
+      unavailableWinner(){tracks.find(t=>t.id==="recap-test-a").url="";},
       ghostClock(on){
         const clock=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"currentTime");
         if(on){
@@ -175,6 +176,22 @@ async function run(){
     });
     assert.ok(widths.content<=widths.stage+1&&widths.contentScroll<=widths.contentClient+1&&widths.page<=widths.viewport+1,
       "iPhone content must fit horizontally: "+JSON.stringify(widths));
+    await tap("recapNext");
+    const recurring=page.locator(".recap-theme-returning");
+    assert.equal(await recurring.locator("h2").innerText(),"Brano del recap");
+    assert.equal(await recurring.locator(".recap-highlight").innerText(),"Nella top 3 di 2 mesi");
+    assert.deepEqual(await recurring.locator(".recap-month-tags li").allTextContents(),["Gennaio","Giugno"]);
+    assert.equal(await stage.locator(".recap-story-content").evaluate(el=>getComputedStyle(el).animationName),"none");
+    const positionBeforeBack=(await state()).recap[0];
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await tap("recapPrev");
+    assert.match(await stage.getAttribute("class"),/recap-enter-back/);
+    assert.equal(await stage.locator(".recap-story-content").evaluate(el=>getComputedStyle(el).animationName),"recapDirectional");
+    await tap("recapNext");
+    assert.match(await stage.getAttribute("class"),/recap-enter-forward/);
+    await poll(()=>!window.__recapTest.state().recap[1]);
+    assert.ok((await state()).recap[0]>=positionBeforeBack,"directions must not restart the Recap track");
+    await page.emulateMedia({reducedMotion:"reduce"});
     assert.equal((await state()).seconds,pausedSnapshot.seconds,"Recap soundtrack must not add monthly seconds");
     await tap("recapClose");
     await poll(()=>!window.__recapTest.state().main[1]);
@@ -236,6 +253,13 @@ async function run(){
     await gesture("testRemotePlay");
     await page.waitForFunction(t=>{const s=window.__recapTest.startupRecovery();return s.position>t+.25&&!s.muted;},brokenAt,{timeout:5000});
     await poll(()=>{const s=window.__recapTest.startupRecovery();return !s.pending&&!s.muted&&!s.paused;});
+    await page.evaluate(()=>window.__recapTest.unavailableWinner());
+    await open();await tap("recapNext");await tap("recapNext");
+    await poll(()=>window.__recapTest.state().recap[0]>.25);
+    assert.equal(await page.locator(".recap-theme-song h2").innerText(),"Brano del recap","keep the actual ranking");
+    assert.equal((await state()).nowPlaying,"Riproduzione normale","select the next playable top song");
+    assert.match(await page.locator("#recapAudioLabel").innerText(),/Riproduzione normale/);
+    await tap("recapClose");
     assert.deepEqual(errors,[]);
     console.log("OK WebKit / iPhone 13: rapido skip, audio nativo continuo, swipe, mute, ripresa lettore, recupero autoplay, layout e comandi di sistema simulati");
   }finally{await browser.close();}
