@@ -4196,8 +4196,8 @@
     "a": "thasup"
    },
    "[\"favola (live)\",\"moda\"]": {
-    "v": 8,
-    "s": 442,
+    "v": 9,
+    "s": 457,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4928,8 +4928,8 @@
     "a": "Tony Boy"
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
-    "v": 1,
-    "s": 68,
+    "v": 2,
+    "s": 88,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -11629,6 +11629,12 @@
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂ¥neskin"
    },
+   "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
+    "v": 1,
+    "s": 118,
+    "t": "non avere paura",
+    "a": "tommaso paradiso"
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -12787,12 +12793,6 @@
     "t": "ZITTI E BUONI",
     "a": "MÃÂ¥neskin"
    },
-   "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
-    "v": 1,
-    "s": 118,
-    "t": "non avere paura",
-    "a": "tommaso paradiso"
-   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -13484,8 +13484,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"come un pittore\",\"modÃ \"]": {
-    "v": 4,
-    "s": 1037,
+    "v": 5,
+    "s": 1075,
     "t": "Come un pittore",
     "a": "ModÃ "
    },
@@ -13778,8 +13778,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"come un pittore\",\"modÃ \"]": {
-    "v": 2,
-    "s": 313,
+    "v": 3,
+    "s": 354,
     "t": "Come un pittore",
     "a": "ModÃ "
    },
@@ -14643,7 +14643,7 @@
    },
    "[\"come un pittore\",\"modà\"]": {
     "v": 5,
-    "s": 1075,
+    "s": 1136,
     "t": "Come un pittore",
     "a": "Modà"
    },
@@ -14937,7 +14937,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modà\"]": {
     "v": 3,
-    "s": 354,
+    "s": 415,
     "t": "Come un pittore",
     "a": "Modà"
    },
