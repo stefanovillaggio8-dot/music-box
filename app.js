@@ -19055,11 +19055,17 @@ if (sicura) {
   }
   function _recapPrivatePaint(message=""){
     const b=$("recapPrivateToggle"),out=$("recapPrivateStatus");
-    if(!b||!out||$("recapPanel").hidden)return;
+    if(!b||!out)return;
     const opt=_recapPrivateOpt(profile),supported=typeof navigator.locks?.request==="function";
-    b.disabled=_recapPrivateBusy.has(profile)||(!supported&&!opt)||(!LS.get(_pcKey(profile),"")&&!opt);
+    const linked=Boolean(LS.get(_pcKey(profile),"")),busy=_recapPrivateBusy.has(profile);
+    b.disabled=busy||(!supported&&!opt)||(!linked&&!opt);
     b.textContent=opt?.enabled?"Disattiva Recap cloud":opt?.deleting?"Riprova cancellazione":"Attiva Recap cloud";
-    out.textContent=message||(opt?.deleting?"Eliminazione cloud non confermata. Riprova online.":opt?.enabled?"Attivo per "+profile+".":"Disattivato. Collega il profilo per attivarlo.");
+    const refresh=$("recapPrivateRefresh"),view=$("recapPrivateView"),year=$("recapSelectYear")?.value;
+    if(refresh)refresh.disabled=busy||!linked||!opt?.enabled;
+    if(view)view.disabled=!opt?.enabled||(Boolean(year)&&Number(year)!==new Date().getFullYear());
+    out.textContent=message||(opt?.deleting?"Eliminazione cloud non confermata. Riprova online.":opt?.enabled?"Attivo per "+profile+".":
+      !supported?"Il Recap cloud non e' supportato da questo browser. Il Recap locale resta disponibile.":
+      linked?"Disattivato su questo dispositivo.":"Disattivato. Collega il profilo per attivarlo.");
   }
   function _recapPrivatePullRecent(owner){
     return Date.now()-(_recapPrivateLast.get(owner)||0)<600000;
