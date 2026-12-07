@@ -45,8 +45,14 @@ async function q(profile,action,payload={}){
   if(!res.ok||!data?.ok)throw fail("Coda HTTP "+res.status,res.status>=500||res.status===429);
   return data;
 }
-async function gaming(){
-  if(process.platform!=="win32"||config.convertWhileGaming===true)return false;
+const watchGaming=process.platform==="win32"&&config.convertWhileGaming!==true;
+let gamingProbe=null;
+function gaming(){
+  if(!watchGaming)return false;
+  // Share one process-list probe between phase checks and both watchdogs.
+  return gamingProbe??=(detectGaming().finally(()=>{gamingProbe=null;}));
+}
+async function detectGaming(){
   try{
     const {stdout}=await exec("tasklist.exe",["/fo","csv","/nh"],{windowsHide:true,timeout:6000});
     const names=(config.games||["VALORANT-Win64-Shipping.exe","FortniteClient-Win64-Shipping.exe","RocketLeague.exe","cs2.exe","r5apex.exe"]).map(x=>x.toLowerCase());
@@ -94,7 +100,10 @@ async function downloadAndPublish(profile,job){
   if(!/^[a-f0-9]{40}$/.test(job.id))throw fail("Identificativo non valido");
   const base=path.join(jobsDir,sha(profile).slice(0,16)+"-"+job.id);
   const ctl=new AbortController();
-  let paused="", lost=false, checking=false, phase="download";
+  let paused="", lost=false, checking=false, checkingGame=false, active=true, phase="download";
+  const pauseForGame=async ()=>{
+    if(await gaming()&&active&&!ctl.signal.aborted){paused="gaming";ctl.abort();}
+  };
   const update=()=>q(profile,"progress",{id:job.id,lease:job.lease,phase});
   const changePhase=async next=>{
     ctl.signal.throwIfAborted();phase=next;await update();ctl.signal.throwIfAborted();
@@ -103,12 +112,18 @@ async function downloadAndPublish(profile,job){
     if(checking)return;
     checking=true;
     try{
-      if(await gaming()){paused="gaming";ctl.abort();}
-      else if(!await hasSpace()){paused="storage";ctl.abort();}
-      else await update();
+      if(!active||ctl.signal.aborted)return;
+      if(!await hasSpace()){if(active&&!ctl.signal.aborted){paused="storage";ctl.abort();}}
+      else if(active&&!ctl.signal.aborted)await update();
     }
-    catch{lost=true;ctl.abort();}finally{checking=false;}
+    catch{if(active&&!ctl.signal.aborted){lost=true;ctl.abort();}}finally{checking=false;}
   },15000);
+  // A slow cloud progress request must not delay detection of a newly opened game.
+  const gameTimer=watchGaming?setInterval(async ()=>{
+    if(!active||ctl.signal.aborted||checkingGame)return;
+    checkingGame=true;
+    try{await pauseForGame();}finally{checkingGame=false;}
+  },4000):null;
   async function publishTrack(prefix,link,title,m={}){
     const audio=prefix+".mp3",part=prefix+".partial.mp3",source=prefix+".source",receipt=prefix+".receipt.json",stageFile=prefix+".ticket.json";
     const cleanup=()=>Promise.all([audio,source,receipt,receipt+".tmp",stageFile].map(f=>unlink(f).catch(()=>{})));
@@ -288,10 +303,13 @@ async function downloadAndPublish(profile,job){
     if(!paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,ok:false,
       retry:e.retry===true||e.name==="TimeoutError"||e.name==="TypeError",detail:e.retry!==undefined?e.message:"Errore durante "+phase}).catch(()=>{});
   }finally{
+    active=false;
     clearInterval(timer);
+    clearInterval(gameTimer);
     if(paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,paused:true,
       ...(paused==="storage"?{storage:true,detail:storageMessage}:{})}).catch(()=>{});
   }
+  return paused;
 }
 async function readJSON(file){return readFile(file,"utf8").then(JSON.parse).catch(()=>null);}
 function validReceipt(value){
@@ -304,16 +322,27 @@ function notify(published,review){
   exec("powershell.exe",["-NoProfile","-NonInteractive","-File",path.join(root,"notify-windows.ps1"),
     "-Published",String(published),"-Review",String(review)],{windowsHide:true,timeout:12000}).catch(()=>{});
 }
-let next=0;
+let next=0,lastGamingHeartbeat=0;
 while(true){
+  let wait=35000;
   try{
     const paused=await gaming()?"gaming":!await hasSpace(64*1024)?"storage":"";
-    for(let i=0;i<config.profiles.length;i++){
-      const profile=config.profiles[(next+i)%config.profiles.length];
-      if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
-      const {job}=await q(profile,"claim",{manualBatchVersion:1}).catch(()=>({job:null}));
-      if(job){next=(next+i+1)%config.profiles.length;await downloadAndPublish(profile,job);break;}
+    if(paused==="gaming"){
+      // Probe for exit sooner; preserve roughly the old heartbeat rate.
+      wait=6000;
+      if(Date.now()-lastGamingHeartbeat>=35000){
+        lastGamingHeartbeat=Date.now();
+        await Promise.all(config.profiles.map(profile=>q(profile,"heartbeat",{gaming:true}).catch(()=>{})));
+      }
+    }else{
+      lastGamingHeartbeat=0;
+      for(let i=0;i<config.profiles.length;i++){
+        const profile=config.profiles[(next+i)%config.profiles.length];
+        if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
+        const {job}=await q(profile,"claim",{manualBatchVersion:1}).catch(()=>({job:null}));
+        if(job){next=(next+i+1)%config.profiles.length;if(await downloadAndPublish(profile,job)==="gaming")wait=6000;break;}
+      }
     }
   }catch{}
-  await sleep(35000);
+  await sleep(wait);
 }

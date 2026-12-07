@@ -228,3 +228,75 @@ test("live licensed discovery plus native MP3 conversion resumes without resendi
     if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith("mb-runner-check-"))await rm(dir,{recursive:true,force:true});
   }
 });
+
+test("runner aborts its in-flight download on game launch and resumes claims after game exit",async ()=>{
+  const dir=await mkdtemp(path.join(tmpdir(),"mb-runner-check-"));
+  const childPath=fileURLToPath(new URL("../cloud/musicbox-sync/runner.mjs",import.meta.url));
+  const setup=path.join(dir,"gaming.mjs"), config=path.join(dir,"config.json"), result=path.join(dir,"state.json");
+  let child;
+  try{
+    await writeFile(config,JSON.stringify({endpoint:"https://musicbox-sync.test.workers.dev",profiles:["Fixture"],
+      runnerToken:"fixture",publishKey:"fixture",authorizedHosts:["media.example.test"]}));
+    await writeFile(setup,`
+      import fs from "node:fs";
+      import cp from "node:child_process";
+      import timers from "node:timers/promises";
+      import { syncBuiltinESMExports } from "node:module";
+      import assert from "node:assert/strict";
+      Object.defineProperty(process,"platform",{value:"win32"});
+      let game=false, claims=0, calls=[], failures=[];
+      const tick=globalThis.setInterval,delay=timers.setTimeout;
+      globalThis.setInterval=(cb,ms)=>tick(cb,ms===4000?50:ms);
+      timers.setTimeout=(ms,...args)=>delay(ms===6000?60:ms,...args);
+      cp.execFile=(program,args,opts,cb)=>{
+        assert.equal(program,"tasklist.exe");
+        // Exercise the real promisified tasklist parser without opening a game.
+        queueMicrotask(()=>cb(null, game ? '"RocketLeague.exe","42","Console","1","42 K"' : '"node.exe","43","Console","1","42 K"'));
+      };
+      const execImpl=cp.execFile;
+      const custom=Symbol.for("nodejs.util.promisify.custom");
+      execImpl[custom]=(...args)=>new Promise((resolve,reject)=>execImpl(...args,(error,stdout)=>error?reject(error):resolve({stdout})));
+      syncBuiltinESMExports();
+      globalThis.fetch=async (href,o={})=>{
+        const url=new URL(href);
+        if(url.hostname==="media.example.test"){
+          calls.push("download");
+          game=true;
+          return new Promise((resolve,reject)=>o.signal.addEventListener("abort",()=>reject(o.signal.reason),{once:true}));
+        }
+        assert.equal(url.hostname,"musicbox-sync.test.workers.dev");
+        const v=JSON.parse(o.body); calls.push(v.action);
+        if(v.action==="finish"){
+          assert.equal(v.paused,true);
+          assert.equal(v.storage,undefined);
+          failures.push(v);
+        }
+        if(v.action==="heartbeat"){
+          assert.equal(v.gaming,true);
+          game=false;
+        }
+        if(v.action==="claim"){
+          if(++claims===1)return Response.json({ok:true,job:{id:"a".repeat(40),lease:"fixture",
+            link:"https://media.example.test/test.wav",title:"Fixture"}});
+          fs.writeFileSync(${JSON.stringify(result)},JSON.stringify({calls,failures}));
+        }
+        return Response.json({ok:true});
+      };
+    `);
+    child=spawn(process.execPath,["--import",pathToFileURL(setup).href,childPath,config],
+      {windowsHide:true,stdio:["ignore","ignore","pipe"]});
+    let errors="",state;
+    child.stderr.on("data",x=>errors+=x);
+    for(let i=0;i<60;i++){
+      try{state=JSON.parse(await readFile(result,"utf8"));break;}catch{}
+      if(child.exitCode!==null)break;
+      await sleep(100);
+    }
+    assert(state,errors||"No resumed claim");
+    assert.deepEqual(state.calls.filter(x=>x!=="progress"),["claim","download","finish","heartbeat","claim"]);
+    assert.equal(state.failures.length,1);
+  }finally{
+    if(child?.exitCode===null)await new Promise(r=>{child.once("close",r);child.kill();});
+    if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith("mb-runner-check-"))await rm(dir,{recursive:true,force:true});
+  }
+});
