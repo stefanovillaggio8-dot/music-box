@@ -51,6 +51,6 @@ test('foreground refuses incomplete fallback and does not open other profile cac
 });
 test('automatic stream/prefetch writes recheck after download; unowned prefetch is not promoted to Ste',()=>{
  assert.match(clip(app,'  async function fetchToCache(','  async function _controllaSpazioAvviso('),/alreadySaved && await alreadySaved\(\)[\s\S]+cache\.put/);
- assert.match(clip(worker,'async function cachedMusicResponse(','async function fetchShellWithDeadline('),/matchingOfflineCache\(event\.request\.url[\s\S]+if\(hit\)return;[\s\S]+cache\.put/);
+ assert.match(clip(worker,'async function cachedMusicResponse(','async function fetchShellWithDeadline('),/matchingOfflineCache\(event\.request\.url[\s\S]+if\(hit\)\{[^}]*return;\}[\s\S]+storeTemporaryStream/);
  assert.match(clip(worker,'async function migrateOfflineSongsAndCleanup(','self.addEventListener("activate"'),/key !== CACHE_PREFIX\+"-prefetch"/);
 });

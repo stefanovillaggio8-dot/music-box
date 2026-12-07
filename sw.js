@@ -1088,7 +1088,12 @@ self.addEventListener("message", (event) => {
       event.waitUntil(caches.open(cacheInfoName()).then((cache) =>
         cache.put(new URL("./__profile__/" + encodeURIComponent(id), self.registration.scope).href, new Response(name))
       ).catch(() => {}));
+      event.waitUntil(Promise.resolve(maybeTrimTemporaryAudio(name)));
     }
+    return;
+  }
+  if(tipo==="TEMP_AUDIO_TIDY"&&event.source?.id){
+    event.waitUntil(profileForEvent(event).then(name=>maybeTrimTemporaryAudio(name)).catch(()=>{}));
     return;
   }
   // The phone may suspend the worker too. The foreground keeps its own
@@ -1156,6 +1161,100 @@ async function matchingOfflineCache(url,names,{checkBody=false}={}){
  }
  return null;
 }
+
+/* Automatic caches are expendable only when ownership, complete media and
+   age are all known. Never use a quota estimate to delete downloads. */
+const TEMP_AUDIO_LIMITS=Object.freeze({stream:96*1024*1024,prefetch:24*1024*1024});
+const TEMP_AUDIO_MAX=40*1024*1024;
+const TEMP_AUDIO_SCAN_MAX=96;
+const TEMP_AUDIO_MIN_AGE=15*60*1000;
+const TEMP_AUDIO_TTL=7*24*60*60*1000;
+const tempAudioJobs=new Map(),tempAudioLastScan=new Map();
+function managedTempProfile(profile){
+  return typeof profile==="string"&&profile===profile.trim()&&
+    /^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,47}$/u.test(profile);
+}
+function temporaryAudioSize(response){
+  if(response?.status!==200||response.type==="opaque"||response.headers.has("content-range")||
+     !/^(?:audio\/[^;]+|application\/octet-stream)(?:\s*;|$)/i.test(response.headers.get("content-type")||"")||
+     !/^(?:identity)?$/i.test(response.headers.get("content-encoding")||""))return 0;
+  const length=response.headers.get("content-length")||"";
+  if(!/^\d+$/.test(length))return 0;
+  const size=Number(length);
+  return Number.isSafeInteger(size)&&size>=4096&&size<=TEMP_AUDIO_MAX?size:0;
+}
+function temporaryAudioStamp(response,now){
+  const value=Number(response?.headers.get("x-scaricato")||0);
+  return Number.isSafeInteger(value)&&value>0&&value<=now?value:0;
+}
+function tempCacheName(profile,kind){
+  return kind==="stream"?cacheStreamName(profile):cachePrefetchName(profile);
+}
+async function trimTemporaryAudioProfile(profile,kind,{reserve=0,protect="",now=Date.now()}={}){
+  if(!managedTempProfile(profile)||!Object.hasOwn(TEMP_AUDIO_LIMITS,kind)||
+     self.navigator?.onLine===false||backgroundOfflineJobs.size)return {room:false};
+  const name=tempCacheName(profile,kind);
+  const limit=TEMP_AUDIO_LIMITS[kind];
+  if(!(await caches.keys()).includes(name))return {room:reserve<=limit};
+  const cache=await caches.open(name),requests=await cache.keys();
+  const candidates=[];let total=0,unknown=false;
+  for(const request of requests.slice(0,TEMP_AUDIO_SCAN_MAX)){
+    if(request.method!=="GET"||!offlineDownloadAllowed(request.url)){unknown=true;continue;}
+    const response=await cache.match(request);
+    if(!response)continue;
+    const size=temporaryAudioSize(response);
+    if(!size){unknown=true;continue;}
+    total+=size;
+    const stamp=temporaryAudioStamp(response,now);
+    if(stamp&&now-stamp>=TEMP_AUDIO_MIN_AGE&&request.url!==protect)candidates.push({request,stamp,size});
+  }
+  candidates.sort((a,b)=>a.stamp-b.stamp);
+  for(const row of candidates){
+    if(now-row.stamp<TEMP_AUDIO_TTL && total+reserve<=limit)break;
+    // A mobile background download may have started while reading cache metadata.
+    if(backgroundOfflineJobs.size||self.navigator?.onLine===false)return {room:false};
+    const current=await cache.match(row.request);
+    if(temporaryAudioSize(current)!==row.size||temporaryAudioStamp(current,now)!==row.stamp)continue;
+    if(await cache.delete(row.request))total-=row.size;
+  }
+  // With incomplete measurement, do not add more optional bytes.
+  return {room:!unknown&&requests.length<=TEMP_AUDIO_SCAN_MAX&&total+reserve<=limit};
+}
+function queueTemporaryAudioBudget(profile,kind,action){
+  if(!managedTempProfile(profile)||!Object.hasOwn(TEMP_AUDIO_LIMITS,kind))return Promise.resolve();
+  const id=tempCacheName(profile,kind);
+  const run=(tempAudioJobs.get(id)||Promise.resolve()).catch(()=>{}).then(action).catch(()=>{});
+  tempAudioJobs.set(id,run);
+  return run.finally(()=>{if(tempAudioJobs.get(id)===run)tempAudioJobs.delete(id);});
+}
+function maybeTrimTemporaryAudio(profile){
+  if(!managedTempProfile(profile)||self.navigator?.onLine===false||backgroundOfflineJobs.size)return;
+  const now=Date.now();
+  if(now-(tempAudioLastScan.get(profile)||0)<5*60*1000)return;
+  tempAudioLastScan.set(profile,now);
+  if(tempAudioLastScan.size>32)tempAudioLastScan.delete(tempAudioLastScan.keys().next().value);
+  return Promise.all(["stream","prefetch"].map(kind=>queueTemporaryAudioBudget(profile,kind,()=>
+    trimTemporaryAudioProfile(profile,kind,{now}))));
+}
+function discardTemporaryAudioBody(response){
+  if(response?.body&&!response.bodyUsed)void response.body.cancel().catch(()=>{});
+}
+function storeTemporaryStream(profile,url,response){
+  const reserve=temporaryAudioSize(response);
+  if(!reserve||!offlineDownloadAllowed(url)||!managedTempProfile(profile)){
+    discardTemporaryAudioBody(response);return Promise.resolve();
+  }
+  return queueTemporaryAudioBudget(profile,"stream",async()=>{
+    // Recheck the budget in order, even when two tabs requested audio together.
+    const {room}=await trimTemporaryAudioProfile(profile,"stream",{reserve,protect:url});
+    if(!room){discardTemporaryAudioBody(response);return;}
+    const headers=new Headers(response.headers);
+    headers.set("X-Scaricato",String(Date.now()));
+    const cache=await caches.open(cacheStreamName(profile));
+    await cache.put(new Request(url),new Response(response.body,{status:200,headers}));
+  });
+}
+
 async function scaricaPerContoMio(urls,nomeCache,signal) {
  const cache=await caches.open(nomeCache);
  const owner=nomeCache.slice((CACHE_PREFIX+"-brani-").length);
@@ -1350,14 +1449,7 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  /* I brani scaricati in anticipo stanno in una cache a parte per profilo e non devono
-     accumularsi: a ogni nuova versione la svuoto (cosi' il telefono non si
-     riempie e non si scarica 100 MB di file in una volta). */
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(k => k.startsWith(CACHE_PREFIX + "-prefetch-")).map(k => caches.delete(k))
-    ).catch(() => {}))
-  );
+  // Never sweep all profiles at activation. An identified client requests scoped maintenance.
   event.waitUntil(
     migrateOfflineSongsAndCleanup().catch((error) => {
       /* In caso di problema, meglio conservare i dati delle versioni precedenti. */
@@ -1501,8 +1593,7 @@ async function _rivalidaBrano(url, profile) {
     const res = await fetch(url, { cache: "no-store" });
     if (!res || res.status !== 200) return;
     if (!profile) return;
-    const cache = await caches.open(cacheStreamName(profile));
-    await cache.put(new Request(url), res.clone());
+    await storeTemporaryStream(profile,url,res);
   } catch (e) { /* pazienza: la prossima volta si riprova */ }
 }
 
@@ -1535,7 +1626,7 @@ async function cachedMusicResponse(event) {
          aggiornano (Ste: "sembra che non sia cambiato niente coi boost").
          Solo i file potenziati si controllano, e non piu' di una volta
          all'ora: gli altri non cambiano mai. */
-      if (!range && /\/bassi\//.test(event.request.url)) {
+      if (event.clientId && profile && !range && /\/bassi\//.test(event.request.url)) {
         try { event.waitUntil(_rivalidaBrano(event.request.url, profile)); } catch (e) { }
       }
       return await rispostaDallaCache(gia, range, String(profile||"")+"|"+event.request.url);
@@ -1549,16 +1640,14 @@ async function cachedMusicResponse(event) {
   try {
     const response = await fetch(event.request);
     /* Salvo solo risposte complete (200), mai un pezzo audio (206). */
-    if (profile && event.request.destination === "audio" && response && response.status === 200 && !range &&
-        response.type !== "opaque" &&
-        !/text\/html|application\/json/i.test(response.headers.get("content-type") || "")) {
+    if (event.clientId && profile && event.request.destination === "audio" && response && response.status === 200 && !range &&
+        temporaryAudioSize(response)) {
       const cacheCopy=response.clone();
       event.waitUntil(
         matchingOfflineCache(event.request.url,[cacheBraniName(profile),CACHE_BRANI,
           cacheStreamName(profile),cachePrefetchName(profile)]).then(async hit=>{
-          if(hit)return;
-          const cache=await caches.open(cacheStreamName(profile));
-          await cache.put(new Request(event.request.url),cacheCopy);
+          if(hit){discardTemporaryAudioBody(cacheCopy);return;}
+          await storeTemporaryStream(profile,event.request.url,cacheCopy);
         })
           .catch(() => {})
       );
