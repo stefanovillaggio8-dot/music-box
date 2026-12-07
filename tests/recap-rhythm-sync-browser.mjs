@@ -51,9 +51,10 @@ const server=createServer(async(req,res)=>{
     _recapCloudPaint();
     window.test={
       toggle:_recapCloudToggle,sync:()=>_recapCloudRefresh(true), opt:()=>_recapCloudSettings(profile),
-      plays:async(n,day,h)=>{await Promise.all(Array.from({length:n},()=>_recapRegistraRitmoCloud(profile,new Date(year,1,day,h))));},
+      plays:async(n,day,h)=>{await Promise.all(Array.from({length:n},async()=>{const event={},d=new Date(year,1,day,h);
+        await Promise.all([_recapRegistraRitmoCloud(profile,d,event),_recapRegistraRitmoCloud(profile,d,event)]);}));},
       localPlay:()=>_recapRegistraRitmo(profile,new Date(year,1,2,7)),
-      december:async()=>{const d=new Date(year-1,11,31,23);_recapRegistraRitmo(profile,d);await _recapRegistraRitmoCloud(profile,d);},
+      december:async()=>{const d=new Date(year-1,11,31,23);_recapRegistraRitmo(profile,d);await _recapRegistraRitmoCloud(profile,d,{});},
       previousAck:()=>LS.get(_recapCloudDataKey(profile,_recapCloudSettings(profile)?.id,year-1)+".last",null),
       previousArchive:()=>_recapStatsDelProfilo(profile,year-1,new Date(year,0,2)),
       oldReplay:install=>_pcSyncCall(profile,LS.get(_pcKey(profile),""),"recap-rhythm-v1",{operation:"sync",year:year-1,install,days:{"12-31":[0,0,0,1]}}).catch(e=>e.status),

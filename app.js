@@ -2182,7 +2182,7 @@ window.addEventListener("storage", (e) => {
       catch (e) { return d; }
     },
     set(k, v) {
-      try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* noop */ }
+      try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
     },
     remove(k) {
       try { localStorage.removeItem(k); } catch (e) { /* noop */ }
@@ -3196,7 +3196,14 @@ function _salvaStatistiche() {
   // (non pause, seek o tempo di buffering) può qualificare la sessione.
   let _statsSessione = null;
   function _nuovaSessioneAscolto(id, nome) {
-    return {id,nome,totale:0,qualificata:false,mese:null,nelMese:0,meseQualificato:false};
+    return {id,nome,totale:0,qualificata:false,mese:null,nelMese:0,meseQualificato:false,eventiRecap:new Map()};
+  }
+  function _recapEventoQualificato(sessione,mese){
+    // One opaque identity per actual playback/month, even if a clock or
+    // timezone change causes the same playback to qualify in that month again.
+    // These identities live only with the playback; no track linkage is stored.
+    if(!sessione.eventiRecap.has(mese))sessione.eventiRecap.set(mese,Object.freeze({}));
+    return sessione.eventiRecap.get(mese);
   }
   function _qualificaAscolto(sessione, secondi, durata, mese) {
     const soglia = Number.isFinite(durata)&&durata>0&&durata<20 ? Math.min(10,durata/2) : 10;
@@ -3287,8 +3294,12 @@ function _salvaStatistiche() {
         _statsSessione=_nuovaSessioneAscolto(t.id,profile);
       const secondi=Math.min(quanto,_STATI_MAX);
       const giornata=new Date(adesso);
-      const q=_qualificaAscolto(_statsSessione,secondi,audio.duration,_chiaveMensile("",giornata));
-      if(q.nuovoMensile){_recapRegistraRitmo(profile,giornata);void _recapRegistraRitmoCloud(profile,giornata);}
+      const mese=_chiaveMensile("",giornata);
+      const q=_qualificaAscolto(_statsSessione,secondi,audio.duration,mese);
+      if(q.nuovoMensile){
+        _recapRegistraRitmo(profile,giornata);
+        void _recapRegistraRitmoCloud(profile,giornata,_recapEventoQualificato(_statsSessione,mese));
+      }
       _segnaAscolto(t,secondi,q.nuovo,q.mensili,q.nuovoMensile);
     } catch (e) { /* noop */ }
   }
@@ -3514,17 +3525,21 @@ function _salvaStatistiche() {
     return typeof navigator.locks?.request==="function"?
       navigator.locks.request(_recapCloudKey(nome),work):Promise.resolve(null);
   }
-  async function _recapRegistraRitmoCloud(nome,data){
+  const _recapCloudRecordedEvents=new WeakSet();
+  async function _recapRegistraRitmoCloud(nome,data,event){
     try{
       const opt=_recapCloudSettings(nome);
-      if(!opt?.enabled||!_chiaveMensile("",data))return;
+      if(!event||typeof event!=="object"||!opt?.enabled||!_chiaveMensile("",data))return;
       return await _recapCloudLock(nome,()=>{
         const current=_recapCloudSettings(nome);
-        if(!current?.enabled||current.id!==opt.id)return;
+        if(_recapCloudRecordedEvents.has(event)||!current?.enabled||current.id!==opt.id)return;
         const key=_recapCloudDataKey(nome,opt.id,data.getFullYear()),rows=LS.get(key,{});
         const day=String(data.getMonth()+1).padStart(2,"0")+"-"+String(data.getDate()).padStart(2,"0");
         const bins=rows[day]||[0,0,0,0],i=Math.floor(data.getHours()/6);
-        bins[i]=Math.min(1440,bins[i]+1);rows[day]=bins;LS.set(key,rows);
+        bins[i]=Math.min(1440,bins[i]+1);rows[day]=bins;
+        // The persisted counter is an implicit prefix of unique event ordinals
+        // for this installation/bucket. Retries send the prefix, not event IDs.
+        if(LS.set(key,rows)!==false)_recapCloudRecordedEvents.add(event);
       });
     }catch(_){/* Optional, isolated from the local Recap. */}
   }

@@ -161,13 +161,17 @@ test("Recap clouds only newly opted-in qualified counts and adds only unacknowle
   const id="a".repeat(32),year=2026,key=api.cloudKey("Ste",id,year);
   const day=(d,h)=>new Date(year,11,d,h);
   api.record("Ste",day(10,21));
-  await api.cloudRecord("Ste",day(11,21));
+  await api.cloudRecord("Ste",day(11,21),{});
   assert.equal(local.has(key),false);
   local.set(api.optKey("Ste"),{enabled:true,id});
-  for(let i=0;i<4;i++)await api.cloudRecord("Ste",day(11,21));
-  await api.cloudRecord("Ste",day(12,21));
-  await api.cloudRecord("Ste",day(13,9));
-  await api.cloudRecord("Diego",day(13,9));
+  const repeated={};
+  await Promise.all([api.cloudRecord("Ste",day(11,21),repeated),api.cloudRecord("Ste",day(11,21),repeated)]);
+  await api.cloudRecord("Ste",day(11,9),repeated);
+  for(let i=0;i<3;i++)await api.cloudRecord("Ste",day(11,21),{});
+  await api.cloudRecord("Ste",day(11,21),null);
+  await api.cloudRecord("Ste",day(12,21),{});
+  await api.cloudRecord("Ste",day(13,9),{});
+  await api.cloudRecord("Diego",day(13,9),{});
   assert.deepEqual(local.get(key),{"12-11":[0,0,0,4],"12-12":[0,0,0,1],"12-13":[0,1,0,0]});
   assert.equal(api.cloudRead("Ste",year),null,"without server receipt, no cloud claim");
   local.set(key+".last",{days:{"12-11":[0,0,0,7],"12-12":[0,0,0,2],"12-13":[0,2,0,0]},
