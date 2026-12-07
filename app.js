@@ -1509,7 +1509,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.796";
+  const APP_VERSION = "6.797";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -15488,7 +15488,7 @@ $("fabGuide").addEventListener("click", () => {
       : "Salva qui la chiave privata del servizio online prima di pubblicare.");
     el.hidden=false;
     _renderPhoneUploads();
-    if($("syncHistory").open)void _pcPushRefresh();
+    void _pcPushRefresh();
     if($("pcSyncPanel").open){void _pcSyncRefresh();void _pcSpotifyList();}
     syncNoScroll();
     try{$("cloudClose")?.focus({preventScroll:true});}catch(_){}
@@ -16456,28 +16456,44 @@ $("fabMenu").addEventListener("click", (e) => {
   }
 
   let _offlineStorageRun = null;
-  async function _rapportoSpazioOffline() {
+  async function _rapportoSpazioOffline(verifyCopies=false) {
     if (_offlineStorageRun || document.hidden || !window.MusicBoxStorageAudit) return;
-    const controller = new AbortController(),owner=profile,button=$("btnOfflineStorage");
-    _offlineStorageRun=controller;if(button)button.disabled=true;
+    if(verifyCopies&&(offlineBusy||offlinePreparing||_offlineTidying||!audio.paused)){
+      toast("Metti in pausa la musica e termina i download prima di misurare le copie.");return;
+    }
+    const controller = new AbortController(),owner=profile,button=$("btnOfflineStorage"),verify=$("btnOfflineVerifyCopies"),estimate=$("offlineCopyEstimate");
+    _offlineStorageRun=controller;if(button)button.disabled=true;if(verify)verify.disabled=true;
+    if(estimate){estimate.hidden=!verifyCopies;if(verifyCopies)estimate.textContent="Controllo le copie di questo profilo, senza cancellarle…";}
     const stop=()=>{if(document.hidden)controller.abort();};
     document.addEventListener("visibilitychange",stop);
     try {
-      const report=await window.MusicBoxStorageAudit.inspect({db,signal:controller.signal,profile:owner});
+      const report=await window.MusicBoxStorageAudit.inspect({db,signal:controller.signal,profile:owner,verifyCopies});
       if(controller.signal.aborted || owner!==profile)return;
       report.runtimeSnapshot={karaoke:window.MusicBoxAudioAlign?.diagnostics?.()||null,
         prefetchInFlight:_precaricaInCorso,offlineDownloadInFlight:offlineBusy,
         playbackPaused:audio.paused,visibility:document.visibilityState,
         standalone:!!(navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches),
         physicalCpuAndRamMeasured:false};
+      if(verifyCopies&&estimate){
+        const copies=report.verifiedCopies;
+        estimate.textContent=copies?
+          (copies.budgetExhausted?"Scansione parziale. ":"")+
+          copies.files+" copie identiche verificate ("+fmtBytes(copies.bytes)+"). È la dimensione dei file, non una misura dello spazio liberato su iPhone."
+          :"Misura non disponibile su questo dispositivo.";
+      }
       const output=$("offlineReportText"),panel=$("offlineReportBox");
       if(output&&panel){output.value=JSON.stringify(report,null,2);panel.hidden=false;output.focus();output.select();}
       toast("Rapporto spazio pronto da copiare. Nessun file eliminato.",6000);
     } catch(error) {
-      if(!controller.signal.aborted)toast("Rapporto spazio non disponibile: "+String(error.message||error),6000);
+      if(!controller.signal.aborted){
+        if(estimate&&verifyCopies)estimate.textContent="Non ho potuto misurare le copie.";
+        toast("Rapporto spazio non disponibile: "+String(error.message||error),6000);
+      }
     } finally {
       document.removeEventListener("visibilitychange",stop);
-      _offlineStorageRun=null;if(button)button.disabled=false;
+      _offlineStorageRun=null;if(button)button.disabled=false;if(verify)verify.disabled=false;
+      if(estimate&&owner!==profile)estimate.hidden=true;
+      else if(estimate&&verifyCopies&&controller.signal.aborted)estimate.textContent="Misura interrotta. Riapri Music Box e riprova.";
     }
   }
   let _offlineTidying=false;
@@ -17720,7 +17736,8 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
   });
   $("btnOfflineAll").addEventListener("click", downloadAllOffline);
   $("btnOfflineReport")?.addEventListener("click", _copiaProblemiOffline);
-  $("btnOfflineStorage")?.addEventListener("click", _rapportoSpazioOffline);
+  $("btnOfflineStorage")?.addEventListener("click", ()=>void _rapportoSpazioOffline());
+  $("btnOfflineVerifyCopies")?.addEventListener("click", ()=>void _rapportoSpazioOffline(true));
   $("btnOfflineTidy")?.addEventListener("click", _rimuoviCopieOffline);
   $("btnOfflineFree").addEventListener("click", freeOffline);
   document.addEventListener("visibilitychange", () => {
@@ -18454,34 +18471,43 @@ if (sicura) {
   async function _pcPushRefresh(){
     const seq=++_pcPushRead,owner=profile,key=LS.get(_pcKey(owner),"");
     const out=$("syncPushStatus"),enable=$("syncPushEnable"),disable=$("syncPushDisable"),test=$("syncPushTest");
-    _pcPushStatus=null;enable.hidden=true;disable.hidden=true;test.hidden=true;
+    const pair=$("syncPushPair"),retry=$("syncPushRetry");
+    _pcPushStatus=null;enable.disabled=true;enable.textContent="Attiva notifiche";disable.hidden=true;test.hidden=true;pair.hidden=true;retry.hidden=true;
     const show=text=>{out.textContent=text;};
     if(_pcPushBusy){show("Modifica notifiche in corso.");return;}
     const applePhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||
       navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
     const standalone=navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
     if(applePhone&&!standalone){show("Su iPhone o iPad apri Music Box in Safari, usa Condividi → Aggiungi alla schermata Home, poi apri l'icona e torna qui.");return;}
-    if(!("Notification" in window)||!("PushManager" in window)||!navigator.serviceWorker){
-      show("Questo browser non supporta le notifiche push di Music Box.");return;
+    if(window.isSecureContext===false||!navigator.serviceWorker){
+      show("Le notifiche richiedono la versione online di Music Box in HTTPS.");return;
     }
-    if(!key){show("Collega prima questo profilo con il codice della coda PC. Non serve accedere a Spotify.");return;}
+    if(!key){pair.hidden=false;show("Collega "+owner+" con il suo codice Music Box. Non serve Spotify, né tenere acceso il PC per ricevere gli avvisi.");return;}
     show("Controllo se le notifiche sono attive per questo profilo.");
     try{
-      const data=await _pcSyncCall(owner,key,"push-status");
       const reg=await navigator.serviceWorker.getRegistration();
-      const subscription=reg?.active?await reg.pushManager.getSubscription():null;
       if(seq!==_pcPushRead||!_pcBatchActive(owner,key))return;
+      if(!reg?.active){retry.hidden=false;show("L’app non ha ancora terminato l’installazione. Attendi qualche secondo e premi Ricontrolla.");return;}
+      if(!reg.pushManager?.subscribe){show("Le notifiche non sono supportate da questo browser. Su iPhone servono iOS 16.4 o successivo e l’icona sulla schermata Home.");return;}
+      const [data,subscription]=await Promise.all([_pcSyncCall(owner,key,"push-status"),reg.pushManager.getSubscription()]);
+      if(seq!==_pcPushRead||!_pcBatchActive(owner,key))return;
+      const denied=window.Notification?.permission==="denied";
       const subscribed=!!subscription&&!!LS.get(_pcPushLocal(owner),false);
       const ready=!!reg?.active&&data.enabled===true&&/^[A-Za-z0-9_-]{87}$/.test(String(data.publicKey||""));
       _pcPushStatus={owner,key,reg,subscription,subscribed,ready,publicKey:data.publicKey};
-      test.hidden=!subscribed||!ready||Notification.permission!=="granted";
+      test.hidden=!subscribed||!ready||denied;
       disable.hidden=!subscribed;
-      enable.hidden=subscribed||!ready||Notification.permission==="denied";
-      if(Notification.permission==="denied")show("Notifiche bloccate. Se le vuoi riattivare, controlla il permesso di Music Box nelle impostazioni del dispositivo.");
+      enable.disabled=subscribed||!ready||denied;
+      if(subscribed)enable.textContent="Notifiche attive";
+      retry.hidden=ready||denied;
+      if(denied)show("Notifiche bloccate. Se le vuoi riattivare, controlla il permesso di Music Box nelle impostazioni del dispositivo.");
       else if(!ready)show(subscribed?"Invio push non disponibile al momento. Puoi comunque disattivare questo profilo.":"Notifiche push non disponibili ora. Gli esiti restano nella cronologia.");
       else if(subscribed)show("Notifiche attivate su questo dispositivo per il profilo "+owner+".");
       else show("Puoi attivare le notifiche per il profilo "+owner+".");
-    }catch(_){if(seq===_pcPushRead&&_pcBatchActive(owner,key))show("Non riesco a verificare le notifiche ora. Gli esiti restano nella cronologia.");}
+    }catch(err){if(seq!==_pcPushRead||!_pcBatchActive(owner,key))return;
+      if(err.status===401){pair.hidden=false;show("Il codice non corrisponde al profilo "+owner+". Collegalo di nuovo con il suo codice Music Box.");}
+      else{retry.hidden=false;show("Non riesco a contattare il servizio notifiche. Controlla la connessione e premi Ricontrolla.");}
+    }
   }
   async function _pcPushChange(enable){
     const current=_pcPushStatus;
@@ -18493,14 +18519,11 @@ if (sicura) {
     let message="";
     try{
       if(enable){
-        // Call before awaiting any network request to preserve iOS user activation.
-        if(await Notification.requestPermission()!=="granted"){
-          message="Permesso non concesso. Gli esiti restano nella cronologia.";
-          return;
-        }
-        if(!_pcBatchActive(owner,key))return;
+        // Safari requires subscribe to be initiated straight from this tap.
+        // Reuse the subscription already checked during refresh, without another await first.
+        if(window.Notification?.permission==="denied"||!_pcBatchActive(owner,key))return;
         const keyBytes=Uint8Array.from(atob(publicKey.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
-        const sub=await reg.pushManager.getSubscription()||
+        const sub=current.subscription||
           await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes});
         if(!_pcBatchActive(owner,key))return;
         await _pcSyncCall(owner,key,"push-subscribe",{subscription:sub.toJSON()});
@@ -18510,7 +18533,8 @@ if (sicura) {
         // Don't remove the browser endpoint: another profile may have opted in.
         LS.set(_pcPushLocal(owner),false);
       }
-    }catch(_){message="Non sono riuscito a "+(enable?"attivare":"disattivare")+" le notifiche. Riprova tra poco.";}
+    }catch(err){message=enable&&err?.name==="NotAllowedError"?"Permesso non concesso. Controlla le impostazioni notifiche di Music Box.":
+      "Non sono riuscito a "+(enable?"attivare":"disattivare")+" le notifiche. Riprova tra poco."; }
     finally{
       _pcPushBusy=false;$("syncPushEnable").disabled=false;$("syncPushDisable").disabled=false;
       await _pcPushRefresh();
@@ -18520,7 +18544,7 @@ if (sicura) {
   async function _pcSendTestPush(){
     const current=_pcPushStatus,button=$("syncPushTest"),out=$("syncPushStatus");
     if(_pcPushBusy||_pcPushTestBusy||!current?.ready||!current.subscribed||
-        Notification.permission!=="granted"||!_pcBatchActive(current.owner,current.key))return;
+        window.Notification?.permission==="denied"||!_pcBatchActive(current.owner,current.key))return;
     const {owner,key,subscription}=current;
     _pcPushTestBusy=true;button.disabled=true;
     out.textContent="Invio la notifica di prova…";
@@ -18534,8 +18558,17 @@ if (sicura) {
         "Non sono riuscito a inviare la prova. Riprova tra poco.";
     }finally{_pcPushTestBusy=false;button.disabled=false;}
   }
+  $("syncPushPair").addEventListener("click",()=>{
+    $("pcSyncPanel").open=true;
+    $("pcSyncToken").scrollIntoView?.({block:"center"});
+    $("pcSyncToken").focus();
+  });
+  $("syncPushRetry").addEventListener("click",()=>void _pcPushRefresh());
+  navigator.serviceWorker?.addEventListener?.("controllerchange",()=>{
+    if($("cloudPanel")?.hidden===false)void _pcPushRefresh();
+  });
   $("syncPushTest").addEventListener("click",()=>void _pcSendTestPush());
-  $("syncHistory").addEventListener("toggle",()=>{if($("syncHistory").open)void _pcPushRefresh();});
+  $("syncHistory").addEventListener("toggle",()=>{void _pcPushRefresh();});
   $("syncPushEnable").addEventListener("click",()=>void _pcPushChange(true));
   $("syncPushDisable").addEventListener("click",()=>void _pcPushChange(false));
   function _pcObserveJobs(owner,items){
@@ -18651,7 +18684,7 @@ if (sicura) {
       await _pcSyncCall(owner,token,"list");
       if(owner!==profile)return;
       LS.set(_pcKey(owner),token);el.value="";void _pcSyncRefresh();void _pcSpotifyList();
-      if($("syncHistory").open)void _pcPushRefresh();
+      void _pcPushRefresh();
     }catch(e){if(owner===profile)$("pcSyncState").textContent="Collegamento non riuscito: "+e.message;}
   });
   $("pcSyncForm").addEventListener("submit",async e=>{

@@ -24,6 +24,10 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     browser=await chromium.launch({headless:true,...(process.env.MB_TEST_EDGE?{channel:"msedge"}:{})});
     const origin="http://127.0.0.1:"+server.address().port;
     const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,"standalone",{value:true,configurable:true});
+      Object.defineProperty(navigator,"userAgent",{value:"iPhone (Music Box test)",configurable:true});
+    });
     const errors=[];
     page.on("pageerror",error=>errors.push(String(error)));
     const fixture={provider_name:"Spotify",title:"Playlist di prova"};
@@ -49,7 +53,12 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     assert.match(await page.locator("#pcSpotifyStatus").innerText(),/non l['’]elenco/);
     await page.locator("#syncHistory > summary").click();
     await page.waitForFunction(()=>!/Controllo disponibilità/.test(document.querySelector("#syncPushStatus").textContent));
-    assert.equal(await page.locator("#syncPushEnable").isVisible(),false);
+    assert.equal(await page.locator("#syncPushEnable").isVisible(),true);
+    assert.equal(await page.locator("#syncPushEnable").isDisabled(),true);
+    assert.match(await page.locator("#syncPushStatus").innerText(),/Collega.*codice Music Box/);
+    await page.locator("#syncPushPair").click();
+    assert.equal(await page.locator("#pcSyncPanel").getAttribute("open"),"");
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),"pcSyncToken");
     assert(!errors.some(x=>/SyntaxError|syncPush|pcExport|pcSync/.test(x)),errors.join("\n"));
     console.log("Headless mobile-layout smoke passed: Spotify no-login preview, open file guide and safe defaults for push.");
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}

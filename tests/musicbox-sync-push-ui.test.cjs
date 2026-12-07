@@ -15,10 +15,12 @@ function setup(options={}){
   };
   const enrollment={endpoint:"https://web.push.apple.com/token",toJSON(){return {endpoint:this.endpoint}},unsubscribe(){assert.fail("Do not unsubscribe other profiles");}};
   let subscription=options.existing?enrollment:null;
-  const reg={active:true,pushManager:{async getSubscription(){return subscription},async subscribe(input){
+  const reg={active:options.workerActive!==false,pushManager:{async getSubscription(){return subscription},async subscribe(input){
     assert.equal(input.userVisibleOnly,true);
     assert.equal(input.applicationServerKey.length,65);
-    events.push("subscribe");subscription=enrollment;return enrollment;
+    events.push("subscribe");
+    if(options.subscriptionDecision)await options.subscriptionDecision();
+    subscription=enrollment;return enrollment;
   }}};
   const Notification={permission:options.denied?"denied":options.granted?"granted":"default",requestPermission(){
     events.push("prompt");return options.decision?options.decision():Promise.resolve("granted");
@@ -28,13 +30,16 @@ function setup(options={}){
     _pcBatchActive:(owner,key)=>owner===scope.profile&&key==="paired:"+owner,
     LS:{get:(k,d)=>k.startsWith("pair:")?(options.unpaired?d:"paired:"+k.slice(5)):saved.get(k)??d,
       set:(k,v)=>saved.set(k,v)},
-    window:{Notification,PushManager:{},matchMedia:()=>({matches:false})},Notification,
+    window:{Notification,matchMedia:()=>({matches:false})},Notification,
     navigator:{userAgent:options.apple?"iPhone":"Chrome",standalone:!!options.standalone,serviceWorker:{getRegistration:async()=>reg}},
     atob,_pcSyncCall:async(owner,key,action,fields)=>{
       assert.equal(key,"paired:"+owner);
       wires.push({owner,action,fields});
       events.push(action);
-      if(action==="push-status")return {enabled:options.enabled!==false,publicKey:"A".repeat(87)};
+      if(action==="push-status"){
+        if(options.statusError)throw Object.assign(Error(),{status:options.statusError});
+        return {enabled:options.enabled!==false,publicKey:"A".repeat(87)};
+      }
       if(action==="push-test")return {ok:true,accepted:true};
       return {ok:true};
     }
@@ -47,11 +52,11 @@ test("a fresh screen checks capability but never prompts until an explicit click
   const io=setup();
   await io.run("_pcPushRefresh()");
   assert.deepEqual(io.events,["push-status"]);
-  assert.equal(io.element("syncPushEnable").hidden,false);
+  assert.equal(io.element("syncPushEnable").disabled,false);
   const p=io.run("_pcPushChange(true)");
-  assert.equal(io.events.at(-1),"prompt");
+  assert.equal(io.events.at(-1),"subscribe");
   await p;
-  assert.deepEqual(io.events,["push-status","prompt","subscribe","push-subscribe","push-status"]);
+  assert.deepEqual(io.events,["push-status","subscribe","push-subscribe","push-status"]);
   assert.match(io.element("syncPushStatus").textContent,/attivate.*Ste/);
   assert.equal(io.element("syncPushDisable").hidden,false);
 });
@@ -64,7 +69,7 @@ test("iPhone Safari explains installing to Home, and a disabled server does not 
   await disabled.run("_pcPushRefresh()");
   await disabled.run("_pcPushChange(true)");
   assert.deepEqual(disabled.events,["push-status"]);
-  assert.equal(disabled.element("syncPushEnable").hidden,true);
+  assert.equal(disabled.element("syncPushEnable").disabled,true);
 });
 test("revoking a profile leaves the shared browser endpoint and another profile alone",async()=>{
   const io=setup({existing:true,enabled:false});
@@ -79,11 +84,11 @@ test("revoking a profile leaves the shared browser endpoint and another profile 
 });
 test("switching profiles while the OS permission prompt is open never sends an enrollment",async()=>{
   let finish;
-  const io=setup({decision:()=>new Promise(r=>{finish=r})});
+  const io=setup({subscriptionDecision:()=>new Promise(r=>{finish=r})});
   await io.run("_pcPushRefresh()");
   const p=io.run("_pcPushChange(true)");
-  io.scope.profile="Diego";finish("granted");await p;
-  assert.deepEqual(io.events,["push-status","prompt","push-status"]);
+  io.scope.profile="Diego";finish();await p;
+  assert.deepEqual(io.events,["push-status","subscribe","push-status"]);
   assert.match(io.element("syncPushStatus").textContent,/Diego/);
 });
 
@@ -101,4 +106,19 @@ test("test push is explicit, scoped to this device and does not claim delivery",
   io.scope.profile="Diego";
   await io.run("_pcSendTestPush()");
   assert.deepEqual(io.events,["push-status","push-test"]);
+});
+
+test("not paired, invalid key and worker installing have actionable different states",async()=>{
+  for(const [options,button,matched] of [
+    [{unpaired:true},"syncPushPair",/Collega Ste/],
+    [{statusError:401},"syncPushPair",/non corrisponde/],
+    [{workerActive:false},"syncPushRetry",/installazione/],
+    [{statusError:503},"syncPushRetry",/contattare/],
+  ]){
+    const io=setup({apple:true,standalone:true,...options});
+    await io.run("_pcPushRefresh()");
+    assert.equal(io.element("syncPushEnable").disabled,true);
+    assert.equal(io.element(button).hidden,false);
+    assert.match(io.element("syncPushStatus").textContent,matched);
+  }
 });

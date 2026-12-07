@@ -26,7 +26,7 @@
       } catch (e) { }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6796&amp;lyrics=22" />
+  <link rel="stylesheet" href="style.css?v=6797&amp;lyrics=22" />
     <script>
       /* Ste: "non va ancora, porta sempre ad accedi con spotify".
          Motivo: su iPhone, quando Spotify rimanda all'app, il sistema passa la
@@ -858,16 +858,18 @@
         <input id="cloudKey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Chiave privata"/>
         <button id="cloudSave" class="cloud-btn" type="button">Salva la chiave</button>
         <p id="cloudStatus" role="status" class="cloud-status"></p>
-        <details class="phone-outbox" id="syncHistory">
-          <summary>Avvisi e cronologia</summary>
-          <div class="sync-push-card">
-            <h3>Notifiche su questo dispositivo</h3>
+        <section class="sync-push-card" aria-labelledby="syncPushHeading">
+            <h3 id="syncPushHeading">Notifiche su questo dispositivo</h3>
             <p>Ricevi un avviso per le conversioni finite, le playlist pronte e gli errori da controllare. La cronologia resta qui anche senza notifiche.</p>
-            <p id="syncPushStatus" role="status">Controllo disponibilità quando apri questa sezione.</p>
-            <button id="syncPushEnable" class="cloud-btn" type="button" hidden>Attiva notifiche</button>
+            <p id="syncPushStatus" role="status">Verifico se questo dispositivo può ricevere notifiche.</p>
+            <button id="syncPushEnable" class="cloud-btn" type="button" disabled aria-describedby="syncPushStatus">Attiva notifiche</button>
+            <button id="syncPushPair" class="cloud-btn" type="button" hidden>Collega il profilo</button>
+            <button id="syncPushRetry" class="cloud-btn" type="button" hidden>Ricontrolla</button>
             <button id="syncPushTest" class="cloud-btn" type="button" hidden>Invia notifica di prova</button>
             <button id="syncPushDisable" class="cloud-btn" type="button" hidden>Disattiva per questo profilo</button>
-          </div>
+        </section>
+        <details class="phone-outbox" id="syncHistory">
+          <summary>Avvisi e cronologia</summary>
           <p>Gli invii accettati possono richiedere un po’ di tempo prima di comparire in libreria.</p>
           <ul id="syncHistoryList"></ul>
         </details>
@@ -1524,6 +1526,8 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
           <button class="btn-main" id="btnOfflineAll">Scarica tutte</button>
           <button class="btn-ghost" id="btnOfflineReport" type="button">Copia problemi</button>
           <button class="btn-ghost" id="btnOfflineStorage" type="button">Rapporto spazio</button>
+          <button class="btn-ghost" id="btnOfflineVerifyCopies" type="button">Misura copie recuperabili</button>
+          <p id="offlineCopyEstimate" class="step-hint" role="status" hidden></p>
           <button class="btn-ghost" id="btnOfflineTidy" type="button">Rimuovi solo copie</button>
           <button class="btn-ghost" id="btnOfflineFree" type="button">Rimuovi download</button>
         </div>
@@ -1730,12 +1734,12 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="word-karaoke.js?v=6734&amp;words=13"></script>
 <script src="karaoke-acoustic-proof.js?v=6738&amp;proof=2"></script>
 <script src="audio-lyrics-align.js?v=6738&amp;lang=21"></script>
-<script src="offline-storage-audit.js?v=5"></script>
+<script src="offline-storage-audit.js?v=6"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
-<script src="spotify-plan.js?v=6796"></script>
-<script src="playlist-file.js?v=6796"></script>
-<script src="upload-outbox.js?v=6796"></script>
-<script src="app.js?v=6796&amp;words=22"></script>
+<script src="spotify-plan.js?v=6797"></script>
+<script src="playlist-file.js?v=6797"></script>
+<script src="upload-outbox.js?v=6797"></script>
+<script src="app.js?v=6797&amp;words=22"></script>
 <script src="stanza.js?v=6570"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>
@@ -1743,7 +1747,7 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="dj-vocal-stem-runtime.js?v=6720&amp;stem=1"></script>
 <script src="audio-stretch.js?v=5"></script>
 <script src="audio-composite-mix.js?v=14"></script>
-<script src="mix-intelligente.js?v=6796&amp;dj=63"></script>
+<script src="mix-intelligente.js?v=6797&amp;dj=63"></script>
 <script src="mix-monitor-bridge.js?v=4"></script>
 <script src="immersive-scenes.js?v=2"></script>
 <script src="immersive-animation.js?v=15"></script>
