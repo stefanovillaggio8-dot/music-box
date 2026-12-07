@@ -3139,8 +3139,8 @@
     "a": "nayt"
    },
    "[\"senza armi (ft. nayt)\",\"nayt, 3d\"]": {
-    "v": 6,
-    "s": 958,
+    "v": 7,
+    "s": 997,
     "t": "Senza armi (ft. Nayt)",
     "a": "Nayt, 3D"
    },
@@ -5431,8 +5431,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"senza armi (ft. nayt)\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 99,
+    "v": 2,
+    "s": 143,
     "t": "Senza armi (ft. Nayt)",
     "a": "Nayt, 3D"
    },
@@ -5820,6 +5820,12 @@
     "t": "gRAZie A Dio",
     "a": "thasup"
    },
+   "m:2026-12|[\"non mi riconosco\",\"mace\"]": {
+    "v": 1,
+    "s": 101,
+    "t": "NON MI RICONOSCO",
+    "a": "MACE"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5831,12 +5837,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "m:2026-12|[\"non mi riconosco\",\"mace\"]": {
-    "v": 1,
-    "s": 101,
-    "t": "NON MI RICONOSCO",
-    "a": "MACE"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
@@ -9595,8 +9595,8 @@
     "a": "ModÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
    "[\"favola\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 1522,
+    "v": 3,
+    "s": 1593,
     "t": "Favola",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10063,8 +10063,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"favola\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 317,
+    "v": 2,
+    "s": 391,
     "t": "Favola",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10748,7 +10748,7 @@
    },
    "[\"favola\",\"modÃÂÃÂ \"]": {
     "v": 3,
-    "s": 1593,
+    "s": 1674,
     "t": "Favola",
     "a": "ModÃÂÃÂ "
    },
@@ -11216,7 +11216,7 @@
    },
    "m:2026-12|[\"favola\",\"modÃÂÃÂ \"]": {
     "v": 2,
-    "s": 391,
+    "s": 472,
     "t": "Favola",
     "a": "ModÃÂÃÂ "
    },
@@ -11900,7 +11900,7 @@
    },
    "[\"favola\",\"modÃÂ \"]": {
     "v": 3,
-    "s": 1674,
+    "s": 1679,
     "t": "Favola",
     "a": "ModÃÂ "
    },
@@ -12331,8 +12331,8 @@
     "a": "Fabrizio De AndrÃÂ©"
    },
    "[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
-    "v": 11,
-    "s": 539,
+    "v": 12,
+    "s": 611,
     "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
@@ -12368,7 +12368,7 @@
    },
    "m:2026-12|[\"favola\",\"modÃÂ \"]": {
     "v": 2,
-    "s": 472,
+    "s": 477,
     "t": "Favola",
     "a": "ModÃÂ "
    },
@@ -12427,8 +12427,8 @@
     "a": "ModÃÂ "
    },
    "m:2026-12|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 116,
+    "v": 5,
+    "s": 194,
     "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
@@ -13484,7 +13484,7 @@
    },
    "[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 12,
-    "s": 611,
+    "s": 639,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
@@ -13580,7 +13580,7 @@
    },
    "m:2026-12|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 5,
-    "s": 194,
+    "s": 222,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
@@ -13848,6 +13848,12 @@
     "t": "ArriverÃ ",
     "a": "ModÃ "
    },
+   "m:2026-12|[\"Ã¨ sempre bello\",\"coez\"]": {
+    "v": 1,
+    "s": 68,
+    "t": "Ã sempre bello",
+    "a": "Coez"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
     "s": 856,
@@ -13928,7 +13934,7 @@
    },
    "[\"è sempre bello\",\"coez\"]": {
     "v": 4,
-    "s": 872,
+    "s": 916,
     "t": "È sempre bello",
     "a": "Coez"
    },
@@ -14892,12 +14898,6 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃ "
    },
-   "m:2026-12|[\"Ã¨ sempre bello\",\"coez\"]": {
-    "v": 1,
-    "s": 68,
-    "t": "Ã sempre bello",
-    "a": "Coez"
-   },
    "m:2026-12|[\"non ti dimentico\",\"modÃ \"]": {
     "v": 1,
     "s": 51,
@@ -15002,7 +15002,7 @@
    },
    "m:2026-12|[\"è sempre bello\",\"coez\"]": {
     "v": 1,
-    "s": 46,
+    "s": 90,
     "t": "È sempre bello",
     "a": "Coez"
    }
