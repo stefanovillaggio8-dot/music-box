@@ -45,7 +45,7 @@ const server=createServer(async(req,res)=>{
   if(u.pathname==="/v1"){
    let body="";for await(const chunk of req)body+=chunk;
    const args=JSON.parse(body);
-   if(args.action==="plan-list")planLists++;
+   if(args.action==="plan-list"||args.action==="list"&&args.includePlans===true)planLists++;
    if(broken){failures++;res.writeHead(503,{"content-type":"application/json"}).end('{"ok":false}');return;}
    const out=await worker.fetch(new Request("https://sync.example.test/v1",{method:"POST",
      headers:{origin:publicOrigin,authorization:req.headers.authorization},body}),env);
