@@ -6260,6 +6260,17 @@ function _eliminatiRimossiDaMandareSvuota() {
   }
   // Avoid replacing hundreds of rows when only the playing track changes.
   let _renderRowsSignature="",_renderRowsPrefix=null;
+  const _iconeRigaLibreria=new Map();
+  function _clonaIconaLibreria(button,markup){
+    let icon=_iconeRigaLibreria.get(markup);
+    if(!icon){
+      const template=document.createElement("template");
+      template.innerHTML=markup;
+      icon=template.content.firstElementChild;
+      _iconeRigaLibreria.set(markup,icon);
+    }
+    button.appendChild(icon.cloneNode(true));
+  }
 
 // Render-only protection: keep original metadata, user renames, imports and
 // search identity untouched. Broken pasted combining marks or bidirectional
@@ -6515,12 +6526,14 @@ emptyEl.textContent = !total
     // A song skip previously destroyed/recreated every row and lazy image,
     // causing iPhone flicker and long blank scroll areas.
     const rowScope=profile+"|"+Number(_inSelezione)+"|"+Number(_potenziatiCaricati);
-    const rowKeys=displayed.map(t=>[
+    const rowStates=displayed.map(t=>({favorite:favorites.has(t.id),selected:_scelti.has(t.id),
+      cached:isCached(t),gym:_branoInGym(t.id),karaoke:_statoKaraokeBrano(t.id)}));
+    const rowKeys=displayed.map((t,i)=>[
         t.id,t.title,t.artist,t.album,t.cover,t.gradient,t.url,t.file,
         t.review,t._ytStatus,t._ytErrore,t.source,t.youtubeId,
         t.builtin,t.preview,
-        favorites.has(t.id),_scelti.has(t.id),isCached(t),
-        _branoInGym(t.id),_statoKaraokeBrano(t.id)?.label||""
+        rowStates[i].favorite,rowStates[i].selected,rowStates[i].cached,
+        rowStates[i].gym,rowStates[i].karaoke?.title||""
       ].join("\u001f"));
     const rowsSignature=rowScope+"|"+displayed.length+"|"+list.length+"|"+rowKeys.join("\u001e");
     if(_renderRowsSignature===rowsSignature && (!isPhone||_renderRowsPrefix?.context===pageContext) &&
@@ -6554,7 +6567,8 @@ emptyEl.textContent = !total
         if(!originals.has(file))originals.set(file,row);
       }
     }
-    newRows.forEach((t) => {
+    newRows.forEach((t,i) => {
+      const rowState=rowStates[firstNew+i];
       const li = document.createElement("li");
       li.className = "track" + (t.id === currentId ? " active" : "");
 
@@ -6628,7 +6642,7 @@ emptyEl.textContent = !total
         ytBadge.title=t._ytErrore || "Sara' riproducibile solo dopo la pubblicazione dell'MP3.";
         contrassegni.push(ytBadge);
       }
-      if (t.file && _potenziatiCaricati && _branoInGym(t.id) && _ePotenziato(t.file)) {
+      if (t.file && _potenziatiCaricati && rowState.gym && _ePotenziato(t.file)) {
         const badge = document.createElement("span");
         badge.className = "track-badge track-badge-bassi";
         badge.textContent = "bassi";
@@ -6646,7 +6660,7 @@ emptyEl.textContent = !total
         badge.style.cssText = "display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid " + (errato ? "#ef6868" : "#e7ad48") + ";border-radius:7px;color:" + (errato ? "#ef6868" : "#e7ad48") + ";font-weight:700;font-size:10px;";
         contrassegni.push(badge);
       }
-      const karaoke=_statoKaraokeBrano(t.id);
+      const karaoke=rowState.karaoke;
       if(karaoke){
         const badge=document.createElement("span");
         badge.className="track-badge track-badge-karaoke";
@@ -6667,9 +6681,9 @@ emptyEl.textContent = !total
       li.title = "Tieni premuto per le azioni sulla canzone";
 
       const favBtn = document.createElement("button");
-      favBtn.className = "track-fav" + (favorites.has(t.id) ? " on" : "");
+      favBtn.className = "track-fav" + (rowState.favorite ? " on" : "");
       favBtn.setAttribute("aria-label", "Preferito");
-      favBtn.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>';
+      _clonaIconaLibreria(favBtn,'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>');
         favBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           if (favorites.has(t.id)) favorites.delete(t.id);
@@ -6681,13 +6695,13 @@ emptyEl.textContent = !total
         });
       li.appendChild(favBtn);
 
-      if (t.url && !t.youtubeId && !t.preview && !isCached(t) &&
+      if (t.url && !t.youtubeId && !t.preview && !rowState.cached &&
           /^(?:https?:\/\/|songs\/)/i.test(String(t.url))) {
         const cloud = document.createElement("button");
         cloud.className = "track-cloud";
         cloud.setAttribute("aria-label", "Scarica " + t.title + " per offline");
         cloud.title = "Non e' ancora offline: tocca per scaricarla";
-        cloud.innerHTML = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 19a4.5 4.5 0 0 1-.4-8.98 6 6 0 0 1 11.6 1.65A4 4 0 0 1 18.5 19h-12Z"/></svg>';
+        _clonaIconaLibreria(cloud,'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 19a4.5 4.5 0 0 1-.4-8.98 6 6 0 0 1 11.6 1.65A4 4 0 0 1 18.5 19h-12Z"/></svg>');
         cloud.addEventListener("click", (e) => {
           e.stopPropagation();
           cacheOneTrack(t, cloud);

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright");
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const current=await readFile(path.join(root,"app.js"),"utf8");
-const baselineRef=process.env.MB_LIBRARY_BASELINE||"5858e64";
+const baselineRef=process.env.MB_LIBRARY_BASELINE||"634be62";
 const baseline=execFileSync("git",["show",baselineRef+":app.js"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
 const baselineCss=execFileSync("git",["show",baselineRef+":style.css"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
 const marker="window.MusicBoxBridge = {";
@@ -71,13 +71,15 @@ try{
       const t=performance.now();
       button.click();
       const elapsed=performance.now()-t;
+      await frame();
+      const nextFrameMs=performance.now()-t;
       const after=[...list.querySelectorAll(".track")];
       if(after.length!==Math.min(1000,before.length+84))throw Error("bad page size");
       if(before.some((row,j)=>row.querySelector(".track-title")?.textContent!==after[j].querySelector(".track-title")?.textContent))throw Error("reordered existing rows");
       if(after.some(row=>!row.querySelector(".track-title")))throw Error("missing row title");
       await frame();
       metrics.push({total:after.length,created:after.filter((row,j)=>row!==before[j]).length,retained:before.filter((row,j)=>row===after[j]).length,
-       handlerMs:Number(elapsed.toFixed(2)),nextFrameMs:Number((performance.now()-t).toFixed(2)),
+       handlerMs:Number(elapsed.toFixed(2)),nextFrameMs:Number(nextFrameMs.toFixed(2)),
        focusStarted,focused:document.activeElement?.classList.contains("btn-mini")||document.activeElement?.classList.contains("track")});
     }
     return metrics;
