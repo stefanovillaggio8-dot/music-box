@@ -6224,7 +6224,7 @@ function _eliminatiRimossiDaMandareSvuota() {
       more:list.length>_mobileRowsLimit};
   }
   // Avoid replacing hundreds of rows when only the playing track changes.
-  let _renderRowsSignature="";
+  let _renderRowsSignature="",_renderRowsPrefix=null;
 
 // Render-only protection: keep original metadata, user renames, imports and
 // search identity untouched. Broken pasted combining marks or bidirectional
@@ -6458,7 +6458,7 @@ function _quantiEliminati() {
     aggiornaIndicatoreCondivisione();
 
     if (!list.length) {
-      _renderRowsSignature="";
+      _renderRowsSignature="";_renderRowsPrefix=null;
       if(_mobileRowsObserver){_mobileRowsObserver.disconnect();_mobileRowsObserver=null}
       playlistEl.replaceChildren();
       emptyEl.hidden = false;
@@ -6479,15 +6479,16 @@ emptyEl.textContent = !total
 
     // A song skip previously destroyed/recreated every row and lazy image,
     // causing iPhone flicker and long blank scroll areas.
-    const rowsSignature=profile+"|"+Number(_inSelezione)+"|"+
-      Number(_potenziatiCaricati)+"|"+displayed.length+"|"+list.length+"|"+displayed.map(t=>[
+    const rowScope=profile+"|"+Number(_inSelezione)+"|"+Number(_potenziatiCaricati);
+    const rowKeys=displayed.map(t=>[
         t.id,t.title,t.artist,t.album,t.cover,t.gradient,t.url,t.file,
         t.review,t._ytStatus,t._ytErrore,t.source,t.youtubeId,
         t.builtin,t.preview,
         favorites.has(t.id),_scelti.has(t.id),isCached(t),
         _branoInGym(t.id),_statoKaraokeBrano(t.id)?.label||""
-      ].join("\u001f")).join("\u001e");
-    if(_renderRowsSignature===rowsSignature &&
+      ].join("\u001f"));
+    const rowsSignature=rowScope+"|"+displayed.length+"|"+list.length+"|"+rowKeys.join("\u001e");
+    if(_renderRowsSignature===rowsSignature && (!isPhone||_renderRowsPrefix?.context===pageContext) &&
        playlistEl.childElementCount===displayed.length+(page.more?1:0)){
       const old=playlistEl.querySelector(".track.active");
       if(old)old.classList.remove("active");
@@ -6497,8 +6498,17 @@ emptyEl.textContent = !total
       renderQueueCount();
       return;
     }
+    // Extending the same mobile page needs only the new rows. Keep image,
+    // keyboard focus and the existing touch handlers intact.
+    const prev=_renderRowsPrefix,tail=playlistEl.lastElementChild;
+    const append=!!(isPhone&&prev&&prev.context===pageContext&&prev.scope===rowScope&&
+      prev.keys.length<rowKeys.length&&playlistEl.childElementCount===prev.keys.length+1&&
+      tail?.classList.contains("library-more-row")&&prev.keys.every((k,i)=>k===rowKeys[i]));
+    const moreFocused=append&&tail.contains(document.activeElement);
     _renderRowsSignature=rowsSignature;
-    displayed.forEach((t) => {
+    _renderRowsPrefix=isPhone?{context:pageContext,scope:rowScope,keys:rowKeys}:null;
+    const firstNew=append?prev.keys.length:0;
+    displayed.slice(firstNew).forEach((t) => {
       const li = document.createElement("li");
       li.className = "track" + (t.id === currentId ? " active" : "");
 
@@ -6718,7 +6728,8 @@ const playFromRow = () => {
     fragmentBrani.appendChild(li);
     });
     if(_mobileRowsObserver){_mobileRowsObserver.disconnect();_mobileRowsObserver=null}
-    playlistEl.replaceChildren(fragmentBrani);
+    if(append){tail.remove();playlistEl.appendChild(fragmentBrani);}
+    else playlistEl.replaceChildren(fragmentBrani);
     if(page.more){
       const more=document.createElement("li");
       more.className="library-more-row";
@@ -6726,7 +6737,7 @@ const playFromRow = () => {
       btn.type="button";btn.className="btn-mini";
       btn.textContent="Carica altri brani ("+(list.length-displayed.length)+")";
       const expand=()=>{
-        if(_mobileRowsContext!==pageContext||_mobileRowsLimit>=list.length)return;
+        if(!more.isConnected||_mobileRowsContext!==pageContext||_mobileRowsLimit>=list.length)return;
         if(_mobileRowsObserver){_mobileRowsObserver.disconnect();_mobileRowsObserver=null}
         _mobileRowsLimit=Math.min(list.length,_mobileRowsLimit+84);
         render();
@@ -6734,6 +6745,7 @@ const playFromRow = () => {
       btn.addEventListener("click",expand);
       more.appendChild(btn);
       playlistEl.appendChild(more);
+      if(moreFocused)btn.focus({preventScroll:true});
       if(typeof IntersectionObserver!=="undefined"){
         _mobileRowsObserver=new IntersectionObserver(entries=>{
           if(entries.some(e=>e.isIntersecting))
@@ -6741,6 +6753,10 @@ const playFromRow = () => {
         },{rootMargin:"500px 0px"});
         _mobileRowsObserver.observe(more);
       }
+    }
+    if(moreFocused&&!page.more){
+      const firstAdded=playlistEl.children[firstNew];
+      if(firstAdded){firstAdded.tabIndex=-1;firstAdded.focus({preventScroll:true});}
     }
     /* Se arriva un nuovo MP3 (anche YouTube) o cambiano i filtri,
        allinea la coda automatica e il badge senza modificare queue. */
