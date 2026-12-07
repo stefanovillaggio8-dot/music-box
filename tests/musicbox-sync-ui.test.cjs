@@ -273,3 +273,39 @@ test("in-progress jobs, followed playlists, an open panel and an old Worker keep
     assert.equal(calls.filter(x=>x.action==="plan-list").length,ctx.oldWorker?7:0);
   }
 });
+
+test("Embed import writes ordered metadata and never queues audio; capped results cannot be saved as complete",async()=>{
+  const textStart=app.indexOf('  $("pcSpotifyForm").addEventListener("submit"');
+  const textEnd=app.indexOf('  setInterval(()=>{if(navigator.onLine',textStart);
+  let profile="Ste";
+  const calls=[],nodes={};
+  const node=()=>({children:[],textContent:"",disabled:false,append(...x){this.children.push(...x);},
+    contains(x){return this.children.includes(x);},
+    replaceChildren(){this.children.length=0;},remove(){},addEventListener(_,fn){this.submit=fn;}});
+  const $=id=>nodes[id]??=node();
+  $("pcSpotifyLink").value="https://open.spotify.com/playlist/76psMBJ2hckeIVMvENeXez";
+  const plan={method:"playlist-embed",trackCount:7,complete:true,title:"Playlist",
+    tracks:Array.from({length:7},(_,i)=>({position:i+1,title:"Song "+i,artists:["Artist"],durationMs:120000}))};
+  const context={$,get profile(){return profile;},_pcKey:o=>o,LS:{get:()=>"key"},document:{createElement:node},
+    _pcReadSpotifyPreview:async()=>plan,_pcSpotifyList:async()=>{},_pcBatchActive:o=>o===profile,
+    MusicBoxSpotifyPlan:require("../spotify-plan.js"),MusicBoxOutbox:{digest:async()=>"a".repeat(64)},Blob,
+    _pcSpotifyButton:(text,fn)=>Object.assign(node(),{textContent:text,click:fn}),
+    _pcSyncCall:async(o,k,action,body)=>{calls.push({o,k,action,body});return {plan:{received:0}};}};
+  require("node:vm").runInNewContext(app.slice(textStart,textEnd),context);
+  const event={preventDefault(){},submitter:{id:"pcSpotifyPreview"}};
+  await $("pcSpotifyForm").submit(event);
+  const save=$("pcSpotifyPreviewResult").children.find(x=>x.textContent==="Salva elenco (7 voci)");
+  assert(save);
+  await save.click();
+  assert.deepEqual(calls.map(x=>x.action),["plan-create","plan-write","plan-write"]);
+  assert.deepEqual(calls.slice(1).flatMap(x=>x.body.tracks.map(y=>y.position)),[1,2,3,4,5,6,7]);
+  assert(calls.every(x=>x.o==="Ste"&&x.k==="key"));
+  await $("pcSpotifyForm").submit(event);
+  profile="Damiano";
+  await $("pcSpotifyPreviewResult").children.find(x=>x.textContent==="Salva elenco (7 voci)").click();
+  assert.equal(calls.length,3);
+  plan.complete=false;plan.trackCount=100;
+  await $("pcSpotifyForm").submit(event);
+  assert.match($("pcSpotifyStatus").textContent,/non conferma il totale/);
+  assert(!$("pcSpotifyPreviewResult").children.some(x=>x.textContent?.startsWith("Salva elenco")));
+});

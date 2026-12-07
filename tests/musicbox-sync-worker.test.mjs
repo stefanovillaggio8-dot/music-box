@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import worker,{SyncQueue,normalizeLink} from "../cloud/musicbox-sync/worker.mjs";
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
-const env={PROFILE_TOKENS:JSON.stringify({Ste:"s".repeat(48),Damiano:"d".repeat(48),Test:"t".repeat(48)}),
+const env={PROFILE_TOKENS:JSON.stringify({Ste:"s".repeat(48),Damiano:"d".repeat(48),Test:"t".repeat(48),EmbedFixture:"e".repeat(48),EmbedOther:"o".repeat(48)}),
   RUNNER_TOKEN:"r".repeat(48),AUTHORIZED_AUDIO_HOSTS:"media.example.com"};
 const queues=new Map(), doReads=[];
 env.QUEUE={idFromName:x=>x,get(name){
@@ -42,13 +42,15 @@ test("Spotify preview requires the profile key and validates provider before fet
       const target=new URL(url);calls.push(target);
       assert.equal(init.redirect,"error");
       assert(!init.headers.authorization);
+      if(target.pathname.includes("/embed/playlist/"))return new Response("",{status:404});
       return Response.json({title:"Anteprima",provider_name:"Spotify",html:"<iframe>not to be returned</iframe>"});
     };
     const [status,data]=await call("spotify-preview","Ste","s".repeat(48),{link:link+"?si=discard"});
     assert.equal(status,200);
-    assert.equal(calls.length,1);
-    assert.equal(calls[0].origin+calls[0].pathname,"https://open.spotify.com/oembed");
-    assert.equal(calls[0].searchParams.get("url"),link);
+    assert.equal(calls.length,2);
+    assert.equal(calls[0].href,link.replace("/playlist/","/embed/playlist/"));
+    assert.equal(calls[1].origin+calls[1].pathname,"https://open.spotify.com/oembed");
+    assert.equal(calls[1].searchParams.get("url"),link);
     assert.equal(data.preview.title,"Anteprima");
     assert.equal(data.preview.complete,false);
     assert.equal(data.preview.total,null);
@@ -485,4 +487,32 @@ test("optional combined list matches both legacy reads, with one authorized Dura
   assert.equal(doReads.length-base,3);
   const [,other]=await call("list","Damiano",damiano,{includePlans:true});
   assert(!other.plans.some(p=>p.id===id));
+});
+
+test("Spotify Embed jobs preserve ordered receipts and require the upgraded licensed runner",async()=>{
+  const id="19".repeat(20),profile="EmbedFixture",key="e".repeat(48),runner="r".repeat(48);
+  const link="https://open.spotify.com/playlist/76psMBJ2hckeIVMvENeXez";
+  const request={id,link,total:3,title:"Embed staging",origin:"spotify-embed"};
+  assert.equal((await call("plan-create",profile,key,{...request,total:100}))[0],400);
+  assert.equal((await call("plan-create",profile,key,request))[0],200);
+  const track={title:"Native CC0",artists:["Original author"],durationMs:8000,id:"4cOdK2wGLETKBW3PvgPWqT"};
+  assert.equal((await call("plan-write",profile,key,{id,page:0,tracks:[track,{unavailable:true},track]}))[0],200);
+  assert.equal((await call("batch-queue",profile,key,{id,rights:false}))[0],400);
+  assert.equal((await call("batch-queue",profile,key,{id,rights:true}))[0],200);
+  assert.equal((await call("batch-queue",profile,key,{id,rights:true}))[1].existing,true);
+  assert.equal((await call("claim",profile,runner,{manualBatchVersion:1}))[1].job,null);
+  assert.equal((await call("claim","EmbedOther",runner,{manualBatchVersion:1,spotifyEmbedBatchVersion:1}))[1].job?.id===id,false);
+  const [,claim]=await call("claim",profile,runner,{manualBatchVersion:1,spotifyEmbedBatchVersion:1});
+  assert.equal(claim.job.batchOrigin,"spotify-embed");
+  const arg={id,lease:claim.job.lease};
+  const [,batch]=await call("batch-read",profile,runner,{...arg,page:0});
+  assert.equal(batch.plan.origin,"spotify-embed");assert(batch.plan.follow);
+  assert.deepEqual(batch.tracks.map(t=>t.position),[1,2,3]);assert(batch.tracks[1].unavailable);
+  assert.equal((await call("batch-result",profile,runner,{...arg,position:3,result:{state:"published",trackId:"b-track-42"}}))[0],200);
+  assert.deepEqual((await call("plan-results",profile,key,{id,page:0}))[1].rows,[{position:3,trackId:"b-track-42"}]);
+  assert.equal((await call("batch-result",profile,runner,{...arg,position:2,result:{state:"review"}}))[0],200);
+  assert.equal((await call("batch-result",profile,runner,{...arg,position:1,result:{state:"published",trackId:"b-track-42"}}))[0],200);
+  assert.deepEqual((await call("plan-results",profile,key,{id,page:0}))[1].rows,[{position:1,trackId:"b-track-42"},{position:3,trackId:"b-track-42"}]);
+  assert.equal((await call("plan-results","EmbedOther","o".repeat(48),{id,page:0}))[0],404);
+  assert.equal((await call("finish",profile,runner,{...arg,ok:true}))[0],200);
 });

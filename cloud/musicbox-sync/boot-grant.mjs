@@ -61,7 +61,7 @@ function jobAllows(b,{profile,row,plan,positionPending},now) {
      !Number.isSafeInteger(row.until)||row.until<=now)return false;
   if(row.kind==="audio")return b.position===0;
   return row.kind==="manual-batch"&&row.planId===b.job&&plan?.id===row.planId&&
-    plan.origin==="manual"&&plan.state==="ready"&&Number.isInteger(plan.total)&&
+    (plan.origin==="manual"||plan.origin==="spotify-embed"&&row.batchOrigin==="spotify-embed")&&plan.state==="ready"&&Number.isInteger(plan.total)&&
     b.position>=1&&b.position<=plan.total&&positionPending===true;
 }
 /** Call only after runner authentication in the named profile's durable transaction.

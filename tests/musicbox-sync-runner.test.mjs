@@ -140,6 +140,7 @@ test("live licensed discovery plus native MP3 conversion resumes without resendi
   const checkpoint=path.join(dir,"checkpoint"),done=path.join(dir,"done.json"),payload=path.join(dir,"result.mp3");
   const ffmpeg=process.env.MB_TEST_FFMPEG||"ffmpeg";
   const isBY=process.env.MB_LIVE_BY==="1";
+  const embed=process.env.MB_LIVE_EMBED==="1";
   const fixture=isBY?{position:1,title:"Wiki tune",artists:["ABAL1412"],durationMs:9577}:
     {position:1,title:"Comma",artists:["PierreLa"],durationMs:8000};
   const next=async (file,child)=>{
@@ -161,16 +162,16 @@ test("live licensed discovery plus native MP3 conversion resumes without resendi
       import assert from "node:assert/strict";
       const original=globalThis.fetch;
       const real=["commons.wikimedia.org","upload.wikimedia.org"];
-      const p=process.env.MB_BATCH_PASS, job={id:"a".repeat(40),kind:"manual-batch",lease:"fixture"};
+      const p=process.env.MB_BATCH_PASS, job={id:"a".repeat(40),kind:"manual-batch",lease:"fixture", ...(${embed}?{batchOrigin:"spotify-embed"}:{})};
       const rows=[];
       globalThis.fetch=async (href,o={})=>{
         const url=new URL(href);
         if(real.includes(url.hostname)){assert.equal(p,"1");return original(href,o);}
         if(url.hostname==="musicbox-sync.test.workers.dev"){
           const v=JSON.parse(o.body); assert.equal(v.profile,"Fixture");
-          if(v.action==="claim")return Response.json({ok:true,job});
+          if(v.action==="claim"){assert.equal(v.spotifyEmbedBatchVersion,1);return Response.json({ok:true,job});}
           if(v.action==="batch-read")return Response.json({ok:true,
-            plan:{origin:"manual",total:2},tracks:[${JSON.stringify(fixture)},${JSON.stringify({...fixture,position:2})}],
+            plan:{origin:${JSON.stringify(embed?"spotify-embed":"manual")},total:2},tracks:[${JSON.stringify(fixture)},${JSON.stringify({...fixture,position:2})}],
             results:[null,null],next:null});
           if(v.action==="batch-result"){
             if(p==="1")return Response.json({ok:false},{status:503});

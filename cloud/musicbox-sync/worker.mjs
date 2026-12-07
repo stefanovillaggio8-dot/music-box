@@ -83,10 +83,11 @@ function cleanManualTrack(t,position){
   if(!title||!artists.length)return null;
   return {position,title,artists,album,durationMs,isrc,origin:"manual"};
 }
+const isLicensedPlan=plan=>["manual","spotify-embed"].includes(plan?.origin);
 async function readPlanPage(tx,saved,page){
   if(!Number.isInteger(page)||page<0||page>=Math.ceil(saved.total/6))return {message:"Pagina non valida",status:400};
   const tracks=(await tx.get(rowKey(saved.id,page)))||[];
-  const stored=saved.origin==="manual"?(await tx.get(resultKey(saved.id,page))||[]):null;
+  const stored=isLicensedPlan(saved)?(await tx.get(resultKey(saved.id,page))||[]):null;
   return {data:{ok:true,plan:saved,tracks,next:(page+1)*6<saved.received?page+1:null,
     ...(stored?{results:tracks.map((_,i)=>stored[i]||null)}:{})}};
 }
@@ -94,7 +95,7 @@ async function replacePlan(tx,saved,index){
   await tx.put(planKey(saved.id),saved);
   await tx.put("plan-index",index.map(x=>x.id===saved.id?saved:x));
 }
-const publicPlans=index=>index.map(p=>p.origin==="manual"?{...p,follow:p.follow===true}:p);
+const publicPlans=index=>index.map(p=>isLicensedPlan(p)?{...p,follow:p.follow===true}:p);
 async function planRequest(tx,b,now){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
@@ -103,11 +104,11 @@ async function planRequest(tx,b,now){
   if(!valid)return {message:"Piano non valido",status:400};
   let saved=await tx.get(planKey(b.id));
   if(b.action==="plan-create"){
-    const origin=b.origin??"spotify",manual=origin==="manual",spotifyExport=origin==="spotify-export";
+    const origin=b.origin??"spotify",manual=origin==="manual",embed=origin==="spotify-embed",spotifyExport=origin==="spotify-export";
     const ref=b.link==null?null:normalizeLink(b.link);
-    const badLink=manual?b.link!=null:spotifyExport?b.link!=null&&ref?.kind!=="spotify-playlist":!ref?.kind.startsWith("spotify");
-    if(!["manual","spotify","spotify-export"].includes(origin)||badLink||
-      !Number.isInteger(b.total)||b.total<(manual?1:0)||b.total>2200)
+    const badLink=manual?b.link!=null:spotifyExport?b.link!=null&&ref?.kind!=="spotify-playlist":embed?ref?.kind!=="spotify-playlist":!ref?.kind.startsWith("spotify");
+    if(!["manual","spotify","spotify-export","spotify-embed"].includes(origin)||badLink||
+      !Number.isInteger(b.total)||b.total<(manual||embed?1:0)||b.total>(embed?99:2200))
       return {message:"Metadati del piano non validi",status:400};
     if(saved){
       if((saved.origin??"spotify")!==origin||saved.total!==b.total||saved.link!==ref?.url)
@@ -116,7 +117,7 @@ async function planRequest(tx,b,now){
     }
     if(index.length>=8)return {message:"Hai già otto piani. Rimuovine uno.",status:409};
     saved={id:b.id,title:short(b.title,160)||(manual?"Playlist indipendente":spotifyExport?"Export Spotify":"Spotify"),
-      ...(manual?{origin,published:0,review:0,follow:false}:spotifyExport?{origin,...(ref?{link:ref.url}:{})}:{link:ref.url}),
+      ...(manual||embed?{origin,published:0,review:0,follow:false,...(embed?{link:ref.url}:{})}:spotifyExport?{origin,...(ref?{link:ref.url}:{})}:{link:ref.url}),
       total:b.total,created:now,received:0,state:b.total?"receiving":"ready"};
     await tx.put(planKey(b.id),saved);
     await tx.put("plan-index",[saved,...index]);
@@ -125,7 +126,7 @@ async function planRequest(tx,b,now){
   if(!saved)return {message:"Piano non trovato",status:404};
   if(b.action==="plan-follow"){
     if(typeof b.enabled!=="boolean")return {message:"Indica se seguire gli aggiornamenti",status:400};
-    if(saved.origin!=="manual"||saved.state!=="ready")
+    if(!isLicensedPlan(saved)||saved.state!=="ready")
       return {message:"Aggiornamento disponibile solo su un piano indipendente pronto",status:409};
     if(saved.follow!==b.enabled){
       saved={...saved,follow:b.enabled};
@@ -134,7 +135,7 @@ async function planRequest(tx,b,now){
     return {data:{ok:true,plan:saved}};
   }
   if(b.action==="plan-results"){
-    if(saved.origin!=="manual")return {message:"Esiti disponibili solo per i piani indipendenti",status:409};
+    if(!isLicensedPlan(saved))return {message:"Esiti disponibili solo per i piani indipendenti",status:409};
     const windows=Math.ceil(saved.total/(6*RESULT_PAGES_PER_READ));
     if(!Number.isInteger(b.page)||b.page<0||b.page>=windows)
       return {message:"Pagina non valida",status:400};
@@ -151,7 +152,7 @@ async function planRequest(tx,b,now){
     return {data:{ok:true,rows,next:b.page+1<windows?b.page+1:null}};
   }
   if(b.action==="plan-remove"){
-    if(saved.origin==="manual"){
+    if(isLicensedPlan(saved)){
       const state=await tx.get("v1"), job=state?.items.find(i=>i.kind==="manual-batch"&&i.planId===b.id);
       if(job&&!["cancelled","completed","error"].includes(job.state))return {message:"Annulla prima il lotto",status:409};
       if(job){
@@ -161,7 +162,7 @@ async function planRequest(tx,b,now){
     }
     for(let n=0;n<Math.ceil(saved.received/6);n++){
       await tx.delete(rowKey(b.id,n));
-      if(saved.origin==="manual")await tx.delete(resultKey(b.id,n));
+      if(isLicensedPlan(saved))await tx.delete(resultKey(b.id,n));
     }
     await tx.delete(planKey(b.id));await tx.put("plan-index",index.filter(x=>x.id!==b.id));
     return {data:{ok:true}};
@@ -411,18 +412,19 @@ export class SyncQueue {
         if(typeof b.id!=="string"||!planID.test(b.id)||b.rights!==true)
           return {message:"Piano non valido o diritti non confermati",status:400};
         const plan=await tx.get(planKey(b.id));
-        if(plan?.origin!=="manual"||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
+        if(!isLicensedPlan(plan)||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
         if(i){
           if(i.kind!=="manual-batch"||i.planId!==b.id)return {message:"Identificativo già usato",status:409};
           return {data:{ok:true,id:i.id,state:i.state,existing:true}};
         }
         if(plan.published+plan.review===plan.total)return {data:{ok:true,id:b.id,state:"completed",existing:true}};
         if(!makeRoom())return {message:"Coda piena",status:409};
-        items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",state:"queued",attempts:0,created:now,at:0});
+        if(plan.origin==="spotify-embed"&&!plan.follow)await replacePlan(tx,{...plan,follow:true},(await tx.get("plan-index"))||[]);
+        items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",...(plan.origin==="spotify-embed"?{batchOrigin:plan.origin}:{}),state:"queued",attempts:0,created:now,at:0});
         return save({ok:true,id:b.id,state:"queued"});
       }else if(b.action==="batch-retry-source"){
         const plan=planID.test(b.id||"")?await tx.get(planKey(b.id)):null;
-        if(plan?.origin!=="manual"||plan.state!=="ready"||!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
+        if(!isLicensedPlan(plan)||plan.state!=="ready"||!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
            i&&(i.kind!=="manual-batch"||!["completed","error","cancelled","queued"].includes(i.state)))
           return {message:"Ricerca non riattivabile in questo momento",status:409};
         const page=Math.floor((b.position-1)/6),offset=(b.position-1)%6;
@@ -436,12 +438,12 @@ export class SyncQueue {
         const refreshed={...plan,review:Math.max(0,plan.review-1)};
         await replacePlan(tx,refreshed,(await tx.get("plan-index"))||[]);
         if(i){i.state="queued";i.at=0;i.attempts=0;i.detail="";}
-        else items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",state:"queued",attempts:0,created:now,at:0});
+        else items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",...(plan.origin==="spotify-embed"?{batchOrigin:plan.origin}:{}),state:"queued",attempts:0,created:now,at:0});
         return save({ok:true,id:b.id,plan:refreshed});
       }else if(b.action==="batch-read"||b.action==="batch-result"){
         if(i?.kind!=="manual-batch"||!hasLease())return {message:"Lotto non più attivo",status:409};
         const plan=await tx.get(planKey(i.planId));
-        if(plan?.origin!=="manual"||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
+        if(!isLicensedPlan(plan)||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
         if(b.action==="batch-read")return readPlanPage(tx,plan,b.page);
         if(!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
           !["published","review"].includes(b.result?.state))return {message:"Esito non valido",status:400};
@@ -479,6 +481,7 @@ export class SyncQueue {
         if(items.some(r=>r.state==="active"))return save({ok:true,job:null});
         const row=items.find(r=>r.state==="queued"&&r.at<=now&&
           (r.kind!=="manual-batch"||b.manualBatchVersion===1)&&
+          (r.batchOrigin!=="spotify-embed"||b.spotifyEmbedBatchVersion===1)&&
           (!b.bootRunner||r.kind==="manual-batch"||r.kind==="audio"&&bootDirectSource(r.link)));
         if(!row)return save({ok:true,job:null});
         row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";

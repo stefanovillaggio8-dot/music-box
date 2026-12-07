@@ -72,7 +72,7 @@ const seconds = iso => {
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(iso ?? '');
   return m ? (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0) : 0;
 };
-const usableTrack = t => t?.origin === 'manual' && norm(t.title) && Array.isArray(t.artists) &&
+const usableTrack = t => (t?.origin === 'manual' || t?.origin === 'spotify-embed') && norm(t.title) && Array.isArray(t.artists) &&
   t.artists.length > 0 && t.artists.length <= 8 && t.artists.every(a=>typeof a === 'string' && norm(a)) &&
   typeof t.durationMs === 'number' && t.durationMs >= 1000 && t.durationMs <= 3600000;
 
@@ -314,7 +314,7 @@ export async function discoverSources(track, options={}) {
   if (!usableTrack(track)) return {status:'unsupported-origin',authorized:null,
     youtube:{status:'skipped',candidates:[]},commons:{status:'skipped',candidates:[]}};
   options.signal?.throwIfAborted();
-  const videoLookup=options.includeVideoHints===false?Promise.resolve({status:"skipped",candidates:[]}):safely(youtube,track,options);
+  const videoLookup=(options.includeVideoHints===false||track.origin==="spotify-embed")?Promise.resolve({status:"skipped",candidates:[]}):safely(youtube,track,options);
   const [video,open]=await Promise.all([videoLookup,safely(commons,track,options)]);
   const {authorized=null,...licensed}=open;
   return {status:open.status,authorized,youtube:video,commons:licensed};

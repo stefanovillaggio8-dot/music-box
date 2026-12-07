@@ -15,11 +15,12 @@ test("official oEmbed does not turn a public playlist into a complete plan",asyn
       seen.push(url);
       assert.equal(options.redirect,"error");
       assert(!options.headers.authorization);
+      if(url.includes("/embed/playlist/"))return new Response("",{status:404});
       return Response.json({title:"Playlist",provider_name:"Spotify",html:"<iframe>not retained</iframe>",
         thumbnail_url:"https://mosaic.scdn.co/640/a",tracks:[{title:"Do not trust"}],total:10});
     }});
-  assert.equal(new URL(seen[0]).searchParams.get("url"),base+"/playlist/"+playlists[0]);
-  assert.equal(seen.length,1);
+  assert.equal(new URL(seen[1]).searchParams.get("url"),base+"/playlist/"+playlists[0]);
+  assert.equal(seen.length,2);
   assert.deepEqual(result,{kind:"playlist",id:playlists[0],url:base+"/playlist/"+playlists[0],title:"Playlist",
     cover:"https://mosaic.scdn.co/640/a",complete:false,total:null,tracks:[],method:"oembed",reason:"playlist-items-not-public"});
 });
@@ -84,8 +85,53 @@ test("live official oEmbed: single track and two real playlists, without authent
   {skip:process.env.MB_LIVE_SPOTIFY_PUBLIC!=="1"},async ()=>{
     for(const [kind,id] of [["track",track],...playlists.map(p=>["playlist",p])]){
       const r=await readPublicSpotify(base+"/"+kind+"/"+id);
-      assert.equal(r.method,"oembed");assert.equal(r.complete,false);
-      assert.equal(r.total,null);assert.equal(r.tracks.length,0);
+      assert.equal(r.method,kind==="track"?"oembed":"playlist-embed");
+      assert.equal(r.total,null);
+      if(kind==="playlist")assert(r.trackCount>0);
       assert(r.title);
     }
   });
+
+const sampleTrack={uri:"spotify:track:"+track,title:"Song",subtitle:"Tyler, The Creator",duration:149000,
+  entityType:"track",isPlayable:true,audioPreview:{url:"https://audio.example.invalid/private"}};
+const page=(rows,id=playlists[0])=>'<script id="__NEXT_DATA__" type="application/json">'+
+  JSON.stringify({props:{pageProps:{state:{data:{entity:{title:"Embed playlist",type:"playlist",
+    uri:"spotify:playlist:"+id,trackList:rows}}}}}})+'</script>';
+const html=s=>new Response(s,{headers:{"content-type":"text/html; charset=utf-8"}});
+const playlistLink=base+"/playlist/"+playlists[0];
+
+test("approved public Embed exposes only metadata; preserves sequence and occurrences",async ()=>{
+  const result=await readPublicSpotify(playlistLink+"?si=drop",secrets,{fetchImpl:async(url,init)=>{
+    assert.equal(url,base+"/embed/playlist/"+playlists[0]);
+    assert.equal(init.redirect,"error");
+    assert.equal(init.credentials,"omit");
+    assert(!init.headers.authorization);
+    return html(page([sampleTrack,{entityType:"episode"},sampleTrack]));
+  }});
+  assert.equal(result.method,"playlist-embed");
+  assert.equal(result.complete,true);
+  assert.equal(result.total,null);
+  assert.equal(result.trackCount,3);
+  assert.deepEqual(result.tracks.map(t=>t.position),[1,2,3]);
+  assert.deepEqual(result.tracks[0],{position:1,id:track,title:"Song",artists:["Tyler, The Creator"],durationMs:149000,url:base+"/track/"+track});
+  assert.deepEqual(result.tracks[1],{position:2,unavailable:true});
+  assert.equal(result.tracks[2].id,track);
+  assert(!JSON.stringify(result).includes("audio.example.invalid"));
+});
+
+test("100 items is an observed preview ceiling, never reported as a complete playlist",async ()=>{
+  const r=await readPublicSpotify(playlistLink,{}, {fetchImpl:async()=>html(page(Array(100).fill(sampleTrack)))});
+  assert.equal(r.complete,false);assert.equal(r.total,null);
+  assert.equal(r.trackCount,100);assert.equal(r.reason,"embed-list-capped");
+});
+
+test("wrong entity, duplicate payload, malformed JSON or oversized HTML fall back to official preview",async ()=>{
+  const fixture=page([sampleTrack]);
+  for(const sample of [page([sampleTrack],playlists[1]),fixture+fixture,
+    '<script id="__NEXT_DATA__" type="application/json">broken</script>', 'x'.repeat(2*1024*1024+1)]){
+    const r=await readPublicSpotify(playlistLink,{}, {fetchImpl:async url=>url.includes("/embed/playlist/")
+      ?html(sample):Response.json({title:"Fallback",provider_name:"Spotify"})});
+    assert.equal(r.method,"oembed");
+    assert.deepEqual(r.tracks,[]);
+  }
+});

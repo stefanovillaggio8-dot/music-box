@@ -1510,7 +1510,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.814";
+  const APP_VERSION = "6.815";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -19850,7 +19850,7 @@ if (sicura) {
       let failure=null;
       for(const row of plans||[]){
         if(!active())return;
-        if(row.origin!=="manual"||row.state!=="ready"||!row.follow||!row.published)continue;
+        if(!["manual","spotify-embed"].includes(row.origin)||row.state!=="ready"||!row.follow||!row.published)continue;
         const history=LS.get(_pcPlaylistHistory(owner,row.id),null);
         if((history?.verified||0)>=row.published)continue;
         try{await _pcRebuildPlaylist(owner,key,row,null,signal);}
@@ -19892,17 +19892,34 @@ if (sicura) {
       if(seq!==_pcSpotifyReq||!_pcBatchActive(owner,key))return;
       for(const row of data.plans){
         const li=document.createElement("li"),name=document.createElement("span");
-        const manual=row.origin==="manual",file=row.origin==="spotify-export";
+        const embed=row.origin==="spotify-embed",manual=row.origin==="manual"||embed,file=row.origin==="spotify-export";
         name.textContent=row.title+" · "+(manual?"Ricerca autorizzata":file?"File (solo informazioni)":"Spotify (informazioni)")+" · "+row.received+"/"+row.total+" voci"+
           (manual?" · "+(row.published||0)+" inviate · "+(row.review||0)+" da verificare":"");
         li.append(name);
         if(row.received)li.append(_pcSpotifyButton("Apri elenco",()=>void _pcSpotifyPage(owner,key,row,0)));
-        if(row.state!=="ready")li.append(_pcSpotifyButton(manual||file?"Riprendi da file":"Riprendi lettura",()=>{
+        if(row.state!=="ready")li.append(_pcSpotifyButton((manual&&!embed)||file?"Riprendi da file":"Riprendi lettura",()=>{
           if(!_pcBatchActive(owner,key))return;
-          if(manual||file){$(file?"pcExportFile":"pcBatchFile").focus();
+          if((manual&&!embed)||file){$(file?"pcExportFile":"pcBatchFile").focus();
             $(file?"pcExportStatus":"pcBatchStatus").textContent="Seleziona di nuovo lo stesso file per riprendere.";return;}
-          $("pcSpotifyLink").value=row.link;$("pcSpotifyForm").requestSubmit($("pcSpotifyAuthorized"));
+          $("pcSpotifyLink").value=row.link;$("pcSpotifyForm").requestSubmit($(embed?"pcSpotifyPreview":"pcSpotifyAuthorized"));
         }));
+        if(embed&&row.state==="ready"&&(row.published||0)+(row.review||0)<row.total){
+          li.append(_pcSpotifyButton("Cerca e metti in coda le fonti autorizzate",async e=>{
+            if(!_pcBatchActive(owner,key))return;
+            if(!await askConfirm("Cercare le fonti audio consentite per questa playlist?",
+              "Vengono scaricati e pubblicati solo file con licenza verificata. La coda attende il convertitore aggiornato.",
+              "Conferma e metti in coda"))return;
+            if(!_pcBatchActive(owner,key))return;
+            const button=e.target;button.disabled=true;
+            try{
+              const queued=await _pcSyncCall(owner,key,"batch-queue",{id:row.id,rights:true});
+              if(!_pcBatchActive(owner,key))return;
+              $("pcSpotifyStatus").textContent=queued.existing?"Elenco già in coda o elaborato.":"Importazione in coda sul profilo "+owner+". Attende il convertitore compatibile.";
+              void _pcSpotifyList();void _pcSyncRefresh();
+            }catch(error){if(_pcBatchActive(owner,key))$("pcSpotifyStatus").textContent=error.message;}
+            finally{button.disabled=false;}
+          }));
+        }
         if(manual&&row.state==="ready"){
           li.append(_pcSpotifyButton(row.follow?"Ferma sincronizzazione":"Sincronizza sui dispositivi collegati",async e=>{
             if(!_pcBatchActive(owner,key))return;
@@ -19959,11 +19976,16 @@ if (sicura) {
         label.textContent=row.title+" · "+row.artists.join(", ")+(row.album?" · "+row.album:"")+
           (row.durationMs?" · "+Math.floor(row.durationMs/60000)+":"+String(Math.floor(row.durationMs/1000)%60).padStart(2,"0"):" · durata non disponibile")+(row.isrc?" · "+row.isrc:"");
         if(row.cover){const img=document.createElement("img");img.src=row.cover;img.alt="";img.width=30;img.height=30;img.loading="lazy";li.append(img);}
-        if(plan.origin==="manual"){
+        if(["manual","spotify-embed"].includes(plan.origin)){
           const receipt=data.results?.[index],result=document.createElement("span");
           result.textContent=" · "+(receipt?.state==="published"?"Invio accettato, file da verificare":receipt?.state==="review"?"Da verificare":"In attesa")+
             (receipt?.detail?" · "+receipt.detail:"");
           li.append(label,result);
+          if(plan.origin==="spotify-embed"&&/^[A-Za-z0-9]{22}$/.test(row.id||"")){
+            const spotify=document.createElement("a");spotify.textContent=" Apri su Spotify";
+            spotify.href="https://open.spotify.com/track/"+row.id;spotify.target="_blank";
+            spotify.rel="noopener noreferrer";li.append(spotify);
+          }
           if(receipt?.reason==="source")li.append(_pcSpotifyButton("Riprova ricerca",async e=>{
             if(!_pcBatchActive(owner,key))return;
             const button=e.currentTarget;button.disabled=true;
@@ -19987,10 +20009,17 @@ if (sicura) {
           list.append(li);continue;
         }
         if(plan.origin==="spotify-export"){li.append(label);list.append(li);continue;}
+        if(/^[A-Za-z0-9]{22}$/.test(row.id||"")){
+          const official=document.createElement("a");
+          official.textContent=" Apri su Spotify";official.href="https://open.spotify.com/track/"+row.id;
+          official.target="_blank";official.rel="noopener noreferrer";li.append(label,official);
+        }
+
         const search=document.createElement("a");
         search.textContent=" Cerca audio ufficiale su YouTube";search.href=MusicBoxSpotifyPlan.youtubeSearch(row);
         search.target="_blank";search.rel="noopener noreferrer";
-        li.append(label,search);
+        if(!li.contains(label))li.append(label);
+        li.append(search);
         if(plan.state==="ready")li.append(_pcSpotifyButton("Abbina un file autorizzato",()=>{
           if(owner!==profile)return;
           _pcSelection={owner,id:plan.id,position:row.position};
@@ -20044,14 +20073,46 @@ if (sicura) {
           cover.alt="";cover.loading="lazy";result.append(cover);
         }
         result.append(label," · ",a);if(details)result.append(details);
+        const embed=ref.kind==="playlist"&&preview.method==="playlist-embed";
+        if(embed&&preview.complete===true&&key&&Array.isArray(preview.tracks)&&preview.tracks.length){
+          const tracks=preview.tracks, total=tracks.length;
+          const save=_pcSpotifyButton("Salva elenco ("+total+" voci)",async()=>{
+            const active=()=>_pcBatchActive(owner,key)&&result.contains(save);
+            if(!active()||save.disabled)return;
+            save.disabled=true;
+            try{
+              const plan={origin:"spotify-embed",link:canonical,title:preview.title,total,tracks};
+              const id=(await MusicBoxOutbox.digest(new Blob([JSON.stringify(plan)]))).slice(0,40);
+              if(!active())return;
+              const ret=await _pcSyncCall(owner,key,"plan-create",{id,origin:"spotify-embed",title:plan.title,link:canonical,total});
+              for(let offset=ret.plan.received;offset<total;offset+=6){
+                if(!active())return;
+                status.textContent="Salvataggio elenco: "+offset+"/"+total;
+                await _pcSyncCall(owner,key,"plan-write",{id,page:offset/6,tracks:tracks.slice(offset,offset+6)});
+              }
+              if(!active())return;
+              status.textContent="Salvate "+total+" voci di Spotify in ordine. Nessun audio scaricato.";
+              save.remove();
+              await _pcSpotifyList();
+            }catch(error){if(active())status.textContent=error.message+" Puoi riprovare senza duplicare l’elenco.";}
+            finally{save.disabled=false;}
+          });
+          result.append(save);
+        }
         if(!preview.complete&&ref.kind==="playlist"){
           const importFile=document.createElement("button");importFile.type="button";importFile.className="cloud-btn";
           importFile.textContent="Importa le tracce da un file";
           importFile.onclick=()=>{$("pcExportHelp").open=true;$("pcExportHelp").querySelector("summary").focus();};
           result.append(importFile);
         }
-        status.textContent=preview.complete===true?"Metadati del brano: nessun audio scaricato.":
-          ref.kind==="playlist"?"Spotify mostra l’anteprima senza login, ma non l’elenco, il totale o l’ordine. Per importarli senza collegare Spotify usa un file esportato.":
+        status.textContent=embed
+          ? preview.complete
+            ? "Spotify Embed: "+preview.trackCount+" voci leggibili, senza login Spotify. Puoi salvare l’elenco."
+            : "Spotify Embed mostra le prime "+preview.trackCount+" voci e non conferma il totale. Usa un file per importare l’elenco intero."
+          : preview.complete===true?"Metadati del brano: nessun audio scaricato.":
+          ref.kind==="playlist"?(!key
+            ?"Per leggere e salvare l’elenco collega il profilo Music Box. Non serve accedere a Spotify."
+            :"Per questa playlist è disponibile solo l’anteprima. Puoi importare l’elenco da un file unico."):
           "Spotify mostra titolo e copertina senza login. Durata, album e ISRC non sono disponibili nell’anteprima.";
         return;
       }

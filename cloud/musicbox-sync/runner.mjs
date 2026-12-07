@@ -248,7 +248,7 @@ async function downloadAndPublish(profile,job){
       const payload={id:job.id,lease:job.lease};
       for(let page=0;page!==null;){
         const batch=await q(profile,"batch-read",{...payload,page});
-        if(batch.plan?.origin!=="manual"||!Array.isArray(batch.tracks)||!Array.isArray(batch.results)||
+        if(batch.plan?.origin!==(job.batchOrigin==="spotify-embed"?"spotify-embed":"manual")||!Array.isArray(batch.tracks)||!Array.isArray(batch.results)||
             batch.tracks.length!==batch.results.length||!batch.tracks.length)throw fail("Lista indipendente non valida");
         for(const [idx,track] of batch.tracks.entries()){
           ctl.signal.throwIfAborted();
@@ -265,13 +265,17 @@ async function downloadAndPublish(profile,job){
             await q(profile,"batch-result",{...payload,position:track.position,result});
             reused++;
           }
+          if(!result&&(track.unavailable||!Number.isSafeInteger(track.durationMs)||track.durationMs<250)){
+            result={state:"review",detail:"Metadati insufficienti: nessun audio scaricato."};
+            await q(profile,"batch-result",{...payload,position:track.position,result});
+          }
           if(!result){
             if(await gaming()){paused="gaming";return;}
             await requireSpace(64*1024); // discovery checkpoint; audio budget tested at the write boundaries
             await changePhase("discovery");
             let found=await readJSON(lookupFile);
             if(!found){
-              const lookup=await discoverSources({...track,origin:"manual"},
+              const lookup=await discoverSources({title:track.title,artists:track.artists,durationMs:track.durationMs,album:track.album,isrc:track.isrc,origin:batch.plan.origin},
                 {includeVideoHints:false,signal:ctl.signal});
               ctl.signal.throwIfAborted();
               if(["unavailable","error","limited","rate-limited","retry"].includes(lookup.commons?.status))
@@ -372,7 +376,7 @@ while(true){
       for(let i=0;i<config.profiles.length;i++){
         const profile=config.profiles[(next+i)%config.profiles.length];
         if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
-        const {job}=await q(profile,"claim",{manualBatchVersion:1}).catch(()=>({job:null}));
+        const {job}=await q(profile,"claim",{manualBatchVersion:1,spotifyEmbedBatchVersion:1}).catch(()=>({job:null}));
         if(job){next=(next+i+1)%config.profiles.length;if(await downloadAndPublish(profile,job)==="gaming")wait=6000;break;}
       }
     }
