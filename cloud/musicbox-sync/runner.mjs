@@ -108,9 +108,12 @@ async function downloadAndPublish(profile,job){
         throw fail("Il file temporaneo non coincide con la fonte autorizzata.",true);
       }
       await changePhase("conversion");
+      const notice=m.licenseUrl?[
+        m.credit?"Attribution: "+m.credit:"", "License: "+m.licenseUrl, "Source: "+m.sourceUrl,"Changes: Converted to MP3"
+      ].filter(Boolean).join(" | "):m.sourceUrl?"Fonte autorizzata: "+m.sourceUrl:undefined;
       const labels={title:m.title||title||"",artist:m.artists?.join(", "),album:m.album,ISRC:m.isrc,
         track:m.position&&m.total?m.position+"/"+m.total:undefined,copyright:m.license,
-        comment:m.sourceUrl?"Fonte autorizzata: "+m.sourceUrl:undefined};
+        comment:notice};
       const tags=Object.entries(labels).filter(([,v])=>v).flatMap(([k,v])=>["-metadata",k+"="+v]);
       const common=["-nostdin","-hide_banner","-loglevel","error","-y","-protocol_whitelist","file,pipe",
         "-format_whitelist","mp3,wav,flac,ogg,mov,aac","-i",source,"-map","0:a:0","-map","0:v?",
@@ -192,20 +195,28 @@ async function downloadAndPublish(profile,job){
               const source=found.authorized;
               let finished;
               try{
-                if(source.license!=="CC0-1.0"||!/^[a-f0-9]{40}$/i.test(source.sha1||""))throw fail("Licenza o revisione non verificata");
+                const by=/^CC-BY-(3\.0|4\.0)$/.exec(source.license||"");
+                const expected=by?"https://creativecommons.org/licenses/by/"+by[1]+"/":"https://creativecommons.org/publicdomain/zero/1.0/";
+                if(!/^[a-f0-9]{40}$/i.test(source.sha1||"")||
+                   (by?source.licenseUrl!==expected||typeof source.credit!=="string"||!source.credit.trim()||
+                     source.credit.length>500||/[\u0000-\u001f\u007f<>]/.test(source.credit):source.license!=="CC0-1.0")||
+                   !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#]+$/.test(source.sourceUrl||""))
+                  throw fail("Licenza, attribuzione o revisione non verificata");
+                const attribution={license:source.license,licenseUrl:expected,sourceUrl:source.sourceUrl,
+                  credit:source.credit||"",changes:"Converted to MP3"};
                 finished=await publishTrack(prefix,source.url,track.artists.join(", ")+" - "+track.title,
-                  {...track,total:batch.plan.total,license:source.license,sourceUrl:source.sourceUrl,sha1:source.sha1.toLowerCase()});
+                  {...track,total:batch.plan.total,...attribution,sha1:source.sha1.toLowerCase()});
+                if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
+                  detail:"Fonte "+source.license+" · affidabilità "+source.confidence+"/100 · accettato",attribution};
               }catch(e){
                 if(ctl.signal.aborted||e.retry!==false)throw e;
                 result={state:"review",detail:e.message};
               }
-              if(finished)result=finished.delivery.trackId?
-                {state:"published",trackId:finished.delivery.trackId,detail:"Fonte CC0 · affidabilità "+source.confidence+"/100 · accettato"}:
-                {state:"review",detail:"Audio accettato, ma il servizio non ha restituito un ID verificabile."};
+              if(finished&&!result)result={state:"review",detail:"Audio accettato, ma il servizio non ha restituito un ID verificabile."};
               await q(profile,"batch-result",{...payload,position:track.position,result});
               if(finished)await finished.cleanup();
             }else{
-              result={state:"review",detail:found.status==="ambiguous"?
+              result={state:"review",reason:"source",detail:found.status==="ambiguous"?
                 "Più corrispondenze autorizzate: serve una verifica.":
                 "Nessuna registrazione corrispondente con permesso di pubblicazione."};
               await q(profile,"batch-result",{...payload,position:track.position,result});
@@ -234,7 +245,7 @@ async function downloadAndPublish(profile,job){
   }
 }
 async function readJSON(file){return readFile(file,"utf8").then(JSON.parse).catch(()=>null);}
-async function saveJSON(file,value){await writeFile(file+".tmp",JSON.stringify(value));await rename(file+".tmp",file);}
+async function saveJSON(file,value){await writeFile(file+".tmp",JSON.stringify(value),{flush:true});await rename(file+".tmp",file);}
 function notify(published,review){
   if(process.platform!=="win32"||config.notifyOnCompletion!==true)return;
   exec("powershell.exe",["-NoProfile","-NonInteractive","-File",path.join(root,"notify-windows.ps1"),

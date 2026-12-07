@@ -74,7 +74,7 @@ test("Windows runner converts an original fixture with FFmpeg, publishes for the
   }
 });
 
-test("live CC0 discovery plus native MP3 conversion resumes without resending the accepted file",{
+test("live licensed discovery plus native MP3 conversion resumes without resending the accepted file",{
   skip:process.env.MB_LIVE_COMMONS!=="1"
 },async ()=>{
   const dir=await mkdtemp(path.join(tmpdir(),"mb-runner-check-"));
@@ -82,6 +82,9 @@ test("live CC0 discovery plus native MP3 conversion resumes without resending th
   const settings=path.join(dir,"config.json"),preload=path.join(dir,"network.mjs");
   const checkpoint=path.join(dir,"checkpoint"),done=path.join(dir,"done.json"),payload=path.join(dir,"result.mp3");
   const ffmpeg=process.env.MB_TEST_FFMPEG||"ffmpeg";
+  const isBY=process.env.MB_LIVE_BY==="1";
+  const fixture=isBY?{position:1,title:"Wiki tune",artists:["ABAL1412"],durationMs:9577}:
+    {position:1,title:"Comma",artists:["PierreLa"],durationMs:8000};
   const next=async (file,child)=>{
     for(let i=0;i<320;i++){
       const state=await readFile(file,"utf8").catch(()=>null);
@@ -110,7 +113,7 @@ test("live CC0 discovery plus native MP3 conversion resumes without resending th
           const v=JSON.parse(o.body); assert.equal(v.profile,"Fixture");
           if(v.action==="claim")return Response.json({ok:true,job});
           if(v.action==="batch-read")return Response.json({ok:true,
-            plan:{origin:"manual",total:1},tracks:[{position:1,title:"Comma",artists:["PierreLa"],durationMs:8000}],
+            plan:{origin:"manual",total:1},tracks:[${JSON.stringify(fixture)}],
             results:[null],next:null});
           if(v.action==="batch-result"){
             if(p==="1")return Response.json({ok:false},{status:503});
@@ -142,12 +145,17 @@ test("live CC0 discovery plus native MP3 conversion resumes without resending th
     assert.equal(outcome.ok,true);
     assert.equal(outcome.row.state,"published");
     const probe=path.isAbsolute(ffmpeg)?path.join(path.dirname(ffmpeg),process.platform==="win32"?"ffprobe.exe":"ffprobe"):"ffprobe";
-    const audio=JSON.parse(execFileSync(probe,["-v","error","-show_entries","format=duration:format_tags=title,artist,copyright",
+    const audio=JSON.parse(execFileSync(probe,["-v","error","-show_entries","format=duration:format_tags=title,artist,copyright,comment",
       "-of","json",payload],{windowsHide:true,encoding:"utf8"})).format;
-    assert(Math.abs(Number(audio.duration)-8)<.2);
-    assert.equal(audio.tags.title,"Comma");
-    assert.equal(audio.tags.artist,"PierreLa");
-    assert.equal(audio.tags.copyright,"CC0-1.0");
+    assert(Math.abs(Number(audio.duration)-fixture.durationMs/1000)<.2);
+    assert.equal(audio.tags.title,fixture.title);
+    assert.equal(audio.tags.artist,fixture.artists[0]);
+    assert.equal(audio.tags.copyright,isBY?"CC-BY-4.0":"CC0-1.0");
+    assert.equal(outcome.row.attribution.license,audio.tags.copyright);
+    assert(audio.tags.comment.includes(outcome.row.attribution.licenseUrl));
+    assert(audio.tags.comment.includes(outcome.row.attribution.sourceUrl));
+    assert(audio.tags.comment.includes("Converted to MP3"));
+    if(isBY)assert(audio.tags.comment.includes(outcome.row.attribution.credit));
   }finally{
     await stop();
     if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith("mb-runner-check-"))await rm(dir,{recursive:true,force:true});

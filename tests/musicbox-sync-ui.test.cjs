@@ -4,6 +4,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const {createHash}=require("node:crypto");
+const MusicBoxPlaylistFile=require("../playlist-file.js");
 const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
 const part=app.slice(app.indexOf("  function _pcBatchParse"),app.indexOf("  async function _pcSpotifyList"));
 assert(part.includes("_pcRebuildPlaylist"));
@@ -12,10 +13,14 @@ function harness(){
   const calls=[],button={disabled:false}, status={textContent:""}, file={size:10}, form={
     addEventListener(_type,fn){this.submit=fn;},reset(){this.resetCount=(this.resetCount||0)+1;},querySelector(){return button;}
   };
-  const fields={pcBatchForm:form,pcBatchStatus:status,pcBatchFile:{files:[file]},pcBatchRights:{checked:true}};
+  const saved=new Map(),eventSink={addEventListener(){}};
+  const fields={pcBatchForm:form,pcBatchStatus:status,pcBatchFile:{files:[file]},pcBatchRights:{checked:true},
+    pcExportFile:eventSink,pcExportForm:eventSink};
   const ctx=vm.createContext({
     profile:"Damiano",DEFAULT_PROFILE:"Ste",Blob,tracks:[],playlists:[],received:0,
-    _pcKey:x=>x,LS:{get:k=>"paired-"+k},$:(key)=>fields[key],
+    _pcKey:x=>"pair:"+x,LS:{get:(k,d)=>k.startsWith("pair:")?"paired-"+k.slice(5):saved.get(k)??d,
+      set:(k,v)=>saved.set(k,v)},$:(key)=>fields[key],
+    _pcPlaylistSync:new Set(),_pcPlaylistId:id=>"pl-pc2-"+id,MusicBoxPlaylistFile,
     MusicBoxOutbox:{digest:async blob=>createHash("sha256").update(Buffer.from(await blob.arrayBuffer())).digest("hex")},
     toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},
     _cloudReadPublishedCatalog:async()=>ctx.catalog||[],
@@ -64,23 +69,29 @@ test("switching profile during transfer stops the remaining writes and enqueue",
   assert.deepEqual(calls.map(x=>x.action),["plan-create","plan-write"]);
 });
 
-test("playlist is never built from a different profile or unavailable file and keeps order without overwrite",async ()=>{
+test("a partial playlist grows in source order without touching other playlists or re-adding removed tracks",async ()=>{
   const {ctx,button,status}=harness();
-  const id="a".repeat(40),plan={id,title:"Esistente",total:3};
-  ctx.results=["b-track-42","b-track-2","b-track-42"].map(trackId=>({state:"published",trackId}));
+  const id="a".repeat(40),plan={id,title:"Esistente",total:5};
+  const pub=trackId=>({state:"published",trackId});
+  ctx.results=[null,pub("b-track-42"),pub("b-track-2"),pub("b-track-42"),{state:"review"}];
   const wrong={file:"songs/track-2.mp3",profile:"Diego"}, own={file:"songs/track-42.mp3",profile:"Damiano"};
-  ctx.catalog=[wrong,own];ctx.tracks=[{id:"b-track-2",profile:"Damiano"},{id:"b-track-42",profile:"Damiano"}];
+  const newer={file:"songs/track-7.mp3",profile:"Damiano",notReady:true};
+  ctx.catalog=[wrong,own,newer];
+  ctx.tracks=["b-track-2","b-track-7","b-track-42"].map(id=>({id,profile:"Damiano"}));
   ctx.playlists.push({id:"keep",name:"Esistente",tracks:["old"]});
-  await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
-  assert.equal(ctx.playlists.length,1);assert.match(status.textContent,/catalogo/);
-  wrong.profile="Damiano";wrong.notReady=true;
-  await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
-  assert.equal(ctx.playlists.length,1);assert.match(status.textContent,/raggiungibili/);
-  wrong.notReady=false;
   await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
   assert.equal(ctx.playlists.length,2);
   assert.equal(ctx.playlists[1].name,"Esistente (2)");
-  assert.deepEqual([...ctx.playlists[1].tracks],["b-track-42","b-track-2","b-track-42"]);
+  assert.deepEqual([...ctx.playlists[1].tracks],["b-track-42","b-track-42"]);
+  ctx.results[0]=pub("b-track-7");
   await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
+  assert.deepEqual([...ctx.playlists[1].tracks],["b-track-42","b-track-42"]);
+  newer.notReady=false;wrong.profile="Damiano";
+  await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
+  assert.equal(ctx.playlists.length,2);
+  assert.deepEqual([...ctx.playlists[1].tracks],["b-track-7","b-track-42","b-track-2","b-track-42"]);
+  ctx.playlists[1].tracks.splice(1,1);
+  await ctx._pcRebuildPlaylist("Damiano","paired-Damiano",plan,button);
+  assert.deepEqual([...ctx.playlists[1].tracks],["b-track-7","b-track-2","b-track-42"]);
   assert.equal(ctx.playlists.length,2);assert.deepEqual(ctx.playlists[0].tracks,["old"]);
 });

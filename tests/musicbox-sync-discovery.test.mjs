@@ -7,9 +7,9 @@ const cc0=extra=>Object.fromEntries(Object.entries({ObjectName:'Aria Blu',Artist
   License:'cc0',LicenseShortName:'CC0',AttributionRequired:'false',Restrictions:'',
   LicenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',...extra}).map(([k,v])=>[k,{value:v}]));
 function page({slug='Aria_Blu.ogg',duration=210,meta=cc0(),host='https://upload.wikimedia.org',
-  sha1='c'.repeat(40),width=0,height=0}={}) {
+  sha1='c'.repeat(40),width=0,height=0,dirs='c/c2'}={}) {
   return {ns:6,imagerepository:'local',videoinfo:[{duration,width,height}],imageinfo:[{
-    url:host+'/wikipedia/commons/c/c2/'+slug+'?utm_source=x',
+    url:host+'/wikipedia/commons/'+dirs+'/'+slug+'?utm_source=x',
     descriptionurl:'https://commons.wikimedia.org/wiki/File:'+slug,mime:'application/ogg',sha1,extmetadata:meta}]};
 }
 const vid=(id,title,channelTitle,duration='PT3M30S',liveBroadcastContent='none')=>({id,
@@ -33,7 +33,7 @@ test('a Spotify-origin row and unknown provenance never make any network request
   }
   assert.deepEqual(calls,[]);
 });
-test('only an exact CC0 original audio source on Commons may be handed to the converter',async()=>{
+test('only an exact licensed original audio source on Commons may be handed to the converter',async()=>{
   const pages=[page({slug:'wrong.ogg',host:'https://upload.wikimedia.org.evil.test'}),
     page({slug:'video.ogg',width:320,height:180}),
     page({slug:'ambiguous.ogg',meta:cc0({Artist:'Not Giulia'})}),
@@ -43,9 +43,44 @@ test('only an exact CC0 original audio source on Commons may be handed to the co
   assert.equal(r.status,'ready');
   assert.deepEqual(r.authorized,{url:'https://upload.wikimedia.org/wikipedia/commons/c/c2/Aria_Blu.ogg',
     sourceUrl:'https://commons.wikimedia.org/wiki/File:Aria_Blu.ogg',license:'CC0-1.0',confidence:100,
-    title:'Aria Blu',artist:'Giulia',durationMs:210000,sha1:'c'.repeat(40)});
+    title:'Aria Blu',artist:'Giulia',durationMs:210000,sha1:'c'.repeat(40),
+    licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',credit:''});
   assert.equal(r.commons.candidates.find(c=>c.title==='Aria Blu' && c.sourceUrl.includes('expired')).url,undefined);
   assert.equal(r.youtube.status,'not-configured');
+});
+const ccby=(version,extra)=>cc0({License:'cc-by-'+version,LicenseShortName:'CC BY '+version,
+  AttributionRequired:'true',LicenseUrl:'https://creativecommons.org/licenses/by/'+version,
+  Credit:'<span>Own work</span>',...extra});
+test('verified CC BY (international 4.0 and unported 3.0) retains attribution and exact license URL',async()=>{
+  for(const version of ['4.0','3.0']){
+    const meta=ccby(version,{ObjectName:'Giulia - Aria Blu',Attribution:'<a>Giulia &amp; Luca</a>',
+      CopyrightNotice:'© Giulia &amp; Luca',Disclaimer:'No warranty'});
+    const r=await discoverSources(row,{fetchImpl:scripted({pages:[page({meta,dirs:'1/1a'})]})});
+    assert.equal(r.status,'ready');
+    assert.equal(r.authorized.license,'CC-BY-'+version);
+    assert.equal(r.authorized.licenseUrl,'https://creativecommons.org/licenses/by/'+version+'/');
+    assert.equal(r.authorized.credit,'Giulia & Luca · © Giulia & Luca · No warranty');
+    assert.equal(r.authorized.artist,'Giulia');
+  }
+});
+test('rejects confusing license variants, uncredited CC BY, contradictory rights and active deletion',async()=>{
+  const pages=[
+    page({meta:ccby('4.0',{Artist:'Unknown author'})}),
+    page({meta:ccby('4.0',{Attribution:'Unavailable',Restrictions:'personality'})}),
+    page({meta:ccby('4.0'),dirs:'1/2a'}),
+    page({meta:ccby('4.0',{Attribution:'a'.repeat(2001)})}),
+    page({meta:ccby('4.0',{DeletionReason:'Pending'})}),
+    page({meta:ccby('4.0',{License:'cc-by-nd-4.0',LicenseShortName:'CC BY-ND 4.0',LicenseUrl:'https://creativecommons.org/licenses/by-nd/4.0/'})}),
+    page({meta:ccby('4.0',{License:'cc-by-nc-4.0',LicenseShortName:'CC BY-NC 4.0',LicenseUrl:'https://creativecommons.org/licenses/by-nc/4.0/'})}),
+    page({meta:ccby('4.0',{License:'cc-by-sa-4.0',LicenseShortName:'CC BY-SA 4.0',LicenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'})}),
+    page({meta:ccby('3.0',{LicenseUrl:'https://creativecommons.org/licenses/by/3.0/it/'})}),
+    page({meta:ccby('4.0',{AttributionRequired:'false'})}),
+    page({meta:ccby('4.0',{NonFree:'true'})}),
+    page({meta:ccby('4.0',{LicenseUrl:'https://creativecommons.org/licenses/by/4.0/?example=bad'})}),
+  ];
+  const r=await discoverSources(row,{fetchImpl:scripted({pages})});
+  assert.equal(r.authorized,null);
+  assert.ok(r.commons.candidates.every(x=>!x.license&&!x.url));
 });
 test('distinct authorized recordings are ambiguous; byte-identical copies are not',async()=>{
   const second=sha1=>page({slug:'Alternative.ogg',sha1});

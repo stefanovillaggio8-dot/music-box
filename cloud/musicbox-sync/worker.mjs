@@ -31,6 +31,28 @@ const planKey=id=>"plan:"+id;
 const rowKey=(id,n)=>planKey(id)+":p:"+n;
 const resultKey=(id,n)=>planKey(id)+":r:"+n;
 const short=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
+const attributionLicenses=new Map([
+  ["CC0-1.0","https://creativecommons.org/publicdomain/zero/1.0/"],
+  ["CC-BY-3.0","https://creativecommons.org/licenses/by/3.0/"],
+  ["CC-BY-4.0","https://creativecommons.org/licenses/by/4.0/"],
+]);
+function validateAttribution(data){
+  if(!data||typeof data!=="object"||Array.isArray(data)||!attributionLicenses.has(data.license)||
+     attributionLicenses.get(data.license)!==data.licenseUrl||data.changes!=="Converted to MP3"||
+     typeof data.sourceUrl!=="string"||data.sourceUrl.length>2048||
+     typeof data.credit!=="string"||data.credit.length>500||/[\u0000-\u001f\u007f<>]/.test(data.credit))return null;
+  const credit=data.credit.trim();
+  if(data.license!=="CC0-1.0"&&!credit)return null;
+  let url,filename;
+  try{
+    url=new URL(data.sourceUrl);
+    filename=decodeURIComponent(url.pathname.slice("/wiki/File:".length));
+  }catch{return null;}
+  if(url.origin!=="https://commons.wikimedia.org"||url.username||url.password||url.search||url.hash||
+     !url.pathname.startsWith("/wiki/File:")||!filename||/[\u0000-\u001f\u007f/\\]/.test(filename)||
+     !/\.(?:mp3|wav|flac|ogg|m4a|opus)$/i.test(filename))return null;
+  return {license:data.license,licenseUrl:data.licenseUrl,sourceUrl:url.href,credit,changes:data.changes};
+}
 function cleanTrack(t,position){
   const artists=Array.isArray(t?.artists)?t.artists.slice(0,12).map(x=>short(x,80)).filter(Boolean):[];
   if(!t||t.unavailable||!short(t.title,180)||!artists.length)return {position,unavailable:true};
@@ -65,19 +87,20 @@ async function planRequest(tx,b,now){
   if(!valid)return {message:"Piano non valido",status:400};
   let saved=await tx.get(planKey(b.id));
   if(b.action==="plan-create"){
-    const manual=b.origin==="manual";
-    const ref=manual?null:normalizeLink(b.link);
-    if((manual?b.link!=null:!ref?.kind.startsWith("spotify")||b.origin!=null&&b.origin!=="spotify")||
+    const origin=b.origin??"spotify",manual=origin==="manual",spotifyExport=origin==="spotify-export";
+    const ref=b.link==null?null:normalizeLink(b.link);
+    const badLink=manual?b.link!=null:spotifyExport?b.link!=null&&ref?.kind!=="spotify-playlist":!ref?.kind.startsWith("spotify");
+    if(!["manual","spotify","spotify-export"].includes(origin)||badLink||
       !Number.isInteger(b.total)||b.total<(manual?1:0)||b.total>2200)
       return {message:"Metadati del piano non validi",status:400};
     if(saved){
-      if((saved.origin==="manual")!==manual||saved.total!==b.total||!manual&&saved.link!==ref.url)
+      if((saved.origin??"spotify")!==origin||saved.total!==b.total||saved.link!==ref?.url)
         return {message:"Identificativo del piano già usato",status:409};
       return {data:{ok:true,plan:saved}};
     }
     if(index.length>=8)return {message:"Hai già otto piani. Rimuovine uno.",status:409};
-    saved={id:b.id,title:short(b.title,160)||(manual?"Playlist indipendente":"Spotify"),
-      ...(manual?{origin:"manual",published:0,review:0}:{link:ref.url}),
+    saved={id:b.id,title:short(b.title,160)||(manual?"Playlist indipendente":spotifyExport?"Export Spotify":"Spotify"),
+      ...(manual?{origin,published:0,review:0}:spotifyExport?{origin,...(ref?{link:ref.url}:{})}:{link:ref.url}),
       total:b.total,created:now,received:0,state:b.total?"receiving":"ready"};
     await tx.put(planKey(b.id),saved);
     await tx.put("plan-index",[saved,...index]);
@@ -183,7 +206,8 @@ export class SyncQueue {
           const plan=await tx.get(planKey(b.planId));
           const rows=await tx.get(rowKey(b.planId,Math.floor((b.position-1)/6)));
           const track=rows?.[(b.position-1)%6];
-          if(plan?.origin==="manual"||plan?.state!=="ready"||!track?.title)return {message:"Traccia Spotify non disponibile",status:400};
+          if((plan?.origin??"spotify")!=="spotify"||plan?.state!=="ready"||!track?.title)
+            return {message:"Traccia Spotify non disponibile per l’associazione",status:400};
           metadata=track;b.title=track.artists.join(", ")+" - "+track.title;
         }
         if(i)return {data:{ok:true,id:i.id,state:i.state,existing:true}};
@@ -202,6 +226,24 @@ export class SyncQueue {
         if(!makeRoom())return {message:"Coda piena",status:409};
         items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",state:"queued",attempts:0,created:now,at:0});
         return save({ok:true,id:b.id,state:"queued"});
+      }else if(b.action==="batch-retry-source"){
+        const plan=planID.test(b.id||"")?await tx.get(planKey(b.id)):null;
+        if(plan?.origin!=="manual"||plan.state!=="ready"||!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
+           i&&(i.kind!=="manual-batch"||!["completed","error","cancelled","queued"].includes(i.state)))
+          return {message:"Ricerca non riattivabile in questo momento",status:409};
+        const page=Math.floor((b.position-1)/6),offset=(b.position-1)%6;
+        const receipts=await tx.get(resultKey(b.id,page))||[];
+        const previous=receipts[offset];
+        if(previous?.state!=="review"||previous.reason!=="source")
+          return {message:"Non è una traccia in attesa di una sorgente",status:409};
+        if(!i&&!makeRoom())return {message:"Coda piena",status:409};
+        receipts[offset]=null;
+        await tx.put(resultKey(b.id,page),receipts);
+        const refreshed={...plan,review:Math.max(0,plan.review-1)};
+        await replacePlan(tx,refreshed,(await tx.get("plan-index"))||[]);
+        if(i){i.state="queued";i.at=0;i.attempts=0;i.detail="";}
+        else items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",state:"queued",attempts:0,created:now,at:0});
+        return save({ok:true,id:b.id,plan:refreshed});
       }else if(b.action==="batch-read"||b.action==="batch-result"){
         if(i?.kind!=="manual-batch"||!hasLease())return {message:"Lotto non più attivo",status:409};
         const plan=await tx.get(planKey(i.planId));
@@ -212,12 +254,17 @@ export class SyncQueue {
         const trackId=b.result.trackId;
         if(b.result.state==="published"&&(typeof trackId!=="string"||!/^b-track-[1-9]\d{0,9}$/.test(trackId)))
           return {message:"Identificativo del brano non valido",status:400};
+        const attribution=b.result.attribution===undefined?undefined:validateAttribution(b.result.attribution);
+        if(b.result.attribution!==undefined&&(!attribution||b.result.state!=="published"))
+          return {message:"Attribuzione audio non valida",status:400};
         const page=Math.floor((b.position-1)/6), offset=(b.position-1)%6;
         const previous=await tx.get(resultKey(i.planId,page))||[];
         const receipt={state:b.result.state,detail:short(b.result.detail,150),
-          ...(b.result.state==="published"?{trackId}:{} )};
+          ...(b.result.state==="published"?{trackId}:{} ),...(attribution?{attribution}:{}),
+          ...(b.result.state==="review"&&b.result.reason==="source"?{reason:"source"}:{})};
         if(previous[offset]){
-          if(previous[offset].state===receipt.state&&previous[offset].trackId===receipt.trackId)
+          if(previous[offset].state===receipt.state&&previous[offset].trackId===receipt.trackId&&
+             (!attribution||JSON.stringify(previous[offset].attribution)===JSON.stringify(attribution)))
             return {data:{ok:true,id:i.id,plan,existing:true}};
           return {message:"È già stato registrato un esito diverso",status:409};
         }

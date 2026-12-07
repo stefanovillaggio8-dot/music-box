@@ -84,6 +84,28 @@ test("Spotify plans resume chunks without losing order and authorized audio atta
  assert.equal((await call("plan-create",p,k,{id,origin:"manual",total:7}))[0],409);
 });
 
+test("user Spotify export without a link preserves order, duplicates and gaps but cannot be sent to a runner",async()=>{
+ const id="a".repeat(40),p="Ste",k="s".repeat(48),other="d".repeat(48),runner="r".repeat(48);
+ const row={title:"Una voce",artists:["Due","Tre"],id:"a".repeat(22),durationMs:0};
+ const init={id,origin:"spotify-export",title:"Playlist esportata",total:3};
+ assert.equal((await call("plan-create",p,k,{...init,link:"https://open.spotify.com/track/"+"a".repeat(22)}))[0],400);
+ assert.equal((await call("plan-create",p,k,{...init,link:"https://example.test/playlist"}))[0],400);
+ assert.equal((await call("plan-create",p,k,init))[1].plan.origin,"spotify-export");
+ assert.equal((await call("plan-write",p,k,{id,page:0,tracks:[row,{unavailable:true},row]}))[0],200);
+ const [,page]=await call("plan-read",p,k,{id,page:0});
+ assert.equal(page.plan.state,"ready");
+ assert.equal(page.plan.link,undefined);
+ assert.deepEqual(page.tracks.map(({position,title,unavailable,durationMs})=>[position,title,unavailable,durationMs]),
+  [[1,"Una voce",undefined,0],[2,undefined,true,undefined],[3,"Una voce",undefined,0]]);
+ assert.equal((await call("plan-read","Damiano",other,{id,page:0}))[0],404);
+ assert.equal((await call("plan-read",p,runner,{id,page:0}))[0],401);
+ assert.equal((await call("plan-create",p,k,{...init,origin:"manual"}))[0],409);
+ assert.equal((await call("plan-create",p,k,init))[1].plan.received,3);
+ assert.equal((await call("batch-queue",p,k,{id,rights:true}))[0],404);
+ assert.equal((await call("enqueue",p,k,{planId:id,position:1,link:"https://media.example.com/export.mp3",rights:true}))[0],400);
+ assert.equal((await call("plan-remove",p,k,{id}))[0],200);
+});
+
 test("independent batches need explicit rights and preserve ordered receipts across a lease loss",async()=>{
  const id="e".repeat(40),p="Test",key="t".repeat(48),runner="r".repeat(48),other="d".repeat(48);
  const track={title:"Titolo",artists:["Artista"],durationMs:8000,cover:"https://i.scdn.co/image/res",id:"a".repeat(22)};
@@ -128,15 +150,35 @@ test("independent batches need explicit rights and preserve ordered receipts acr
    const resumed={id,lease:next.job.lease};
    assert.deepEqual((await call("batch-read",p,runner,{...resumed,page:0}))[1].results[0],
      {state:"published",trackId:"b-track-42",detail:""});
-   for(let position=2;position<=7;position++){
-     assert.equal((await call("batch-result",p,runner,{...resumed,position,result:{state:"review",detail:"Manca la fonte"}}))[0],200);
+   const attribution={license:"CC-BY-4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0/",
+     sourceUrl:"https://commons.wikimedia.org/wiki/File:Source.ogg",credit:"Alberto; Wikimedia Commons",changes:"Converted to MP3"};
+   const licensed={...resumed,position:2,result:{state:"published",trackId:"b-track-43",attribution}};
+   for(const changed of [{license:"CC-BY-ND-4.0"},{licenseUrl:"http://creativecommons.org/licenses/by/4.0/"},
+     {sourceUrl:"https://commons.wikimedia.org.invalid/wiki/File:Source.ogg"},{credit:" "},
+     {sourceUrl:"https://commons.wikimedia.org/wiki/File:Source.ogg?redirect=1"},{changes:""},{credit:"<b>Malformed</b>"}]){
+     assert.equal((await call("batch-result",p,runner,{...licensed,result:{...licensed.result,attribution:{...attribution,...changed}}}))[0],400);
+   }
+   assert.equal((await call("batch-result",p,runner,licensed))[1].plan.published,2);
+   assert.equal((await call("batch-result",p,runner,licensed))[1].plan.published,2);
+   assert.equal((await call("batch-result",p,runner,{...licensed,result:{...licensed.result,attribution:{...attribution,credit:"Una diversa attribuzione"}}}))[0],409);
+   assert.deepEqual((await call("plan-read",p,key,{id,page:0}))[1].results[1].attribution,attribution);
+   for(let position=3;position<=7;position++){
+     assert.equal((await call("batch-result",p,runner,{...resumed,position,result:{state:"review",detail:"Manca la fonte",
+       ...(position===3?{reason:"source"}:{})}}))[0],200);
    }
    assert.equal((await call("finish",p,runner,{...resumed,ok:true}))[0],200);
    const [,last]=await call("plan-read",p,key,{id,page:1});
    assert.equal(last.tracks[0].title,"Ultima");
    assert.equal(last.results[0].state,"review");
-   assert.equal(last.plan.published,1);assert.equal(last.plan.review,6);
+   assert.equal(last.plan.published,2);assert.equal(last.plan.review,5);
    assert.equal((await call("batch-queue",p,key,{id,rights:true}))[1].state,"completed");
+   assert.equal((await call("batch-retry-source",p,key,{id,position:1}))[0],409);
+   assert.equal((await call("batch-retry-source",p,key,{id,position:4}))[0],409);
+   assert.equal((await call("batch-retry-source",p,key,{id,position:3}))[1].plan.review,4);
+   const [,after]=await call("plan-read",p,key,{id,page:0});
+   assert.equal(after.results[0].trackId,"b-track-42");
+   assert.equal(after.results[2],null);
+   assert.equal((await call("cancel",p,key,{id}))[0],200);
    assert.equal((await call("plan-remove",p,key,{id}))[0],200);
    assert.equal((await call("plan-read",p,key,{id,page:0}))[0],404);
  }finally{Date.now=original;}

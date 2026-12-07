@@ -37,7 +37,9 @@ can appear complete. Providers may restrict playlist items to the owner or a
 collaborator. The app preserves order, duplicates and placeholders for unavailable
 entries, and does not store OAuth tokens in the queue. An interrupted metadata
 upload can resume at the next missing page if the playlist still has the same
-snapshot. This creates a plan, not an automatically playable Music Box playlist.
+snapshot. The **Importa un elenco da file** form also accepts CSV/TSV, JSON and
+Spotify's account export `Playlist*.json`. Missing durations stay unknown.
+This creates a metadata plan, not an automatically playable Music Box playlist.
 
 YouTube links lead to searches; neither an official channel nor a matching duration
 grants permission to reuse the audio. The user can associate an approved direct
@@ -48,10 +50,13 @@ where possible, and writes title, artist, album and ISRC when supplied.
 ## Independent list processing
 
 Select **Cerca sorgenti autorizzate per un elenco** under the PC queue. Provide
-a JSON file assembled from independent title, artist and duration information,
-not the Spotify API export. Only Wikimedia Commons audio carrying CC0, with
+a CSV, TSV or JSON file assembled from independent title, artist and duration
+information, not the Spotify API export. Only Wikimedia Commons audio carrying
+CC0, CC BY 3.0 Unported or CC BY 4.0 International, with
 a unique high-confidence match and a matching file checksum, can be processed
-automatically. YouTube Data API lookup, if configured, ranks metadata only.
+automatically. For CC BY, the MP3 and receipt include attribution, the original,
+the exact license, and a note that the file was converted. YouTube Data API
+lookup, if configured, ranks metadata only.
 Its results are not used to obtain audio and are not saved to the queue.
 The key belongs only in the private Windows configuration and should be
 restricted to YouTube Data API v3. A CC0 release with no embedded cover keeps
@@ -63,4 +68,7 @@ Windows avoids starting work if a configured game is active and checks again
 while a job is running. Notifications on Windows are opt-in and depend on
 Windows notification permissions. The app shows completion while in use.
 Playlist creation verifies the profile's published catalog entries and audio
-availability first, then creates a new playlist without editing existing ones.
+availability first, then uses the playable subset. On the same paired device,
+reopening/refreshing the queue adds newly verified positions without replacing
+or reordering existing tracks. The created playlist stays profile-local on
+that device; it is not written to the legacy shared playlist endpoint.

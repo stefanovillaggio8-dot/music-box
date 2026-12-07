@@ -10,7 +10,7 @@ const VARIANTS = [
 ];
 const value = (obj, key) => obj?.[key]?.value;
 const compact = input => String(input ?? '').trim().slice(0, 400);
-const plain = input => compact(input).replace(/<[^>]*>/g, ' ')
+const plain = (input, truncate = true) => (truncate ? compact(input) : String(input ?? '')).replace(/<[^>]*>/g, ' ')
   .replace(/&(?:amp|quot|apos|nbsp|lt|gt|#\d+|#x[0-9a-f]+);/gi, token => {
     const key = token.slice(1, -1).toLowerCase();
     if (key[0] !== '#') return {amp:'&',quot:'"',apos:"'",nbsp:' ',lt:'<',gt:'>'}[key];
@@ -35,7 +35,13 @@ const usableTrack = t => t?.origin === 'manual' && norm(t.title) && Array.isArra
 
 function rank(track, result) {
   const expected = norm(track.title);
-  const cleaned = result.provider==='commons'?norm(result.title):unlabel(result.title);
+  let cleaned = result.provider==='commons'?norm(result.title):unlabel(result.title);
+  if(result.provider==='commons'){
+    // Commons often uses the filename as ObjectName. Strip just the
+    // authenticated author prefix, not any qualifier of the recording.
+    const authorTitle=/^(.+?)\s+[-–—]\s+(.+)$/.exec(result.title);
+    if(authorTitle&&norm(authorTitle[1])===norm(result.artist))cleaned=norm(authorTitle[2]);
+  }
   const expectedWords = terms(expected), observedWords = terms(cleaned);
   const overlap = [...expectedWords].filter(w=>observedWords.has(w)).length / expectedWords.size;
   const titleExact = result.provider === 'commons' ? cleaned === expected : has(cleaned, expected);
@@ -88,24 +94,49 @@ function endpoints(commonsPage) {
     const file = new URL(commonsPage.url), page = new URL(commonsPage.descriptionurl);
     if (file.origin !== 'https://upload.wikimedia.org' || file.username || file.password ||
         page.origin !== 'https://commons.wikimedia.org' || page.username || page.password ||
-        !/^\/wikipedia\/commons\/[a-f]\/[a-f0-9]{2}\/[^/]+$/i.test(file.pathname) ||
+        !/^\/wikipedia\/commons\/([a-f0-9])\/\1[a-f0-9]\/[^/]+$/i.test(file.pathname) ||
         !page.pathname.startsWith('/wiki/File:')) return null;
     file.search=''; file.hash=''; page.search=''; page.hash='';
     return {url:file.href, sourceUrl:page.href};
   } catch {return null;}
 }
 
-function cc0(meta) {
-  const exact = value(meta,'License') === 'cc0' && value(meta,'LicenseShortName') === 'CC0' &&
-    String(value(meta,'AttributionRequired')).toLowerCase() === 'false' &&
-    value(meta,'Restrictions') === '';
-  if (!exact) return false;
+function plainCredit(raw, max = 500) {
+  if (typeof raw !== 'string' || raw.length > 2000) return null;
+  // Unlike titles used for search, never silently truncate a rights notice.
+  const credit = plain(raw, false).replace(/\s+/gu,' ').trim();
+  return credit.length <= max ? credit : null;
+}
+
+function openLicense(meta) {
+  if (value(meta,'Restrictions') !== '' || value(meta,'DeletionReason') ||
+      /^(true|1)$/i.test(String(value(meta,'NonFree')))) return null;
+  const key=value(meta,'License'), short=value(meta,'LicenseShortName');
+  const attribution=String(value(meta,'AttributionRequired')).toLowerCase();
+  const version=/^cc-by-(3\.0|4\.0)$/.exec(key ?? '')?.[1];
+  const isZero=key==='cc0'&&short==='CC0'&&attribution==='false';
+  const isBy=version&&short==='CC BY '+version&&attribution==='true';
+  if (!isZero && !isBy) return null;
   try {
     const uri = new URL(value(meta,'LicenseUrl'));
-    return ['https:','http:'].includes(uri.protocol) && uri.hostname === 'creativecommons.org' &&
-      !uri.username && !uri.password && !uri.port &&
-      /^\/publicdomain\/zero\/1\.0(?:\/(?:deed(?:\.[a-z-]+)?|legalcode)?)?$/i.test(uri.pathname);
-  } catch {return false;}
+    const base=isZero?'/publicdomain/zero/1.0':'/licenses/by/'+version;
+    if (!['https:','http:'].includes(uri.protocol)||uri.hostname!=='creativecommons.org'||
+        uri.username||uri.password||uri.port||uri.search||uri.hash||
+        !uri.pathname.startsWith(base)||! /^(?:\/(?:deed(?:\.[a-z-]+)?|legalcode)?)?$/i.test(uri.pathname.slice(base.length)))
+      return null;
+    if(isZero)return {license:'CC0-1.0',licenseUrl:'https://creativecommons.org'+base+'/',credit:''};
+    const declared=[
+      'Attribution','Artist','Credit','CopyrightNotice','LicenseNotice','Disclaimer','Modified',
+    ].map(k=>value(meta,k));
+    const bits=declared.map(v=>v==null?'':plainCredit(v));
+    if(bits.includes(null))return null;
+    const [custom,author,source,...notices]=bits;
+    const named=custom||author;
+    if(!norm(named)||/^(?:unknown(?: author)?|anonymous|n a|not available|own work)$/i.test(norm(named)))return null;
+    const credit=[...new Set([named,...(!custom&&source&&source!=='Own work'?[source]:[]),...notices].filter(Boolean))].join(' · ');
+    if(credit.length>500)return null;
+    return {license:'CC-BY-'+version,licenseUrl:'https://creativecommons.org'+base+'/',credit};
+  } catch {return null;}
 }
 
 async function commons(track, options) {
@@ -126,10 +157,10 @@ async function commons(track, options) {
     const title=cappedText(value(meta,'ObjectName'));
     const artist=cappedText(value(meta,'Artist'));
     if (!title || !artist) continue;
-    const license=cc0(meta)?'CC0-1.0':null;
+    const rights=openLicense(meta);
     const {url,sourceUrl}=urls;
     items.push({provider:'commons',title,artist,durationMs:Math.round(timing.duration*1000),sourceUrl,
-      license, ...(license?{url,sha1:/^[a-f0-9]{40}$/i.test(info.sha1??'')?info.sha1:null}:{})});
+      license:null, ...(rights?{...rights,url,sha1:/^[a-f0-9]{40}$/i.test(info.sha1??'')?info.sha1:null}:{})});
   }
   const candidates=sortAndChoose(track,items);
   const eligible=candidates.filter(x=>x.license && x.sha1 && x.plausible && x.confidence>=94);
@@ -139,7 +170,7 @@ async function commons(track, options) {
   return {status:ambiguous?'ambiguous':first?'ready':'no-authorized-source',candidates,
     authorized:!ambiguous&&first?{url:first.url,license:first.license,sourceUrl:first.sourceUrl,
       confidence:first.confidence,title:first.title,artist:first.artist,durationMs:first.durationMs,
-      sha1:first.sha1}:null};
+      sha1:first.sha1,licenseUrl:first.licenseUrl,credit:first.credit}:null};
 }
 
 async function youtube(track,options) {

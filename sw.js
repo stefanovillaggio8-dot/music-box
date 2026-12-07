@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6789";
+const CACHE = "spotifynonavraiimieisoldi-v6790";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -54,9 +54,10 @@ const CORE = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6789",
+  "./spotify-plan.js?v=6790",
+  "./playlist-file.js?v=6790",
   "./upload-outbox.js?v=6787",
-  "./app.js?v=6789&words=22",
+  "./app.js?v=6790&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -113,9 +114,10 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=5",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6789",
+  "./spotify-plan.js?v=6790",
+  "./playlist-file.js?v=6790",
   "./upload-outbox.js?v=6787",
-  "./app.js?v=6789&words=22",
+  "./app.js?v=6790&words=22",
   "./stanza.js?v=6570",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",

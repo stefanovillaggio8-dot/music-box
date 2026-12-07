@@ -885,13 +885,25 @@
             <input id="pcSpotifyLink" type="text" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/…" required maxlength="250"/>
             <button type="submit" class="cloud-btn">Leggi e salva da Spotify</button>
           </form>
+          <form id="pcExportForm" hidden>
+            <h3>Importa un elenco da file</h3>
+            <p>Scegli un CSV, TSV o JSON. Per i dati account di Spotify, estrai lo ZIP e seleziona il file Playlist1.json o un altro Playlist*.json. Se manca la durata, non verrà inventata. I file Spotify importano solo metadati.</p>
+            <p>Per un CSV o TSV: colonne Titolo, Artista e, se presente, Durata (ms) oppure Durata nel formato minuti:secondi.</p>
+            <label for="pcExportFile">File della playlist</label>
+            <input id="pcExportFile" type="file" accept=".csv,.tsv,.json,text/csv,text/tab-separated-values,application/json" required/>
+            <label for="pcExportChoice">Playlist nel file</label>
+            <select id="pcExportChoice" disabled></select>
+            <button type="submit" id="pcExportSave" class="cloud-btn" disabled>Salva elenco</button>
+            <p id="pcExportStatus" role="status"></p>
+          </form>
           <form id="pcBatchForm" hidden>
             <h3>Cerca sorgenti autorizzate per un elenco</h3>
-            <p>Carica un elenco JSON ottenuto indipendentemente da Spotify. Il PC cerca copie che consentono la conversione e la ripubblicazione. I risultati YouTube non sono una fonte da scaricare.</p>
-            <label for="pcBatchFile">Elenco JSON</label>
-            <input id="pcBatchFile" type="file" accept=".json,application/json" required/>
+            <p>Carica un elenco CSV, TSV o JSON ottenuto indipendentemente da Spotify. Il PC cerca copie che consentono la conversione e la ripubblicazione. I risultati YouTube non sono una fonte da scaricare.</p>
+            <label for="pcBatchFile">File dell'elenco indipendente</label>
+            <input id="pcBatchFile" type="file" accept=".csv,.tsv,.json,text/csv,text/tab-separated-values,application/json" required/>
             <details>
               <summary>Formato dell’elenco</summary>
+              <p>CSV/TSV: colonne Titolo, Artista, DurataMs. Il file deve contenere una sola playlist.</p>
               <code>{"title":"La mia playlist","tracks":[{"title":"Titolo","artists":["Artista"],"durationMs":180000}]}</code>
             </details>
             <label><input id="pcBatchRights" type="checkbox" required/> L’elenco non proviene dalle API Spotify. Autorizzo la ricerca automatica e la pubblicazione delle sole copie riutilizzabili.</label>
@@ -1686,9 +1698,10 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="audio-lyrics-align.js?v=6738&amp;lang=21"></script>
 <script src="offline-storage-audit.js?v=5"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
-<script src="spotify-plan.js?v=6789"></script>
+<script src="spotify-plan.js?v=6790"></script>
+<script src="playlist-file.js?v=6790"></script>
 <script src="upload-outbox.js?v=6787"></script>
-<script src="app.js?v=6789&amp;words=22"></script>
+<script src="app.js?v=6790&amp;words=22"></script>
 <script src="stanza.js?v=6570"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>
