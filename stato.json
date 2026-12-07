@@ -2421,7 +2421,7 @@
    },
    "[\"crudelia - i nervi\",\"marracash\"]": {
     "v": 5,
-    "s": 1139,
+    "s": 1226,
     "t": "CRUDELIA - I nervi",
     "a": "Marracash"
    },
@@ -4659,7 +4659,7 @@
    },
    "m:2026-12|[\"crudelia - i nervi\",\"marracash\"]": {
     "v": 2,
-    "s": 311,
+    "s": 397,
     "t": "CRUDELIA - I nervi",
     "a": "Marracash"
    },
@@ -10507,6 +10507,12 @@
     "t": "G&V",
     "a": "ivanBÃÂÃÂÃÂÃÂ¬"
    },
+   "m:2026-12|[\"dimenticare\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 72,
+    "t": "Dimenticare",
+    "a": "nayt, 3D"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -11665,12 +11671,6 @@
     "t": "G&V",
     "a": "ivanBÃÂÃÂ¬"
    },
-   "m:2026-12|[\"dimenticare\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 72,
-    "t": "Dimenticare",
-    "a": "nayt, 3D"
-   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -11954,8 +11954,8 @@
     "a": "Fabrizio De AndrÃÂ©"
    },
    "[\"star\",\"luchÃÂ¨\"]": {
-    "v": 7,
-    "s": 1214,
+    "v": 8,
+    "s": 1265,
     "t": "Star",
     "a": "LuchÃÂ¨"
    },
@@ -12776,8 +12776,8 @@
     "a": "thasup"
    },
    "m:2026-12|[\"star\",\"luchÃÂ¨\"]": {
-    "v": 3,
-    "s": 367,
+    "v": 4,
+    "s": 422,
     "t": "Star",
     "a": "LuchÃÂ¨"
    },
@@ -13113,7 +13113,7 @@
    },
    "[\"star\",\"luchÃ¨\"]": {
     "v": 8,
-    "s": 1265,
+    "s": 1328,
     "t": "Star",
     "a": "LuchÃ¨"
    },
@@ -13935,7 +13935,7 @@
    },
    "m:2026-12|[\"star\",\"luchÃ¨\"]": {
     "v": 4,
-    "s": 422,
+    "s": 486,
     "t": "Star",
     "a": "LuchÃ¨"
    },
