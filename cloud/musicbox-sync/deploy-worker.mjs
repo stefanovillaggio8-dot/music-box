@@ -1,4 +1,6 @@
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { recapProductionSmoke } from './recap-production-smoke.mjs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -29,12 +31,13 @@ export function uploadedVersion(lines) {
   return uploads[0].version_id;
 }
 
-export async function smoke(fetcher = fetch, { requirePush = false } = {}) {
+export async function smoke(fetcher = fetch, { requirePush = false, requireRecap = false } = {}) {
   const options = { redirect: 'error', signal: AbortSignal.timeout(8000), cache: 'no-store' };
   const health = await fetcher(BASE + '/health', options);
   const report = health.ok ? await health.json() : null;
   if (report?.ok !== true || report?.version !== 1) throw new Error('Queue health is not version 1.');
   if (requirePush && report.push !== true) throw new Error('Configured push is unavailable.');
+  if (requireRecap && report.recapEventsEnabled !== true) throw new Error('Recap synchronization is not enabled.');
   const denied = await fetcher(BASE + '/v1', {
     ...options, signal: AbortSignal.timeout(8000), method: 'POST',
     headers: { origin: PAGES, 'content-type': 'application/json' },
@@ -120,6 +123,7 @@ async function main() {
   const pushKey = process.env.PUSH_VAPID_PRIVATE_JWK;
   const pushSecrets = pushKey ? {MUSICBOX_PUSH_ENABLED:'true',PUSH_VAPID_PRIVATE_JWK:pushKey,
     PUSH_VAPID_SUBJECT:'https://stefanovillaggio8-dot.github.io/music-box/'} : null;
+  const recapToken = randomBytes(32).toString('hex');
   const journal = join(temp, 'musicbox-sync-deployment.json');
   function wrangler(args, structuredOutput) {
     const env = { ...process.env, CI: 'true', WRANGLER_SEND_METRICS: 'false' };
@@ -142,21 +146,23 @@ async function main() {
     return snapshot(body.result?.deployments?.[0]);
   }
   try {
-    if (pushSecrets) {
-      if (!await pushConfig(pushSecrets)) throw new Error('Invalid Web Push configuration; no deployment attempted.');
-      await writeFile(secretsPath, JSON.stringify(pushSecrets), { mode: 0o600, flag: 'wx' });
-    }
+    if (pushSecrets && !await pushConfig(pushSecrets)) throw new Error('Invalid Web Push configuration; no deployment attempted.');
     await deploy({
       status,
       upload: async () => {
+        await writeFile(secretsPath, JSON.stringify({...pushSecrets, RECAP_PROBE_TOKEN: recapToken,
+          RECAP_PROBE_UNTIL: String(Date.now()+15*60000)}), { mode: 0o600, flag: 'wx' });
         wrangler(['versions', 'upload', '--name', WORKER, '--keep-vars', '--strict',
-          ...(pushSecrets ? ['--secrets-file', secretsPath] : []), '--tag', commit.slice(0, 12), '--message', 'Music Box GitHub ' + commit], output);
+          '--secrets-file', secretsPath, '--tag', commit.slice(0, 12), '--message', 'Music Box GitHub ' + commit], output);
         return uploadedVersion(await readFile(output, 'utf8'));
       },
       publish: async candidate => wrangler(['versions', 'deploy', candidate + '@100%', '--name', WORKER, '-y']),
       rollback: async prior => wrangler(['rollback', prior, '--name', WORKER, '--message', 'Automatic queue smoke rollback']),
       probe: smoke,
-      probeCandidate: () => smoke(fetch,{requirePush:Boolean(pushSecrets)}),
+      probeCandidate: async () => {
+        await smoke(fetch,{requirePush:Boolean(pushSecrets),requireRecap:true});
+        await recapProductionSmoke(BASE, PAGES, recapToken);
+      },
       record: async data => {
         await writeFile(journal, JSON.stringify({ worker: WORKER, commit, ...data }, null, 2), { mode: 0o600 });
         console.log('Music Box Worker deployment:', data.state);

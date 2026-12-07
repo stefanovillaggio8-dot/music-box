@@ -24,6 +24,7 @@ jobs:
         with:
           sparse-checkout: |
             /cloud/musicbox-sync/
+            /tests/recap-events-worker.test.mjs
             /tests/musicbox-sync-worker.test.mjs
             /tests/musicbox-sync-runner.test.mjs
             /tests/musicbox-sync-discovery.test.mjs
@@ -58,7 +59,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/musicbox-sync-worker.test.mjs tests/musicbox-sync-runner.test.mjs tests/musicbox-sync-discovery.test.mjs tests/musicbox-sync-ui.test.cjs tests/musicbox-sync-push-ui.test.cjs tests/musicbox-sync-deploy.test.mjs tests/musicbox-boot-publisher.test.mjs tests/musicbox-git-audio.test.mjs tests/musicbox-cross-profile-audio.test.mjs tests/spotify-public.test.mjs tests/playlist-file.test.cjs tests/upload-outbox.test.cjs tests/spotify-plan.test.cjs tests/musicbox-version-update.test.cjs tests/musicbox-boot-grant.test.mjs tests/musicbox-boot-queue.test.mjs tests/musicbox-publisher-adapter.test.mjs tests/upload-receipt-integrity.test.cjs tests/offline-storage-audit.test.cjs
+      - run: node --test tests/recap-events-worker.test.mjs tests/musicbox-sync-worker.test.mjs tests/musicbox-sync-runner.test.mjs tests/musicbox-sync-discovery.test.mjs tests/musicbox-sync-ui.test.cjs tests/musicbox-sync-push-ui.test.cjs tests/musicbox-sync-deploy.test.mjs tests/musicbox-boot-publisher.test.mjs tests/musicbox-git-audio.test.mjs tests/musicbox-cross-profile-audio.test.mjs tests/spotify-public.test.mjs tests/playlist-file.test.cjs tests/upload-outbox.test.cjs tests/spotify-plan.test.cjs tests/musicbox-version-update.test.cjs tests/musicbox-boot-grant.test.mjs tests/musicbox-boot-queue.test.mjs tests/musicbox-publisher-adapter.test.mjs tests/upload-receipt-integrity.test.cjs tests/offline-storage-audit.test.cjs
       - name: Probe the live Worker without credentials or writes
         if: github.event_name == 'workflow_dispatch'
         run: node cloud/musicbox-sync/deploy-worker.mjs --probe-only
@@ -75,7 +76,7 @@ jobs:
           fi
           git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"
           changed="$(git diff --name-only "$BASE" "$GITHUB_SHA" -- \
-            cloud/musicbox-sync/worker.mjs cloud/musicbox-sync/worker-entry.mjs cloud/musicbox-sync/boot-grant.mjs cloud/musicbox-sync/spotify-public.mjs cloud/musicbox-sync/push.mjs cloud/musicbox-sync/recap-rhythm.mjs \
+            cloud/musicbox-sync/worker.mjs cloud/musicbox-sync/worker-entry.mjs cloud/musicbox-sync/boot-grant.mjs cloud/musicbox-sync/spotify-public.mjs cloud/musicbox-sync/push.mjs cloud/musicbox-sync/recap-rhythm.mjs cloud/musicbox-sync/recap-events.mjs cloud/musicbox-sync/recap-production-smoke.mjs \
             cloud/musicbox-sync/wrangler.toml cloud/musicbox-sync/deploy-worker.mjs \
             .github/workflows/musicbox-sync.yml)"
           if [[ -n "$changed" ]]; then

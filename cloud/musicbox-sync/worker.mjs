@@ -237,8 +237,21 @@ export default {async fetch(req,env){
   let b,profiles;
   try{b=await smallJSON(req);profiles=profileTokens(env);}catch{return error("Richiesta non valida",400);}
   const profile=b?.profile;
-  if(typeof profile!=="string"||!PROFILE.test(profile)||!Object.hasOwn(profiles,profile))return error("Accesso non autorizzato",401);
   const token=req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+  // Deployment probe credentials never authenticate a real profile or another action.
+  if(profile==="__recap_probe_a"||profile==="__recap_probe_b"){
+    const now=Date.now(), until=Number(env.RECAP_PROBE_UNTIL);
+    if(b.action!==EVENTS_ACTION||env.RECAP_EVENTS_V1!=="enabled"||
+       !Number.isSafeInteger(until)||until<=now||until-now>20*60000||
+       !await secretMatch(token,env.RECAP_PROBE_TOKEN))return error("Accesso non autorizzato",401);
+    const command=normalizeEventsRequest(b,now);
+    if(!command)return error("Dati Recap non validi",400);
+    // A real profile cannot start with "_". Only this deployment can address its fixture.
+    const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(scope));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify(command)});
+  }
+  if(typeof profile!=="string"||!PROFILE.test(profile)||!Object.hasOwn(profiles,profile))return error("Accesso non autorizzato",401);
   if(typeof b.action!=="string"||b.action==="boot-revalidate")return error("Percorso non disponibile",404);
   // Never trust a principal supplied by the requester.
   delete b.bootRunner;

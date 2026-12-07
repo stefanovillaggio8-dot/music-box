@@ -5,6 +5,7 @@ workers_dev = true
 
 [vars]
 RECAP_RHYTHM_V1 = "enabled"
+RECAP_EVENTS_V1 = "enabled"
 
 [[durable_objects.bindings]]
 name = "QUEUE"
