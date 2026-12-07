@@ -1887,7 +1887,7 @@
    },
    "[\"disfruto - carla morrison\",\"carla morrison\"]": {
     "v": 9,
-    "s": 951,
+    "s": 1024,
     "t": "Disfruto - Carla Morrison",
     "a": "Carla Morrison"
    },
@@ -5553,7 +5553,7 @@
    },
    "m:2026-12|[\"disfruto - carla morrison\",\"carla morrison\"]": {
     "v": 4,
-    "s": 340,
+    "s": 413,
     "t": "Disfruto - Carla Morrison",
     "a": "Carla Morrison"
    },
@@ -5911,6 +5911,12 @@
     "t": "Dimenticare",
     "a": "nayt, 3D"
    },
+   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
+    "v": 1,
+    "s": 219,
+    "t": "Albachiara",
+    "a": "Vasco Rossi"
+   },
    "[\"tutto fuori controllo ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 5,
     "s": 792,
@@ -5922,12 +5928,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
-    "v": 1,
-    "s": 219,
-    "t": "Albachiara",
-    "a": "Vasco Rossi"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
@@ -11054,8 +11054,8 @@
     "a": "Tiziano Ferro"
    },
    "[\"lo stesso viso\",\"luchÃÂÃÂ¨, da blonde\"]": {
-    "v": 3,
-    "s": 882,
+    "v": 4,
+    "s": 921,
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂÃÂ¨, Da Blonde"
    },
@@ -11426,8 +11426,8 @@
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
    "m:2026-12|[\"lo stesso viso\",\"luchÃÂÃÂ¨, da blonde\"]": {
-    "v": 1,
-    "s": 180,
+    "v": 2,
+    "s": 226,
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂÃÂ¨, Da Blonde"
    },
@@ -12188,8 +12188,8 @@
     "a": "GuÃÂ¨"
    },
    "[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
-    "v": 8,
-    "s": 836,
+    "v": 9,
+    "s": 873,
     "t": "BALÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
@@ -12213,7 +12213,7 @@
    },
    "[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
     "v": 4,
-    "s": 921,
+    "s": 973,
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂ¨, Da Blonde"
    },
@@ -12585,7 +12585,7 @@
    },
    "m:2026-12|[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
     "v": 2,
-    "s": 226,
+    "s": 278,
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂ¨, Da Blonde"
    },
@@ -12614,8 +12614,8 @@
     "a": "ModÃÂ "
    },
    "m:2026-12|[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
-    "v": 3,
-    "s": 223,
+    "v": 4,
+    "s": 267,
     "t": "BALÃÂ - Acoustic Version",
     "a": "TonyPitony"
    },
@@ -13347,7 +13347,7 @@
    },
    "[\"balÃ¹ - acoustic version\",\"tonypitony\"]": {
     "v": 9,
-    "s": 873,
+    "s": 904,
     "t": "BALÃ - Acoustic Version",
     "a": "TonyPitony"
    },
@@ -13773,7 +13773,7 @@
    },
    "m:2026-12|[\"balÃ¹ - acoustic version\",\"tonypitony\"]": {
     "v": 4,
-    "s": 267,
+    "s": 298,
     "t": "BALÃ - Acoustic Version",
     "a": "TonyPitony"
    },
