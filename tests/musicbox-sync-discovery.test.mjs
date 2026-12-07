@@ -233,3 +233,65 @@ test('duplicate Commons rows must have the same digest, even for one URL',async(
   assert.equal(r.status,'ready');
   assert.equal(r.authorized.sha1,'c'.repeat(40));
 });
+
+test('matched song object labels do not hide a distinct recording in the authorized file name',async()=>{
+  for(const name of ['Aria_Blu_(Live_at_Rome).ogg','Aria_Blu_2020_Remastered.ogg',
+    'Aria_Blu_(Alternate_take).ogg','Aria_Blu_Instrumental.ogg','Aria_Blu_(en_vivo).ogg']) {
+    const r=await discoverSources(row,{fetchImpl:scripted({pages:[page({slug:name})]})});
+    assert.equal(r.authorized,null,name);
+  }
+  const exact=await discoverSources({...row,title:'Aria Blu (Live)'},{fetchImpl:scripted({pages:[
+    page({slug:'Aria_Blu_(Live).ogg',meta:cc0({ObjectName:'Aria Blu (Live)'})})
+  ]})});
+  assert.equal(exact.status,'ready');
+  const group=await discoverSources({...row,artists:['Live Band']},{fetchImpl:scripted({pages:[
+    page({slug:'Live_Band_(Aria_Blu).ogg',meta:cc0({Artist:'Live Band'})})
+  ]})});
+  assert.equal(group.status,'ready');
+});
+
+test('recording ID and explicit album conflicts reject alternatives, unknown metadata does not infer a match',async()=>{
+  const track={...row,album:'Capitolo Uno',isrc:'ITABC2600012'};
+  const wrongId=page({slug:'different-id.ogg',meta:cc0({Album:'Capitolo Uno',ISRC:'ITABC2600013'})});
+  const wrongAlbum=page({slug:'different-album.ogg',meta:cc0({Album:'Capitolo Due'})});
+  const reissue=page({slug:'reissue.ogg',meta:cc0({Album:'Antologia',ISRC:'ITABC2600012'})});
+  let r=await discoverSources(track,{fetchImpl:scripted({pages:[wrongId,wrongAlbum,reissue]})});
+  assert.equal(r.status,'ready');
+  assert.match(r.authorized.url,/reissue\.ogg$/);
+  for(const rejected of ['different-id','different-album'])
+    assert.equal(r.commons.candidates.find(x=>x.sourceUrl.includes(rejected)).plausible,false);
+  r=await discoverSources(track,{fetchImpl:scripted({pages:[page({sha1:'a'.repeat(40)}),reissue]})});
+  assert.equal(r.status,'ambiguous'); // metadata alone cannot identify two differing media objects
+  assert.equal(r.authorized,null);
+});
+
+test('video metadata matches the literal title and only strips a leading credited act and a terminal label',async()=>{
+  const literal={...row,title:'Lyrics di Giulia',artists:['Giulia','Earth, Wind & Fire']};
+  const videos=[vid('aaaaaaaaaaa','Giulia x Earth, Wind & Fire - Lyrics di Giulia (Official Audio)','Giulia - Topic'),
+    vid('bbbbbbbbbbb','Giulia x Earth, Wind & Fire - Lyrics di (Official Audio)','Giulia - Topic'),
+    vid('ccccccccccc','Giulia - Lyrics di Giulia (feat. Earth, Wind & Fire) (Live)','Giulia - Topic')];
+  const found=await discoverSources(literal,{youtubeKey:'test',fetchImpl:scripted({videos})});
+  assert.equal(found.youtube.status,'matched');
+  assert.match(found.youtube.candidates[0].sourceUrl,/aaaaaaaaaaa$/);
+  assert.equal(found.authorized,null);
+  assert.ok(found.youtube.candidates.slice(1).every(x=>!x.plausible));
+});
+
+test('samples shorter than five seconds get subsecond rather than full-second matching tolerance',async()=>{
+  const clip={...row,durationMs:3200};
+  const r=await discoverSources(clip,{fetchImpl:scripted({pages:[
+    page({slug:'a.ogg',duration:3.85}),page({slug:'b.ogg',duration:3.7,sha1:'a'.repeat(40)})
+  ]})});
+  assert.equal(r.status,'ready');
+  assert.match(r.authorized.url,/b\.ogg$/);
+});
+
+test('a live word inside a literal track title is not permission to choose the marked live recording',async()=>{
+  const literal={...row,title:'Live Forever'};
+  const r=await discoverSources(literal,{fetchImpl:scripted({pages:[
+    page({slug:'Live_Forever_(Live).ogg',meta:cc0({ObjectName:'Live Forever'})}),
+    page({slug:'Live_Forever.ogg',meta:cc0({ObjectName:'Live Forever'}),sha1:'a'.repeat(40)})
+  ]})});
+  assert.equal(r.status,'ready');
+  assert.match(r.authorized.url,/Live_Forever\.ogg$/);
+});

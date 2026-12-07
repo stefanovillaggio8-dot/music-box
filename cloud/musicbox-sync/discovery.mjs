@@ -23,8 +23,51 @@ const cappedText = input => plain(input).replace(/\s+/gu,' ').trim().slice(0,180
 const safeQuery = input => cappedText(input).replace(/[^\p{L}\p{N}\s'’+-]/gu,' ').trim();
 const terms = input => new Set(norm(input).split(' ').filter(Boolean));
 const has = (haystack, needle) => Boolean(needle) && (' '+haystack+' ').includes(' '+needle+' ');
-const unlabel = raw => norm(raw).replace(/\b(?:official (?:music video|video|audio|visualizer|lyric video)|music video|lyric video|lyrics|hq|hd|4k)\b/g,' ').replace(/\s+/g,' ').trim();
-const removeArtistName = (text, name) => (' '+text+' ').replaceAll(' '+norm(name)+' ',' ').trim();
+const normalizedId = input => {
+  const x = typeof input === 'string' ? input.trim().toUpperCase() : '';
+  return /^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(x) ? x : '';
+};
+const reportingLabels = /(?:\s*[(\[]\s*(?:official (?:music video|video|audio|visualizer|lyric video)|music video|lyric video|lyrics|hq|hd|4k)\s*[)\]]|\s+[-\u2013\u2014]\s+(?:official (?:music video|video|audio|visualizer|lyric video)|music video|lyric video|lyrics|hq|hd|4k))$/iu;
+const qualifiedVersions = [
+  'live','in concerto','en vivo','in concert','ao vivo',
+  'remix','remaster\\w*','re recorded','re recording','rerecorded','rehearsal','demo','alternate take','alt take','take \\d+',
+  'karaoke','instrumental','acapella','a cappella','cover','tribute','sped up','speed up','slowed','nightcore',
+  'acoustic','unplugged','radio edit','extended','clean version','explicit version','mono mix','stereo mix',
+].map(mark=>({word:new RegExp('(?:^| )'+mark+'(?: |$)','u'),suffix:new RegExp('(?:^| )'+mark+'$','u')}));
+
+// A source filename can contradict ObjectName even if ObjectName matches
+// exactly. Check only marked suffixes or a terminal version word, never a
+// description, uploader or inferred album name.
+function markedVersionSegments(raw){
+  const groups=[...raw.matchAll(/[\[(]([^()[\]]{1,100})[)\]]/gu)].map(x=>norm(x[1]));
+  const dash=raw.match(/\s+[-\u2013\u2014]\s+([^-]{1,100})$/u);
+  if(dash)groups.push(norm(dash[1]));
+  return groups;
+}
+function filenameContradicts(sourceUrl,title,artists){
+  let filename;
+  try {filename=decodeURIComponent(new URL(sourceUrl).pathname.split('/').at(-1)).replace(/^File:/i,'').replace(/\.[^.]+$/,'').replace(/_/g,' ');}
+  catch{return false;}
+  const tail=norm(filename), groups=markedVersionSegments(filename);
+  const expected=norm(title), titleVersions=markedVersionSegments(title), credits=artists.map(norm);
+  if(tail===expected)return false;
+  return qualifiedVersions.some(({word,suffix})=>!titleVersions.some(g=>word.test(g))&&
+      (groups.some(g=>word.test(g)&&!credits.includes(g))||
+       (!word.test(expected)&&!credits.some(a=>word.test(a))&&suffix.test(tail))));
+}
+function youtubeTitleInfo(raw,track){
+  let title=raw, artistPrefix=false;
+  const expected=recordingTitle(track.title,track.artists);
+  if(recordingTitle(title,track.artists)===expected)return {title:expected,artistPrefix};
+  const pref=/^(.+?)(?:\s+[-\u2013\u2014\u00b7\u2022|]\s+|:\s+)(.+)$/u.exec(title);
+  if(pref&&(norm(pref[1])===norm(track.artists[0])||commonsArtistsMatch(pref[1],track.artists))){
+    artistPrefix=true;title=pref[2];
+  }
+  if(recordingTitle(title,track.artists)===expected)return {title:expected,artistPrefix};
+  // Do not remove branding words from the middle of legitimate song titles.
+  for(let n=0;n<3&&reportingLabels.test(title);n++)title=title.replace(reportingLabels,'').trim();
+  return {title:recordingTitle(title,track.artists),artistPrefix};
+}
 const seconds = iso => {
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(iso ?? '');
   return m ? (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0) : 0;
@@ -39,7 +82,7 @@ const usableTrack = t => t?.origin === 'manual' && norm(t.title) && Array.isArra
 function commonsArtistsMatch(raw, expected) {
   const names=expected.map(norm);
   if(names.length===1)return norm(raw)===names[0];
-  const separators=[...raw.matchAll(/\s*[,;]\s*|\s+(?:&|and|e|feat\.?|featuring|ft\.?)\s+/giu)];
+  const separators=[...raw.matchAll(/\s*[,;]\s*|\s+(?:&|and|e|x|feat\.?|featuring|ft\.?)\s+/giu)];
   // Some artist names contain separators themselves (e.g. "Earth, Wind & Fire").
   // Match whole exact credits in order rather than splitting on every separator;
   // never infer an artist from a substring or from the source title alone.
@@ -72,29 +115,34 @@ function recordingCore(raw, artists) {
 const recordingTitle=(raw,artists)=>norm(recordingCore(raw,artists));
 
 function rank(track, result) {
-  const expected = result.provider==='commons'?recordingTitle(track.title,track.artists):norm(track.title);
-  let cleaned = result.provider==='commons'?recordingTitle(result.title,track.artists):unlabel(result.title);
+  const expected=recordingTitle(track.title,track.artists);
+  const yt=result.provider==='youtube'?youtubeTitleInfo(result.title,track):null;
+  let cleaned=yt?.title??recordingTitle(result.title,track.artists);
   if(result.provider==='commons'){
     // Commons often uses the filename as ObjectName. Strip just the
     // authenticated author prefix, not any qualifier of the recording.
-    const authorTitle=/^(.+?)\s+[-–—]\s+(.+)$/.exec(result.title);
+    const authorTitle=/^(.+?)\s+[-\u2013\u2014]\s+(.+)$/u.exec(result.title);
     if(authorTitle&&norm(authorTitle[1])===norm(result.artist))cleaned=recordingTitle(authorTitle[2],track.artists);
   }
   const expectedWords = terms(expected), observedWords = terms(cleaned);
   const overlap = [...expectedWords].filter(w=>observedWords.has(w)).length / expectedWords.size;
   const titleExact = result.provider === 'commons' ? cleaned === expected : has(cleaned, expected);
-  const residual=track.artists.reduce(removeArtistName,cleaned)
-    .replace(/\b(?:feat|featuring|ft|x|with|by)\b/g,' ').replace(/\s+/g,' ').trim();
-  const titleStrict=cleaned===expected || (result.provider==='youtube' && residual===expected);
+  const titleStrict=cleaned===expected;
   const artistText = norm(result.artist), lead = norm(track.artists[0]);
   const artistChannel = [lead, lead+" topic", lead+" vevo", lead+"vevo"].includes(artistText);
   const artistAligned = result.provider === 'commons' ? commonsArtistsMatch(result.artist,track.artists) :
-    artistChannel || has(cleaned,lead);
-  const contributors = result.provider==='commons' ? artistAligned : track.artists.slice(1).every(a=>has(artistText+' '+cleaned,norm(a)));
-  const variantAligned = VARIANTS.every(rx=>rx.test(expected) === rx.test(cleaned));
+    artistChannel || yt?.artistPrefix;
+  const contributors = result.provider==='commons' ? artistAligned : track.artists.slice(1).every(a=>has(artistText+' '+norm(result.title),norm(a)));
+  const variantAligned=VARIANTS.every(rx=>rx.test(expected)===rx.test(cleaned))&&
+    (result.provider!=='commons'||!filenameContradicts(result.sourceUrl,track.title,track.artists));
+  const suppliedId=normalizedId(track.isrc), candidateId=normalizedId(result.isrc);
+  const idAgreement=suppliedId&&candidateId?(suppliedId===candidateId?'exact':'conflict'):'unknown';
+  const expectedAlbum=norm(track.album), candidateAlbum=norm(result.album);
+  const albumAgreement=expectedAlbum&&candidateAlbum?(expectedAlbum===candidateAlbum?'exact':'conflict'):'unknown';
+  const versionMetadataAligned=idAgreement!=='conflict'&&(albumAgreement!=='conflict'||idAgreement==='exact');
   const durationGap = Math.abs(result.durationMs-track.durationMs);
   // A fixed 3.5 s window is too permissive for short tracks and samples.
-  const allowedGap = Math.min(3500, Math.max(750, track.durationMs * .075));
+  const allowedGap = Math.min(3500, Math.max(500, track.durationMs * .075));
   const durationGood = Number.isFinite(durationGap) && durationGap <= allowedGap;
   const officialSignal = result.provider === 'youtube' && artistAligned && (
     artistText === lead+' topic' || artistText === lead+' vevo' || artistText === lead+'vevo' ||
@@ -106,11 +154,14 @@ function rank(track, result) {
     (variantAligned?8:-32) + (officialSignal?6:0) - (contributors?0:10)
   ));
   return {...result, confidence:score, plausible:titleStrict && artistAligned && contributors &&
-    variantAligned && durationGood && (result.provider !== "youtube" || artistChannel), officialSignal, durationGap};
+    variantAligned && durationGood && versionMetadataAligned && (result.provider !== "youtube" || artistChannel),
+    officialSignal,durationGap,idAgreement,albumAgreement};
 }
 
 function sortAndChoose(track, items) {
   return items.map(x=>rank(track,x)).sort((a,b)=>Number(b.plausible)-Number(a.plausible) || b.confidence-a.confidence ||
+    Number(b.idAgreement==='exact')-Number(a.idAgreement==='exact') ||
+    Number(b.albumAgreement==='exact')-Number(a.albumAgreement==='exact') ||
     a.durationGap-b.durationGap || a.sourceUrl.localeCompare(b.sourceUrl));
 }
 
@@ -199,10 +250,12 @@ async function commons(track, options) {
     // display limit may name a different recording or additional performers.
     const title=plainCredit(value(meta,'ObjectName'),180);
     const artist=plainCredit(value(meta,'Artist'),180);
+    const album=plainCredit(value(meta,'Album'),160);
+    const isrc=normalizedId(plainCredit(value(meta,'ISRC'),20));
     if (!title || !artist) continue;
     const rights=openLicense(meta);
     const {url,sourceUrl}=urls;
-    items.push({provider:'commons',title,artist,durationMs:Math.round(timing.duration*1000),sourceUrl,
+    items.push({provider:'commons',title,artist,...(album?{album}:{}),...(isrc?{isrc}:{}),durationMs:Math.round(timing.duration*1000),sourceUrl,
       license:null, ...(rights?{...rights,url,sha1:/^[a-f0-9]{40}$/i.test(info.sha1??'')?info.sha1.toLowerCase():null}:{})});
   }
   const candidates=sortAndChoose(track,items);
@@ -221,7 +274,7 @@ async function youtube(track,options) {
   const key=options.youtubeKey?.trim();
   if (!key) return {status:'not-configured',candidates:[]};
   const headers={'X-Goog-Api-Key':key};
-  const query=[safeQuery(track.title),...track.artists.slice(0,3).map(safeQuery),'official audio'].join(' ');
+  const query=[safeQuery(recordingCore(track.title,track.artists)),...track.artists.slice(0,3).map(safeQuery),'official audio'].join(' ');
   const search=await json(YT+'search',{part:'id',type:'video',q:query,maxResults:10,
     fields:'items(id(videoId))'},options,headers);
   const ids=[...new Set((search.items??[]).map(x=>x.id?.videoId).filter(x=>typeof x==='string'&&VIDEO_ID.test(x)))];
@@ -232,8 +285,9 @@ async function youtube(track,options) {
   const wanted=new Set(ids);
   const rows=(videos.items??[]).filter(x=>wanted.has(x.id)&&x.status?.privacyStatus==='public' &&
       x.snippet?.liveBroadcastContent==='none' && seconds(x.contentDetails?.duration)>0)
-    .map(x=>({provider:'youtube',title:cappedText(x.snippet.title),artist:cappedText(x.snippet.channelTitle),
-      durationMs:Math.round(seconds(x.contentDetails.duration)*1000),sourceUrl:'https://www.youtube.com/watch?v='+x.id}));
+    .map(x=>({provider:'youtube',title:plainCredit(x.snippet.title,180),artist:plainCredit(x.snippet.channelTitle,180),
+      durationMs:Math.round(seconds(x.contentDetails.duration)*1000),sourceUrl:'https://www.youtube.com/watch?v='+x.id}))
+    .filter(x=>x.title&&x.artist);
   const candidates=sortAndChoose(track,rows);
   const [first,second]=candidates;
   const status=!(first?.plausible && first.confidence>=92)?'no-match':
