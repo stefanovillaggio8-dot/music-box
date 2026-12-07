@@ -229,7 +229,7 @@ export default {async fetch(req,env){
   }
   if(route==="/health"&&req.method==="GET"){
     let boot=false;try{boot=!!readBootRunners(env,profileTokens(env));}catch{}
-    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
+    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),recapRhythmEnabled:env.RECAP_RHYTHM_V1==="enabled",...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
   }
   if(route!=="/v1"||req.method!=="POST")return error("Percorso non disponibile",404);
   let b,profiles;

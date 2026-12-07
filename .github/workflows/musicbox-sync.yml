@@ -75,7 +75,7 @@ jobs:
           fi
           git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"
           changed="$(git diff --name-only "$BASE" "$GITHUB_SHA" -- \
-            cloud/musicbox-sync/worker.mjs cloud/musicbox-sync/worker-entry.mjs cloud/musicbox-sync/boot-grant.mjs cloud/musicbox-sync/spotify-public.mjs cloud/musicbox-sync/push.mjs \
+            cloud/musicbox-sync/worker.mjs cloud/musicbox-sync/worker-entry.mjs cloud/musicbox-sync/boot-grant.mjs cloud/musicbox-sync/spotify-public.mjs cloud/musicbox-sync/push.mjs cloud/musicbox-sync/recap-rhythm.mjs \
             cloud/musicbox-sync/wrangler.toml cloud/musicbox-sync/deploy-worker.mjs \
             .github/workflows/musicbox-sync.yml)"
           if [[ -n "$changed" ]]; then

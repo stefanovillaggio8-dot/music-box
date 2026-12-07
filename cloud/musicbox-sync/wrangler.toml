@@ -3,6 +3,9 @@ main = "worker-entry.mjs"
 compatibility_date = "2026-11-01"
 workers_dev = true
 
+[vars]
+RECAP_RHYTHM_V1 = "enabled"
+
 [[durable_objects.bindings]]
 name = "QUEUE"
 class_name = "SyncQueue"
