@@ -1,0 +1,57 @@
+# Avvio Windows prima del PIN: prerequisiti e verifica
+
+**Non installare ancora il servizio.** `WindowsSyncService.cs` è il processo host SCM,
+non un installer. In 6.793 il runner esige la chiave del publisher del telefono:
+non c'è una verifica lato server che la limiti a questo PC, ai profili autorizzati
+e a un lavoro preso in carico. Il vecchio task non va modificato finché manca questa
+protezione. `check-windows-boot-service.ps1` controlla stato e privilegi senza
+leggere configurazioni, mostrare credenziali o modificare Windows.
+
+## Criteri prima dell’installazione
+
+- La coda deve poter emettere un'autorizzazione di breve durata per upload e
+  finalizzazione soltanto per il profilo e il lavoro della lease attiva. Sul
+  publisher il token non deve permettere altri percorsi, profili o operazioni;
+  verificare i rifiuti con lease scaduta, job/profilo altrui e replay.
+- Il runner in modalità servizio deve rifiutare la chiave ampia, anche se
+  accidentalmente presente. Il segreto limitato alla coda non va passato sulla
+  riga di comando, messo nel repository o stampato nei log.
+- Provisioning amministrativo una tantum, senza modifiche a PIN, accesso
+  automatico, account utente, antivirus o firewall. Registrare un servizio SCM
+  dedicato `MusicBoxSync` come `NT AUTHORITY\LocalService`, non LocalSystem,
+  con [SID di servizio ristretto](https://learn.microsoft.com/windows/win32/api/winsvc/ns-winsvc-service_sid_info).
+- Host, Node, FFmpeg/FFprobe e sorgenti verificati nella cartella di installazione
+  protetta sotto Program Files. Niente PATH di un utente, collegamenti o codice
+  eseguibile dalle cartelle di lavoro. Verificare che un utente standard non possa
+  rinominare o sostituire file o cartelle antenate. Il SID del servizio legge
+  applicazione e configurazione e modifica solo `jobs` (e l’eventuale temp privato).
+  Eliminare l'ereditarietà indesiderata su config e spool; non rendere accessibile
+  l'intero profilo Windows. Mettere i percorsi assoluti di FFmpeg/FFprobe in config.
+- Il [Job Object Windows](https://learn.microsoft.com/windows/win32/procthread/job-objects)
+  contiene Node prima che inizi a eseguirsi e arresta anche FFmpeg quando SCM
+  ferma il servizio. Se Node termina da solo, l'host segnala errore a SCM;
+  configurare recupero con ritardo, senza raffiche di tentativi.
+
+## Passaggio e rollback
+
+1. Preparare il servizio disabilitato. Esportare la definizione del task
+   `Music Box Sync` a fini di rollback, senza includere i suoi file chiave.
+2. Quando la coda è inattiva, disattivare il task **prima** di fermarlo, attendere
+   conferma che il suo processo e tutti i figli siano terminati. Non avviare il
+   servizio se la verifica fallisce. Non cancellare le copie di lavoro, il task,
+   i risultati o le ricevute. Migrare le ricevute pendenti solo dopo averne
+   convalidato schema/provenienza e riconciliato la relativa lease sul Worker.
+3. Provare sotto SCM con autorizzazione di test e un profilo/una risorsa di prova:
+   rete HTTPS prima del login, occupazione del job, scrittura soltanto nello
+   spool, assenza della seconda istanza e arresto dell'albero. Verificare
+   separatamente la rilevazione dei giochi dalla sessione 0. Solo dopo passare
+   ad avvio automatico e profili reali.
+4. Per il rollback, disabilitare il servizio **prima** di fermarlo; aspettare sia
+   servizio sia figli terminati, poi riattivare il task originale senza riscriverne
+   le credenziali. Il PIN e i download non entrano nella migrazione.
+5. Il collaudo richiede un riavvio concordato con l'utente: non digitare il PIN
+   finché un job autorizzato di prova non arriva a esito verificabile da un altro
+   dispositivo. Sessione 0 o schermo bloccato non dimostrano un avvio a freddo.
+
+Esito di questa fase: sorgente host compilabile; nessun servizio, ACL, token,
+task legacy o dato modificato.
