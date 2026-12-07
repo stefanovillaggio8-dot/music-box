@@ -1509,7 +1509,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.797";
+  const APP_VERSION = "6.798";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -2270,7 +2270,7 @@ window.addEventListener("storage", (e) => {
         }
         resolve();
       };
-      tx.onerror = () => reject(tx.error);
+      tx.onerror = tx.onabort = () => reject(tx.error||new Error("Salvataggio locale interrotto."));
     });
   }
 
@@ -15954,6 +15954,7 @@ $("fabMenu").addEventListener("click", (e) => {
       try {
         await cacheTrack({ track: { url: brano.url }, state: "todo", label: "0%", el: null },
           cache, owner, { protectedSave: false });
+        if(profile===owner)navigator.serviceWorker?.controller?.postMessage({type:"TEMP_AUDIO_TIDY"});
       } finally {
         offlineAbort = mio;
       }
@@ -16747,8 +16748,9 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
     if(alreadySaved && await alreadySaved())return blob.size;
     await cache.put(url, new Response(blob, {
       status: 200,
-      headers: { "Content-Type": blob.type || "audio/mpeg", "Content-Length": String(blob.size) }
+      headers: { "Content-Type": blob.type || "audio/mpeg", "Content-Length": String(blob.size), "X-Scaricato":String(Date.now()) }
     }));
+    navigator.serviceWorker?.controller?.postMessage({type:"TEMP_AUDIO_TIDY"});
     return blob.size;
   }
 
@@ -18415,7 +18417,7 @@ if (sicura) {
         const done=_phoneRows(owner).some(r=>r.state==="accepted"&&r.digest===hash);
         if(!done){
           if(owner!==profile||controller.signal.aborted)return;
-          await _pubblicaSulSito(record,controller.signal);
+          await _pubblicaSulSito(record,controller.signal,hash);
         }
         const updated=MusicBoxOutbox.change(_phoneRows(owner),{type:"accept",id:entry.id,duplicate:done})
           .map(r=>r.id===entry.id&&r.state==="accepted"?{...r,digest:hash}:r);
@@ -19115,7 +19117,7 @@ if (sicura) {
   const _cloudDefaultService = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
   function _cloudError(message, code) { return Object.assign(new Error(message), {code}); }
   /* Cloud upload: solo MP3 gia' sul telefono, nessuna dipendenza dal PC. */
-  async function _pubblicaSulSito(r, batchSignal) {
+  async function _pubblicaSulSito(r, batchSignal, knownDigest="") {
     const key=_chiavePubblica();
     if (!SERVIZIO_PUBBLICA || !key) throw new Error("Configura la chiave del servizio online dal tasto +.");
     if (!r || !r.blob || !r.blob.size) throw new Error("File audio locale non disponibile.");
@@ -19131,6 +19133,16 @@ if (sicura) {
     } else {
       headers["x-nome"]=nome; headers["x-profilo"]=own;
     }
+    const memo=official&&r.id?"mb.cloudTicket.v1."+JSON.stringify([own,r.id,r.blob.size,nome]):"";
+    let receipt=memo?LS.get(memo,null):null;
+    const staged=official&&r.blob.size>=1024*1024&&r.blob.size<=25*1024*1024&&typeof FileReader==="function";
+    // Bind resumable local receipts to the actual bytes, not just the file length.
+    let hash=knownDigest;
+    if(memo&&!hash&&r.blob.size<=25*1024*1024){
+      try{hash=await window.MusicBoxOutbox?.digest(r.blob)||"";}catch(_){}
+    }
+    if(receipt?.digest&&receipt.digest!==hash)receipt=null;
+    const remember=(value)=>{if(memo)try{LS.set(memo,{...value,...(hash?{digest:hash}:{})});}catch(_){}};
     const request=async(phase,body,contentType)=>{
       const url=new URL(endpoint.href);
       if(phase)url.searchParams.set("phase",phase);
@@ -19140,7 +19152,7 @@ if (sicura) {
       else batchSignal?.addEventListener("abort",stop,{once:true});
       let response,risposta=null;
       try {
-        response=await fetch(url.href,{method:"POST",signal:ctl.signal,
+        response=await fetch(url.href,{method:"POST",signal:ctl.signal,...(official?{redirect:"error"}:{}),
           headers:{...headers,"content-type":contentType},body});
         try { risposta=await response.json(); } catch(e) { if(ctl.signal.aborted)throw e; }
       } catch(e) {
@@ -19155,19 +19167,21 @@ if (sicura) {
         if(response.status===429 || /GitHub (?:403|429):/i.test(detail))
           throw _cloudError("Limite del servizio: riprendi più tardi.","stop");
         throw _cloudError("Il servizio non ha confermato il file: "+detail,
-          response.status>=500 || response.ok ? "transient" : "file");
+          response.status>=500 || response.status===408 || response.status===425 || response.ok ? "transient" : "file");
       }
       return risposta;
     };
     let risposta;
-    if(official&&r.blob.size>=1024*1024&&r.blob.size<=25*1024*1024&&typeof FileReader==="function"){
-      const memo="mb.cloudTicket.v1."+JSON.stringify([own,r.id,r.blob.size,nome]);
-      let receipt=LS.get(memo,null);
+    const alreadyAccepted=!!hash&&receipt?.digest===hash&&typeof receipt.acceptedAt==="number"&&
+      receipt.acceptedAt>0&&Date.now()-receipt.acceptedAt<7*86400000;
+    if(alreadyAccepted){
+      risposta={ok:true,acceptedLocally:true};
+    }else if(staged){
       try {
         if(!receipt?.ticket||!(Number(receipt.until)>Date.now()+1000)){
           const data=await new Promise((resolve,reject)=>{
             const reader=new FileReader();
-            const stop=()=>{try{reader.abort()}catch(_){};reject(_cloudError("Invio fermato.","file"));};
+            const stop=()=>{cleanup();try{reader.abort()}catch(_){};reject(_cloudError("Invio fermato.","file"));};
             const cleanup=()=>batchSignal?.removeEventListener("abort",stop);
             reader.onload=()=>{cleanup();resolve(String(reader.result||""));};
             reader.onerror=()=>{cleanup();reject(_cloudError("Lettura file non riuscita.","file"));};
@@ -19181,13 +19195,12 @@ if (sicura) {
           const body=new Blob(['{"encoding":"base64","content":"',data.slice(comma+1),'"}'],{type:"application/json"});
           receipt=await request("stage",body,"application/json");
           if(!receipt.ticket||!receipt.until)throw _cloudError("Il servizio non ha confermato la preparazione.","transient");
-          LS.set(memo,{ticket:receipt.ticket,until:receipt.until});
+          remember({ticket:receipt.ticket,until:receipt.until});
         }
         risposta=await request("finish",receipt.ticket,"text/plain");
-        LS.remove(memo);
       } catch(e){
         if(e?.code==="stageExpired"){
-          LS.remove(memo);
+          if(memo)LS.remove(memo);
           throw _cloudError("Ricevuta scaduta: riprovo il brano.","transient");
         }
         throw e;
@@ -19195,10 +19208,16 @@ if (sicura) {
     }else{
       risposta=await request("",r.blob,r.blob.type||"audio/mpeg");
     }
-    /* Memorizzo il successo: riaprire l'app non deve reinviare l'MP3. */
+    // Persist the server acceptance before committing the local audio record.
+    // If IndexedDB aborts, a retry repairs the local flag without uploading twice.
+    const acceptedAt=alreadyAccepted?receipt.acceptedAt:Date.now();
+    if(!alreadyAccepted && memo && hash)remember({acceptedAt});
     r.condiviso=true;
-    r.condivisoCloudAt=Date.now();
-    try {await dbPut(r);} catch(e) { /* il server ha gia' risposto OK */ }
+    r.condivisoCloudAt=acceptedAt;
+    try {
+      await dbPut(r);
+      if(memo)LS.remove(memo);
+    } catch(e) { /* accepted remotely: leave the local acknowledgement for recovery */ }
     return risposta||{ok:true};
   }
 
