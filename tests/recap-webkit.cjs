@@ -97,6 +97,15 @@ async function run(){
         _recapStories=_recapStoriesPer(_recapData,false);
         _recapMostraStory(_recapStories.findIndex(s=>s.tag==="LE ORE DELLA TUA MUSICA"));
       },
+      editorial(){
+        const a={titolo:"Brano del recap",artista:"Artista prova",secondi:40};
+        const b={titolo:"Molto più lungo",artista:"Alternative",secondi:50};
+        const d={anno:2026,nome:profile,secondi:330,ascolti:11,braniDistinti:2,artistiDistinti:2,
+          topArtisti:[],topBrani:[a,b],mesi:[{numero:1,secondi:90,ascolti:4,topBrani:[b,a]},
+          {numero:2,secondi:240,ascolti:7,topBrani:[{...a,secondi:190},b]}]};
+        _recapData=d;_recapStories=_recapStoriesPer(d,false);
+        _recapMostraStory(_recapStories.findIndex(s=>s.theme==="tempo"));
+      },
       rememberPlayer(){window.__mbNativePlayer=audio;},
       unavailableWinner(){tracks.find(t=>t.id==="recap-test-a").url="";},
       ghostClock(on){
@@ -289,6 +298,14 @@ async function run(){
     assert.match(await stage.innerText(),/7 Dicembre/);
     assert.match(await stage.innerText(),/questo dispositivo/);
     assert.ok(await stage.locator(".recap-story-content").evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"the rhythm card fits iPhone viewport");
+    await page.evaluate(()=>window.__recapTest.editorial());
+    assert.match(await stage.innerText(),/CAMBIO DI RITMO/);
+    assert.match(await stage.innerText(),/Febbraio/);
+    assert.equal(await stage.locator(".recap-compare-bars i").first().evaluate(el=>getComputedStyle(el,"::after").animationName),"none");
+    await tap("recapNext");
+    assert.match(await stage.innerText(),/Brano del recap/);
+    assert.match(await stage.innerText(),/#2/);
+    assert.ok(await stage.locator(".recap-story-content").evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"the comparison cards fit iPhone viewport");
     await tap("recapClose");
     assert.deepEqual(errors,[]);
     console.log("OK WebKit / iPhone 13: rapido skip, audio nativo continuo, swipe, mute, ripresa lettore, recupero autoplay, layout e comandi di sistema simulati");

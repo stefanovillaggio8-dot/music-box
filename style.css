@@ -5047,3 +5047,33 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
   background:radial-gradient(ellipse at 18% 0%,hsl(var(--recap-artist-hue,265) 58% 27%),transparent 64%),linear-gradient(155deg,#1d1235,#100d1c);
 }
 .recap-evolution b { overflow-wrap:anywhere; font-size:clamp(1rem,5vw,1.55rem); }
+
+/* Recap editorial cards: static artwork layers and short transform-only entrances. */
+.recap-story-stage.recap-theme-tempo {
+  --accent:#b1f5d2;color:#fff;
+  background:radial-gradient(ellipse at 92% -8%,#36665a 0%,transparent 62%),linear-gradient(148deg,#142f2b,#0d191b);
+}
+.recap-story-stage.recap-theme-climb {
+  --accent:#ffe1a2;color:#fff;
+  background:radial-gradient(ellipse at 7% 0%,hsl(var(--recap-artist-hue,265) 46% 37%) 0%,transparent 67%),linear-gradient(144deg,#402c3a,#18141e);
+}
+.recap-theme-tempo.recap-story-stage::before,.recap-theme-tempo.recap-story-stage::after,
+.recap-theme-climb.recap-story-stage::before,.recap-theme-climb.recap-story-stage::after{animation:none}
+.recap-compare-bars {display:grid;gap:12px;padding:0;margin:16px 0;list-style:none}
+.recap-compare-bars li {display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:5px 8px;min-width:0;font-size:.86rem}
+.recap-compare-bars strong {text-align:right;font-size:.82rem;font-variant-numeric:tabular-nums}
+.recap-compare-bars i {grid-column:1/-1;display:block;height:8px;border-radius:20px;background:#ffffff35;overflow:hidden}
+.recap-compare-bars i::after {content:"";display:block;width:var(--recap-bar);height:100%;border-radius:20px;background:var(--accent);transform-origin:left}
+.recap-climb-art {display:grid;grid-template-columns:minmax(0,27%) minmax(0,1fr);align-items:center;gap:clamp(10px,4vw,25px)}
+.recap-climb-art .recap-story-cover,.recap-climb-art .recap-story-disc {width:100%;max-width:130px;border-radius:12px}
+.recap-climb-art h2 {margin:0;font-size:clamp(24px,5.6vw,43px)}
+.recap-climb-path {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:15px 0}
+.recap-climb-path div {display:grid;gap:2px;justify-items:center;min-width:0;padding:8px 4px;border:1px solid #ffffff3b;background:#14101975;border-radius:14px}
+.recap-climb-path b {color:var(--accent);font-size:clamp(25px,8vw,52px);line-height:1;font-variant-numeric:tabular-nums}
+.recap-climb-path small {text-align:center;overflow-wrap:anywhere}
+.recap-climb-path>span {color:var(--accent);font-weight:900;font-size:24px}
+@media (prefers-reduced-motion:no-preference) {
+ .recap-compare-bars i::after{animation:recapFillIn .55s .12s cubic-bezier(.2,.8,.2,1) both}
+ .recap-compare-bars li:nth-child(2) i::after{animation-delay:.19s}
+}
+@keyframes recapFillIn {from {transform:scaleX(0)} to {transform:scaleX(1)}}

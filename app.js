@@ -3690,7 +3690,7 @@ function _salvaStatistiche() {
 
 
   let _recapAuto=false,_recapClock=0,_recapElapsed=0,_recapLastFrame=0,_recapData=null,_recapHold=false;
-  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,focus:8500,months:9500,habit:8500,returning:10000,shift:10000,variety:8500,end:0};
+  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,focus:8500,months:9500,habit:8500,returning:10000,shift:10000,variety:8500,tempo:9500,climb:10000,end:0};
   function _recapDuration(theme){return _recapDurations[theme]||0;}
   function _recapStopClock(){cancelAnimationFrame(_recapClock);_recapClock=0;_recapLastFrame=0;}
   function _recapClockUI(){
@@ -3784,6 +3784,35 @@ function _salvaStatistiche() {
     return {first,last,changed:!!(first&&last&&String(first.artist).normalize("NFC").toLowerCase()!==String(last.artist).normalize("NFC").toLowerCase()),
       variety};
   }
+  function _recapConfronti(d){
+    const mesi=new Map((d.mesi||[]).map(m=>[m.numero,m]));
+    const identify=row=>JSON.stringify([row.titolo,row.artista].map(x=>String(x||"").normalize("NFC").trim().toLowerCase()));
+    const ranked=m=>{
+      const rows=m.topBrani||[];
+      return new Map(rows.flatMap((row,i)=>{
+        if(!(row.secondi>0)||!row.titolo||!row.artista||row.artista==="Artista sconosciuto"||
+          rows[i-1]?.secondi===row.secondi||rows[i+1]?.secondi===row.secondi)return [];
+        return [[identify(row),{row,pos:i+1}]];
+      }));
+    };
+    let tempo=null,climb=null;
+    for(let i=2;i<=12;i++){
+      const before=mesi.get(i-1),after=mesi.get(i);
+      if(!before||!after)continue; // Don't bridge unrecorded calendar months.
+      if(Number.isFinite(before.secondi)&&Number.isFinite(after.secondi)&&
+        before.secondi>=60&&after.secondi>=60&&before.ascolti>=3&&after.ascolti>=3){
+        const gain=after.secondi-before.secondi;
+        if(gain>=60&&(!tempo||gain>tempo.gain))tempo={before,after,gain};
+      }
+      const A=ranked(before),B=ranked(after);
+      for(const [id,to] of B){
+        const from=A.get(id),gain=from?from.pos-to.pos:0;
+        if(gain>0&&(!climb||gain>climb.gain||(gain===climb.gain&&to.row.secondi>climb.row.secondi)))
+          climb={row:to.row,gain,from,to,before:before.numero,after:after.numero};
+      }
+    }
+    return {tempo,climb};
+  }
   function _recapAccent(d){
     let hash=0;
     const text=String(d.topArtisti?.[0]?.titolo||d.topBrani?.[0]?.artista||d.anno||"");
@@ -3838,6 +3867,22 @@ function _salvaStatistiche() {
         const nota=ritmo.condiviso?"Dall'ultimo aggiornamento, più i nuovi ascolti di questo dispositivo. Conta l'ora locale di ciascun dispositivo.":"Gli orari sono locali.";
         result.push(card("habit","LE ORE DELLA TUA MUSICA",'<h2>'+titolo+'</h2><div class="recap-mini-grid recap-2">'+boxes.join("")+'</div><p>Basato su '+n(ritmo.totale)+' ascolti raccolti dopo l’attivazione. '+nota+'</p>'));
       }
+    }
+    const compare=_recapConfronti(d);
+    if(compare.tempo){
+      const {before,after,gain}=compare.tempo;
+      const bar=m=>'<li><span>'+e(_RECAP_MESI[m.numero-1])+'</span><strong>'+e(_tempoTesto(m.secondi))+
+        '</strong><i aria-hidden="true" style="--recap-bar:'+Math.min(100,Math.round(m.secondi/after.secondi*100))+'%"></i></li>';
+      result.push(card("tempo","CAMBIO DI RITMO",'<h2>Hai trovato più tempo per la musica.</h2><div class="recap-highlight">+'+
+        e(_tempoTesto(gain))+'</div><ul class="recap-compare-bars" aria-label="Ascolti registrati per mese">'+bar(before)+bar(after)+
+        '</ul><p>L’aumento maggiore fra due mesi consecutivi con dati sufficienti.</p>'));
+    }
+    if(compare.climb){
+      const {row,from,to,before,after}=compare.climb;
+      const chip=(n,m)=>'<div><b>#'+n+'</b><small>'+e(_RECAP_MESI[m-1])+'</small></div>';
+      result.push(card("climb","IN SALITA NELLA TUA TOP 3",'<div class="recap-climb-art">'+_recapCover(row)+
+        '<div><h2>'+e(row.titolo)+'</h2><p>'+e(row.artista)+'</p></div></div><div class="recap-climb-path">'+
+        chip(from.pos,before)+'<span aria-hidden="true">→</span>'+chip(to.pos,after)+'</div><p>La salita più grande osservata da un mese al successivo, tra i brani già nella tua top 3.</p>'));
     }
     const returning=_recapRitorni(d);
     if(returning){

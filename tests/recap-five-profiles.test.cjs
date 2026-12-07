@@ -178,3 +178,23 @@ test("Recap clouds only newly opted-in qualified counts and adds only unacknowle
   assert.equal(api.cloudRead("Ste",year),null);
   assert.ok(local.has("mb.recap.ritmo.locale.v1.Ste.2026"));
 });
+
+test("Recap compares only consecutive qualified months and observed top-three climbs",()=>{
+  const {api}=setup();
+  const a={titolo:"Risveglio <3",artista:"A & B",secondi:55},b={titolo:"Blu",artista:"A",secondi:70},c={titolo:"Rame",artista:"A",secondi:80};
+  const m=(numero,secondi,ascolti,topBrani)=>({numero,secondi,ascolti,topBrani});
+  const first=m(1,205,3,[c,b,a]),second=m(2,395,6,[{...a,secondi:235},c,b]);
+  const data={nome:"Ste",anno:2026,secondi:600,ascolti:9,braniDistinti:3,artistiDistinti:2,topBrani:[a,b,c],topArtisti:[],mesi:[first,second]};
+  const before=JSON.stringify(data),cards=api.stories(data,false);
+  const tempo=cards.find(x=>x.theme==="tempo"),climb=cards.find(x=>x.theme==="climb");
+  assert.match(tempo.html,/Gennaio/);assert.match(tempo.html,/Febbraio/);
+  assert.match(tempo.html,/190 secondi/);assert.match(tempo.html,/--recap-bar:52%/);
+  assert.match(climb.html,/Risveglio &lt;3/);assert.match(climb.html,/A &amp; B/);
+  assert.match(climb.html,/#3/);assert.match(climb.html,/#1/);
+  assert.equal(JSON.stringify(data),before);
+  const find=(months,theme)=>api.stories({...data,mesi:months},false).some(card=>card.theme===theme);
+  assert.equal(find([first,{...second,numero:3}],"climb"),false,"never bridge missing months");
+  assert.equal(find([first,{...second,ascolti:1}],"tempo"),false,"don't infer a change from thin data");
+  assert.equal(find([first,{...second,topBrani:[{...a,secondi:80},c,b]}],"climb"),false,"tie cannot claim a gain");
+  assert.equal(find([first,{...second,topBrani:[{...a,artista:"Different",secondi:235},c,b]}],"climb"),false,"same title isn't the same track");
+});
