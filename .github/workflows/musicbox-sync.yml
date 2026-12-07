@@ -60,7 +60,7 @@ jobs:
           fi
           git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"
           changed="$(git diff --name-only "$BASE" "$GITHUB_SHA" -- \
-            cloud/musicbox-sync/worker.mjs cloud/musicbox-sync/spotify-public.mjs \
+            cloud/musicbox-sync/worker.mjs cloud/musicbox-sync/spotify-public.mjs cloud/musicbox-sync/push.mjs \
             cloud/musicbox-sync/wrangler.toml cloud/musicbox-sync/deploy-worker.mjs \
             .github/workflows/musicbox-sync.yml)"
           if [[ -n "$changed" ]]; then
@@ -100,6 +100,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PUSH_VAPID_PRIVATE_JWK: ${{ secrets.PUSH_VAPID_PRIVATE_JWK }}
         run: node deploy-worker.mjs
       - name: Preserve the previous and candidate version IDs
         if: always()

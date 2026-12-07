@@ -192,7 +192,7 @@ export default {async fetch(req,env){
   if(origin&&origin!==ORIGIN)return error("Origine non autorizzata",403);
   const route=new URL(req.url).pathname;
   if(req.method==="OPTIONS")return json({ok:true});
-  if(route==="/health"&&req.method==="GET")return json({ok:true,version:1});
+  if(route==="/health"&&req.method==="GET")return json({ok:true,version:1,push:Boolean(await pushConfig(env))});
   if(route!=="/v1"||req.method!=="POST")return error("Percorso non disponibile",404);
   let b,profiles;
   try{b=await smallJSON(req);profiles=JSON.parse(env.PROFILE_TOKENS||"{}");}catch{return error("Richiesta non valida",400);}

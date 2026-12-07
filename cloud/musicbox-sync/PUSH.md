@@ -7,7 +7,15 @@ behavior. The separate phone-upload Worker is not involved. On iPhone, install
 the Music Box web app on the Home Screen (iOS/iPadOS 16.4 or newer), then enable
 notifications from the app. A browser permission prompt requires a user gesture.
 
-## Configuration (queue Worker only)
+## GitHub deployment
+
+The optional environment secret `PUSH_VAPID_PRIVATE_JWK` is read by the
+protected release job. Wrangler attaches the key and enable flag directly
+to the new version without changing the prior deployed version. The job
+verifies the live capability after rollout; it never sends a push as smoke.
+The VAPID contact URI is the public project website.
+
+## Manual configuration (queue Worker only)
 
 1. Generate a dedicated P-256 VAPID key pair in a trusted, isolated environment.
    For an existing managed P-256 key, use its private JWK fields

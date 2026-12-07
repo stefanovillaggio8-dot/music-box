@@ -37,7 +37,9 @@ export async function pushConfig(env){
   if(env?.MUSICBOX_PUSH_ENABLED!=="true")return null;
   try{
     const jwk=JSON.parse(env.PUSH_VAPID_PRIVATE_JWK);
-    if(jwk.kty!=="EC"||jwk.crv!=="P-256"||!/^mailto:[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(env.PUSH_VAPID_SUBJECT||""))return null;
+    const subject=env.PUSH_VAPID_SUBJECT||"";
+    if(subject!=="https://stefanovillaggio8-dot.github.io/music-box/" && !/^mailto:[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(subject))return null;
+    if(jwk.kty!=="EC"||jwk.crv!=="P-256")return null;
     const publicKey=b64url(join(Uint8Array.of(4),from64(jwk.x,32),from64(jwk.y,32)));
     const signingKey=await crypto.subtle.importKey("jwk",{kty:"EC",crv:"P-256",x:jwk.x,y:jwk.y,d:jwk.d},
       {name:"ECDSA",namedCurve:"P-256"},false,["sign"]);

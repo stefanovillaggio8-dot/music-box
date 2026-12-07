@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pushConfig } from './push.mjs';
 
 const WORKER = 'musicbox-sync';
 const BASE = 'https://musicbox-sync.stefanovillaggio8.workers.dev';
@@ -28,11 +29,12 @@ export function uploadedVersion(lines) {
   return uploads[0].version_id;
 }
 
-export async function smoke(fetcher = fetch) {
+export async function smoke(fetcher = fetch, { requirePush = false } = {}) {
   const options = { redirect: 'error', signal: AbortSignal.timeout(8000), cache: 'no-store' };
   const health = await fetcher(BASE + '/health', options);
   const report = health.ok ? await health.json() : null;
   if (report?.ok !== true || report?.version !== 1) throw new Error('Queue health is not version 1.');
+  if (requirePush && report.push !== true) throw new Error('Configured push is unavailable.');
   const denied = await fetcher(BASE + '/v1', {
     ...options, signal: AbortSignal.timeout(8000), method: 'POST',
     headers: { origin: PAGES, 'content-type': 'application/json' },
@@ -42,7 +44,7 @@ export async function smoke(fetcher = fetch) {
       (await denied.json())?.ok !== false) throw new Error('Queue authentication or CORS check failed.');
 }
 
-export async function deploy({ status, upload, publish, rollback, probe, record, wait = sleep }) {
+export async function deploy({ status, upload, publish, rollback, probe, probeCandidate = probe, record, wait = sleep }) {
   const before = await status();
   // Never claim a bad existing deployment as a verified rollback point.
   await probe();
@@ -62,7 +64,7 @@ export async function deploy({ status, upload, publish, rollback, probe, record,
       try {
         const observed = await status();
         if (observed.version === candidate) {
-          await probe();
+          await probeCandidate();
           after = observed;
           break;
         }
@@ -114,10 +116,15 @@ async function main() {
   }
   const folder = await mkdtemp(join(tmpdir(), 'mb-worker-'));
   const output = join(folder, 'upload.jsonl');
+  const secretsPath = join(folder, 'worker-secrets.json');
+  const pushKey = process.env.PUSH_VAPID_PRIVATE_JWK;
+  const pushSecrets = pushKey ? {MUSICBOX_PUSH_ENABLED:'true',PUSH_VAPID_PRIVATE_JWK:pushKey,
+    PUSH_VAPID_SUBJECT:'https://stefanovillaggio8-dot.github.io/music-box/'} : null;
   const journal = join(temp, 'musicbox-sync-deployment.json');
   function wrangler(args, structuredOutput) {
     const env = { ...process.env, CI: 'true', WRANGLER_SEND_METRICS: 'false' };
     delete env.WRANGLER_OUTPUT_FILE_PATH;
+    delete env.PUSH_VAPID_PRIVATE_JWK;
     if (structuredOutput) env.WRANGLER_OUTPUT_FILE_PATH = structuredOutput;
     const run = spawnSync('npx', ['--yes', 'wrangler@4.171.0', ...args], { env, encoding: 'utf8', timeout: 90000 });
     if (run.status !== 0) throw new Error('Wrangler command failed: ' + args.slice(0, 2).join(' '));
@@ -135,16 +142,21 @@ async function main() {
     return snapshot(body.result?.deployments?.[0]);
   }
   try {
+    if (pushSecrets) {
+      if (!await pushConfig(pushSecrets)) throw new Error('Invalid Web Push configuration; no deployment attempted.');
+      await writeFile(secretsPath, JSON.stringify(pushSecrets), { mode: 0o600, flag: 'wx' });
+    }
     await deploy({
       status,
       upload: async () => {
         wrangler(['versions', 'upload', '--name', WORKER, '--keep-vars', '--strict',
-          '--tag', commit.slice(0, 12), '--message', 'Music Box GitHub ' + commit], output);
+          ...(pushSecrets ? ['--secrets-file', secretsPath] : []), '--tag', commit.slice(0, 12), '--message', 'Music Box GitHub ' + commit], output);
         return uploadedVersion(await readFile(output, 'utf8'));
       },
       publish: async candidate => wrangler(['versions', 'deploy', candidate + '@100%', '--name', WORKER, '-y']),
       rollback: async prior => wrangler(['rollback', prior, '--name', WORKER, '--message', 'Automatic queue smoke rollback']),
       probe: smoke,
+      probeCandidate: () => smoke(fetch,{requirePush:Boolean(pushSecrets)}),
       record: async data => {
         await writeFile(journal, JSON.stringify({ worker: WORKER, commit, ...data }, null, 2), { mode: 0o600 });
         console.log('Music Box Worker deployment:', data.state);
