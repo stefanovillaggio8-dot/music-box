@@ -22,6 +22,7 @@ $publisher = Has-ScopedContract 'https://musicbox-dal-telefono.stefanovillaggio8
     BootService = if ($installed) { $installed.Status.ToString() } else { 'Not registered' }
     QueueAdvertisesScopedContract = $queue
     PublisherAdvertisesScopedContract = $publisher
+    RunningWithLegacyDisabled = [bool]($installed -and $installed.Status.ToString() -eq 'Running' -and $legacy -and $legacy.State.ToString() -eq 'Disabled')
     ReadyToInstall = $false
-    Blocker = if (-not ($queue -and $publisher)) { 'Contratto server circoscritto al job non disponibile; servizio bloccato.' } else { 'Prima dell installazione sono obbligatori collaudo del contratto, ACL e passaggio controllato.' }
+    Blocker = if (-not ($queue -and $publisher)) { 'Contratto server circoscritto al job non disponibile; servizio bloccato.' } elseif ($installed -and $installed.Status.ToString() -eq 'Running' -and $legacy -and $legacy.State.ToString() -eq 'Disabled') { 'Nessun blocco rilevato per il servizio attivo. Avvio prima del PIN non attestato da questo controllo.' } else { 'Per una nuova installazione verificare contratto, ACL e passaggio controllato.' }
 }

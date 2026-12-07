@@ -1,6 +1,6 @@
 # Avvio Windows prima del PIN: prerequisiti e verifica
 
-**Non installare ancora il servizio.** `WindowsSyncService.cs` è il processo host SCM,
+**Non installare su altri PC senza completare i controlli qui sotto.** `WindowsSyncService.cs` è il processo host SCM,
 non un installer. Il percorso interattivo esistente usa la chiave del publisher del telefono:
 non c'è una verifica lato server che la limiti a questo PC, ai profili autorizzati
 e a un lavoro preso in carico. Il vecchio task non va modificato finché manca questa
@@ -32,7 +32,7 @@ leggere configurazioni, mostrare credenziali o modificare Windows.
   ferma il servizio. Se Node termina da solo, l'host segnala errore a SCM;
   configurare recupero con ritardo, senza raffiche di tentativi.
 
-## Contratto di pubblicazione ristretto (client preparato, server da integrare)
+## Contratto di pubblicazione ristretto
 
 La modalità `--windows-service` parte unicamente dopo che i due endpoint
 HTTPS definiti nel codice dichiarano `scopedRunnerContract: musicbox-lease-upload-v1`
@@ -94,5 +94,28 @@ versione attiva (revisionata e recuperabile), senza esportare i suoi segreti.
    finché un job autorizzato di prova non arriva a esito verificabile da un altro
    dispositivo. Sessione 0 o schermo bloccato non dimostrano un avvio a freddo.
 
-Esito di questa fase: sorgente host compilabile; nessun servizio, ACL, token,
-task legacy o dato modificato.
+Il servizio sul PC di riferimento è stato verificato con un solo runner in Sessione 0 e il task legacy disabilitato. La prova end-to-end sotto SCM non prova l'avvio prima del PIN.
+
+## Collaudo fisico senza alterare PIN o avvio automatico
+
+1. Prima dello spegnimento autorizzato, salvare il valore BootUtc dal rapporto
+   in sola lettura **measure-windows-boot.ps1**; verificare servizio attivo,
+   Sessione 0, un solo runner e task legacy disabilitato ma ripristinabile.
+2. Ottenere conferma esplicita, quindi spegnere normalmente. Da iPhone, a PC
+   spento, accodare in Ste un singolo audio di prova autorizzato con un titolo
+   univoco. Registrare orario UTC e riferimento della richiesta.
+3. Accendere il PC e lasciare la schermata del PIN visibile per il tempo necessario
+   al servizio ad avvio ritardato e all'intero ciclo. Non sostituire questa
+   sequenza con il blocco di una sessione già aperta. Su iPhone controllare che
+   il nuovo brano sia nel catalogo e parta, non soltanto che l'invio sia accettato.
+   Registrare l'orario UTC della prima verifica effettiva.
+4. Dopo l'accesso, eseguire il rapporto con PreviousBootUtc, QueuedFromPhoneUtc e
+   PublishedAndVerifiedUtc. Il rapporto non assume che un servizio in Sessione
+   0 sia partito prima del login: servono l'orario del nuovo boot e l'evento
+   di accesso interattivo (il registro Security può richiedere elevazione).
+   Non abilitare l'audit o modificare configurazioni di sicurezza per forzarlo.
+   Corroborare la pubblicazione con lo stesso lavoro, la ricevuta e il file
+   audio effettivo. Non usare l'orario di un commit come prova di riproduzione.
+5. Il collaudo di pubblicazione diretta da MP3 su iPhone va tenuto separato:
+   completare invio e riproduzione mentre il PC resta spento; non confondere
+   questo percorso con la coda di conversione Windows.

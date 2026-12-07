@@ -15,6 +15,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Service compilation failed.' }
     & $csc /nologo /target:exe /r:System.ServiceProcess.dll /main:WindowsSyncServiceTest "/out:$testPath" $source $test
     if ($LASTEXITCODE -ne 0) { throw 'Service test compilation failed.' }
+    $shellName = [IO.Path]::GetFileName((Get-Process -Id $PID).Path)
+    $known = & $hostPath --probe-gaming $shellName
+    if ($LASTEXITCODE -ne 0 -or $known -cne 'playing') { throw 'Existing process not detected by native gaming probe.' }
+    $absent = & $hostPath --probe-gaming 'MusicBox-nonexistent-98b7f473.exe'
+    if ($LASTEXITCODE -ne 0 -or $absent -cne 'idle') { throw 'Missing process incorrectly reported as a game.' }
+    $null = & $hostPath --probe-gaming '..\invalid.exe'
+    if ($LASTEXITCODE -ne 2) { throw 'Invalid probe input accepted.' }
+    Write-Output 'PASS: native Windows probe detects existing and missing processes and rejects invalid input'
     & $testPath
     if ($LASTEXITCODE -ne 0) { throw 'Service job lifetime test failed.' }
 } finally {

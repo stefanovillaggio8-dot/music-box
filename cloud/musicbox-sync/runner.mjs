@@ -57,9 +57,22 @@ function gaming(){
   return gamingProbe??=(detectGaming().finally(()=>{gamingProbe=null;}));
 }
 async function detectGaming(){
+  const names=(config.games||["VALORANT-Win64-Shipping.exe","FortniteClient-Win64-Shipping.exe","RocketLeague.exe","cs2.exe","r5apex.exe"]).map(x=>String(x).toLowerCase());
   try{
-    const {stdout}=await exec(boot?path.join(process.env.SystemRoot,"System32","tasklist.exe"):"tasklist.exe",["/fo","csv","/nh"],{windowsHide:true,timeout:6000});
-    const names=(config.games||["VALORANT-Win64-Shipping.exe","FortniteClient-Win64-Shipping.exe","RocketLeague.exe","cs2.exe","r5apex.exe"]).map(x=>x.toLowerCase());
+    if(boot){
+      // SCM host captures a native process snapshot in Session 0.
+      let note={at:Date.now(),state:"unreadable"},block=true;
+      try{
+        const raw=await readFile(path.join(jobsDir,"gaming-status"),"utf8");
+        const match=/^(\d{13}):([012])$/.exec(raw.trim());
+        const age=match?Date.now()-Number(match[1]):null;
+        note={at:Date.now(),state:match?match[2]:"malformed",age};
+        block=!match||age< -1000||age>12000||match[2]!=="0";
+      }catch(e){note.error=e.code||"read";}
+      await writeFile(path.join(jobsDir,"gaming-runner-check.json"),JSON.stringify(note)).catch(()=>{});
+      return block;
+    }
+    const {stdout}=await exec("tasklist.exe",["/fo","csv","/nh"],{windowsHide:true,timeout:6000});
     return stdout.split(/\r?\n/).some(x=>names.includes((/^"([^"]+)"/.exec(x)?.[1]||"").toLowerCase()));
   }catch{return true;} // When game detection is unavailable don't compete for resources.
 }
@@ -88,11 +101,24 @@ async function verifyMp3(file,expectedMs,signal){
   const ff=String(config.ffmpeg||"ffmpeg");
   const probe=config.ffprobe||(path.isAbsolute(ff)?path.join(path.dirname(ff),process.platform==="win32"?"ffprobe.exe":"ffprobe"):"ffprobe");
   let report;
+  const args=["-v","error","-select_streams","a:0","-show_entries","stream=codec_name:format=duration","-of","json"];
+  const proof=boot?file+".musicbox-probe.json":"";
   try{
-    const {stdout}=await exec(probe,["-v","error","-select_streams","a:0","-show_entries","stream=codec_name:format=duration",
-      "-of","json",file],{windowsHide:true,timeout:12000,signal});
-    report=JSON.parse(stdout);
+    if(boot){
+      // A child running under the restricted service need not use stdio pipes.
+      await new Promise((resolve,reject)=>{
+        const child=spawn(probe,[...args,"-o",proof,file],{windowsHide:true,stdio:"ignore",signal,timeout:12000});
+        child.once("error",reject);
+        child.once("close",c=>c===0?resolve():reject(fail("Verifica del codec non riuscita")));
+      });
+      if((await stat(proof)).size>32768)throw fail("Risposta verifica troppo grande");
+      report=JSON.parse(await readFile(proof,"utf8"));
+    }else{
+      const {stdout}=await exec(probe,[...args,file],{windowsHide:true,timeout:12000,signal});
+      report=JSON.parse(stdout);
+    }
   }catch(error){if(signal.aborted)throw error;throw fail("Non riesco a verificare il file MP3");}
+  finally{if(proof)await unlink(proof).catch(()=>{});}
   const duration=Number(report.format?.duration)*1000;
   if(report.streams?.[0]?.codec_name!=="mp3"||!Number.isFinite(duration)||duration<250)
     throw fail("Audio mancante, illeggibile o troppo breve");

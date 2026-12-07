@@ -11,11 +11,70 @@ namespace MusicBox.Windows {
     // The host never reads argv, PATH, credentials or per-user writable executables.
     internal sealed class SyncService : ServiceBase {
         private const uint Suspended = 4, NoWindow = 0x08000000, KillOnClose = 0x2000;
-        private IntPtr job;
+        private IntPtr job; private Timer gamingTimer; private int gamingBusy;
         private readonly object gate = new object();
 
-        static void Main() {
+        static void Main(string[] args) {
+            if (args.Length != 0 && args[0] == "--probe-gaming") {
+                int value=ProbeGaming(args); if(value<2) Console.WriteLine(value==1?"playing":"idle"); Environment.ExitCode=value<2?0:2;
+                return;
+            }
+            if (args.Length != 0) { Environment.ExitCode = 2; return; }
             using (var service = new SyncService()) Run(service);
+        }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct ProbeEntry {
+            public uint Size, Usage, ProcessId;
+            public UIntPtr HeapId;
+            public uint ModuleId, Threads, ParentId;
+            public int Priority;
+            public uint Flags;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string Name;
+        }
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr CreateToolhelp32Snapshot(uint flags, uint pid);
+        [DllImport("kernel32.dll", EntryPoint="Process32FirstW", CharSet=CharSet.Unicode, SetLastError=true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ProbeFirst(IntPtr h, ref ProbeEntry row);
+        [DllImport("kernel32.dll", EntryPoint="Process32NextW", CharSet=CharSet.Unicode, SetLastError=true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool ProbeNext(IntPtr h, ref ProbeEntry row);
+        private static int ProbeGaming(string[] args) {
+            if(args.Length<2 || args.Length>33)return 2;
+            var names=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for(int i=1;i<args.Length;i++){
+                string name=args[i];
+                if(!System.Text.RegularExpressions.Regex.IsMatch(name, @"\A[A-Za-z0-9._-]{1,96}\.exe\z",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase))return 2;
+                names.Add(name);
+            }
+            var h=CreateToolhelp32Snapshot(2,0);
+            if(h==new IntPtr(-1))return 2;
+            try {
+                var row=new ProbeEntry();
+                row.Size=(uint)Marshal.SizeOf(typeof(ProbeEntry));
+                if(!ProbeFirst(h,ref row))return 2;
+                do {
+                    if(names.Contains(row.Name))return 1;
+                }while(ProbeNext(h,ref row));
+                if(Marshal.GetLastWin32Error()!=18)return 2;
+                return 0;
+            }finally{CloseHandle(h);}
+        }
+        private static readonly string[] GameNames={
+            "--probe-gaming","VALORANT-Win64-Shipping.exe","FortniteClient-Win64-Shipping.exe",
+            "RocketLeague.exe","cs2.exe","r5apex.exe","RainbowSix.exe","RainbowSix_BE.exe","GTA5.exe","GTA5_Enhanced.exe"
+        };
+        private void UpdateGaming(object state) {
+            if(Interlocked.Exchange(ref gamingBusy,1)!=0)return;
+            try {
+                string file=(string)state, temp=file+".tmp";
+                int v=ProbeGaming(GameNames);
+                long utc=(DateTime.UtcNow.Ticks-new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc).Ticks)/10000;
+                File.WriteAllText(temp,utc.ToString(System.Globalization.CultureInfo.InvariantCulture)+":"+v);
+                if(File.Exists(file)) {try{File.Replace(temp,file,null);}catch{File.WriteAllText(file,File.ReadAllText(temp));File.Delete(temp);}}
+                else File.Move(temp,file);
+            } catch {} finally {Interlocked.Exchange(ref gamingBusy,0);}
         }
         internal SyncService() {
             ServiceName = "MusicBoxSync";
@@ -34,6 +93,9 @@ namespace MusicBox.Windows {
                                        "MusicBoxSync", "config.json");
                 if (!File.Exists(node) || !File.Exists(runner) || !File.Exists(cfg))
                     throw new InvalidOperationException("Music Box service files are not provisioned.");
+                var marker=Path.Combine(Path.GetDirectoryName(cfg),"jobs","gaming-status");
+                UpdateGaming(marker);
+                gamingTimer=new Timer(UpdateGaming,marker,2000,2000);
                 IntPtr child;
                 uint pid;
                 job = LaunchContained(node, Quote(node) + " " + Quote(runner) + " " + Quote(cfg) + " --windows-service", app,
@@ -96,7 +158,7 @@ namespace MusicBox.Windows {
             if (value.IndexOf('"') >= 0) throw new ArgumentException("Invalid service path.");
             return "\"" + value + "\"";
         }
-        protected override void OnStop() { lock (gate) StopJob(); }
+        protected override void OnStop() { lock (gate) { if(gamingTimer!=null){gamingTimer.Dispose();gamingTimer=null;} StopJob(); } }
         protected override void OnShutdown() { OnStop(); base.OnShutdown(); }
         private void StopJob() {
             if (job == IntPtr.Zero) return;
