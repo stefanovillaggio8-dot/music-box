@@ -26,7 +26,7 @@
       } catch (e) { }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6792&amp;lyrics=22" />
+  <link rel="stylesheet" href="style.css?v=6793&amp;lyrics=22" />
     <script>
       /* Ste: "non va ancora, porta sempre ad accedi con spotify".
          Motivo: su iPhone, quando Spotify rimanda all'app, il sistema passa la
@@ -858,6 +858,11 @@
         <input id="cloudKey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Chiave privata"/>
         <button id="cloudSave" class="cloud-btn" type="button">Salva la chiave</button>
         <p id="cloudStatus" role="status" class="cloud-status"></p>
+        <details class="phone-outbox" id="syncHistory">
+          <summary>Avvisi e cronologia</summary>
+          <p>Gli invii accettati possono richiedere un po’ di tempo prima di comparire in libreria.</p>
+          <ul id="syncHistoryList"></ul>
+        </details>
         <section class="phone-outbox" aria-label="Coda file audio">
           <h3>Coda file audio</h3>
           <label><input id="phoneAuto" type="checkbox"/> Pubblica automaticamente i nuovi file</label>
@@ -916,7 +921,7 @@
           </form>
           <div id="pcSpotifyStatus" role="status"></div>
           <button id="pcSyncReload" class="cloud-btn" type="button">Aggiorna elenco e risultati</button>
-          <button id="pcSyncCheck" class="cloud-btn" type="button">Diagnostica coda</button>
+          <button id="pcSyncCheck" class="cloud-btn" type="button">Diagnostica e ripara</button>
           <p id="pcSyncCheckResult" role="status"></p>
           <ul id="pcSpotifyPlans"></ul>
           <div id="pcSpotifyTracks"></div>
@@ -1704,10 +1709,10 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="audio-lyrics-align.js?v=6738&amp;lang=21"></script>
 <script src="offline-storage-audit.js?v=5"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
-<script src="spotify-plan.js?v=6792"></script>
-<script src="playlist-file.js?v=6792"></script>
-<script src="upload-outbox.js?v=6787"></script>
-<script src="app.js?v=6792&amp;words=22"></script>
+<script src="spotify-plan.js?v=6793"></script>
+<script src="playlist-file.js?v=6793"></script>
+<script src="upload-outbox.js?v=6793"></script>
+<script src="app.js?v=6793&amp;words=22"></script>
 <script src="stanza.js?v=6570"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>
@@ -1715,7 +1720,7 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="dj-vocal-stem-runtime.js?v=6720&amp;stem=1"></script>
 <script src="audio-stretch.js?v=5"></script>
 <script src="audio-composite-mix.js?v=14"></script>
-<script src="mix-intelligente.js?v=6786&amp;dj=63"></script>
+<script src="mix-intelligente.js?v=6793&amp;dj=63"></script>
 <script src="mix-monitor-bridge.js?v=4"></script>
 <script src="immersive-scenes.js?v=2"></script>
 <script src="immersive-animation.js?v=15"></script>

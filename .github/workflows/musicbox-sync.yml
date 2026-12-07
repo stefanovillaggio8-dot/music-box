@@ -1,15 +1,17 @@
 name: Music Box Sync
 on:
   pull_request:
-    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
+    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/musicbox-sync-deploy.test.mjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
   push:
     branches: [main]
-    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
+    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/musicbox-sync-deploy.test.mjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
+    outputs:
+      worker-changed: ${{ steps.worker_paths.outputs.changed }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +22,7 @@ jobs:
             /tests/musicbox-sync-runner.test.mjs
             /tests/musicbox-sync-discovery.test.mjs
             /tests/musicbox-sync-ui.test.cjs
+            /tests/musicbox-sync-deploy.test.mjs
             /tests/spotify-public.test.mjs
             /tests/playlist-file.test.cjs
             /playlist-file.js
@@ -34,13 +37,40 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/musicbox-sync-worker.test.mjs tests/musicbox-sync-runner.test.mjs tests/musicbox-sync-discovery.test.mjs tests/musicbox-sync-ui.test.cjs tests/spotify-public.test.mjs tests/playlist-file.test.cjs tests/upload-outbox.test.cjs tests/spotify-plan.test.cjs
+      - run: node --test tests/musicbox-sync-worker.test.mjs tests/musicbox-sync-runner.test.mjs tests/musicbox-sync-discovery.test.mjs tests/musicbox-sync-ui.test.cjs tests/musicbox-sync-deploy.test.mjs tests/spotify-public.test.mjs tests/playlist-file.test.cjs tests/upload-outbox.test.cjs tests/spotify-plan.test.cjs
+      - name: Find changed Worker deploy inputs
+        id: worker_paths
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          echo 'changed=false' >> "$GITHUB_OUTPUT"
+          if ! [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || [[ "$BASE" =~ ^0+$ ]]; then
+            echo 'Cannot identify earlier main; manual dispatch required.'
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE"
+          changed="$(git diff --name-only "$BASE" "$GITHUB_SHA" -- \
+            cloud/musicbox-sync/worker.mjs cloud/musicbox-sync/spotify-public.mjs \
+            cloud/musicbox-sync/wrangler.toml cloud/musicbox-sync/deploy-worker.mjs \
+            .github/workflows/musicbox-sync.yml)"
+          if [[ -n "$changed" ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
   deploy:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'push' &&
+          vars.MUSICBOX_SYNC_AUTO_DEPLOY == 'true' &&
+          needs.verify.outputs.worker-changed == 'true'))
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     environment: musicbox-sync
-    concurrency: musicbox-sync-deploy
+    concurrency:
+      group: musicbox-sync-deploy
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,9 +79,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Deploy separate queue worker
+      - name: Check that the release still matches main
+        run: |
+          remote="$(git ls-remote origin refs/heads/main)"
+          if [[ "${remote%%[[:space:]]*}" != "$GITHUB_SHA" ]]; then
+            echo 'Main advanced. Use the workflow run for the current main.'
+            exit 1
+          fi
+      - name: Deploy and verify the queue Worker
         working-directory: cloud/musicbox-sync
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.171.0 deploy
+        run: node deploy-worker.mjs
+      - name: Preserve the previous and candidate version IDs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: musicbox-sync-deployment-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/musicbox-sync-deployment.json
+          retention-days: 30
+          if-no-files-found: ignore
