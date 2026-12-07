@@ -25,16 +25,21 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     const origin="http://127.0.0.1:"+server.address().port;
     const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
     await page.addInitScript(()=>{
+      const actualSetInterval=window.setInterval.bind(window),actualNow=Date.now.bind(Date);
+      let clockOffset=0,followTick;
+      Date.now=()=>actualNow()+clockOffset;
+      window.setInterval=(cb,ms,...args)=>ms===65000?(followTick=()=>cb(...args),0):actualSetInterval(cb,ms,...args);
+      window.advancePlaylistPoll=ms=>{clockOffset+=ms;return followTick();};
       Object.defineProperty(navigator,"standalone",{value:true,configurable:true});
       Object.defineProperty(navigator,"userAgent",{value:"iPhone (Music Box test)",configurable:true});
     });
     const errors=[];
     page.on("pageerror",error=>errors.push(String(error)));
     const fixture={provider_name:"Spotify",title:"Playlist di prova"};
-    let runner="busy",queueStatus=200,phase="conversion",reads=0,legacyWorker=false,planTitle="Piano iniziale";
+    let runner="busy",queueStatus=200,phase="conversion",reads=0,legacyWorker=false,idleJobs=false,planTitle="Piano iniziale";
     const snapshotCalls=[];
     const plans=()=>[{id:"fixture",origin:"manual",title:planTitle,total:1,received:1,state:"ready"}];
-    const jobs=()=>[
+    const jobs=()=>idleJobs?[]:[
       {id:"q1",kind:"audio",title:"Brano in coda",state:"queued"},
       {id:"x2",kind:"audio",title:"Brano dall’iPhone",state:"active",phase},
       {id:"f4",kind:"audio",title:"Brano già inviato",state:"completed"}
@@ -138,6 +143,17 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="unavailable");
     assert.match(await page.locator("#pcSyncHint").innerText(),/Sei offline/);
     assert(!errors.some(x=>/SyntaxError|syncPush|pcExport|pcSync/.test(x)),errors.join("\n"));
+    // Same visible, untouched page and six 65s ticks; count actual intercepted POST requests.
+    // Use a terminal queue and no followed playlists so the fast cadence is unnecessary.
+    idleJobs=true;snapshotCalls.length=0;
+    await Promise.all([
+      page.waitForResponse(r=>r.request().method()==="POST"&&r.request().postDataJSON()?.action==="list"),
+      page.evaluate(()=>{document.querySelector("#pcSyncPanel").open=false;window.dispatchEvent(new Event("online"));})
+    ]);
+    await page.waitForTimeout(120); // Let the initial wake consume the captured response.
+    for(let i=0;i<6;i++){await page.evaluate(()=>window.advancePlaylistPoll(65000));await page.waitForTimeout(120);}
+    assert.deepEqual(snapshotCalls,Array(process.env.MB_EXPECT_BASELINE?7:3).fill("combined"));
+    console.log("Idle foreground POST count over 6m30s: "+snapshotCalls.length);
     console.log("Headless mobile-layout smoke passed: Spotify no-login preview, open file guide and safe defaults for push, truthful queue and diagnostics, offline recovery, stable focus and 1 vs 2 authenticated read paths.");
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
