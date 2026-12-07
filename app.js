@@ -6408,6 +6408,7 @@ function _eliminatiRimossiDaMandareSvuota() {
   }
   // Avoid replacing hundreds of rows when only the playing track changes.
   let _renderRowsSignature="",_renderRowsPrefix=null;
+  const _branoDellaRiga=new WeakMap();
   const _iconeRigaLibreria=new Map();
   function _clonaIconaLibreria(button,markup){
     let icon=_iconeRigaLibreria.get(markup);
@@ -6546,7 +6547,7 @@ function _riparaMetadatiTraccia(t){
       return {label:"KARAOKE",title:"Testi sincronizzati presenti nell'indice, ancora da caricare"};
     return null;
   }
-  function render() {
+  function render(options) {
     _diag("render");
     const list = visibleTracks();
     const isPhone=typeof window.matchMedia==="function"&&
@@ -6705,10 +6706,29 @@ emptyEl.textContent = !total
     _renderRowsPrefix=isPhone?{context:pageContext,scope:rowScope,keys:rowKeys}:null;
     const firstNew=append?prev.keys.length:0;
     const newRows=displayed.slice(firstNew);
+    // During typing, existing exact rows (including decoded images and live
+    // button handlers) can be carried into the new search order. Do not move
+    // focused rows, and require the same track object as well as visible state.
+    let reuseSearch=null;
+    if(options?.reuseSearchRows===true&&isPhone&&!append&&prev?.scope===rowScope&&
+       document.activeElement===searchEl){
+      const existing=new Map();
+      for(let i=0;i<prev.keys.length;i++){
+        const node=playlistEl.children[i],track=_branoDellaRiga.get(node);
+        if(track)existing.set(track,{node,key:prev.keys[i]});
+      }
+      reuseSearch=newRows.map((track,i)=>{
+        const old=existing.get(track);
+        if(old?.key!==rowKeys[i])return null;
+        existing.delete(track);
+        return old.node;
+      });
+    }
+    const orderedSearch=reuseSearch?.some(Boolean)?[]:null;
     // Keep a render-local index: catalog updates do not need invalidation and
     // a large page does not scan every built-in file again for each metadata field.
     let originals=null;
-    if(newRows.length>8&&newRows.some(t=>t.id?.startsWith("b-"))){
+    if(newRows.length>8&&newRows.some((t,i)=>!reuseSearch?.[i]&&t.id?.startsWith("b-"))){
       originals=new Map();
       for(const row of BUILTIN){
         const file=String(row.file||"").replace(/^.*\//,"");
@@ -6716,9 +6736,16 @@ emptyEl.textContent = !total
       }
     }
     newRows.forEach((t,i) => {
+      const reused=reuseSearch?.[i];
+      if(reused){
+        reused.classList.toggle("active",t.id===currentId);
+        orderedSearch.push(reused);
+        return;
+      }
       const rowState=rowStates[firstNew+i];
       const li = document.createElement("li");
       li.className = "track" + (t.id === currentId ? " active" : "");
+      if(isPhone)_branoDellaRiga.set(li,t);
 
       let art;
       if (t.cover) {
@@ -6933,7 +6960,8 @@ const playFromRow = () => {
     /* Il segno di spunta sui brani scelti. */
     if (_inSelezione && _scelti.has(t.id)) li.classList.add("selezionato");
     bindLongPress(li, t);
-    fragmentBrani.appendChild(li);
+    if(orderedSearch)orderedSearch.push(li);
+    else fragmentBrani.appendChild(li);
     });
     if(_mobileRowsObserver){_mobileRowsObserver.disconnect();_mobileRowsObserver=null}
     // The existing footer holds keyboard focus. Insert before it instead
@@ -6941,7 +6969,18 @@ const playFromRow = () => {
     const reuseMore=append&&page.more&&tail.firstElementChild?.matches("button.btn-mini");
     if(reuseMore)playlistEl.insertBefore(fragmentBrani,tail);
     else if(append){tail.remove();playlistEl.appendChild(fragmentBrani);}
-    else playlistEl.replaceChildren(fragmentBrani);
+    else if(orderedSearch){
+      const keep=new Set(orderedSearch);
+      for(const row of Array.from(playlistEl.children))if(!keep.has(row))row.remove();
+      let cursor=playlistEl.firstElementChild,inserted=document.createDocumentFragment();
+      for(const row of orderedSearch){
+        if(!row.parentNode){inserted.appendChild(row);continue;}
+        if(inserted.firstChild)playlistEl.insertBefore(inserted,cursor);
+        if(row===cursor)cursor=cursor.nextElementSibling;
+        else playlistEl.insertBefore(row,cursor);
+      }
+      if(inserted.firstChild)playlistEl.appendChild(inserted);
+    }else playlistEl.replaceChildren(fragmentBrani);
     if(page.more){
       const more=reuseMore?tail:document.createElement("li");
       const btn=reuseMore?more.firstElementChild:document.createElement("button");
@@ -15841,7 +15880,7 @@ $("fabMenu").addEventListener("click", (e) => {
     try { if (_ricercaScaduta) clearTimeout(_ricercaScaduta); } catch (e) {}
     _ricercaScaduta = setTimeout(function () {
       _ricercaScaduta = null;
-      try { render(); } catch (e) { /* noop */ }
+      try { render({reuseSearchRows:true}); } catch (e) { /* noop */ }
     }, 160);
   });
 

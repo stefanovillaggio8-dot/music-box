@@ -39,7 +39,7 @@ test('repeated mojibake in titles and album metadata is display-only',()=>{
 });
 test('healthy single album restores exact titles while corrupt artist uses matching album word',()=>{
  const start=code.indexOf("function _titoloOriginalePerSchermo(t, originalRows) {");
- const end=code.indexOf("  function render() {",start);
+ const end=code.indexOf("  function render(options) {",start);
  assert.ok(start>=0&&end>start);
  const helpers=vm.runInNewContext("const _originaleDi=()=>({title:'fallback',artist:'fallback'});"+
   code.slice(start,end)+";({title:_titoloOriginalePerSchermo,artist:_artistaOriginalePerSchermo});");
@@ -55,7 +55,7 @@ test('healthy single album restores exact titles while corrupt artist uses match
 
 test('every imported and loaded song is automatically cleaned before search and playback',()=>{
  const start=code.indexOf("function _titoloPerSchermo(value");
- const end=code.indexOf("  function render() {",start);
+ const end=code.indexOf("  function render(options) {",start);
  assert.ok(start>=0&&end>start);
  const repair=vm.runInNewContext(
    "const _originaleDi=()=>({title:'s!r!',artist:'thasup'});"+

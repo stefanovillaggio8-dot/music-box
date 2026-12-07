@@ -8,23 +8,27 @@ import assert from "node:assert/strict";
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright");
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const current=await readFile(path.join(root,"app.js"),"utf8");
-const baselineRef=process.env.MB_LIBRARY_BASELINE||"bcfffc3";
+const baselineRef=process.env.MB_LIBRARY_BASELINE||"a8f2e6d";
 const baseline=execFileSync("git",["show",baselineRef+":app.js"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
 const baselineCss=execFileSync("git",["show",baselineRef+":style.css"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
 const marker="window.MusicBoxBridge = {";
 assert.ok(current.includes(marker)&&baseline.includes(marker));
-function instrument(code){return code.replace(marker,`
+function instrument(code){return code.replace(/function render\((?:options)?\) \{/,m=>m+"\nif(window.__fixedLibraryTracks)tracks=window.__fixedLibraryTracks;").replace(marker,`
  window.__librarySearchFixture=()=>{
    const source=BUILTIN.slice(0,720);
    tracks=Array.from({length:2200},(_,i)=>{const a=source[i%source.length];return {
       id:"library-search-"+i,title:i%5===0?a.title+" "+i:a.title,
-      artist:a.artist,album:"Album "+(i%43),url:"",builtin:true,profile};});
+      artist:a.artist,album:"Album "+(i%43),
+      cover:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="hsl('+(i%50)+' 60% 45%)"/></svg>'),
+      url:"",builtin:true,profile};});
+   window.__fixedLibraryTracks=tracks;
    _playlistAttiva="";query="";render();
  };
  window.__librarySearchRename=()=>{tracks[0].title="Originale rinominato nuova prova";};
  window.__librarySearch=(q,paint)=>{
+   tracks=window.__fixedLibraryTracks;
    query=q;
-   if(paint){render();return}
+   if(paint){render({reuseSearchRows:true});return}
    return visibleTracks().map(t=>t.id);
  };
  `+marker);}
@@ -81,23 +85,36 @@ try{
     }
     window.__librarySearchRename();
     const renamed=window.__librarySearch("Originale rinominato nuova prova",false);
-    for(const query of queries){
-      await frame();t=performance.now();window.__librarySearch(query,true);
+    const typing=["k","ki","kid","kid ","kid y","kid yu","kid yug","kid yugi","kid yug","kid yu","kid y","kid","ki","k","", "f","fr","fra","frah","frah q","frah qu","frah q","frah","fra","fr","f"];
+    const search=document.querySelector("#search");
+    search.focus({preventScroll:true});
+    const initialActive=document.activeElement===search;
+    const nodes=()=>[...document.querySelectorAll("#playlist .track")];
+    const results=[]; let reused=0,displayed=0;
+    for(const query of typing){
+      await frame();const previous=new Set(nodes());t=performance.now();window.__librarySearch(query,true);
       const a=await frame();paints.push(a-t);const b=await frame();frames.push(b-a);
+      const next=nodes(); displayed+=next.length; reused+=next.filter(n=>previous.has(n)).length;
+      results.push(next.map(n=>n.querySelector(".track-title").textContent));
     }
-    return {states,times,paints,frames,coldMs,coldCount:cold.length,renamed};
+    return {states,times,paints,frames,coldMs,coldCount:cold.length,renamed,results,reused,displayed,focusRetained:!initialActive||document.activeElement===search};
    });
    const browserCounters=cdp?await counters():null;
    const renderWorkMs=browserCounters?Object.fromEntries(["ScriptDuration","LayoutDuration","RecalcStyleDuration"].map(k=>[k,Math.round((browserCounters[k]-startCounters[k])*1000)])):null;
    if(cdp)await cdp.send("HeapProfiler.collectGarbage");
    const endHeap=cdp?Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1024):null;
+   const input=p.locator("#search");
+   await input.evaluate(el=>{el.focus();el.value="k";el.dispatchEvent(new Event("input",{bubbles:true}));});
+   await p.waitForFunction(()=>document.querySelector("#playlist .track-title")?.textContent?.includes("Sono Ok"));
    all.push({variant,result,startHeap,endHeap,renderWorkMs});
   }finally{await c.close()}
  }
- assert.deepEqual(all[0].result.states,all[1].result.states,"track IDs and ranking must match 6.808 exactly");
- assert.ok(all.every(x=>x.result.coldCount>20));
+ assert.deepEqual(all[0].result.states,all[1].result.states,"track IDs and ranking must match 6.810 exactly");
+ assert.deepEqual(all[0].result.results,all[1].result.results,"visible titles and order must match 6.810");
+ assert.ok(all.every(x=>x.result.coldCount>20&&x.result.focusRetained));
+ assert.ok(all.find(x=>x.variant==="append").result.reused>350,"retain equivalent hydrated track rows while typing");
  assert.ok(all.every(x=>x.result.renamed.length===1&&x.result.renamed[0]==="library-search-0"),"renaming an existing track must invalidate search metadata");
  console.log(JSON.stringify(all.map(({variant,result:r,startHeap,endHeap,renderWorkMs})=>({variant,startHeap,endHeap,renderWorkMs,coldMs:r.coldMs,
   scorerTotal:r.times.reduce((a,b)=>a+b,0),scorerMedian:quantile(r.times,.5),scorerP95:quantile(r.times,.95),
-  renderMedian:quantile(r.paints,.5),renderP95:quantile(r.paints,.95),frameMedian:quantile(r.frames,.5),frameP95:quantile(r.frames,.95)}))));
+  reused:r.reused,displayed:r.displayed,renderMedian:quantile(r.paints,.5),renderP95:quantile(r.paints,.95),renderP99:quantile(r.paints,.99),frameMedian:quantile(r.frames,.5),frameP95:quantile(r.frames,.95),frameP99:quantile(r.frames,.99)}))));
 }finally{await browser.close();await new Promise(r=>server.close(r));}
