@@ -101,6 +101,13 @@ export async function deploy({ status, upload, publish, rollback, probe, record,
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === '--probe-only') {
+    await smoke();
+    console.log('Music Box Worker: live health and protected route verified; no deployment.');
+    return;
+  }
+  if (args.length) throw new Error('Unknown deployment arguments; no deployment attempted.');
   const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account, GITHUB_SHA: commit, RUNNER_TEMP: temp } = process.env;
   if (!token || !/^[a-f0-9]{32}$/i.test(account ?? '') || !/^[a-f0-9]{40}$/i.test(commit ?? '') || !temp) {
     throw new Error('Missing CI configuration. Configure the musicbox-sync environment; no deployment attempted.');

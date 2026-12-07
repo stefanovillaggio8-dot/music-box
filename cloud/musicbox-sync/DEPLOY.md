@@ -14,7 +14,9 @@ servizio a pagamento né richiede che il PC resti acceso.
    **CLOUDFLARE_ACCOUNT_ID** senza scriverli nel repository o nei log. Se
    imposti revisori obbligatori, ogni pubblicazione attenderà la loro
    approvazione.
-3. Prova prima un avvio manuale di **Music Box Sync** dal branch main.
+3. Avvia **Music Box Sync** dal branch main lasciando **Pubblica in produzione**
+   disattivato. Esegue i test e controlla il Worker live senza credenziali e
+   senza scritture. Poi ripeti con **Pubblica in produzione** attivo.
    Se il controllo remoto e il rilascio riescono, puoi impostare la variabile
    di repository **MUSICBOX_SYNC_AUTO_DEPLOY=true**. Con variabile assente,
    i push non pubblicano il Worker; i test continuano a funzionare.
