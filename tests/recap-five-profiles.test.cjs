@@ -112,3 +112,23 @@ test("Recap soundtrack fallback scans once and never picks unrelated or disallow
   assert.equal(choose(["Winner","Second","Third"].map(titolo=>({titolo,artista:"A"}))).id,"copied");
   assert.deepEqual(calls,["offline-unavailable","third","copied"]);
 });
+
+test("taste changes describe only observed monthly winners and do not claim new artists or clock time",()=>{
+ const {api}=setup();
+ const a={titolo:"Ada & Leo",secondi:12},b={titolo:"Mira <3",secondi:15};
+ const data={anno:2026,nome:"Diego",secondi:80,ascolti:5,braniDistinti:3,artistiDistinti:3,
+  topArtisti:[b,a],topBrani:[],mesi:[{numero:1,secondi:0},
+  {numero:3,secondi:24,artistiDistinti:2,topArtisti:[a]},
+  {numero:11,secondi:56,artistiDistinti:3,topArtisti:[b,a]}]};
+ const before=JSON.stringify(data);
+ const cards=api.stories(data,false);
+ const shift=cards.find(x=>x.theme==="shift").html;
+ assert.match(shift,/Ada &amp; Leo/);assert.match(shift,/Mira &lt;3/);
+ assert.match(shift,/Marzo/);assert.match(shift,/Novembre/);
+ assert.match(cards.find(x=>x.theme==="variety").html,/<h2>Novembre<\/h2>/);
+ assert.doesNotMatch(shift,/scoperto|alle ore|primo ascolto/);
+ assert.equal(JSON.stringify(data),before);
+ assert.equal(api.stories({...data,mesi:[data.mesi[1]]},false).some(x=>x.theme==="shift"||x.theme==="variety"),false);
+ const tied={...data.mesi[2],topArtisti:[b,{...a,secondi:b.secondi}]};
+ assert.equal(api.stories({...data,mesi:[data.mesi[1],tied]},false).some(x=>x.theme==="shift"),false);
+});

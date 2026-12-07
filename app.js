@@ -3613,7 +3613,7 @@ function _salvaStatistiche() {
 
 
   let _recapAuto=false,_recapClock=0,_recapElapsed=0,_recapLastFrame=0,_recapData=null,_recapHold=false;
-  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,focus:8500,months:9500,habit:8500,returning:10000,end:0};
+  const _recapDurations={intro:6500,time:8500,song:12000,tracks:11000,artist:8500,artists:11000,focus:8500,months:9500,habit:8500,returning:10000,shift:10000,variety:8500,end:0};
   function _recapDuration(theme){return _recapDurations[theme]||0;}
   function _recapStopClock(){cancelAnimationFrame(_recapClock);_recapClock=0;_recapLastFrame=0;}
   function _recapClockUI(){
@@ -3692,6 +3692,27 @@ function _salvaStatistiche() {
     }
     return {numero:massima,inizio:primo,fine:massima?primo+massima-1:0};
   }
+  // Monthly aggregates can describe observed shifts, never the first listen
+  // to an artist or a day/time of day. Preserve the archive without backfill.
+  function _recapEvoluzione(d){
+    const months=(d.mesi||[]).filter(m=>m.secondi>0);
+    if(months.length<2)return null;
+    const getLead=m=>{
+      const row=m.topArtisti?.[0], tie=m.topArtisti?.[1];
+      if(!(row?.secondi>0)||!row.titolo||tie?.secondi===row.secondi)return null;
+      return {month:m.numero,artist:row.titolo,seconds:row.secondi};
+    };
+    const first=getLead(months[0]),last=getLead(months[months.length-1]);
+    const variety=months.reduce((best,m)=>!best||m.artistiDistinti>best.artistiDistinti?m:best,null);
+    return {first,last,changed:!!(first&&last&&String(first.artist).normalize("NFC").toLowerCase()!==String(last.artist).normalize("NFC").toLowerCase()),
+      variety:variety?.artistiDistinti>1?variety:null};
+  }
+  function _recapAccent(d){
+    let hash=0;
+    const text=String(d.topArtisti?.[0]?.titolo||d.topBrani?.[0]?.artista||d.anno||"");
+    for(const c of text)hash=(Math.imul(hash,31)+c.codePointAt(0))>>>0;
+    return hash%360; // CSS number only, no artist text interpolated into styles.
+  }
   function _recapStoriesPer(d,preview){
     const song=d.topBrani[0],artist=d.topArtisti[0],month=d.mesePiuAscoltato,e=_sicuroRecap,n=x=>Math.round(x).toLocaleString("it-IT");
     const mesiAttivi=d.mesi.filter(m=>m.secondi>0).length;
@@ -3717,6 +3738,15 @@ function _salvaStatistiche() {
       const mesiLabel=d.mesi.map(m=>_RECAP_MESI[m.numero-1]+": "+(m.secondi>0?"con ascolti":"nessun ascolto")).join(", ");
       result.push(card("habit","IL TUO ANNO IN NUMERI",'<h2>'+mesiAttivi+(mesiAttivi===1?' mese con ascolti':' mesi con ascolti')+'</h2><div class="recap-month-dots" role="img" aria-label="'+e(mesiLabel)+'">'+d.mesi.map(m=>'<i aria-hidden="true" class="'+(m.secondi>0?'active':'')+(m.numero>=streak.inizio&&m.numero<=streak.fine?' streak':'')+'"></i>').join('')+'</div><div class="recap-mini-grid recap-2">'+metrica(_tempoTesto(d.secondi/mesiAttivi),'in media per mese attivo')+metrica(n(streak.numero),streak.numero===1?'mese di fila':'mesi di fila')+'</div><p class="recap-month-period">'+e(intervallo)+'</p>'));
     }
+    const trend=_recapEvoluzione(d);
+    if(trend?.changed){
+      const metric=(label,lead)=>metrica(lead.artist,label+" · "+_RECAP_MESI[lead.month-1]);
+      result.push(card("shift","IL TUO SUONO SI È MOSSO",'<h2>Cambio al primo posto.</h2><p>Artista più ascoltato nel primo e ultimo mese con dati.</p><div class="recap-mini-grid recap-2 recap-evolution">'+metric("Prima",trend.first)+metric("Dopo",trend.last)+'</div>'));
+    }
+    if(trend?.variety){
+      const broad=trend.variety;
+      result.push(card("variety","IL MESE PIÙ VARIO",'<h2>'+e(_RECAP_MESI[broad.numero-1])+'</h2><div class="recap-big">'+n(broad.artistiDistinti)+'</div><p>artisti distinti con ascolti registrati, il massimo nei mesi disponibili di '+d.anno+'.</p>'));
+    }
     const returning=_recapRitorni(d);
     if(returning){
       const {row,months}=returning;
@@ -3732,6 +3762,7 @@ function _salvaStatistiche() {
     _recapStep=Math.max(0,Math.min(index,_recapStories.length-1));
     const s=_recapStories[_recapStep],stage=$("recapStoryStage");if(!stage)return;
     stage.className="recap-story-stage recap-theme-"+s.theme+(backwards?" recap-enter-back":" recap-enter-forward");
+    stage.style.setProperty("--recap-artist-hue",String(_recapAccent(_recapData||{})));
     stage.innerHTML='<div class="recap-story-content"><div class="recap-story-tag">'+s.tag+'</div>'+s.html+'</div>';
     $("recapStoryProgress").innerHTML=_recapStories.map((_,i)=>'<button type="button" data-recap-step="'+i+'" aria-label="Schermata '+(i+1)+'" '+(i===_recapStep?'aria-current="step"':'')+' class="'+(i<=_recapStep?"done":"")+'"></button>').join("");
     $("recapStoryCount").textContent=(_recapStep+1)+" / "+_recapStories.length;
