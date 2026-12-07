@@ -3025,8 +3025,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "[\"donna\",\"kid yugi\"]": {
-    "v": 8,
-    "s": 1007,
+    "v": 9,
+    "s": 1039,
     "t": "Donna",
     "a": "Kid Yugi"
    },
@@ -4196,7 +4196,7 @@
    },
    "[\"favola (live)\",\"moda\"]": {
     "v": 8,
-    "s": 396,
+    "s": 442,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4928,7 +4928,7 @@
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
     "v": 1,
-    "s": 23,
+    "s": 68,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -5137,8 +5137,8 @@
     "a": "TY1, Coez, Massimo Pericolo"
    },
    "m:2026-12|[\"donna\",\"kid yugi\"]": {
-    "v": 2,
-    "s": 174,
+    "v": 3,
+    "s": 212,
     "t": "Donna",
     "a": "Kid Yugi"
    },
@@ -9535,8 +9535,8 @@
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
-    "v": 3,
-    "s": 836,
+    "v": 4,
+    "s": 892,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
@@ -10297,8 +10297,8 @@
     "a": "MOSTRO"
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
-    "v": 1,
-    "s": 101,
+    "v": 2,
+    "s": 161,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
@@ -10682,7 +10682,7 @@
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
     "v": 4,
-    "s": 892,
+    "s": 919,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂ , Bianca Atzei"
    },
@@ -11444,7 +11444,7 @@
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
     "v": 2,
-    "s": 161,
+    "s": 188,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂ , Bianca Atzei"
    },
@@ -12630,6 +12630,12 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂ¨"
    },
+   "m:2026-12|[\"bad vibes\",\"nayt\"]": {
+    "v": 1,
+    "s": 73,
+    "t": "Bad vibes",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -13775,12 +13781,6 @@
     "s": 97,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
-   },
-   "m:2026-12|[\"bad vibes\",\"nayt\"]": {
-    "v": 1,
-    "s": 73,
-    "t": "Bad vibes",
-    "a": "nayt"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
