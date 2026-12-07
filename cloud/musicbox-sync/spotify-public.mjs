@@ -35,10 +35,12 @@ function coverURL(input){
   return "";
 }
 
+// Workers only supports manual/follow. Never follow a Spotify redirect.
+// The non-2xx response handling below still rejects all redirects.
 async function request(fetchImpl,url,options={}){
   let res;
   try{
-    res=await fetchImpl(url,{...options,redirect:"error",signal:AbortSignal.timeout(6000),
+    res=await fetchImpl(url,{...options,redirect:"manual",signal:AbortSignal.timeout(6000),
       headers:{accept:"application/json",...options.headers}});
   }catch{
     throw new SpotifyPublicError("Spotify non è raggiungibile. Riprova tra poco.",503);
@@ -87,7 +89,7 @@ async function embedPlaylist(item,fetchImpl){
   // Read only the public playlist page. Never forward cookies, client headers,
   // authentication, or the preloaded audio URLs.
   const response=await fetchImpl(BASE+"/embed/playlist/"+item.id,{
-    redirect:"error",credentials:"omit",signal:AbortSignal.timeout(6000),
+    redirect:"manual",credentials:"omit",signal:AbortSignal.timeout(6000),
     headers:{accept:"text/html"}
   });
   if(!response.ok||!/^text\/html\b/i.test(response.headers.get("content-type")||"")||

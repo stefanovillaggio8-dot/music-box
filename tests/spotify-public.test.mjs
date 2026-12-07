@@ -13,7 +13,7 @@ test("official oEmbed does not turn a public playlist into a complete plan",asyn
   const result=await readPublicSpotify(base+"/intl-it/playlist/"+playlists[0]+"?si=discard#top",secrets,
     {fetchImpl:async(url,options)=>{
       seen.push(url);
-      assert.equal(options.redirect,"error");
+      assert.equal(options.redirect,"manual");
       assert(!options.headers.authorization);
       if(url.includes("/embed/playlist/"))return new Response("",{status:404});
       return Response.json({title:"Playlist",provider_name:"Spotify",html:"<iframe>not retained</iframe>",
@@ -103,7 +103,7 @@ const playlistLink=base+"/playlist/"+playlists[0];
 test("approved public Embed exposes only metadata; preserves sequence and occurrences",async ()=>{
   const result=await readPublicSpotify(playlistLink+"?si=drop",secrets,{fetchImpl:async(url,init)=>{
     assert.equal(url,base+"/embed/playlist/"+playlists[0]);
-    assert.equal(init.redirect,"error");
+    assert.equal(init.redirect,"manual");
     assert.equal(init.credentials,"omit");
     assert(!init.headers.authorization);
     return html(page([sampleTrack,{entityType:"episode"},sampleTrack]));
@@ -134,4 +134,15 @@ test("wrong entity, duplicate payload, malformed JSON or oversized HTML fall bac
     assert.equal(r.method,"oembed");
     assert.deepEqual(r.tracks,[]);
   }
+});
+
+
+test("Cloudflare manual redirect mode keeps Spotify redirect destinations unfetched",async()=>{
+ const observed=[];
+ await assert.rejects(readPublicSpotify(base+"/playlist/"+playlists[0],{}, {fetchImpl:async(url,options)=>{
+   assert.equal(options.redirect,"manual");
+   observed.push(new URL(url).hostname);
+   return new Response(null,{status:302,headers:{location:"https://example.test/never-fetch"}});
+ }}),e=>e instanceof SpotifyPublicError&&e.status===503);
+ assert.deepEqual(observed,["open.spotify.com","open.spotify.com"]);
 });
