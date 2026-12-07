@@ -1,7 +1,7 @@
 # Avvio Windows prima del PIN: prerequisiti e verifica
 
 **Non installare ancora il servizio.** `WindowsSyncService.cs` è il processo host SCM,
-non un installer. In 6.793 il runner esige la chiave del publisher del telefono:
+non un installer. Il percorso interattivo esistente usa la chiave del publisher del telefono:
 non c'è una verifica lato server che la limiti a questo PC, ai profili autorizzati
 e a un lavoro preso in carico. Il vecchio task non va modificato finché manca questa
 protezione. `check-windows-boot-service.ps1` controlla stato e privilegi senza
@@ -31,6 +31,47 @@ leggere configurazioni, mostrare credenziali o modificare Windows.
   contiene Node prima che inizi a eseguirsi e arresta anche FFmpeg quando SCM
   ferma il servizio. Se Node termina da solo, l'host segnala errore a SCM;
   configurare recupero con ritardo, senza raffiche di tentativi.
+
+## Contratto di pubblicazione ristretto (client preparato, server da integrare)
+
+La modalità `--windows-service` parte unicamente dopo che i due endpoint
+HTTPS definiti nel codice dichiarano `scopedRunnerContract: musicbox-lease-upload-v1`
+su `/health`. Il servizio rifiuta configurazioni con `publishKey`, chiavi non
+previste, URL alternativi ed eseguibili esterni alla cartella protetta. Non
+esegue gli script di notifica del profilo interattivo.
+
+Prima di ogni stage/finish il client chiede `publish-grant` alla coda, allegando
+profilo, job, lease, posizione, SHA-256, fase e nome. Per finish allega anche
+lo SHA-256 del ticket, non il ticket. Il grant dura al massimo 180 secondi e
+viene passato al publisher solo in Authorization, mai salvato. Stage/finish
+del telefono continuano a usare il loro flusso attuale fino a una migrazione
+separata.
+
+I server non devono annunciare il contratto finché non soddisfano questi requisiti:
+
+1. Una chiave di runner revocabile, diversa dalla chiave interattiva e da quella
+   del publisher, ha soltanto azioni di conversione e i profili configurati.
+2. La coda controlla la lease attiva, lo stato della posizione e il nome della
+   traccia; firma un grant con fase, job, posizione, profilo, digest, nome, audience,
+   identificativo univoco e scadenza non superiore a quella della lease.
+3. Il publisher verifica il grant usando i dati effettivi della richiesta e
+   riconvalida la lease. Per stage calcola il digest dei byte ricevuti; per finish
+   verifica che il ticket rimandi agli stessi byte e allo stesso job/posizione.
+   Controlla i limiti prima di processare i dati e non concede privilegi agli altri
+   endpoint. Un retry dello stesso job/posizione/digest deve ottenere la ricevuta
+   precedente, non creare un doppione. Cambi di digest o riproduzione su un altro
+   profilo devono essere respinti.
+4. Collaudare tutto in staging senza segreti, storage, catalogo o playlist di
+   produzione. Verificare anche lease scaduta, cambio profilo o posizione,
+   ticket modificato, concorrenza stage/finish, ripresa dopo arresto e
+   revoca/rotazione della chiave. Solo dopo si può pianificare la pubblicazione
+   lato server e l'installazione in Windows.
+
+Su questo PC la copia locale del publisher è in
+`Documents/Default Project/cloudflare/musicbox-up/src/index.js`, ma è una
+versione precedente: non contiene la versione di fase e il relay indicati
+dalla produzione. **Non distribuirla.** Prima recuperare la sorgente della
+versione attiva (revisionata e recuperabile), senza esportare i suoi segreti.
 
 ## Passaggio e rollback
 

@@ -25,8 +25,8 @@ namespace MusicBox.Windows {
         protected override void OnStart(string[] args) {
             lock (gate) {
                 using (var identity = WindowsIdentity.GetCurrent())
-                    if (!identity.User.IsWellKnown(WellKnownSidType.LocalServiceSid))
-                        throw new InvalidOperationException("Run the service as LocalService.");
+                    if (!identity.User.IsWellKnown(WellKnownSidType.LocalServiceSid) || !IsTokenRestricted(identity.Token))
+                        throw new InvalidOperationException("Run the service as LocalService with a restricted service SID.");
                 var app = AppDomain.CurrentDomain.BaseDirectory;
                 var node = Path.Combine(app, "node.exe");
                 var runner = Path.Combine(app, "runner.mjs");
@@ -36,7 +36,7 @@ namespace MusicBox.Windows {
                     throw new InvalidOperationException("Music Box service files are not provisioned.");
                 IntPtr child;
                 uint pid;
-                job = LaunchContained(node, Quote(node) + " " + Quote(runner) + " " + Quote(cfg), app,
+                job = LaunchContained(node, Quote(node) + " " + Quote(runner) + " " + Quote(cfg) + " --windows-service", app,
                                       out child, out pid);
                 var childJob = job;
                 if (!ThreadPool.QueueUserWorkItem(delegate { MonitorChild(child, childJob); })) {
@@ -89,6 +89,7 @@ namespace MusicBox.Windows {
                 Environment.Exit(1);
             }
         }
+        [DllImport("advapi32.dll")] private static extern bool IsTokenRestricted(IntPtr token);
         [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(IntPtr handle, uint timeout);
         private static string Quote(string value) {
             // Fixed filenames, never a caller-controlled argument.

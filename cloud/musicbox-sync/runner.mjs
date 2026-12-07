@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile, rename, stat, statfs, unlink } from "node:f
 import { spawn, execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { normalizeLink } from "./worker.mjs";
 import { discoverSources } from "./discovery.mjs";
@@ -12,7 +13,9 @@ const exec=promisify(execFile), MAX=25*1024*1024;
 const pub="https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
 const file=process.argv[2];
 if(!file)throw Error("Fornisci il percorso del file di configurazione locale");
-const config=JSON.parse((await readFile(file,"utf8")).replace(/^\ufeff/,""));
+const boot=process.argv[3]==="--windows-service"?await import("./boot-publisher.mjs"):null;
+const raw=JSON.parse((await readFile(file,"utf8")).replace(/^\ufeff/,""));
+const config=boot?boot.bootConfig(raw,path.dirname(fileURLToPath(import.meta.url))):raw;
 const root=path.dirname(path.resolve(file));
 const jobsDir=path.join(root,"jobs");
 const minFreeBytes=config.minFreeBytes??512*1024*1024;
@@ -23,7 +26,8 @@ if(endpoint.protocol!=="https:"||endpoint.username||endpoint.password||endpoint.
    !/^musicbox-sync\.[a-z0-9-]+\.workers\.dev$/.test(endpoint.hostname))throw Error("URL coda non valido");
 if(!Array.isArray(config.profiles)||!config.profiles.length||config.profiles.length>15||
  config.profiles.some(x=>typeof x!=="string"||!/^[\p{L}\p{N} _.-]{1,40}$/u.test(x)))throw Error("Profili non validi");
-if(!config.runnerToken||!config.publishKey)throw Error("Mancano le chiavi del servizio");
+if(!config.runnerToken||(!boot&&!config.publishKey))throw Error("Mancano le chiavi del servizio");
+if(boot)await boot.assertBootAvailability();
 await mkdir(jobsDir,{recursive:true});
 try{setPriority(0,10)}catch{}
 const fail=(msg,retry=false)=>Object.assign(Error(msg),{retry});
@@ -54,7 +58,7 @@ function gaming(){
 }
 async function detectGaming(){
   try{
-    const {stdout}=await exec("tasklist.exe",["/fo","csv","/nh"],{windowsHide:true,timeout:6000});
+    const {stdout}=await exec(boot?path.join(process.env.SystemRoot,"System32","tasklist.exe"):"tasklist.exe",["/fo","csv","/nh"],{windowsHide:true,timeout:6000});
     const names=(config.games||["VALORANT-Win64-Shipping.exe","FortniteClient-Win64-Shipping.exe","RocketLeague.exe","cs2.exe","r5apex.exe"]).map(x=>x.toLowerCase());
     return stdout.split(/\r?\n/).some(x=>names.includes((/^"([^"]+)"/.exec(x)?.[1]||"").toLowerCase()));
   }catch{return true;} // When game detection is unavailable don't compete for resources.
@@ -124,7 +128,7 @@ async function downloadAndPublish(profile,job){
     checkingGame=true;
     try{await pauseForGame();}finally{checkingGame=false;}
   },4000):null;
-  async function publishTrack(prefix,link,title,m={}){
+  async function publishTrack(prefix,link,title,m={},position=0){
     const audio=prefix+".mp3",part=prefix+".partial.mp3",source=prefix+".source",receipt=prefix+".receipt.json",stageFile=prefix+".ticket.json";
     const cleanup=()=>Promise.all([audio,source,receipt,receipt+".tmp",stageFile].map(f=>unlink(f).catch(()=>{})));
     try{
@@ -177,9 +181,11 @@ async function downloadAndPublish(profile,job){
       url.searchParams.set("profilo",profile);
       const safe=title||decodeURIComponent(new URL(link).pathname.split("/").pop()).replace(/\.[^.]+$/,"");
       url.searchParams.set("name",safe.slice(0,140));
-      const headers={"x-chiave":config.publishKey,"content-type":"application/json"};
+      const sha256=sha(data);
       const call=async (step,body,type)=>{
         url.searchParams.set("phase",step);
+        const headers=boot?await boot.bootUploadHeaders(q,profile,job,{phase:step,position,sha256,name:safe.slice(0,140),ticket:step==="finish"?body:undefined}):{"x-chiave":config.publishKey};
+        ctl.signal.throwIfAborted();
         const res=await fetch(url,{method:"POST",headers:{...headers,"content-type":type},body,
           signal:AbortSignal.any([ctl.signal,AbortSignal.timeout(120000)]),redirect:"error"});
         const reply=await res.json().catch(()=>null);
@@ -262,7 +268,7 @@ async function downloadAndPublish(profile,job){
                 const attribution={license:source.license,licenseUrl:expected,sourceUrl:source.sourceUrl,
                   credit:source.credit||"",changes:"Converted to MP3"};
                 finished=await publishTrack(prefix,source.url,track.artists.join(", ")+" - "+track.title,
-                  {...track,total:batch.plan.total,...attribution,sha1:source.sha1.toLowerCase()});
+                  {...track,total:batch.plan.total,...attribution,sha1:source.sha1.toLowerCase()},track.position);
                 if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
                   detail:"Fonte "+source.license+" · affidabilità "+source.confidence+"/100 · accettato",attribution};
               }catch(e){
@@ -318,6 +324,7 @@ function validReceipt(value){
 }
 async function saveJSON(file,value){await writeFile(file+".tmp",JSON.stringify(value),{flush:true});await rename(file+".tmp",file);}
 function notify(published,review){
+  if(boot)return; // A service in session 0 must never launch a user notification script.
   if(process.platform!=="win32"||config.notifyOnCompletion!==true)return;
   exec("powershell.exe",["-NoProfile","-NonInteractive","-File",path.join(root,"notify-windows.ps1"),
     "-Published",String(published),"-Review",String(review)],{windowsHide:true,timeout:12000}).catch(()=>{});
