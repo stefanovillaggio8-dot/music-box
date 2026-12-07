@@ -61,4 +61,3 @@ The VAPID contact URI is the public project website.
   Web Push message with Node crypto, check VAPID signatures, test profile
   isolation, verify that a stale lease cannot send, and simulate provider
   responses. This is not a physical iPhone test.
-

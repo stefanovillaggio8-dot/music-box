@@ -1,10 +1,10 @@
 name: Music Box Sync
 on:
   pull_request:
-    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/musicbox-sync-deploy.test.mjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
+    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/musicbox-sync-push-ui.test.cjs','tests/musicbox-sync-deploy.test.mjs','tests/musicbox-cross-profile-audio.test.mjs','tools/audit-cross-profile-audio.mjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
   push:
     branches: [main]
-    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/musicbox-sync-deploy.test.mjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
+    paths: ['cloud/musicbox-sync/**','tests/musicbox-sync-worker.test.mjs','tests/musicbox-sync-runner.test.mjs','tests/musicbox-sync-discovery.test.mjs','tests/musicbox-sync-ui.test.cjs','tests/musicbox-sync-push-ui.test.cjs','tests/musicbox-sync-deploy.test.mjs','tests/musicbox-cross-profile-audio.test.mjs','tools/audit-cross-profile-audio.mjs','tests/spotify-public.test.mjs','tests/playlist-file.test.cjs','playlist-file.js','app.js','index.html','upload-outbox.js','tests/upload-outbox.test.cjs','spotify-plan.js','tests/spotify-plan.test.cjs','.github/workflows/musicbox-sync.yml']
   workflow_dispatch:
     inputs:
       publish:
@@ -28,7 +28,10 @@ jobs:
             /tests/musicbox-sync-runner.test.mjs
             /tests/musicbox-sync-discovery.test.mjs
             /tests/musicbox-sync-ui.test.cjs
+            /tests/musicbox-sync-push-ui.test.cjs
             /tests/musicbox-sync-deploy.test.mjs
+            /tests/musicbox-cross-profile-audio.test.mjs
+            /tools/audit-cross-profile-audio.mjs
             /tests/spotify-public.test.mjs
             /tests/playlist-file.test.cjs
             /playlist-file.js
@@ -43,7 +46,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/musicbox-sync-worker.test.mjs tests/musicbox-sync-runner.test.mjs tests/musicbox-sync-discovery.test.mjs tests/musicbox-sync-ui.test.cjs tests/musicbox-sync-deploy.test.mjs tests/spotify-public.test.mjs tests/playlist-file.test.cjs tests/upload-outbox.test.cjs tests/spotify-plan.test.cjs
+      - run: node --test tests/musicbox-sync-worker.test.mjs tests/musicbox-sync-runner.test.mjs tests/musicbox-sync-discovery.test.mjs tests/musicbox-sync-ui.test.cjs tests/musicbox-sync-push-ui.test.cjs tests/musicbox-sync-deploy.test.mjs tests/musicbox-cross-profile-audio.test.mjs tests/spotify-public.test.mjs tests/playlist-file.test.cjs tests/upload-outbox.test.cjs tests/spotify-plan.test.cjs
       - name: Probe the live Worker without credentials or writes
         if: github.event_name == 'workflow_dispatch'
         run: node cloud/musicbox-sync/deploy-worker.mjs --probe-only

@@ -85,4 +85,3 @@ export async function sendPush(sub,kind,config,{fetcher=fetch,now=Date.now()}={}
     return res.status;
   }catch{return 0;}
 }
-

@@ -21,7 +21,7 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   let browser;
   try{
-    browser=await chromium.launch({headless:true});
+    browser=await chromium.launch({headless:true,...(process.env.MB_TEST_EDGE?{channel:"msedge"}:{})});
     const origin="http://127.0.0.1:"+server.address().port;
     const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
     const errors=[];
