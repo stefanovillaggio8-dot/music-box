@@ -4197,7 +4197,7 @@
    },
    "[\"favola (live)\",\"moda\"]": {
     "v": 9,
-    "s": 457,
+    "s": 498,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4929,7 +4929,7 @@
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
     "v": 2,
-    "s": 88,
+    "s": 129,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -10471,6 +10471,12 @@
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
+   "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
+    "v": 1,
+    "s": 118,
+    "t": "non avere paura",
+    "a": "tommaso paradiso"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -11629,12 +11635,6 @@
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂ¥neskin"
    },
-   "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
-    "v": 1,
-    "s": 118,
-    "t": "non avere paura",
-    "a": "tommaso paradiso"
-   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -12326,8 +12326,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"come un pittore\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 1037,
+    "v": 5,
+    "s": 1075,
     "t": "Come un pittore",
     "a": "ModÃÂ "
    },
@@ -12620,8 +12620,8 @@
     "a": "ModÃÂ "
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 313,
+    "v": 3,
+    "s": 354,
     "t": "Come un pittore",
     "a": "ModÃÂ "
    },
@@ -13485,7 +13485,7 @@
    },
    "[\"come un pittore\",\"modÃ \"]": {
     "v": 5,
-    "s": 1075,
+    "s": 1136,
     "t": "Come un pittore",
     "a": "ModÃ "
    },
@@ -13779,7 +13779,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modÃ \"]": {
     "v": 3,
-    "s": 354,
+    "s": 415,
     "t": "Come un pittore",
     "a": "ModÃ "
    },
@@ -14510,8 +14510,8 @@
     "a": "Modà"
    },
    "[\"le luci della città\",\"coez\"]": {
-    "v": 7,
-    "s": 1011,
+    "v": 8,
+    "s": 1044,
     "t": "Le luci della città",
     "a": "Coez"
    },
@@ -14816,8 +14816,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"le luci della città\",\"coez\"]": {
-    "v": 2,
-    "s": 156,
+    "v": 3,
+    "s": 193,
     "t": "Le luci della città",
     "a": "Coez"
    },
