@@ -40,10 +40,25 @@ mapper([{video_id:"S8oUoa0pwpo",requested_title:"Kid Yugi - Sentire La Musica (V
 assert.equal(ctx.tracks[0].artist,"Kid Yugi","Must keep artist separate from title");
 assert.equal(ctx.tracks[0].title,"Sentire La Musica","Must remove Visual suffix in library");
 assert(!ctx.tracks[0].title.includes("Kid Yugi"),"No artist duplication in the title");
-assert(src.includes("const ownLinks=await _ytBraniDalCloud(_nomeYT,forceRemote);") &&
-       src.includes("await _ytCopieDaAltriProfili(_nomeYT,forceRemote);") &&
-       src.includes("_ytAggiornaVociLibreria(ownLinks,_nomeYT,false)"),
-       "The own and copied YouTube songs must be merged during profile load");
+const loadStart=src.indexOf('      const _nomeYT=String(profile||DEFAULT_PROFILE);');
+const loadEnd=src.indexOf('    } catch (_)',loadStart);
+assert.ok(loadStart>0&&loadEnd>loadStart,'Missing profile load adapter');
+const load=vm.runInNewContext('(async()=>{'+src.slice(loadStart,loadEnd)+'})',{
+  profile:'Ste',DEFAULT_PROFILE:'Ste',get localFirst(){return localFirst;},forceRemote:true,
+  LS:{get:(key,fallback)=>{assert.equal(key,'mb.youtube.links.Ste');return ['cached'];}},
+  _ytBraniDalCloud:async(owner,force)=>{events.push('cloud:'+owner+':'+force);return ['remote'];},
+  _ytCopieDaAltriProfili:async(owner,force)=>events.push('copies:'+owner+':'+force),
+  _ytAggiornaVociLibreria:(rows,owner,draw)=>events.push('apply:'+owner+':'+draw+':'+rows[0])
+});
+let localFirst=true;
+const events=[];
+(async()=>{
+  await load();
+  assert.deepEqual(events,['apply:Ste:false:cached'],'Local-first must not use the network');
+  localFirst=false; events.length=0;
+  await load();
+  assert.deepEqual(events,['cloud:Ste:true','copies:Ste:true','apply:Ste:false:remote']);
+})().catch(err=>{console.error(err);process.exitCode=1;});
 assert(src.includes('_ytAggiornaVociLibreria(previous,selected,true)'));
 assert(src.includes('if (t.source==="youtube-link" && t.youtubeId)'));
 assert(src.includes('list=list.filter(t=>!t.youtubeId&&!!t.url)'),
