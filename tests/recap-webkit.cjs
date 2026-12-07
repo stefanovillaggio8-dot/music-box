@@ -269,11 +269,12 @@ async function run(){
     assert.match(await page.locator("#recapAudioLabel").innerText(),/Riproduzione normale/);
     await tap("recapClose");
     await open();
+    await page.emulateMedia({reducedMotion:"reduce"});
     await page.evaluate(()=>window.__recapTest.tasteShift());
     assert.match(await stage.innerText(),/Ada & Leo/);
     assert.match(await stage.innerText(),/Mira <3/);
     assert.match(await stage.evaluate(el=>getComputedStyle(el).backgroundImage),/radial-gradient/);
-    assert.ok(await stage.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"new card fits iPhone viewport");
+    assert.ok(await stage.locator(".recap-story-content").evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"new card fits iPhone viewport");
     await tap("recapNext");
     assert.equal(await page.locator(".recap-theme-variety h2").innerText(),"Novembre");
     await tap("recapClose");
