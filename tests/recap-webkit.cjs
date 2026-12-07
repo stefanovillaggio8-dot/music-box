@@ -89,6 +89,14 @@ async function run(){
         _recapData=d;_recapStories=_recapStoriesPer(d,false);
         _recapMostraStory(_recapStories.findIndex(s=>s.theme==="shift"));
       },
+      localRhythm(){
+        const d=_recapData;
+        for(const [day,hours,count] of [[7,23,6],[8,21,5],[9,9,1]])
+          for(let i=0;i<count;i++)_recapRegistraRitmo(profile,new Date(d.anno,11,day,hours));
+        _recapData={...d,ritmoLocale:_recapRitmoLocale(profile,d.anno)};
+        _recapStories=_recapStoriesPer(_recapData,false);
+        _recapMostraStory(_recapStories.findIndex(s=>s.tag==="LE ORE DELLA TUA MUSICA"));
+      },
       rememberPlayer(){window.__mbNativePlayer=audio;},
       unavailableWinner(){tracks.find(t=>t.id==="recap-test-a").url="";},
       ghostClock(on){
@@ -277,6 +285,10 @@ async function run(){
     assert.ok(await stage.locator(".recap-story-content").evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"new card fits iPhone viewport");
     await tap("recapNext");
     assert.equal(await page.locator(".recap-theme-variety h2").innerText(),"Novembre");
+    await page.evaluate(()=>window.__recapTest.localRhythm());
+    assert.match(await stage.innerText(),/7 Dicembre/);
+    assert.match(await stage.innerText(),/questo dispositivo/);
+    assert.ok(await stage.locator(".recap-story-content").evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),"the rhythm card fits iPhone viewport");
     await tap("recapClose");
     assert.deepEqual(errors,[]);
     console.log("OK WebKit / iPhone 13: rapido skip, audio nativo continuo, swipe, mute, ripresa lettore, recupero autoplay, layout e comandi di sistema simulati");
