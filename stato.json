@@ -1539,7 +1539,7 @@
    },
    "[\"albachiara\",\"vasco rossi\"]": {
     "v": 3,
-    "s": 959,
+    "s": 1028,
     "t": "Albachiara",
     "a": "Vasco Rossi"
    },
@@ -11120,8 +11120,8 @@
     "a": "ModÃÂÃÂ "
    },
    "[\"scale\",\"night skinny, luchÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 639,
+    "v": 6,
+    "s": 708,
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂ¨"
    },
@@ -11360,8 +11360,8 @@
     "a": "ModÃÂÃÂ "
    },
    "m:2026-12|[\"scale\",\"night skinny, luchÃÂÃÂ¨\"]": {
-    "v": 3,
-    "s": 214,
+    "v": 4,
+    "s": 288,
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂÃÂ¨"
    },
@@ -13987,6 +13987,12 @@
     "t": "G&V",
     "a": "ivanBÃ¬"
    },
+   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
+    "v": 1,
+    "s": 135,
+    "t": "Albachiara",
+    "a": "Vasco Rossi"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 6,
     "s": 959,
@@ -15144,12 +15150,6 @@
     "s": 59,
     "t": "G&V",
     "a": "ivanBì"
-   },
-   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
-    "v": 1,
-    "s": 66,
-    "t": "Albachiara",
-    "a": "Vasco Rossi"
    }
   },
   "Diego": {
