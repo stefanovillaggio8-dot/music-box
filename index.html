@@ -847,7 +847,7 @@
       <div class="import-head">
         <div class="import-head-info">
           <p class="import-title">Sincronizzazione e conversioni</p>
-          <p class="import-sub">Carica dal telefono direttamente online</p>
+          <p class="import-sub">Carica gli MP3 dal telefono o segui le conversioni sul PC</p>
         </div>
         <button id="cloudClose" class="import-close" type="button" aria-label="Chiudi">×</button>
       </div>
@@ -883,16 +883,28 @@
         </section>
         <details class="phone-outbox" id="pcSyncPanel">
           <summary>Coda conversioni sul PC</summary>
-          <p id="pcSyncState" class="sync-state" role="status">Da collegare</p>
+          <div class="sync-queue-status">
+            <p class="sync-kicker">Segnale del convertitore</p>
+            <p id="pcSyncState" class="sync-state" role="status">Profilo non collegato</p>
+            <p id="pcSyncHint" hidden></p>
+          </div>
           <dl id="pcSyncMetrics" class="sync-metrics" hidden>
             <div><dt>In coda</dt><dd id="pcMetricQueued">—</dd></div>
             <div><dt>In corso</dt><dd id="pcMetricActive">—</dd></div>
-            <div><dt>Conclusi</dt><dd id="pcMetricDone">—</dd></div>
+            <div><dt>Elaborati</dt><dd id="pcMetricDone">—</dd></div>
             <div><dt>Errori</dt><dd id="pcMetricError">—</dd></div>
           </dl>
           <label for="pcSyncToken">Codice per il profilo attivo</label>
           <input id="pcSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="Codice della coda PC"/>
           <button id="pcSyncConnect" class="cloud-btn" type="button">Collega / verifica</button>
+          <div class="sync-tools">
+            <button id="pcSyncReload" class="cloud-btn" type="button">Aggiorna coda</button>
+            <button id="pcSyncCheck" class="cloud-btn" type="button">Diagnostica e ripara</button>
+          </div>
+          <p id="pcSyncActionMessage" role="status"></p>
+          <p id="pcSyncCheckResult" role="status"></p>
+          <p id="pcSyncJobsEmpty" hidden>Nessuna conversione in coda per questo profilo.</p>
+          <ul id="pcSyncJobs" aria-label="Richieste di conversione"></ul>
           <form id="pcSyncForm" hidden>
             <label for="pcSyncLink">Link diretto di una fonte autorizzata</label>
             <input id="pcSyncLink" type="url" placeholder="https://…" required maxlength="2048"/>
@@ -945,13 +957,9 @@
             <p id="pcBatchStatus" role="status"></p>
           </form>
           <div id="pcSpotifyStatus" role="status"></div>
-          <button id="pcSyncReload" class="cloud-btn" type="button">Aggiorna elenco e risultati</button>
-          <button id="pcSyncCheck" class="cloud-btn" type="button">Diagnostica e ripara</button>
-          <p id="pcSyncCheckResult" role="status"></p>
           <ul id="pcSpotifyPlans"></ul>
           <div id="pcSpotifyTracks"></div>
           <p id="pcSpotifySelection"></p>
-          <ul id="pcSyncJobs"></ul>
         </details>
         <button id="cloudRetry" class="cloud-btn" type="button">Pubblica ora i file rimasti sul telefono</button>
         <p>Per i link YouTube usa «+ → Link YouTube»: il servizio cloud lavora per tutti i profili senza accesso a GitHub e senza PC. Questo pannello pubblica i file audio che hai già sul telefono.</p>

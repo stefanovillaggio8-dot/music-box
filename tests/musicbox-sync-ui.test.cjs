@@ -51,6 +51,7 @@ function harness(){
       return {};
     }
   });
+  ctx._pcReadQueue=(owner,key)=>ctx._pcSyncCall(owner,key,"list");
   vm.runInContext(part,ctx);
   const start=app.indexOf("  setInterval(()=>void _pcFollowPlaylists(),65000);");
   assert(start>=0);

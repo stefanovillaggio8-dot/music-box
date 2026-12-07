@@ -10220,6 +10220,7 @@ if (!sceltaCopia) updateProfileButton();
       for(const id of ["offlineSpaceSummary","offlineCopyEstimate","offlineReportBox"])if($(id))$(id).hidden=true;
       saveCurrentState();
       profile = name;
+      _pcRefreshVisibleQueue();
       _azzeraCasuale(); // The other account has its own saved cycle.
       LS.set("mb.profile", name);
       /* Comunica il cambio di profilo al service worker per usare le cache giuste */
@@ -18482,7 +18483,8 @@ if (sicura) {
   setInterval(()=>{if(!document.hidden)_kickPhoneUploads();},15000);
   const _pcSyncBase="https://musicbox-sync.stefanovillaggio8.workers.dev";
   const _pcKey=owner=>"mb.pcSync.v1."+encodeURIComponent(owner);
-  let _pcReq=0,_pcSpotifyReq=0,_pcSelection=null,_pcBatchOwner=null;
+  let _pcSpotifyReq=0,_pcSelection=null,_pcBatchOwner=null;
+  let _pcQueueRead=null,_pcQueueView=null;
   let _pcExportFilePlan=null,_pcExportRead=0;
   const _pcBatchKnown=new Map();
   const _pcPlaylistSync=new Set();
@@ -18625,66 +18627,153 @@ if (sicura) {
         "Conversione conclusa. Apri Avvisi e cronologia per i risultati.",4500);
     }
   }
-  async function _pcSyncRefresh(){
-    const seq=++_pcReq,owner=profile,key=LS.get(_pcKey(owner),"");
-    const state=$("pcSyncState"),form=$("pcSyncForm"),jobs=$("pcSyncJobs"),batch=$("pcBatchForm");
+  const _pcRunnerLabels={
+    offline:"Nessun segnale recente dal convertitore",
+    online:"Convertitore raggiungibile",
+    busy:"Convertitore al lavoro",
+    gaming:"Convertitore in pausa per gaming",
+    storage:"Convertitore in pausa per lo spazio su disco"
+  };
+  function _pcSetRunner(kind,label,detail=""){
+    const state=$("pcSyncState"),hint=$("pcSyncHint");
+    if(state.textContent!==label)state.textContent=label;
+    if(state.dataset.runner!==kind)state.dataset.runner=kind;
+    if(hint.textContent!==detail)hint.textContent=detail;
+    hint.hidden=!detail;
+  }
+  async function _pcReadQueue(owner,key){
+    if(_pcQueueRead?.owner===owner&&_pcQueueRead.key===key)return _pcQueueRead.promise;
+    _pcQueueRead?.controller.abort();
+    const controller=new AbortController(),read={owner,key,controller};
+    read.promise=_pcSyncCall(owner,key,"list",{},controller.signal).then(data=>{
+      if(!Array.isArray(data.items))throw new Error("Risposta della coda non valida");
+      return data;
+    }).finally(()=>{if(_pcQueueRead===read)_pcQueueRead=null;});
+    _pcQueueRead=read;
+    return read.promise;
+  }
+  async function _pcSyncRefresh(force=false){
+    const owner=profile,key=LS.get(_pcKey(owner),"");
+    const form=$("pcSyncForm"),jobs=$("pcSyncJobs"),batch=$("pcBatchForm"),metrics=$("pcSyncMetrics");
+    const changed=_pcQueueView?.owner!==owner||_pcQueueView.key!==key;
+    if(changed){
+      _pcQueueView={owner,key,signature:null};
+      jobs.replaceChildren();metrics.hidden=true;form.hidden=true;batch.hidden=true;$("pcExportForm").hidden=true;
+      $("pcSyncCheckResult").textContent="";$("pcSyncActionMessage").textContent="";
+      $("pcSyncJobsEmpty").hidden=true;
+      if(key)_pcSetRunner("checking","Verifica del convertitore…");
+    }
+    const view=_pcQueueView;
     if(_pcBatchOwner!==owner){_pcBatchOwner=owner;batch.reset();batch.hidden=true;$("pcBatchStatus").textContent="";
       _pcExportFilePlan=null;++_pcExportRead;$("pcExportForm").reset();$("pcExportChoice").replaceChildren();
       $("pcExportSave").disabled=true;$("pcExportStatus").textContent="";
-      $("pcSpotifyPreviewResult").replaceChildren();}
+      $("pcSpotifyPreviewResult").replaceChildren();
+      $("pcSpotifyPlans").replaceChildren();$("pcSpotifyTracks").replaceChildren();$("pcSpotifySelection").textContent="";}
     $("pcSpotifyAuthorized").disabled=!key;
     $("pcExportGate").hidden=!!key;
-    if(!key){$("pcSyncMetrics").hidden=true;form.hidden=true;batch.hidden=true;$("pcExportForm").hidden=true;jobs.replaceChildren();
-      $("pcSpotifyPlans").replaceChildren();$("pcSpotifyTracks").replaceChildren();$("pcSpotifySelection").textContent="";
-      state.dataset.runner="";state.textContent="Da collegare. Serve il codice del profilo.";return;}
+    if(!key){_pcQueueRead?.controller.abort();_pcQueueRead=null;
+      $("pcSyncJobsEmpty").hidden=true;
+      _pcSetRunner("unpaired","Profilo non collegato","Inserisci il codice Music Box per vedere e gestire la coda.");return;}
+    if(force&&_pcQueueRead?.owner===owner&&_pcQueueRead.key===key){
+      _pcQueueRead.controller.abort();_pcQueueRead=null;
+    }
+    const current=()=>view===_pcQueueView&&_pcBatchActive(owner,key);
+    const request=_pcReadQueue(owner,key),read=_pcQueueRead;
+    const applicable=()=>current()&&!read?.controller.signal.aborted;
     try{
-      const data=await _pcSyncCall(owner,key,"list");
-      if(seq!==_pcReq||owner!==profile)return;
-      form.hidden=false;
-      batch.hidden=false;
-      $("pcSpotifyForm").hidden=false;
-      $("pcExportForm").hidden=false;
-      const heads={offline:"PC non raggiungibile: la coda resta salvata",online:"PC online",busy:"PC in lavorazione",
-        gaming:"In pausa per gaming",storage:"In pausa: spazio su PC insufficiente o non verificabile"};
+      const data=await request;
+      if(!applicable())return;
+      form.hidden=false;batch.hidden=false;
+      $("pcSpotifyForm").hidden=false;$("pcExportForm").hidden=false;
+      const runner=Object.hasOwn(_pcRunnerLabels,data.runner)?data.runner:"unknown";
+      const hints={
+        offline:"La coda è raggiungibile. Non sappiamo se il PC è spento o se il servizio è fermo; le richieste restano salvate.",
+        busy:"Mostriamo la fase comunicata dal convertitore. Non sono disponibili velocità o tempi stimati.",
+        gaming:"Le richieste restano salvate e il convertitore può riprenderle alla chiusura del gioco.",
+        storage:"Controlla lo spazio libero sul PC. Nessun download viene rimosso da qui."
+      };
+      _pcSetRunner(runner,_pcRunnerLabels[runner]||"Stato convertitore non disponibile",hints[runner]);
       const labels={queued:"In coda",active:"In corso",completed:"Accettato per pubblicazione",error:"Errore",paused:"In pausa",cancelled:"Annullato"};
       const phases={discovery:"Ricerca sorgenti",download:"Download",conversion:"Conversione MP3",publish:"Pubblicazione"};
-      state.textContent=heads[data.runner]||"Stato PC non disponibile";
-      state.dataset.runner=data.runner||"";
+      const counts={queued:0,active:0,completed:0,error:0};
+      for(const row of data.items)if(Object.hasOwn(counts,row.state))counts[row.state]++;
       for(const [id,kind] of [["pcMetricQueued","queued"],["pcMetricActive","active"],["pcMetricDone","completed"],["pcMetricError","error"]]){
-        const count=data.items.filter(row=>row.state===kind).length;
-        if($(id).textContent!==String(count))$(id).textContent=String(count);
+        const count=String(counts[kind]);
+        if($(id).textContent!==count)$(id).textContent=count;
       }
-      $("pcSyncMetrics").hidden=false;
-      jobs.replaceChildren();
+      metrics.hidden=false;$("pcSyncJobsEmpty").hidden=data.items.length>0;
+      const historicPhase=["offline","unknown","gaming","storage"].includes(runner);
+      const signature=JSON.stringify([historicPhase,data.items.map(r=>[r.id,r.kind,r.title,r.state,r.phase,r.detail,r.finished])]);
+      if(view.signature===signature)return; // Don't steal keyboard focus or scroll on heartbeats.
+      view.signature=signature;
       _pcObserveJobs(owner,data.items);
+      const fragment=document.createDocumentFragment(), focus=document.activeElement;
+      const restoreFocus=jobs.contains(focus)&&focus?.dataset.jobAction?focus.dataset:null;
+      let nextFocus=null;
       for(const row of [...data.items].reverse()){
-        const li=document.createElement("li"),title=document.createElement("span");
+        const li=document.createElement("li"),info=document.createElement("div"),
+          title=document.createElement("strong"),status=document.createElement("span");
         const label=row.kind==="manual-batch"&&row.state==="completed"?"Elaborazione conclusa":labels[row.state];
-        title.textContent=(row.title||"Brano")+" · "+(row.state==="active"?(phases[row.phase]||labels.active):label)+(row.detail?" · "+row.detail:"");
-        li.append(title);
-        for(const [action,label] of ({queued:[["pause","Pausa"],["cancel","Annulla"]],paused:[["retry","Riprendi"],["cancel","Annulla"]],error:[["retry","Riprova"]]}[row.state]||[])){
+        li.dataset.jobState=row.state;
+        info.className="sync-job-info";title.textContent=row.title||"Brano";
+        status.className="sync-job-state";
+        status.textContent=row.state==="active"?(historicPhase?
+          (phases[row.phase]?"Ultima fase: "+phases[row.phase]:"Lavorazione non confermata"):
+          (phases[row.phase]||labels.active)):(label||"Stato sconosciuto");
+        info.append(title,status);
+        if(row.detail){const detail=document.createElement("span");detail.className="sync-job-detail";detail.textContent=row.detail;info.append(detail);}
+        li.append(info);
+        const actions={queued:[["pause","Pausa"],["cancel","Annulla"]],paused:[["retry","Riprendi"],["cancel","Annulla"]],error:[["retry","Riprova"]]};
+        const buttons=document.createElement("div");buttons.className="sync-job-actions";
+        for(const [action,label] of actions[row.state]||[]){
           const b=document.createElement("button");b.type="button";b.className="cloud-btn";b.textContent=label;
-          b.onclick=async()=>{if(owner!==profile)return;b.disabled=true;
-            try{await _pcSyncCall(owner,key,action,{id:row.id});await _pcSyncRefresh();}
-            catch(e){if(owner===profile)state.textContent=e.message;}finally{b.disabled=false;}
-          };li.append(b);
+          b.dataset.jobId=row.id;b.dataset.jobAction=action;
+          b.setAttribute("aria-label",label+" "+title.textContent);
+          if(restoreFocus?.jobId===b.dataset.jobId&&restoreFocus.jobAction===action)nextFocus=b;
+          b.onclick=async()=>{if(!current())return;b.disabled=true;
+            const msg=$("pcSyncActionMessage");msg.textContent="";
+            try{await _pcSyncCall(owner,key,action,{id:row.id});if(current())await _pcSyncRefresh(true);}
+            catch(e){if(current())msg.textContent=e.status===409?"La richiesta è cambiata. Aggiorna la coda e riprova.":e.message;}
+            finally{b.disabled=false;}
+          };buttons.append(b);
         }
-        jobs.append(li);
+        if(buttons.childElementCount)li.append(buttons);
+        fragment.append(li);
       }
-    }catch(e){if(seq===_pcReq&&owner===profile){
-      $("pcSyncMetrics").hidden=true;
-      state.dataset.runner="offline";
-      state.textContent=e.status===401?"Codice della coda non valido per questo profilo.":"Coda non raggiungibile. I dati restano salvati.";
+      jobs.replaceChildren(fragment);
+      if(nextFocus)nextFocus.focus({preventScroll:true});
+    }catch(e){if(applicable()){
+      metrics.hidden=true;form.hidden=true;batch.hidden=true;$("pcExportForm").hidden=true;
+      view.signature=null;
+      jobs.replaceChildren();$("pcSyncJobsEmpty").hidden=true;
+      if(e.status===401)_pcSetRunner("unpaired","Codice non valido per questo profilo","Verifica il codice qui sotto e ricollega il profilo.");
+      else _pcSetRunner("unavailable","Coda non raggiungibile",navigator.onLine===false?
+        "Sei offline. Le richieste restano salvate; la coda si aggiorna quando torna la connessione.":
+        "Non posso verificare lo stato del PC. Riprova con Aggiorna coda.");
     }}
   }
-  $("pcSyncPanel").addEventListener("toggle",()=>{if($("pcSyncPanel").open){void _pcSyncRefresh();void _pcSpotifyList();}});
+  $("pcSyncPanel").addEventListener("toggle",()=>{
+    if($("pcSyncPanel").open&&!$("cloudPanel").hidden){void _pcSyncRefresh();void _pcSpotifyList();}
+  });
+  const _pcRefreshVisibleQueue=()=>{
+    if(!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open)void _pcSyncRefresh();
+  };
+  window.addEventListener("online",_pcRefreshVisibleQueue);
+  window.addEventListener("offline",()=>{
+    if($("cloudPanel").hidden||!$("pcSyncPanel").open||!LS.get(_pcKey(profile),""))return;
+    _pcQueueRead?.controller.abort();_pcQueueRead=null;
+    _pcQueueView=null;
+    $("pcSyncMetrics").hidden=true;$("pcSyncJobs").replaceChildren();$("pcSyncJobsEmpty").hidden=true;
+    _pcSetRunner("unavailable","Coda non raggiungibile","Sei offline. Le richieste restano salvate; la coda si aggiorna quando torna la connessione.");
+  });
+  document.addEventListener("visibilitychange",_pcRefreshVisibleQueue);
   $("pcSyncReload").addEventListener("click",()=>{void _pcSyncRefresh();void _pcSpotifyList();});
   $("pcSyncCheck").addEventListener("click",async()=>{
     const owner=profile,key=LS.get(_pcKey(owner),""),button=$("pcSyncCheck"),out=$("pcSyncCheckResult");
     if(button.disabled)return;
     button.disabled=true;out.textContent="Controllo i servizi e l’ultimo segnale del PC…";
     try{
-      const [queue,upload]=await Promise.allSettled([key?_pcSyncCall(owner,key,"list"):Promise.resolve(null),
+      const [queue,upload]=await Promise.allSettled([key?_pcReadQueue(owner,key):Promise.resolve(null),
         fetch("https://musicbox-dal-telefono.stefanovillaggio8.workers.dev/health",{
           cache:"no-store",signal:AbortSignal.timeout(6000)
         }).then(async r=>r.ok&&(await r.json()).ok===true)]);
@@ -18707,10 +18796,11 @@ if (sicura) {
           }else repair=" Non riesco a salvare la riparazione; gli originali restano sul dispositivo.";
         }
       }
-      out.textContent=(runner==="offline"?"Coda online; PC spento, scollegato o non ancora entrato in Windows.":
+      out.textContent=(runner==="offline"?"Coda online; il convertitore non ha inviato un segnale recente.":
         runner==="storage"?"PC in pausa: controlla lo spazio libero.":runner==="gaming"?"PC in pausa per gaming.":
-        runner?"Coda e PC raggiungibili.":queueReason?.status===401?"Codice Music Box non valido per il profilo attivo.":key?"La coda non ha risposto.":"Coda PC non collegata per questo profilo.")+
-        (publish?" Servizio di pubblicazione raggiungibile.":" Il servizio di pubblicazione non ha risposto.")+
+        ["online","busy"].includes(runner)?"Coda e convertitore raggiungibili.":
+        typeof runner==="string"?"Coda online; stato del convertitore non disponibile.":queueReason?.status===401?"Codice Music Box non valido per il profilo attivo.":key?"La coda non ha risposto.":"Coda PC non collegata per questo profilo.")+
+        (publish?" Servizio di pubblicazione raggiungibile; nessun invio di prova effettuato.":" Il servizio di pubblicazione non ha risposto.")+
         (!_chiavePubblica()?" Chiave per pubblicare dal telefono non impostata.":"")+
         (LS.get(_phoneOwnerKey("pause",owner),false)?" Riparazione della coda telefono sospesa: hai messo in pausa gli invii.":"")+
         repair+" Nessun file rimosso.";
@@ -18725,7 +18815,7 @@ if (sicura) {
       if(owner!==profile)return;
       LS.set(_pcKey(owner),token);el.value="";void _pcSyncRefresh();void _pcSpotifyList();
       void _pcPushRefresh();
-    }catch(e){if(owner===profile)$("pcSyncState").textContent="Collegamento non riuscito: "+e.message;}
+    }catch(e){if(owner===profile)$("pcSyncActionMessage").textContent="Collegamento non riuscito: "+e.message;}
   });
   $("pcSyncForm").addEventListener("submit",async e=>{
     e.preventDefault();const owner=profile,key=LS.get(_pcKey(owner),"");
@@ -18738,8 +18828,8 @@ if (sicura) {
       if(owner!==profile)return;
       link.value="";title.value="";rights.checked=false;_pcSelection=null;$("pcSpotifySelection").textContent="";
       toast(data.existing?"Link già in coda o elaborato.":"Richiesta salvata online.",4500);
-      await _pcSyncRefresh();
-    }catch(error){if(owner===profile)$("pcSyncState").textContent=error.message;}
+      await _pcSyncRefresh(true);
+    }catch(error){if(owner===profile)$("pcSyncActionMessage").textContent=error.message;}
     finally{button.disabled=false;}
   });
   function _pcSpotifyButton(text,fn){
@@ -18982,7 +19072,7 @@ if (sicura) {
       !document.hidden&&navigator.onLine!==false;
     try{
       const [{plans},queue]=await Promise.all([_pcSyncCall(owner,key,"plan-list",{},signal),
-        _pcSyncCall(owner,key,"list",{},signal).catch(()=>null)]);
+        _pcReadQueue(owner,key).catch(()=>null)]);
       if(!active())return;
       if(Array.isArray(queue?.items))_pcObserveJobs(owner,queue.items);
       let failure=null;

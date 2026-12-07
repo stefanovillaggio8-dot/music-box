@@ -4996,3 +4996,27 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 
 .offline-space-summary{margin:.65rem 0;padding:.85rem 1rem;border:1px solid rgba(135,173,255,.28);border-radius:.9rem;background:rgba(94,117,185,.1)}
 .offline-space-summary dl{display:grid;gap:.45rem;margin:.5rem 0}.offline-space-summary dl div{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap}.offline-space-summary dt,.offline-space-summary p{font-size:.84rem;opacity:.85}.offline-space-summary dd{margin:0;font-variant-numeric:tabular-nums}.offline-space-summary p{margin:.4rem 0 0}
+
+
+/* Conversion queue: readable on narrow displays without continuous animation. */
+#pcSyncPanel[open] > summary{margin-bottom:.4rem}
+#pcSyncPanel > summary{min-height:44px;align-content:center;cursor:pointer;font-weight:750}
+#pcSyncPanel .sync-queue-status{padding:.8rem;margin-bottom:.3rem;border-radius:.9rem;
+  background:linear-gradient(125deg,rgba(132,99,214,.19),rgba(70,98,165,.07))}
+#pcSyncPanel .sync-kicker{font-size:.72rem;text-transform:uppercase;letter-spacing:.085em;margin:0 0 .4rem}
+#pcSyncHint{margin-top:.35rem}
+#pcSyncState{color:var(--txt)}
+#pcSyncPanel .cloud-btn{min-height:44px}
+#pcSyncPanel .sync-tools{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.35rem}
+#pcSyncPanel .sync-tools > button{flex:1 1 9rem}
+#pcSyncActionMessage:empty,#pcSyncCheckResult:empty{display:none}
+#pcSyncJobs{min-width:0;max-height:17rem;overscroll-behavior:contain}
+#pcSyncJobs > li{padding:.62rem;border:1px solid rgba(164,132,238,.28);border-radius:.7rem;
+  align-items:flex-start;flex-wrap:wrap}
+#pcSyncJobs .sync-job-info{min-width:0;flex:1 1 10rem;display:grid;gap:.25rem;overflow-wrap:anywhere}
+#pcSyncJobs .sync-job-state{font-size:.8rem;color:var(--txt)}
+#pcSyncJobs .sync-job-detail{font-size:.75rem;color:var(--muted)}
+#pcSyncJobs .sync-job-actions{display:flex;flex-wrap:wrap;gap:.35rem;max-width:100%}
+#pcSyncJobs .sync-job-actions button{padding:.55rem .65rem}
+@media (max-width:380px){#pcSyncPanel .sync-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:no-preference){#pcSyncPanel[open] .sync-queue-status{animation:sync-card-in .2s ease-out}}

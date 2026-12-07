@@ -31,9 +31,27 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     const errors=[];
     page.on("pageerror",error=>errors.push(String(error)));
     const fixture={provider_name:"Spotify",title:"Playlist di prova"};
+    let runner="busy",queueStatus=200,phase="conversion",reads=0;
+    const jobs=()=>[
+      {id:"q1",kind:"audio",title:"Brano in coda",state:"queued"},
+      {id:"x2",kind:"audio",title:"Brano dall’iPhone",state:"active",phase},
+      {id:"f4",kind:"audio",title:"Brano già inviato",state:"completed"}
+    ];
     await page.route("**/*",route=>{
       const url=new URL(route.request().url());
       if(url.origin===origin)return route.continue();
+      if(url.hostname==="musicbox-sync.stefanovillaggio8.workers.dev"){
+        const body=route.request().postDataJSON(),headers={"access-control-allow-origin":"*"};
+        if(body.action==="list"){
+          reads++;
+          if(queueStatus!==200)return route.fulfill({status:queueStatus,json:{error:"unavailable"},headers});
+          return route.fulfill({json:{ok:true,runner,items:jobs()},headers});
+        }
+        return route.fulfill({json:{ok:true,plans:[]},headers});
+      }
+      if(url.hostname==="musicbox-dal-telefono.stefanovillaggio8.workers.dev"&&url.pathname==="/health"){
+        return route.fulfill({json:{ok:true},headers:{"access-control-allow-origin":"*"}});
+      }
       if(url.origin==="https://open.spotify.com"&&url.pathname==="/oembed"){
         assert.equal(route.request().headers().cookie,undefined);
         return route.fulfill({json:fixture,headers:{"access-control-allow-origin":"*"}});
@@ -59,7 +77,49 @@ const types={".html":"text/html",".js":"application/javascript",".mjs":"applicat
     await page.locator("#syncPushPair").click();
     assert.equal(await page.locator("#pcSyncPanel").getAttribute("open"),"");
     assert.equal(await page.evaluate(()=>document.activeElement?.id),"pcSyncToken");
+    await page.locator("#pcSyncToken").fill("paired-test-code-not-live");
+    await page.locator("#pcSyncConnect").click();
+    await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="busy");
+    assert.match(await page.locator("#pcSyncJobs").innerText(),/Conversione MP3/);
+    assert.match(await page.locator("#pcSyncJobs").innerText(),/Accettato per pubblicazione/);
+    assert.match(await page.locator("#pcSyncHint").innerText(),/Non sono disponibili velocità o tempi stimati/);
+    assert.equal(await page.locator("#pcMetricQueued").textContent(),"1");
+    assert.equal(await page.locator("#pcMetricActive").textContent(),"1");
+    const btn=page.getByRole("button",{name:"Pausa Brano in coda"});
+    await btn.focus();
+    await btn.evaluate(el=>el.dataset.keepNode="true");
+    const beforeReads=reads;
+    await Promise.all([
+      page.waitForResponse(r=>r.request().method()==="POST"&&r.request().postDataJSON()?.action==="list"),
+      page.evaluate(()=>{window.dispatchEvent(new Event("online"));document.dispatchEvent(new Event("visibilitychange"));})
+    ]);
+    assert.equal(reads,beforeReads+1,"The same refresh must not send overlapping list requests");
+    assert.equal(await btn.getAttribute("data-keep-node"),"true");
+    assert.equal(await btn.evaluate(el=>el===document.activeElement),true);
+    runner="offline";
+    await page.locator("#pcSyncReload").click();
+    await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="offline");
+    assert.match(await page.locator("#pcSyncHint").innerText(),/Non sappiamo se il PC è spento/);
+    assert.equal(await page.locator("#pcSyncMetrics").isVisible(),true);
+    await page.locator("#pcSyncCheck").click();
+    await page.waitForFunction(()=>document.querySelector("#pcSyncCheckResult").textContent.includes("nessun invio di prova"));
+    assert.match(await page.locator("#pcSyncCheckResult").innerText(),/nessun invio di prova effettuato/);
+    queueStatus=503;
+    await page.locator("#pcSyncReload").click();
+    await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="unavailable");
+    assert.equal(await page.locator("#pcSyncMetrics").isVisible(),false);
+    assert.equal(await page.locator("#pcSyncJobs > li").count(),0);
+    queueStatus=200;runner="gaming";phase="publish";
+    await page.evaluate(()=>window.dispatchEvent(new Event("online")));
+    await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="gaming");
+    assert.match(await page.locator("#pcSyncJobs").innerText(),/Ultima fase: Pubblicazione/);
+    await page.setViewportSize({width:320,height:680});
+    await page.waitForFunction(()=>document.querySelector("#pcSyncJobs").clientWidth>0);
+    assert.equal(await page.locator("#pcSyncJobs").evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+    await page.evaluate(()=>window.dispatchEvent(new Event("offline")));
+    await page.waitForFunction(()=>document.querySelector("#pcSyncState").dataset.runner==="unavailable");
+    assert.match(await page.locator("#pcSyncHint").innerText(),/Sei offline/);
     assert(!errors.some(x=>/SyntaxError|syncPush|pcExport|pcSync/.test(x)),errors.join("\n"));
-    console.log("Headless mobile-layout smoke passed: Spotify no-login preview, open file guide and safe defaults for push.");
+    console.log("Headless mobile-layout smoke passed: Spotify no-login preview, open file guide and safe defaults for push, truthful queue and diagnostics, offline recovery and stable focus.");
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
