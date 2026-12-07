@@ -91,3 +91,19 @@ test("activation never clears every profile prefetch cache, and maintenance is b
  assert.doesNotMatch(a,/cachePrefetchName|prefetch-.*delete/);
  assert.match(code,/tipo==="TEMP_AUDIO_TIDY"&&event\.source\?\.id[\s\S]*?profileForEvent\(event\)\.then\(name=>maybeTrimTemporaryAudio\(name\)\)/);
 });
+test("bounded scans reach expired entries after 96 legacy rows, without treating a partial scan as budget",async()=>{
+ const x=setup({"stream-Diego":[
+  ...Array.from({length:96},(_,i)=>[url(i+1),response(4096,null)]),
+  [url(97),response(35*mb,T-hour)],
+  [url(98),response(35*mb,T-hour)],
+  [url(99),response(35*mb,T-hour)],
+  [url(100),response(8*mb,T-8*24*hour)]
+ ],"brani-Diego":[[url(100),response(8*mb,T-8*24*hour)]]});
+ assert.equal((await x.trim("Diego","stream",{now:T})).room,false);
+ assert.equal(x.cancelled.length,96);assert.deepEqual(x.removed,[]);
+ assert.equal((await x.trim("Diego","stream",{now:T})).room,false);
+ assert.deepEqual(x.removed,[[name("stream-Diego"),url(100)]]);
+ assert.ok(x.maps.get(name("stream-Diego")).has(url(97)));
+ assert.ok(x.maps.get(name("brani-Diego")).has(url(100)));
+ assert.ok(x.opens.every(k=>k===name("stream-Diego")));
+});

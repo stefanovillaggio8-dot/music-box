@@ -1169,7 +1169,7 @@ const TEMP_AUDIO_MAX=40*1024*1024;
 const TEMP_AUDIO_SCAN_MAX=96;
 const TEMP_AUDIO_MIN_AGE=15*60*1000;
 const TEMP_AUDIO_TTL=7*24*60*60*1000;
-const tempAudioJobs=new Map(),tempAudioLastScan=new Map();
+const tempAudioJobs=new Map(),tempAudioLastScan=new Map(),tempAudioScanCursor=new Map();
 function managedTempProfile(profile){
   return typeof profile==="string"&&profile===profile.trim()&&
     /^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,47}$/u.test(profile);
@@ -1195,11 +1195,22 @@ async function trimTemporaryAudioProfile(profile,kind,{reserve=0,protect="",now=
      self.navigator?.onLine===false||backgroundOfflineJobs.size)return {room:false};
   const name=tempCacheName(profile,kind);
   const limit=TEMP_AUDIO_LIMITS[kind];
-  if(!(await caches.keys()).includes(name))return {room:reserve<=limit};
+  if(!(await caches.keys()).includes(name)){tempAudioScanCursor.delete(name);return {room:reserve<=limit};}
   const cache=await caches.open(name),requests=await cache.keys();
+  // Large legacy caches can contain a first page of unmeasurable responses.
+  // Resume from the last bounded window without scanning MP3 bodies.
+  const complete=requests.length<=TEMP_AUDIO_SCAN_MAX;
+  const cursor=tempAudioScanCursor.get(name);
+  const start=complete||!cursor?0:Math.max(0,requests.findIndex(r=>r.url===cursor));
+  const stop=Math.min(requests.length,start+TEMP_AUDIO_SCAN_MAX);
+  if(complete||stop===requests.length)tempAudioScanCursor.delete(name);
+  else{
+    tempAudioScanCursor.set(name,requests[stop].url);
+    if(tempAudioScanCursor.size>64)tempAudioScanCursor.delete(tempAudioScanCursor.keys().next().value);
+  }
   const candidates=[];let total=0,unknown=false;
-  for(const request of requests.slice(0,TEMP_AUDIO_SCAN_MAX)){
-    if(request.method!=="GET"||!offlineDownloadAllowed(request.url)){unknown=true;continue;}
+  for(const request of requests.slice(start,stop)){
+    if(request.method!=="GET"||request.headers?.has("range")||!offlineDownloadAllowed(request.url)){unknown=true;continue;}
     const response=await cache.match(request);
     if(!response)continue;
     const size=temporaryAudioSize(response),stamp=temporaryAudioStamp(response,now);
@@ -1211,7 +1222,7 @@ async function trimTemporaryAudioProfile(profile,kind,{reserve=0,protect="",now=
   }
   candidates.sort((a,b)=>a.stamp-b.stamp);
   for(const row of candidates){
-    if(now-row.stamp<TEMP_AUDIO_TTL && total+reserve<=limit)break;
+    if(now-row.stamp<TEMP_AUDIO_TTL && (!complete||unknown||total+reserve<=limit))break;
     // A mobile background download may have started while reading cache metadata.
     if(backgroundOfflineJobs.size||self.navigator?.onLine===false)return {room:false};
     const current=await cache.match(row.request);
@@ -1221,7 +1232,7 @@ async function trimTemporaryAudioProfile(profile,kind,{reserve=0,protect="",now=
     if(await cache.delete(row.request))total-=row.size;
   }
   // With incomplete measurement, do not add more optional bytes.
-  return {room:!unknown&&requests.length<=TEMP_AUDIO_SCAN_MAX&&total+reserve<=limit};
+  return {room:complete&&!unknown&&total+reserve<=limit};
 }
 function queueTemporaryAudioBudget(profile,kind,action){
   if(!managedTempProfile(profile)||!Object.hasOwn(TEMP_AUDIO_LIMITS,kind))return Promise.resolve();
