@@ -84,8 +84,8 @@ async function run(){
       tasteShift(){
         const a={titolo:"Ada & Leo",secondi:12},b={titolo:"Mira <3",secondi:15};
         const d={anno:2026,nome:profile,secondi:80,ascolti:5,braniDistinti:3,artistiDistinti:3,
-          topArtisti:[b,a],topBrani:[],mesi:[{numero:3,secondi:24,artistiDistinti:2,topArtisti:[a]},
-          {numero:11,secondi:56,artistiDistinti:3,topArtisti:[b,a]}]};
+          topArtisti:[b,a],topBrani:[],mesi:[{numero:3,secondi:24,artistiDistinti:2,artistiIdentificati:2,topArtisti:[a]},
+          {numero:11,secondi:56,artistiDistinti:3,artistiIdentificati:3,topArtisti:[b,a]}]};
         _recapData=d;_recapStories=_recapStoriesPer(d,false);
         _recapMostraStory(_recapStories.findIndex(s=>s.theme==="shift"));
       },

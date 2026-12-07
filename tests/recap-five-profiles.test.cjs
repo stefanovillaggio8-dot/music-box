@@ -118,8 +118,8 @@ test("taste changes describe only observed monthly winners and do not claim new 
  const a={titolo:"Ada & Leo",secondi:12},b={titolo:"Mira <3",secondi:15};
  const data={anno:2026,nome:"Diego",secondi:80,ascolti:5,braniDistinti:3,artistiDistinti:3,
   topArtisti:[b,a],topBrani:[],mesi:[{numero:1,secondi:0},
-  {numero:3,secondi:24,artistiDistinti:2,topArtisti:[a]},
-  {numero:11,secondi:56,artistiDistinti:3,topArtisti:[b,a]}]};
+  {numero:3,secondi:24,artistiDistinti:2,artistiIdentificati:2,topArtisti:[a]},
+  {numero:11,secondi:56,artistiDistinti:3,artistiIdentificati:3,topArtisti:[b,a]}]};
  const before=JSON.stringify(data);
  const cards=api.stories(data,false);
  const shift=cards.find(x=>x.theme==="shift").html;

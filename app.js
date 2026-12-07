@@ -3453,6 +3453,7 @@ function _salvaStatistiche() {
     const ogniMese = mesi.map(m=>({
       numero:m.numero,secondi:m.secondi,ascolti:m.ascolti,
       braniDistinti:m.brani.size,artistiDistinti:m.artisti.size,
+      artistiIdentificati:[...m.artisti.values()].filter(r=>r.titolo!=="Artista sconosciuto").length,
       topBrani:top(m.brani,3),topArtisti:top(m.artisti,2)
     }));
     const preferito = ogniMese.slice().sort((a,b)=>b.secondi-a.secondi)[0];
@@ -3699,13 +3700,13 @@ function _salvaStatistiche() {
     if(months.length<2)return null;
     const getLead=m=>{
       const row=m.topArtisti?.[0], tie=m.topArtisti?.[1];
-      if(!(row?.secondi>0)||!row.titolo||tie?.secondi===row.secondi)return null;
+      if(!(row?.secondi>0)||!row.titolo||row.titolo==="Artista sconosciuto"||tie?.secondi===row.secondi)return null;
       return {month:m.numero,artist:row.titolo,seconds:row.secondi};
     };
     const first=getLead(months[0]),last=getLead(months[months.length-1]);
-    const variety=months.reduce((best,m)=>!best||m.artistiDistinti>best.artistiDistinti?m:best,null);
+    const variety=months.reduce((best,m)=>Number.isSafeInteger(m.artistiIdentificati)&&m.artistiIdentificati>(best?.artistiIdentificati||1)?m:best,null);
     return {first,last,changed:!!(first&&last&&String(first.artist).normalize("NFC").toLowerCase()!==String(last.artist).normalize("NFC").toLowerCase()),
-      variety:variety?.artistiDistinti>1?variety:null};
+      variety};
   }
   function _recapAccent(d){
     let hash=0;
@@ -3745,7 +3746,7 @@ function _salvaStatistiche() {
     }
     if(trend?.variety){
       const broad=trend.variety;
-      result.push(card("variety","IL MESE PIÙ VARIO",'<h2>'+e(_RECAP_MESI[broad.numero-1])+'</h2><div class="recap-big">'+n(broad.artistiDistinti)+'</div><p>artisti distinti con ascolti registrati, il massimo nei mesi disponibili di '+d.anno+'.</p>'));
+      result.push(card("variety","IL MESE PIÙ VARIO",'<h2>'+e(_RECAP_MESI[broad.numero-1])+'</h2><div class="recap-big">'+n(broad.artistiIdentificati)+'</div><p>artisti identificati con ascolti registrati, il massimo nei mesi disponibili di '+d.anno+'.</p>'));
     }
     const returning=_recapRitorni(d);
     if(returning){
