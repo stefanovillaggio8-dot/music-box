@@ -13,6 +13,7 @@ const creds={Ste:"s".repeat(48),Diego:"d".repeat(48)};
 const env={PROFILE_TOKENS:JSON.stringify(creds),RECAP_EVENTS_V1:"enabled"};
 const origin="https://stefanovillaggio8-dot.github.io";
 const queues=new Map(),posts=[];
+let refuseMonth=null;
 const realNow=Date.now,rollover=new Date(Date.UTC(Math.max(2027,new Date().getUTCFullYear()),0,2,9));
 env.QUEUE={idFromName:x=>x,get(name){
   if(!queues.has(name)){
@@ -29,7 +30,10 @@ const server=createServer(async(req,res)=>{
   try{
     if(req.url==="/v1"&&req.method==="POST"){
       const chunks=[];for await(const p of req)chunks.push(p);
-      const body=Buffer.concat(chunks).toString();posts.push(JSON.parse(body));
+      const body=Buffer.concat(chunks).toString(),post=JSON.parse(body);posts.push(post);
+      if(refuseMonth&&post.month===refuseMonth&&post.events?.length){
+        res.writeHead(400,{"content-type":"application/json"});res.end('{"error":"Dati Recap non validi"}');return;
+      }
       const out=await worker.fetch(new Request(origin+"/v1",{method:"POST",
         headers:{origin,authorization:req.headers.authorization},body}),env);
       res.writeHead(out.status,{"content-type":"application/json"});res.end(await out.text());return;
@@ -54,6 +58,13 @@ const server=createServer(async(req,res)=>{
     window.test={
       sync:()=>_recapPrivateRefresh(true), opt:()=>_recapPrivateOpt(profile),
       close:()=>{$("recapPanel").hidden=true;},
+      monthWindow:_recapPrivateMonthWindow,
+      stageMonth:(month,id)=>{
+        const opt=_recapPrivateOpt(profile),key=_recapPrivatePrefix(profile,opt.id)+month+"."+id;
+        LS.set(key,{track:"track-one",ms:12345,sent:0});
+        return key;
+      },
+      saved:key=>LS.get(key,null),
       visible:value=>{
         Object.defineProperty(document,"hidden",{configurable:true,value:!value});
         document.dispatchEvent(new Event("visibilitychange"));
@@ -89,6 +100,9 @@ try{
   assert.equal(await pageA.evaluate(()=>window.test.read()),undefined);
   await Promise.all([pageA.getByRole("button").click(),pageB.getByRole("button").click(),pageD.getByRole("button").click()]);
   for(const p of [pageA,pageB,pageD])await p.getByText(/Aggiornamento riuscito/).waitFor();
+  assert.deepEqual(await pageA.evaluate(()=>window.test.monthWindow(Date.parse("2026-12-31T09:59:59Z"))),["2025-01","2026-12"]);
+  assert.deepEqual(await pageA.evaluate(()=>window.test.monthWindow(Date.parse("2026-12-31T10:00:00Z"))),["2025-01","2027-01"]);
+  assert.deepEqual(await pageA.evaluate(()=>window.test.monthWindow(Date.parse("2027-01-01T12:00:00Z"))),["2026-01","2027-01"]);
   assert.equal((await pageA.evaluate(()=>window.test.opt())).id,(await tabA.evaluate(()=>window.test.opt())).id);
   assert.notEqual((await pageA.evaluate(()=>window.test.opt())).id,(await pageB.evaluate(()=>window.test.opt())).id);
   const aBefore=await pageA.evaluate(()=>window.test.archive());
@@ -112,8 +126,13 @@ try{
   await pageA.waitForTimeout(500);
   assert.equal(posts.length,sentBeforeOffline+1,"idle reconnect produces no cloud call");
   await phone.setOffline(true);
-  await pageA.evaluate(()=>window.test.plays(1,10));
   await Promise.all([pageA.evaluate(()=>window.test.visible(false)),tabA.evaluate(()=>window.test.visible(false))]);
+  const y=rollover.getUTCFullYear();
+  refuseMonth=(y-1)+"-12";
+  const held=await pageA.evaluate(([past,future,blocked])=>[
+    window.test.stageMonth(past,"4".repeat(32)),window.test.stageMonth(future,"5".repeat(32)),window.test.stageMonth(blocked,"6".repeat(32))
+  ],[(y-2)+"-12",y+"-02",refuseMonth]);
+  await pageA.evaluate(()=>window.test.plays(1,10));
   await phone.setOffline(false);
   await pageA.waitForTimeout(500);
   assert.equal(posts.length,sentBeforeOffline+1,"no upload while the app is hidden");
@@ -121,13 +140,16 @@ try{
   await pageA.evaluate(()=>window.test.visible(true));
   await pageA.waitForFunction(()=>window.test.acknowledged()===49);
   const resumedOnReturn=posts.slice(sentBeforeOffline+1);
-  assert.equal(resumedOnReturn.length,1);
-  assert.equal(resumedOnReturn[0].events.length,1);
-  assert.equal(resumedOnReturn[0].includeRemote,false);
+  assert.equal(resumedOnReturn.length,2);
+  assert.deepEqual(resumedOnReturn.map(r=>r.month),[refuseMonth,y+"-01"]);
+  assert.ok(resumedOnReturn.every(r=>r.events.length===1&&r.includeRemote===false));
+  const localRows=await pageA.evaluate(keys=>keys.map(window.test.saved),held);
+  assert.ok(localRows.every(r=>r?.ms===12345&&r.sent===0&&!r.localOnly),"retain expired, future and rejected events unchanged");
+  refuseMonth=null;
   await pageB.evaluate(()=>window.test.sync());
   const row="m:"+rollover.getUTCFullYear()+"-01|track-one";
   assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{[row]:{v:49,s:588,t:"One",a:"Artist"}});
-  assert.deepEqual(await pageA.evaluate(()=>window.test.read()),await pageB.evaluate(()=>window.test.read()),"do not add own cloud rows again");
+  assert.deepEqual((await pageA.evaluate(()=>window.test.read()))[row],(await pageB.evaluate(()=>window.test.read()))[row],"do not add own cloud rows again");
   assert.deepEqual(await pageA.evaluate(()=>window.test.archive()),aBefore);
   await pageD.evaluate(()=>window.test.sync());
   assert.deepEqual(await pageD.evaluate(()=>window.test.read()),{});

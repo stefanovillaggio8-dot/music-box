@@ -19049,6 +19049,12 @@ if (sicura) {
   function _recapPrivatePullRecent(owner){
     return Date.now()-(_recapPrivateLast.get(owner)||0)<600000;
   }
+  function _recapPrivateMonthWindow(now){
+    // Match the server envelope: keep the previous year in the latest UTC−12
+    // calendar, and accept the current month in the earliest UTC+14 calendar.
+    return [(new Date(now-12*3600000).getUTCFullYear()-1)+"-01",
+      new Date(now+14*3600000).toISOString().slice(0,7)];
+  }
   async function _recapPrivateRefresh(force=false,pendingOnly=false){
     const owner=profile,opt=_recapPrivateOpt(owner),token=LS.get(_pcKey(owner),""),now=new Date();
     if(!opt?.enabled||!token||typeof navigator.locks?.request!=="function"||navigator.onLine===false||_recapPrivateBusy.has(owner)||
@@ -19062,11 +19068,15 @@ if (sicura) {
         const prefix=_recapPrivatePrefix(owner,opt.id),monthOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
         const current=monthOf(now);
         const months=new Map(pendingOnly?[]:[[current,[]]]);
-        let localOnly=false,limitedDevices=false;
+        let localOnly=false,limitedDevices=false,outsideWindow=false,rejectedMonth=false;
+        const [earliest,latest]=_recapPrivateMonthWindow(now.getTime());
         for(const key of _recapPrivateKeys(prefix)){
           const [month,id]=key.slice(prefix.length).split("."),item=LS.get(key,null);
           if(item?.localOnly){localOnly=true;continue;}
-          if(!/^\d{4}-\d{2}$/.test(month)||!/^[a-f0-9]{32}$/.test(id)||!(item?.ms>(item.sent||0)))continue;
+          if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!/^[a-f0-9]{32}$/.test(id)||!(item?.ms>(item.sent||0)))continue;
+          // Keep the local rows untouched. A future month may become
+          // syncable after the wall clock/timezone corrects or time passes.
+          if(month<earliest||month>latest){outsideWindow=true;continue;}
           if(!months.has(month))months.set(month,[]);
           months.get(month).push({key,id,item});
         }
@@ -19082,6 +19092,7 @@ if (sicura) {
         // Bounded retry workload per refresh. Never remove unacknowledged rows.
         let requests=0;
         for(const [month,entries] of months){
+          if(month<earliest||month>latest)continue;
           for(let i=0;i<Math.max(1,entries.length);i+=48){
             if(!still())return;
             if(++requests>16){message="Sincronizzazione parziale. Gli ascolti in coda restano su questo dispositivo.";return;}
@@ -19091,7 +19102,16 @@ if (sicura) {
             const includeRemote=!pendingOnly&&i+48>=entries.length;
             attempted=true;
             if(!pendingOnly)_recapPrivateLast.set(owner,Date.now());
-            const result=await _pcSyncCall(owner,token,"recap-events-v1",{operation:"sync",month,install:opt.id,events,includeRemote});
+            let result;
+            try{
+              result=await _pcSyncCall(owner,token,"recap-events-v1",{operation:"sync",month,install:opt.id,events,includeRemote});
+            }catch(error){
+              // A valid client clock envelope is an optimization, not an
+              // authority. A server rejection for one month cannot stop
+              // unrelated queued months; never mark rejected rows sent.
+              if(error.status===400){rejectedMonth=true;break;}
+              throw error;
+            }
             if(!still())return;
             if(!Array.isArray(result.acks)||!Array.isArray(result.full)||!Array.isArray(result.capacity)||(includeRemote&&!Array.isArray(result.remote)))
               throw Error("Risposta Recap non valida");
@@ -19106,9 +19126,10 @@ if (sicura) {
             }
           }
         }
-        if(!pendingOnly)LS.set(seenKey,true);
+        if(!pendingOnly&&!rejectedMonth)LS.set(seenKey,true);
         if(limitedDevices)message="Limite dispositivi Recap raggiunto. Esci dal cloud su un altro dispositivo per sincronizzare.";
         else if(localOnly)message="Spazio cloud Recap esaurito per alcuni ascolti. Restano visibili su questo dispositivo.";
+        else if(rejectedMonth||outsideWindow)message="Alcuni ascolti non rientrano nei periodi accettati dal cloud. Restano sul dispositivo.";
       });
       if(_recapPrivateErrors.has(owner))message="Spazio locale insufficiente: alcuni ascolti non sono ancora salvati.";
     }catch(error){message=error.status===404?"Recap cloud non disponibile sul server. Gli ascolti restano sul dispositivo.":
