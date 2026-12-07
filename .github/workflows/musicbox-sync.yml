@@ -103,12 +103,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Check that the release still matches main
+      - name: Check that the Worker inputs still match main
+        shell: bash
         run: |
-          remote="$(git ls-remote origin refs/heads/main)"
-          if [[ "${remote%%[[:space:]]*}" != "$GITHUB_SHA" ]]; then
-            echo 'Main advanced. Use the workflow run for the current main.'
+          remote="$(git ls-remote --exit-code origin refs/heads/main)"
+          latest="${remote%%[[:space:]]*}"
+          if ! [[ "$latest" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Could not verify the current main revision."
             exit 1
+          fi
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$latest"
+            if ! git diff --quiet "$GITHUB_SHA" "$latest" -- cloud/musicbox-sync/ .github/workflows/musicbox-sync.yml; then
+              echo "Worker inputs changed on main. Use the run for the new revision."
+              exit 1
+            fi
+            echo "Main advanced without changing any Worker deployment inputs."
           fi
       - name: Deploy and verify the queue Worker
         working-directory: cloud/musicbox-sync
