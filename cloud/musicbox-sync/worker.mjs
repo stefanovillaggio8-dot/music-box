@@ -93,11 +93,12 @@ async function replacePlan(tx,saved,index){
   await tx.put(planKey(saved.id),saved);
   await tx.put("plan-index",index.map(x=>x.id===saved.id?saved:x));
 }
+const publicPlans=index=>index.map(p=>p.origin==="manual"?{...p,follow:p.follow===true}:p);
 async function planRequest(tx,b,now){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
   if(b.action==="plan-list")
-    return {data:{ok:true,plans:index.map(p=>p.origin==="manual"?{...p,follow:p.follow===true}:p)}};
+    return {data:{ok:true,plans:publicPlans(index)}};
   if(!valid)return {message:"Piano non valido",status:400};
   let saved=await tx.get(planKey(b.id));
   if(b.action==="plan-create"){
@@ -351,8 +352,13 @@ export class SyncQueue {
         const grant=await issueBootGrant(this.env,b,context,now);
         return grant.ok?{data:grant}:{message:"Autorizzazione di pubblicazione non disponibile",status:grant.status};
       }
-      if(b.action==="list")return {data:{ok:true,runner:now-state.runnerAt>90000?"offline":state.runnerState,
-        items:items.map(({lease,link,bootRunner,...r})=>r)}};
+      if(b.action==="list"){
+        const queue={ok:true,runner:now-state.runnerAt>90000?"offline":state.runnerState,
+          items:items.map(({lease,link,bootRunner,...r})=>r)};
+        // The same authorized profile/transaction supplies both read-only views.
+        if(b.includePlans===true)queue.plans=publicPlans((await tx.get("plan-index"))||[]);
+        return {data:queue};
+      }
       if(b.action==="enqueue"){
         let metadata;
         if(b.planId||b.position){

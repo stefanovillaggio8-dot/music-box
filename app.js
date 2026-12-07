@@ -18975,11 +18975,11 @@ if (sicura) {
     if(hint.textContent!==detail)hint.textContent=detail;
     hint.hidden=!detail;
   }
-  async function _pcReadQueue(owner,key){
+  async function _pcReadQueue(owner,key,includePlans=false){
     if(_pcQueueRead?.owner===owner&&_pcQueueRead.key===key)return _pcQueueRead.promise;
     _pcQueueRead?.controller.abort();
     const controller=new AbortController(),read={owner,key,controller};
-    read.promise=_pcSyncCall(owner,key,"list",{},controller.signal).then(data=>{
+    read.promise=_pcSyncCall(owner,key,"list",includePlans?{includePlans:true}:{},controller.signal).then(data=>{
       if(!Array.isArray(data.items))throw new Error("Risposta della coda non valida");
       return data;
     }).finally(()=>{if(_pcQueueRead===read)_pcQueueRead=null;});
@@ -19458,10 +19458,12 @@ if (sicura) {
     const active=()=>_pcFollowRun===run&&!signal.aborted&&_pcBatchActive(owner,key)&&
       !document.hidden&&navigator.onLine!==false;
     try{
-      const [{plans},queue]=await Promise.all([_pcSyncCall(owner,key,"plan-list",{},signal),
-        _pcReadQueue(owner,key).catch(()=>null)]);
+      const queue=await _pcReadQueue(owner,key,true);
       if(!active())return;
-      if(Array.isArray(queue?.items))_pcObserveJobs(owner,queue.items);
+      _pcObserveJobs(owner,queue.items);
+      // Older Workers ignore includePlans; an overlapping plain read may also omit it.
+      const plans=Array.isArray(queue.plans)?queue.plans:(await _pcSyncCall(owner,key,"plan-list",{},signal)).plans;
+      if(!active())return;
       let failure=null;
       for(const row of plans||[]){
         if(!active())return;

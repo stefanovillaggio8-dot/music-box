@@ -4,7 +4,7 @@ import worker,{SyncQueue,normalizeLink} from "../cloud/musicbox-sync/worker.mjs"
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
 const env={PROFILE_TOKENS:JSON.stringify({Ste:"s".repeat(48),Damiano:"d".repeat(48),Test:"t".repeat(48)}),
   RUNNER_TOKEN:"r".repeat(48),AUTHORIZED_AUDIO_HOSTS:"media.example.com"};
-const queues=new Map();
+const queues=new Map(), doReads=[];
 env.QUEUE={idFromName:x=>x,get(name){
   if(!queues.has(name)){
     const map=new Map();
@@ -13,7 +13,7 @@ env.QUEUE={idFromName:x=>x,get(name){
       const run=tx.then(()=>work({get:async k=>structuredClone(map.get(k)),put:async(k,v)=>map.set(k,structuredClone(v)),delete:async k=>map.delete(k)}));
       tx=run.catch(()=>{});return run;
     }}});
-    queues.set(name,{fetch:(url,init)=>instance.fetch(new Request(url,init))});
+    queues.set(name,{fetch:(url,init)=>{doReads.push([name,JSON.parse(init.body).action]);return instance.fetch(new Request(url,init));}});
   }return queues.get(name);
 }};
 async function call(action,profile,token,extra={}){
@@ -467,4 +467,22 @@ test("Recap coarse aggregates are gated, isolated, monotone under stale updates,
     assert.equal((await sync("Ste",ste,a,{"01-02":[2,1,0,2]}))[0],409);
     assert.deepEqual((await sync("Ste",ste,b,{}))[1].days,{"01-02":[1,0,2,0]});
   }finally{delete env.RECAP_RHYTHM_V1;}
+});
+test("optional combined list matches both legacy reads, with one authorized Durable Object call",async()=>{
+  const ste="s".repeat(48),damiano="d".repeat(48),runner="r".repeat(48);
+  const title="Independent combined snapshot fixture",id="e".repeat(40);
+  assert.equal((await call("plan-create","Ste",ste,{origin:"manual",id,title,total:1}))[0],200);
+  const base=doReads.length;
+  const [a,plain]=await call("list","Ste",ste);
+  const [b,plans]=await call("plan-list","Ste",ste);
+  assert.deepEqual([a,b],[200,200]);assert.equal(doReads.length-base,2);
+  assert.equal(Object.hasOwn(plain,"plans"),false);assert(plans.plans.some(p=>p.id===id));
+  const result=await call("list","Ste",ste,{includePlans:true});
+  assert.equal(doReads.length-base,3);assert.deepEqual(result,[200,{...plain,plans:plans.plans}]);
+  assert(result[1].items.every(i=>!Object.hasOwn(i,"lease")&&!Object.hasOwn(i,"link")&&!Object.hasOwn(i,"bootRunner")));
+  assert.equal((await call("list","Damiano",ste,{includePlans:true}))[0],401);
+  assert.equal((await call("list","Ste",runner,{includePlans:true}))[0],401);
+  assert.equal(doReads.length-base,3);
+  const [,other]=await call("list","Damiano",damiano,{includePlans:true});
+  assert(!other.plans.some(p=>p.id===id));
 });

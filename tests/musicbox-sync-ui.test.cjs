@@ -31,7 +31,7 @@ function harness(){
     Date:{now:()=>time},setInterval(){},clearTimeout:id=>timers.delete(id),
     setTimeout:(fn,delay)=>{timers.set(++nextTimer,{fn,at:time+delay});return nextTimer;},
     MusicBoxOutbox:{digest:async blob=>createHash("sha256").update(Buffer.from(await blob.arrayBuffer())).digest("hex")},
-    toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},
+    toast(){},_pcSpotifyList(){},_pcSyncRefresh(){},_pcObserveJobs(){},
     _cloudReadPublishedCatalog:async()=>ctx.catalog||[],
     _idBranoStabile:row=>"b-"+row.file.split("/").pop().replace(/\.mp3$/,""),
     _cloudAudioAvailable:async row=>!row.notReady,
@@ -44,6 +44,7 @@ function harness(){
       if(override)return override;
       if(action==="plan-create")return {plan:{received:ctx.received}};
       if(action==="plan-read")return {results:ctx.results};
+      if(action==="list")return {items:[],...(fields?.includePlans&&!ctx.oldWorker?{plans:ctx.plans||[]}: { })};
       if(action==="plan-list")return {plans:ctx.plans||[]};
       if(action==="plan-results")return {next:null,rows:(ctx.results||[]).flatMap((t,i)=>t?.state==="published"?
         [{position:i+1,trackId:t.trackId}]:[])};
@@ -51,7 +52,7 @@ function harness(){
       return {};
     }
   });
-  ctx._pcReadQueue=(owner,key)=>ctx._pcSyncCall(owner,key,"list");
+  ctx._pcReadQueue=(owner,key,includePlans)=>ctx._pcSyncCall(owner,key,"list",includePlans?{includePlans:true}:{});
   vm.runInContext(part,ctx);
   const start=app.indexOf("  setInterval(()=>void _pcFollowPlaylists(),65000);");
   assert(start>=0);
@@ -135,18 +136,18 @@ test("a second paired device follows opted-in plans in the background without re
 test("a transient plan failure retries once after backoff, even after hiding and showing the app",async ()=>{
   const {ctx,calls,hooks,advance}=harness();
   let failures=1;
-  ctx.pcCall=({action})=>action==="plan-list"&&failures-- >0?
+  ctx.pcCall=({action})=>action==="list"&&failures-- >0?
     Promise.reject(Object.assign(Error("temporarily unavailable"),{status:503})):null;
   await ctx._pcFollowPlaylists();
   ctx.document.hidden=true;hooks.visibilitychange();
   ctx.document.hidden=false;hooks.visibilitychange();
   await ctx._pcFollowPlaylists();
   await advance(5499);
-  assert.equal(calls.filter(x=>x.action==="plan-list").length,1);
+  assert.equal(calls.filter(x=>x.action==="list").length,1);
   await advance(1);
-  assert.equal(calls.filter(x=>x.action==="plan-list").length,2);
+  assert.equal(calls.filter(x=>x.action==="list").length,2);
   await advance(65000);
-  assert.equal(calls.filter(x=>x.action==="plan-list").length,2);
+  assert.equal(calls.filter(x=>x.action==="list").length,2);
 });
 
 test("offline aborts a pending playlist request; coming back online resumes without stale writes",async ()=>{
@@ -162,7 +163,7 @@ test("offline aborts a pending playlist request; coming back online resumes with
   const pending=ctx._pcFollowPlaylists();
   const old=await started;
   await ctx._pcFollowPlaylists();
-  assert.equal(calls.filter(x=>x.action==="plan-list").length,1);
+  assert.equal(calls.filter(x=>x.action==="list").length,1);
   ctx.navigator.onLine=false;hooks.offline();
   assert.equal(old.aborted,true);
   finish({next:null,rows:[{position:2,trackId:"b-track-42"}]});
@@ -171,7 +172,7 @@ test("offline aborts a pending playlist request; coming back online resumes with
   ctx.pcCall=null;
   ctx.navigator.onLine=true;
   await hooks.online();
-  assert.equal(calls.filter(x=>x.action==="plan-list").length,2);
+  assert.equal(calls.filter(x=>x.action==="list").length,2);
   assert.deepEqual([...ctx.playlists[0].tracks],["b-track-42"]);
 });
 
@@ -187,4 +188,18 @@ test("public preview falls back to official Spotify oEmbed with no cookies or sy
     assert.equal(r.title,"Anteprima");assert.equal(r.total,null);assert.equal(r.tracks.length,0);
   }
   assert(seen.every(call=>new URL(call.url).pathname==="/oembed"&&call.options.credentials==="omit"));
+});
+
+test("foreground follow reads one combined snapshot, and an older Worker transparently takes two reads",async ()=>{
+  const {ctx,calls,hooks}=harness();
+  await ctx._pcFollowPlaylists();
+  assert.deepEqual(calls.map(x=>x.action),["list"]);
+  assert.equal(calls[0].fields.includePlans,true);
+  calls.length=0;ctx.oldWorker=true;
+  await ctx._pcFollowPlaylists();
+  assert.deepEqual(calls.map(x=>x.action),["list","plan-list"]);
+  calls.length=0;ctx.oldWorker=false;ctx.document.hidden=true;
+  hooks.visibilitychange();await ctx._pcFollowPlaylists();assert.equal(calls.length,0);
+  ctx.document.hidden=false;hooks.visibilitychange();
+  assert.deepEqual(calls.map(x=>x.action),["list"]);
 });
