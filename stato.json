@@ -3026,8 +3026,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "[\"donna\",\"kid yugi\"]": {
-    "v": 9,
-    "s": 1080,
+    "v": 10,
+    "s": 1128,
     "t": "Donna",
     "a": "Kid Yugi"
    },
@@ -3177,7 +3177,7 @@
    },
    "[\"qualcosa di grande\",\"coez\"]": {
     "v": 4,
-    "s": 398,
+    "s": 420,
     "t": "Qualcosa di grande",
     "a": "Coez"
    },
@@ -5138,8 +5138,8 @@
     "a": "TY1, Coez, Massimo Pericolo"
    },
    "m:2026-12|[\"donna\",\"kid yugi\"]": {
-    "v": 3,
-    "s": 252,
+    "v": 4,
+    "s": 306,
     "t": "Donna",
     "a": "Kid Yugi"
    },
@@ -9494,8 +9494,8 @@
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
    "[\"labirinto\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 924,
+    "v": 6,
+    "s": 969,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10400,8 +10400,8 @@
     "a": "GuÃÂÃÂÃÂÃÂ¨"
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 2,
-    "s": 138,
+    "v": 3,
+    "s": 188,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10647,7 +10647,7 @@
    },
    "[\"labirinto\",\"luchÃÂÃÂ¨\"]": {
     "v": 6,
-    "s": 969,
+    "s": 1024,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11553,7 +11553,7 @@
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂÃÂ¨\"]": {
     "v": 3,
-    "s": 188,
+    "s": 243,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -12733,6 +12733,12 @@
     "t": "ÃÂ sempre bello",
     "a": "Coez"
    },
+   "m:2026-12|[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
+    "v": 1,
+    "s": 90,
+    "t": "A Lei",
+    "a": "Papa V, Nerissima Serpe, Fritu"
+   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -13885,11 +13891,11 @@
     "t": "Ã sempre bello",
     "a": "Coez"
    },
-   "m:2026-12|[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
+   "m:2026-12|[\"qualcosa di grande\",\"coez\"]": {
     "v": 1,
-    "s": 90,
-    "t": "A Lei",
-    "a": "Papa V, Nerissima Serpe, Fritu"
+    "s": 67,
+    "t": "Qualcosa di grande",
+    "a": "Coez"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
@@ -15041,12 +15047,6 @@
     "v": 1,
     "s": 90,
     "t": "È sempre bello",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"qualcosa di grande\",\"coez\"]": {
-    "v": 1,
-    "s": 44,
-    "t": "Qualcosa di grande",
     "a": "Coez"
    }
   },
