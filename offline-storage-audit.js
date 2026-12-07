@@ -20,17 +20,28 @@ function payload(value){
  });
  return {blobBytes:blobs,metadataUtf8Bytes:new TextEncoder().encode(text||'').length};
 }
-async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.storage,signal,profile}={}){
+function cacheRole(name,profile){
+ if(name===prefix+'-brani')return 'sharedOfflineProtected';
+ if(name===prefix+'-prefetch')return 'sharedPrefetch';
+ if(profile&&name===prefix+'-brani-'+profile)return 'profileDownloadsProtected';
+ if(profile&&(name===prefix+'-stream-'+profile||name===prefix+'-prefetch-'+profile))return 'profileTemporary';
+ if(['-brani-','-stream-','-prefetch-'].some(key=>name.startsWith(prefix+key)))return 'otherProfilesProtected';
+ if(name===prefix+'-info'||/^spotifynonavraiimieisoldi-v\d+$/.test(name))return 'appShellProtected';
+ if(name===prefix+'-dj-index')return 'musicalAnalysis';
+ return 'otherMusicBoxData';
+}
+async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.storage,signal,profile,verifyCopies=false}={}){
  const cancelled=()=>{if(signal?.aborted)throw Error('Storage inventory cancelled');};
  const report={version:1,profile:String(profile||''),origin:root.location?.origin||'',readOnly:true,
   databaseAvailable:!!db,cacheStorageAvailable:!!cacheStorage,
   scope:'Music Box-prefixed CacheStorage and supplied musicbox database; shared HTTP cache and other sites are not attributable.',
   sizes:'Cache declared Content-Length and IndexedDB Blob sizes/UTF-8 metadata; NOT exact physical disk usage.',
-  estimate:null,caches:[],databases:[],sameRequestCopies:[],unattributedCacheCount:0};
+  estimate:null,caches:[],databases:[],sameRequestCopies:[],unattributedCacheCount:0,
+  scopeBreakdown:{},verifiedCopies:null};
  try{const e=await storage?.estimate?.();if(e)report.estimate={usage:e.usage,quota:e.quota,originWide:true,approximate:true};}catch(_){}
  const requests=new Map();
  for(const name of cacheStorage?await cacheStorage.keys():[]){
-  cancelled();if(!name.startsWith(prefix)){report.unattributedCacheCount++;continue;}
+  cancelled();if(name!==prefix&&!name.startsWith(prefix+'-')){report.unattributedCacheCount++;continue;}
   const cache=await cacheStorage.open(name),groups={};
   for(const request of await cache.keys()){
    cancelled();const response=await cache.match(request),kind=category(request.url,response?.headers.get('content-type')||'');
@@ -41,7 +52,13 @@ async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.stor
    // URLs, lyrics and credentials never appear in the exported report.
    const prior=requests.get(request.url)||[];prior.push(name);requests.set(request.url,prior);
   }
-  report.caches.push({name,groups});
+  const role=cacheRole(name,profile);
+  report.caches.push({name,groups,role});
+  const summary=report.scopeBreakdown[role]??={caches:0,entries:0,declaredBytes:0,unknownSizeEntries:0};
+  summary.caches++;
+  for(const group of Object.values(groups)){
+   summary.entries+=group.entries;summary.declaredBytes+=group.declaredBytes;summary.unknownSizeEntries+=group.unknownSizeEntries;
+  }
  }
  for(const copies of requests.values())if(copies.length>1)report.sameRequestCopies.push({caches:copies,byteIdentityVerified:false});
  if(db)for(const name of Array.from(db.objectStoreNames)){
@@ -54,6 +71,9 @@ async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.stor
    }catch(error){reject(error);}};
    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||Error('Read-only database scan failed'));tx.onabort=()=>reject(Error('Read-only database scan aborted'));
   });report.databases.push(summary);
+ }
+ if(verifyCopies&&profile&&cacheStorage){
+  report.verifiedCopies=await previewVerifiedCopies({cacheStorage,profile,cancelled:()=>Boolean(signal?.aborted)});
  }
  cancelled();return report;
 }
@@ -83,8 +103,13 @@ async function equivalentAudio(first,second,cancelled){
  }
  return size;
 }
-async function removeVerifiedCopies({cacheStorage=root.caches,profile,cancelled=()=>false,onProgress=()=>{}}={}){
+async function visitVerifiedCopies({cacheStorage=root.caches,profile,cancelled=()=>false,onProgress=()=>{}}={},remove){
  const out={files:0,bytes:0,checked:0,interrupted:false};
+ let comparedBytes=0;
+ const budget=128*1024*1024,maxChecks=120;
+ const stopped=()=>cancelled()||out.budgetExhausted===true;
+ if(!remove)Object.assign(out,{readOnly:true,budgetExhausted:false,maxCheckedEntries:maxChecks,maxComparedPayloadBytes:budget,
+  sizes:'Exact equal cached audio payload bytes (before browser storage/block overhead); not measured disk savings.'});
  if(!profile||typeof profile!=='string'||!cacheStorage||cancelled())return out;
  const names=new Set(await cacheStorage.keys()),open=name=>names.has(name)?cacheStorage.open(name):null;
  const saved=await open(prefix+'-brani-'+profile);
@@ -95,19 +120,27 @@ async function removeVerifiedCopies({cacheStorage=root.caches,profile,cancelled=
  const legacy=await open(prefix+'-brani');
  const temporary=await Promise.all([open(prefix+'-stream-'+profile),open(prefix+'-prefetch-'+profile)]);
  async function compareAndDelete(source,retainedCaches){
-  if(!source||!retainedCaches.some(Boolean)||cancelled())return;
+  if(!source||!retainedCaches.some(Boolean)||stopped())return;
   for(const key of await source.keys()){
-   if(cancelled())return;
+   if(stopped())return;
    if(key.headers?.has('range')||category(key.url)!=='audio')continue;
    try{
     const original=await source.match(key);
-    if(!fullAudioLength(original))continue;
+    const length=fullAudioLength(original);
+    if(!length)continue;
+    if(!remove&&out.checked>=maxChecks){out.budgetExhausted=true;return;}
     for(const retained of retainedCaches){
-     if(!retained||cancelled())continue;
+     if(!retained||stopped())continue;
      // Lookup as playback does, with a plain exact URL.
-     const size=await equivalentAudio(original.clone(),await retained.match(key.url),cancelled);
+     const other=await retained.match(key.url);
+     if(fullAudioLength(other)!==length)continue;
+     if(!remove){
+      if(comparedBytes+length*2>budget){out.budgetExhausted=true;return;}
+      comparedBytes+=length*2;
+     }
+     const size=await equivalentAudio(original.clone(),other,cancelled);
      if(!size||cancelled())continue;
-     if(await source.delete(key)){out.files++;out.bytes+=size;}
+     if(!remove||await source.delete(key)){out.files++;out.bytes+=size;}
      break;
     }
    }catch(_){/* If validation fails, keep the entry. */}
@@ -123,5 +156,7 @@ async function removeVerifiedCopies({cacheStorage=root.caches,profile,cancelled=
  out.interrupted=cancelled();
  return out;
 }
-root.MusicBoxStorageAudit={inspect,payload,category,removeVerifiedCopies};
+function previewVerifiedCopies(options){return visitVerifiedCopies(options,false);}
+function removeVerifiedCopies(options){return visitVerifiedCopies(options,true);}
+root.MusicBoxStorageAudit={inspect,payload,category,previewVerifiedCopies,removeVerifiedCopies};
 })(typeof window!=='undefined'?window:globalThis);

@@ -66,3 +66,24 @@ paths. Only regular MP3 blob paths under songs/ are counted.
 Without verified grants and a live offline reference inventory, keep the old
 URLs and the current profile cache boundaries. No registry update, backup
 mutation, alias migration, cache deletion or forced re-download is done here.
+
+## Device storage inventory
+
+On Music Box's download screen, use the read-only storage report. Its
+`scopeBreakdown` separates this profile's temporary stream/prefetch cache from
+explicit downloads, legacy shared fallback, and other profiles. Declared sizes
+are incomplete when the browser has opaque or lengthless responses.
+
+With `verifyCopies: true`, `verifiedCopies.bytes` reports byte-exact audio
+copies that already have a durable fallback at the exact same URL. No entries
+are deleted by the report. An interrupted or budget-limited report is only a
+lower bound. It never credits a different profile's private fallback or Git
+object aliases. Payload bytes are not an iPhone's physical free-space change.
+
+On Windows, run `node tools/audit-runner-space.mjs` to inventory the job spool
+and named module snapshots. Job/source/checkpoint files are always protected;
+unknown spool entries are never classed as removable. Only the exact known
+module backup naming patterns are compared for equality, and existing hard-link
+aliases do not count as extra backing files. A backup candidate still needs
+rollback-retention review, so the script reports no automatic deletion target.
+Configurations, credentials and actual audio bytes are not read by this tool.

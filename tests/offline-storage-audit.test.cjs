@@ -75,3 +75,44 @@ test('bail out on incorrect size, partial response, variant or cancellation',asy
  assert.equal((await a.removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'})).files,1);
  assert.deepEqual(f.deletes,[[f.prefix+'brani-Diego',url(5)]]);
 });
+
+test('read-only report separates protected profile downloads, stream and shared fallback',async()=>{
+ const f=cleanupFixture({
+  'brani':{[url(1)]:audio(1),[url(4)]:audio(4)},
+  'brani-Ste':{[url(2)]:audio(2),[url(4)]:audio(44)},
+  'stream-Ste':{[url(1)]:audio(1),[url(2)]:audio(2),[url(3)]:audio(3)},
+  'prefetch-Ste':{[url(4)]:audio(4)},
+  'brani-Damiano':{[url(3)]:audio(3)},
+  'prefetch-Damiano':{[url(1)]:audio(1)},
+  'prefetch':{[url(1)]:audio(1)}
+ });
+ const before=await api().inspect({profile:'Ste',cacheStorage:f.storage,verifyCopies:true});
+ assert.equal(before.scopeBreakdown.sharedOfflineProtected.declaredBytes,16384);
+ assert.equal(before.scopeBreakdown.profileDownloadsProtected.declaredBytes,16384);
+ assert.equal(before.scopeBreakdown.otherProfilesProtected.entries,2);
+ assert.equal(before.scopeBreakdown.profileTemporary.entries,4);
+ assert.equal(before.verifiedCopies.files,4);
+ assert.equal(before.verifiedCopies.bytes,32768);
+ assert.equal(before.verifiedCopies.readOnly,true);
+ assert.equal(before.verifiedCopies.budgetExhausted,false);
+ assert.equal(f.deletes.length,0);
+ const removed=await api().removeVerifiedCopies({profile:'Ste',cacheStorage:f.storage});
+ const after=await api().inspect({profile:'Ste',cacheStorage:f.storage,verifyCopies:true});
+ assert.equal(removed.bytes,before.verifiedCopies.bytes);
+ assert.equal(after.verifiedCopies.bytes,0);
+ assert.equal(f.tracks[f.prefix+'stream-Ste'].has(url(3)),true);
+ assert.equal(f.tracks[f.prefix+'prefetch-Damiano'].has(url(1)),true);
+ assert.equal(f.tracks[f.prefix+'brani-Ste'].size,2);
+});
+
+test('preview is explicitly bounded, kept separate from cleanup and aborts without writing',async()=>{
+ const rows=Object.fromEntries(Array.from({length:121},(_,i)=>[url(i),audio(7)]));
+ const f=cleanupFixture({'brani-Ste':rows,'stream-Ste':rows});
+ const checked=await api().previewVerifiedCopies({profile:'Ste',cacheStorage:f.storage});
+ assert.equal(checked.checked,120);
+ assert.equal(checked.files,120);
+ assert.equal(checked.budgetExhausted,true);
+ assert.equal(f.deletes.length,0);
+ assert.equal((await api().previewVerifiedCopies({profile:'Ste',cacheStorage:f.storage,cancelled:()=>true})).files,0);
+ assert.equal(f.deletes.length,0);
+});
