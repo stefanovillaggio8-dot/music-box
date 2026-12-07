@@ -159,3 +159,25 @@ test('Commons artist prefix accepts typography separators without removing recor
   assert.equal(r.status,'ready');
   assert.match(r.authorized.url,/original\.ogg$/);
 });
+
+test('Commons collaborations must explicitly declare every requested artist in recording credits',async()=>{
+  const collab={...row,artists:['Giulia','Luca']};
+  const verified=page({meta:cc0({Artist:'<a>Giulia</a> &amp; <a>Luca</a>'})});
+  const found=await discoverSources(collab,{fetchImpl:scripted({pages:[verified]})});
+  assert.equal(found.status,'ready');
+  assert.equal(found.authorized.artist,'Giulia & Luca');
+  for(const meta of [
+    cc0({Artist:'Giulia',Attribution:'Giulia & Luca'}),
+    cc0({Artist:'Giulia & Lucano'}),
+    cc0({Artist:'Giulia & Luca & Mario'}),
+    cc0({Artist:'Giulia',ObjectName:'Aria Blu (feat. Luca)'}),
+    cc0({Artist:'Luca & Giulia'}),
+  ]){
+    const rejected=await discoverSources(collab,{fetchImpl:scripted({pages:[page({meta})]})});
+    assert.equal(rejected.authorized,null);
+  }
+  const act=await discoverSources({...row,artists:['Giulia & Luca']},{fetchImpl:scripted({pages:[verified]})});
+  assert.equal(act.status,'ready');
+  const extra=await discoverSources(row,{fetchImpl:scripted({pages:[verified]})});
+  assert.equal(extra.authorized,null);
+});

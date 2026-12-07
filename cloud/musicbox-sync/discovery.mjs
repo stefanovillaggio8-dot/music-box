@@ -33,6 +33,15 @@ const usableTrack = t => t?.origin === 'manual' && norm(t.title) && Array.isArra
   t.artists.length > 0 && t.artists.length <= 8 && t.artists.every(a=>typeof a === 'string' && norm(a)) &&
   typeof t.durationMs === 'number' && t.durationMs >= 1000 && t.durationMs <= 3600000;
 
+// For collaborations, use the recording's own artist field, not the
+// title, uploader identity or attribution notice. Keep literal single-act
+// names (including ampersands) intact.
+function commonsArtistsMatch(raw, expected) {
+  if(expected.length===1)return norm(raw)===norm(expected[0]);
+  const names=raw.split(/\s*[,;]\s*|\s+(?:&|and|e|feat\.?|featuring|ft\.?)\s+/iu);
+  return names.length===expected.length && names.every((name,i)=>norm(name)===norm(expected[i]));
+}
+
 function rank(track, result) {
   const expected = norm(track.title);
   let cleaned = result.provider==='commons'?norm(result.title):unlabel(result.title);
@@ -50,9 +59,9 @@ function rank(track, result) {
   const titleStrict=cleaned===expected || (result.provider==='youtube' && residual===expected);
   const artistText = norm(result.artist), lead = norm(track.artists[0]);
   const artistChannel = [lead, lead+" topic", lead+" vevo", lead+"vevo"].includes(artistText);
-  const artistAligned = result.provider === 'commons' ? artistText === lead :
+  const artistAligned = result.provider === 'commons' ? commonsArtistsMatch(result.artist,track.artists) :
     artistChannel || has(cleaned,lead);
-  const contributors = track.artists.slice(1).every(a=>has(artistText+' '+cleaned,norm(a)));
+  const contributors = result.provider==='commons' ? artistAligned : track.artists.slice(1).every(a=>has(artistText+' '+cleaned,norm(a)));
   const variantAligned = VARIANTS.every(rx=>rx.test(expected) === rx.test(cleaned));
   const durationGap = Math.abs(result.durationMs-track.durationMs);
   // A fixed 3.5 s window is too permissive for short tracks and samples.
