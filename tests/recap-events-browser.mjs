@@ -1,0 +1,114 @@
+import {createRequire} from "node:module";
+import {readFileSync} from "node:fs";
+import {createServer} from "node:http";
+import assert from "node:assert/strict";
+import worker,{SyncQueue} from "../cloud/musicbox-sync/worker.mjs";
+const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright");
+const app=readFileSync("app.js","utf8");
+const extract=(start,end)=>{
+  const a=app.indexOf(start),b=app.indexOf(end,a+start.length);
+  assert.ok(a>=0&&b>a);return app.slice(a,b);
+};
+const creds={Ste:"s".repeat(48),Diego:"d".repeat(48)};
+const env={PROFILE_TOKENS:JSON.stringify(creds),RECAP_EVENTS_V1:"enabled"};
+const origin="https://stefanovillaggio8-dot.github.io";
+const queues=new Map(),posts=[];
+const realNow=Date.now,rollover=new Date(Date.UTC(Math.max(2027,new Date().getUTCFullYear()),0,2,9));
+env.QUEUE={idFromName:x=>x,get(name){
+  if(!queues.has(name)){
+    const map=new Map();let chain=Promise.resolve();
+    const queue=new SyncQueue({storage:{transaction(fn){
+      const run=chain.then(()=>fn({get:async k=>structuredClone(map.get(k)),
+        put:async(k,v)=>map.set(k,structuredClone(v)),delete:async k=>map.delete(k)}));
+      chain=run.catch(()=>{});return run;
+    }}},env);
+    queues.set(name,{fetch:(url,init)=>queue.fetch(new Request(url,init))});
+  }return queues.get(name);
+}};
+const server=createServer(async(req,res)=>{
+  try{
+    if(req.url==="/v1"&&req.method==="POST"){
+      const chunks=[];for await(const p of req)chunks.push(p);
+      const body=Buffer.concat(chunks).toString();posts.push(JSON.parse(body));
+      const out=await worker.fetch(new Request(origin+"/v1",{method:"POST",
+        headers:{origin,authorization:req.headers.authorization},body}),env);
+      res.writeHead(out.status,{"content-type":"application/json"});res.end(await out.text());return;
+    }
+    const p=new URL(req.url,"http://localhost").searchParams;
+    const owner=p.get("owner")||"Ste",key=p.get("key")||creds[owner];
+    res.setHeader("content-type","text/html; charset=utf-8");
+    res.end(`<!doctype html><main id="recapPanel"><button id="recapPrivateToggle">Toggle</button><output id="recapPrivateStatus"></output></main><script>
+    let profile=${JSON.stringify(owner)};const $=s=>document.getElementById(s);
+    ${extract("  const LS = {","  let lyricsData")}
+    ${extract("  function _chiaveMensile(","  function statisticheProfilo(")}
+    ${extract("  function _recapAnnoDaArchiviare(","  let _recapStories=")}
+    ${extract("  let _statsSessione = null;","  let _statsPosVisto = 0;")}
+    const catalog=[{id:"track-one",title:"One",artist:"Artist"}];
+    const statisticheProfilo=()=>({}),_statCatalogo=()=>catalog,_identitaBrano=t=>t.id;
+    const _riepilogoAnnoDaStats=(stats,anno,nome)=>({anno,nome,secondi:1,stats});
+    const _pcSyncBase=location.origin,_pcKey=owner=>"mb.pcSync.v1."+encodeURIComponent(owner);
+    LS.set(_pcKey(profile),${JSON.stringify(key)});
+    ${extract("  async function _pcSyncCall(","  const _pcPushLocal=")}
+    const year=new Date().getFullYear(),m="m:"+year+"-01";
+    _recapPrivatePaint();
+    window.test={
+      sync:()=>_recapPrivateRefresh(true), opt:()=>_recapPrivateOpt(profile),
+      plays:(n,sec)=>{for(let i=0;i<n;i++){
+        const s=_nuovaSessioneAscolto("track-one",profile);
+        _recapPrivateRecord(profile,s,"track-one",m,_qualificaAscolto(s,sec,180,m));
+        if(sec>=10)_recapPrivateRecord(profile,s,"track-one",m,_qualificaAscolto(s,2,180,m));
+      }_recapPrivateFlush(profile);},
+      read:()=>_recapPrivateCurrent(profile,year)?.stats,
+      pending:()=>{const opt=_recapPrivateOpt(profile);return _recapPrivateKeys(_recapPrivatePrefix(profile,opt.id)).filter(k=>LS.get(k,{})?.ms);},
+      archive:()=>_recapStatsDelProfilo(profile,year,new Date(year+1,0,2)),
+      toggle:_recapPrivateToggle
+    };<\/script>`);
+  }catch(e){res.writeHead(500);res.end("fixture failure");console.error(e);}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+let wk,cr;
+try{
+  const base="http://127.0.0.1:"+server.address().port;
+  wk=await webkit.launch();
+  cr=await chromium.launch();
+  const phone=await wk.newContext({...devices["iPhone 13"],timezoneId:"Europe/Rome"}),desktop=await cr.newContext({timezoneId:"America/Los_Angeles"}),other=await cr.newContext();
+  const pageA=await phone.newPage(), tabA=await phone.newPage(),pageB=await desktop.newPage(),pageD=await other.newPage();
+  const pages=[pageA,tabA,pageB,pageD],errors=[];
+  pages.forEach(page=>page.on("pageerror",error=>errors.push(error.message)));
+  Date.now=()=>rollover.getTime();
+  await Promise.all(pages.map(page=>page.clock.setFixedTime(rollover)));
+  await Promise.all([pageA.goto(base),tabA.goto(base),pageB.goto(base),pageD.goto(base+"?owner=Diego")]);
+  await pageA.evaluate(()=>window.test.plays(2,20));
+  assert.equal(posts.length,0);
+  assert.equal(await pageA.evaluate(()=>window.test.read()),undefined);
+  await Promise.all([pageA.getByRole("button").click(),pageB.getByRole("button").click(),pageD.getByRole("button").click()]);
+  for(const p of [pageA,pageB,pageD])await p.getByText(/Aggiornamento riuscito/).waitFor();
+  assert.equal((await pageA.evaluate(()=>window.test.opt())).id,(await tabA.evaluate(()=>window.test.opt())).id);
+  assert.notEqual((await pageA.evaluate(()=>window.test.opt())).id,(await pageB.evaluate(()=>window.test.opt())).id);
+  const aBefore=await pageA.evaluate(()=>window.test.archive());
+  await phone.setOffline(true);
+  await Promise.all([pageA.evaluate(()=>{window.test.plays(18,1);window.test.plays(21,10);}),tabA.evaluate(()=>window.test.plays(27,10))]);
+  const pending=await pageA.evaluate(()=>window.test.pending());
+  assert.equal(new Set(pending).size,48);
+  await pageA.evaluate(()=>window.test.sync());
+  assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{});
+  await phone.setOffline(false);
+  await Promise.all([pageA.evaluate(()=>window.test.sync()),tabA.evaluate(()=>window.test.sync())]);
+  await pageB.evaluate(()=>window.test.sync());
+  const row="m:"+rollover.getUTCFullYear()+"-01|track-one";
+  assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{[row]:{v:48,s:576,t:"One",a:"Artist"}});
+  assert.deepEqual(await pageA.evaluate(()=>window.test.read()),await pageB.evaluate(()=>window.test.read()),"do not add own cloud rows again");
+  assert.deepEqual(await pageA.evaluate(()=>window.test.archive()),aBefore);
+  await pageD.evaluate(()=>window.test.sync());
+  assert.deepEqual(await pageD.evaluate(()=>window.test.read()),{});
+  await pageA.evaluate(()=>window.test.toggle());
+  assert.equal(await pageA.evaluate(()=>window.test.opt()),null);
+  await pageB.evaluate(()=>window.test.sync());
+  assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{});
+  for(const p of posts)assert.ok(Object.keys(p).every(k=>["profile","action","operation","month","install","events"].includes(k)));
+  assert.deepEqual(errors,[]);
+  console.log("OK actual WebKit + Chromium: explicit opt-in, qualified vs skipped, offline/concurrent/replayed, profile isolation, archive, removal");
+}finally{
+  Date.now=realNow;
+  await cr?.close();await wk?.close();server.close();
+}
