@@ -860,6 +860,13 @@
         <p id="cloudStatus" role="status" class="cloud-status"></p>
         <details class="phone-outbox" id="syncHistory">
           <summary>Avvisi e cronologia</summary>
+          <div class="sync-push-card">
+            <h3>Notifiche su questo dispositivo</h3>
+            <p>Ricevi un avviso per le conversioni finite, le playlist pronte e gli errori da controllare. La cronologia resta qui anche senza notifiche.</p>
+            <p id="syncPushStatus" role="status">Controllo disponibilità quando apri questa sezione.</p>
+            <button id="syncPushEnable" class="cloud-btn" type="button" hidden>Attiva notifiche</button>
+            <button id="syncPushDisable" class="cloud-btn" type="button" hidden>Disattiva per questo profilo</button>
+          </div>
           <p>Gli invii accettati possono richiedere un po’ di tempo prima di comparire in libreria.</p>
           <ul id="syncHistoryList"></ul>
         </details>
@@ -873,7 +880,13 @@
         </section>
         <details class="phone-outbox" id="pcSyncPanel">
           <summary>Coda conversioni sul PC</summary>
-          <p id="pcSyncState" role="status">Da collegare</p>
+          <p id="pcSyncState" class="sync-state" role="status">Da collegare</p>
+          <dl id="pcSyncMetrics" class="sync-metrics" hidden>
+            <div><dt>In coda</dt><dd id="pcMetricQueued">—</dd></div>
+            <div><dt>In corso</dt><dd id="pcMetricActive">—</dd></div>
+            <div><dt>Conclusi</dt><dd id="pcMetricDone">—</dd></div>
+            <div><dt>Errori</dt><dd id="pcMetricError">—</dd></div>
+          </dl>
           <label for="pcSyncToken">Codice per il profilo attivo</label>
           <input id="pcSyncToken" type="password" autocomplete="off" spellcheck="false" placeholder="Codice della coda PC"/>
           <button id="pcSyncConnect" class="cloud-btn" type="button">Collega / verifica</button>
@@ -894,8 +907,16 @@
             </details>
           </form>
           <div id="pcSpotifyPreviewResult" aria-live="polite"></div>
+          <details id="pcExportHelp">
+            <summary>Importa le tracce senza collegare Spotify</summary>
+            <p>Il link Spotify mostra titolo e copertina, non le tracce. Per salvare l'elenco completo in ordine, carica un solo file. Si importano le informazioni, non l'audio.</p>
+            <ol>
+              <li>Se hai già un CSV, TSV o JSON, usa direttamente quel file.</li>
+              <li>Altrimenti, dalla <a href="https://www.spotify.com/it/account/privacy/" target="_blank" rel="noopener noreferrer">pagina Privacy di Spotify</a> richiedi i dati dell'account. Lo fai su Spotify, non dentro Music Box.</li>
+              <li>Apri lo ZIP ricevuto, scegli <code>Playlist1.json</code> (o un altro <code>Playlist*.json</code>), poi seleziona la playlist e premi <b>Salva elenco</b>.</li>
+            </ol>
+            <p id="pcExportGate">Per salvare l'elenco serve il codice Music Box del profilo, non un login Spotify.</p>
           <form id="pcExportForm" hidden>
-            <h3>Importa un elenco da file</h3>
             <p>Scegli un CSV, TSV o JSON. Per i dati account di Spotify, estrai lo ZIP e seleziona il file Playlist1.json o un altro Playlist*.json. Se manca la durata, non verrà inventata. I file Spotify importano solo metadati.</p>
             <p>Per un CSV o TSV: colonne Titolo, Artista e, se presente, Durata (ms) oppure Durata nel formato minuti:secondi.</p>
             <label for="pcExportFile">File della playlist</label>
@@ -905,6 +926,7 @@
             <button type="submit" id="pcExportSave" class="cloud-btn" disabled>Salva elenco</button>
             <p id="pcExportStatus" role="status"></p>
           </form>
+          </details>
           <form id="pcBatchForm" hidden>
             <h3>Cerca sorgenti autorizzate per un elenco</h3>
             <p>Carica un elenco CSV, TSV o JSON ottenuto indipendentemente da Spotify. Il PC cerca copie che consentono la conversione e la ripubblicazione. I risultati YouTube non sono una fonte da scaricare.</p>

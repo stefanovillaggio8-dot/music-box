@@ -1,0 +1,87 @@
+
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
+const part=app.slice(app.indexOf("  const _pcPushLocal="),app.indexOf("  function _pcObserveJobs"));
+function setup(options={}){
+  const events=[],wires=[],saved=new Map(),elements=new Map();
+  const element=id=>{
+    if(!elements.has(id))elements.set(id,{open:true,addEventListener(type,fn){this[type]=fn}});
+    return elements.get(id);
+  };
+  const enrollment={endpoint:"https://web.push.apple.com/token",toJSON(){return {endpoint:this.endpoint}},unsubscribe(){assert.fail("Do not unsubscribe other profiles");}};
+  let subscription=options.existing?enrollment:null;
+  const reg={active:true,pushManager:{async getSubscription(){return subscription},async subscribe(input){
+    assert.equal(input.userVisibleOnly,true);
+    assert.equal(input.applicationServerKey.length,65);
+    events.push("subscribe");subscription=enrollment;return enrollment;
+  }}};
+  const Notification={permission:options.denied?"denied":"default",requestPermission(){
+    events.push("prompt");return options.decision?options.decision():Promise.resolve("granted");
+  }};
+  const scope=vm.createContext({
+    $:element,profile:"Ste",_pcKey:x=>"pair:"+x,
+    _pcBatchActive:(owner,key)=>owner===scope.profile&&key==="paired:"+owner,
+    LS:{get:(k,d)=>k.startsWith("pair:")?(options.unpaired?d:"paired:"+k.slice(5)):saved.get(k)??d,
+      set:(k,v)=>saved.set(k,v)},
+    window:{Notification,PushManager:{},matchMedia:()=>({matches:false})},Notification,
+    navigator:{userAgent:options.apple?"iPhone":"Chrome",standalone:!!options.standalone,serviceWorker:{getRegistration:async()=>reg}},
+    atob,_pcSyncCall:async(owner,key,action,fields)=>{
+      assert.equal(key,"paired:"+owner);
+      wires.push({owner,action,fields});
+      events.push(action);
+      if(action==="push-status")return {enabled:options.enabled!==false,publicKey:"A".repeat(87)};
+      return {ok:true};
+    }
+  });
+  vm.runInContext(part,scope);
+  const run=name=>vm.runInContext(name,scope);
+  return {events,wires,elements,element,saved,scope,run};
+}
+test("a fresh screen checks capability but never prompts until an explicit click",async()=>{
+  const io=setup();
+  await io.run("_pcPushRefresh()");
+  assert.deepEqual(io.events,["push-status"]);
+  assert.equal(io.element("syncPushEnable").hidden,false);
+  const p=io.run("_pcPushChange(true)");
+  assert.equal(io.events.at(-1),"prompt");
+  await p;
+  assert.deepEqual(io.events,["push-status","prompt","subscribe","push-subscribe","push-status"]);
+  assert.match(io.element("syncPushStatus").textContent,/attivate.*Ste/);
+  assert.equal(io.element("syncPushDisable").hidden,false);
+});
+test("iPhone Safari explains installing to Home, and a disabled server does not prompt",async()=>{
+  const bare=setup({apple:true});
+  await bare.run("_pcPushRefresh()");
+  assert.match(bare.element("syncPushStatus").textContent,/Aggiungi alla schermata Home/);
+  assert.deepEqual(bare.events,[]);
+  const disabled=setup({apple:true,standalone:true,enabled:false});
+  await disabled.run("_pcPushRefresh()");
+  await disabled.run("_pcPushChange(true)");
+  assert.deepEqual(disabled.events,["push-status"]);
+  assert.equal(disabled.element("syncPushEnable").hidden,true);
+});
+test("revoking a profile leaves the shared browser endpoint and another profile alone",async()=>{
+  const io=setup({existing:true,enabled:false});
+  io.saved.set("mb.pcPush.v1.Ste",true);io.saved.set("mb.pcPush.v1.Diego",true);
+  await io.run("_pcPushRefresh()");
+  await io.run("_pcPushChange(false)");
+  const revoke=io.wires.find(x=>x.action==="push-unsubscribe");
+  assert.equal(revoke.owner,"Ste");
+  assert.equal(revoke.fields.endpoint,"https://web.push.apple.com/token");
+  assert.equal(io.saved.get("mb.pcPush.v1.Diego"),true);
+  assert.equal(io.saved.get("mb.pcPush.v1.Ste"),false);
+});
+test("switching profiles while the OS permission prompt is open never sends an enrollment",async()=>{
+  let finish;
+  const io=setup({decision:()=>new Promise(r=>{finish=r})});
+  await io.run("_pcPushRefresh()");
+  const p=io.run("_pcPushChange(true)");
+  io.scope.profile="Diego";finish("granted");await p;
+  assert.deepEqual(io.events,["push-status","prompt","push-status"]);
+  assert.match(io.element("syncPushStatus").textContent,/Diego/);
+});

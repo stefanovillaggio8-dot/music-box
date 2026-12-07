@@ -15488,6 +15488,7 @@ $("fabGuide").addEventListener("click", () => {
       : "Salva qui la chiave privata del servizio online prima di pubblicare.");
     el.hidden=false;
     _renderPhoneUploads();
+    if($("syncHistory").open)void _pcPushRefresh();
     if($("pcSyncPanel").open){void _pcSyncRefresh();void _pcSpotifyList();}
     syncNoScroll();
     try{$("cloudClose")?.focus({preventScroll:true});}catch(_){}
@@ -18447,6 +18448,76 @@ if (sicura) {
     if(!res.ok||!data.ok)throw Object.assign(new Error(data.error||"Servizio non disponibile ("+res.status+")."),{status:res.status});
     return data;
   }
+  const _pcPushLocal=owner=>"mb.pcPush.v1."+encodeURIComponent(owner);
+  let _pcPushStatus=null,_pcPushRead=0,_pcPushBusy=false;
+  async function _pcPushRefresh(){
+    const seq=++_pcPushRead,owner=profile,key=LS.get(_pcKey(owner),"");
+    const out=$("syncPushStatus"),enable=$("syncPushEnable"),disable=$("syncPushDisable");
+    _pcPushStatus=null;enable.hidden=true;disable.hidden=true;
+    const show=text=>{out.textContent=text;};
+    if(_pcPushBusy){show("Modifica notifiche in corso.");return;}
+    const applePhone=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+      navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+    const standalone=navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+    if(applePhone&&!standalone){show("Su iPhone o iPad apri Music Box in Safari, usa Condividi → Aggiungi alla schermata Home, poi apri l'icona e torna qui.");return;}
+    if(!("Notification" in window)||!("PushManager" in window)||!navigator.serviceWorker){
+      show("Questo browser non supporta le notifiche push di Music Box.");return;
+    }
+    if(!key){show("Collega prima questo profilo con il codice della coda PC. Non serve accedere a Spotify.");return;}
+    show("Controllo se le notifiche sono attive per questo profilo.");
+    try{
+      const data=await _pcSyncCall(owner,key,"push-status");
+      const reg=await navigator.serviceWorker.getRegistration();
+      const subscription=reg?.active?await reg.pushManager.getSubscription():null;
+      if(seq!==_pcPushRead||!_pcBatchActive(owner,key))return;
+      const subscribed=!!subscription&&!!LS.get(_pcPushLocal(owner),false);
+      const ready=!!reg?.active&&data.enabled===true&&/^[A-Za-z0-9_-]{87}$/.test(String(data.publicKey||""));
+      _pcPushStatus={owner,key,reg,subscription,ready,publicKey:data.publicKey};
+      disable.hidden=!subscribed;
+      enable.hidden=subscribed||!ready||Notification.permission==="denied";
+      if(Notification.permission==="denied")show("Notifiche bloccate. Se le vuoi riattivare, controlla il permesso di Music Box nelle impostazioni del dispositivo.");
+      else if(!ready)show(subscribed?"Invio push non disponibile al momento. Puoi comunque disattivare questo profilo.":"Notifiche push non disponibili ora. Gli esiti restano nella cronologia.");
+      else if(subscribed)show("Notifiche attivate su questo dispositivo per il profilo "+owner+".");
+      else show("Puoi attivare le notifiche per il profilo "+owner+".");
+    }catch(_){if(seq===_pcPushRead&&_pcBatchActive(owner,key))show("Non riesco a verificare le notifiche ora. Gli esiti restano nella cronologia.");}
+  }
+  async function _pcPushChange(enable){
+    const current=_pcPushStatus;
+    if(_pcPushBusy||!current||!_pcBatchActive(current.owner,current.key))return;
+    if(enable&&!current.ready||!enable&&!current.subscription)return;
+    const {owner,key,reg,publicKey}=current, out=$("syncPushStatus");
+    _pcPushBusy=true;
+    $("syncPushEnable").disabled=true;$("syncPushDisable").disabled=true;
+    let message="";
+    try{
+      if(enable){
+        // Call before awaiting any network request to preserve iOS user activation.
+        if(await Notification.requestPermission()!=="granted"){
+          message="Permesso non concesso. Gli esiti restano nella cronologia.";
+          return;
+        }
+        if(!_pcBatchActive(owner,key))return;
+        const keyBytes=Uint8Array.from(atob(publicKey.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
+        const sub=await reg.pushManager.getSubscription()||
+          await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes});
+        if(!_pcBatchActive(owner,key))return;
+        await _pcSyncCall(owner,key,"push-subscribe",{subscription:sub.toJSON()});
+        LS.set(_pcPushLocal(owner),true);
+      }else{
+        await _pcSyncCall(owner,key,"push-unsubscribe",{endpoint:current.subscription.endpoint});
+        // Don't remove the browser endpoint: another profile may have opted in.
+        LS.set(_pcPushLocal(owner),false);
+      }
+    }catch(_){message="Non sono riuscito a "+(enable?"attivare":"disattivare")+" le notifiche. Riprova tra poco.";}
+    finally{
+      _pcPushBusy=false;$("syncPushEnable").disabled=false;$("syncPushDisable").disabled=false;
+      await _pcPushRefresh();
+      if(message&&_pcBatchActive(owner,key))out.textContent=message;
+    }
+  }
+  $("syncHistory").addEventListener("toggle",()=>{if($("syncHistory").open)void _pcPushRefresh();});
+  $("syncPushEnable").addEventListener("click",()=>void _pcPushChange(true));
+  $("syncPushDisable").addEventListener("click",()=>void _pcPushChange(false));
   function _pcObserveJobs(owner,items){
     if(owner!==profile||!Array.isArray(items))return;
     const before=_pcBatchKnown.get(owner);
@@ -18469,9 +18540,10 @@ if (sicura) {
       $("pcExportSave").disabled=true;$("pcExportStatus").textContent="";
       $("pcSpotifyPreviewResult").replaceChildren();}
     $("pcSpotifyAuthorized").disabled=!key;
-    if(!key){form.hidden=true;batch.hidden=true;$("pcExportForm").hidden=true;jobs.replaceChildren();
+    $("pcExportGate").hidden=!!key;
+    if(!key){$("pcSyncMetrics").hidden=true;form.hidden=true;batch.hidden=true;$("pcExportForm").hidden=true;jobs.replaceChildren();
       $("pcSpotifyPlans").replaceChildren();$("pcSpotifyTracks").replaceChildren();$("pcSpotifySelection").textContent="";
-      state.textContent="Da collegare. Serve il codice del profilo.";return;}
+      state.dataset.runner="";state.textContent="Da collegare. Serve il codice del profilo.";return;}
     try{
       const data=await _pcSyncCall(owner,key,"list");
       if(seq!==_pcReq||owner!==profile)return;
@@ -18483,7 +18555,13 @@ if (sicura) {
         gaming:"In pausa per gaming",storage:"In pausa: spazio su PC insufficiente o non verificabile"};
       const labels={queued:"In coda",active:"In corso",completed:"Accettato per pubblicazione",error:"Errore",paused:"In pausa",cancelled:"Annullato"};
       const phases={discovery:"Ricerca sorgenti",download:"Download",conversion:"Conversione MP3",publish:"Pubblicazione"};
-      state.textContent=(heads[data.runner]||"Stato PC non disponibile")+" · "+data.items.filter(row=>row.state==="queued").length+" in coda";
+      state.textContent=heads[data.runner]||"Stato PC non disponibile";
+      state.dataset.runner=data.runner||"";
+      for(const [id,kind] of [["pcMetricQueued","queued"],["pcMetricActive","active"],["pcMetricDone","completed"],["pcMetricError","error"]]){
+        const count=data.items.filter(row=>row.state===kind).length;
+        if($(id).textContent!==String(count))$(id).textContent=String(count);
+      }
+      $("pcSyncMetrics").hidden=false;
       jobs.replaceChildren();
       _pcObserveJobs(owner,data.items);
       for(const row of [...data.items].reverse()){
@@ -18500,7 +18578,11 @@ if (sicura) {
         }
         jobs.append(li);
       }
-    }catch(e){if(seq===_pcReq&&owner===profile)state.textContent="Coda non raggiungibile o accesso non valido. Nessun dato rimosso.";}
+    }catch(e){if(seq===_pcReq&&owner===profile){
+      $("pcSyncMetrics").hidden=true;
+      state.dataset.runner="offline";
+      state.textContent=e.status===401?"Codice della coda non valido per questo profilo.":"Coda non raggiungibile. I dati restano salvati.";
+    }}
   }
   $("pcSyncPanel").addEventListener("toggle",()=>{if($("pcSyncPanel").open){void _pcSyncRefresh();void _pcSpotifyList();}});
   $("pcSyncReload").addEventListener("click",()=>{void _pcSyncRefresh();void _pcSpotifyList();});
@@ -18516,6 +18598,7 @@ if (sicura) {
       if(!_pcBatchActive(owner,key))return;
       const publish=upload.status==="fulfilled"&&upload.value;
       const runner=queue.status==="fulfilled"?queue.value?.runner:null;
+      const queueReason=queue.status==="rejected"?queue.reason:null;
       let repair="";
       if(publish&&navigator.onLine!==false&&_chiavePubblica()&&!LS.get(_phoneOwnerKey("pause",owner),false)){
         const recover=MusicBoxOutbox.recover(_phoneRows(owner));
@@ -18533,8 +18616,10 @@ if (sicura) {
       }
       out.textContent=(runner==="offline"?"Coda online; PC spento, scollegato o non ancora entrato in Windows.":
         runner==="storage"?"PC in pausa: controlla lo spazio libero.":runner==="gaming"?"PC in pausa per gaming.":
-        runner?"Coda e PC raggiungibili.":key?"La coda non ha risposto o il codice non è valido.":"Coda PC non collegata per questo profilo.")+
+        runner?"Coda e PC raggiungibili.":queueReason?.status===401?"Codice Music Box non valido per il profilo attivo.":key?"La coda non ha risposto.":"Coda PC non collegata per questo profilo.")+
         (publish?" Servizio di pubblicazione raggiungibile.":" Il servizio di pubblicazione non ha risposto.")+
+        (!_chiavePubblica()?" Chiave per pubblicare dal telefono non impostata.":"")+
+        (LS.get(_phoneOwnerKey("pause",owner),false)?" Riparazione della coda telefono sospesa: hai messo in pausa gli invii.":"")+
         repair+" Nessun file rimosso.";
       void _pcSyncRefresh();void _pcSpotifyList();
     }finally{button.disabled=false;}
@@ -18546,6 +18631,7 @@ if (sicura) {
       await _pcSyncCall(owner,token,"list");
       if(owner!==profile)return;
       LS.set(_pcKey(owner),token);el.value="";void _pcSyncRefresh();void _pcSpotifyList();
+      if($("syncHistory").open)void _pcPushRefresh();
     }catch(e){if(owner===profile)$("pcSyncState").textContent="Collegamento non riuscito: "+e.message;}
   });
   $("pcSyncForm").addEventListener("submit",async e=>{
@@ -18813,9 +18899,13 @@ if (sicura) {
             finally{button.disabled=false;}
           }));
           const progress=document.createElement("progress");
-          progress.max=Math.max(1,row.total);progress.value=Math.min(row.total,(row.published||0)+(row.review||0));
-          progress.setAttribute("aria-label","Voci esaminate su "+row.total);
-          li.append(progress);
+          const examined=Math.min(row.total,(row.published||0)+(row.review||0));
+          progress.max=Math.max(1,row.total);progress.value=examined;
+          progress.setAttribute("aria-label",examined+" voci con esito su "+row.total);
+          const caption=document.createElement("small");
+          caption.className="sync-progress-caption";
+          caption.textContent=examined+"/"+row.total+" con esito"+(examined<row.total?" · tempo non stimabile":"");
+          li.append(progress,caption);
         }
         if(manual&&row.state==="ready"&&row.published>0){
           const exists=playlists.some(p=>p.id===_pcPlaylistId(row.id));
@@ -18935,6 +19025,12 @@ if (sicura) {
           cover.alt="";cover.loading="lazy";result.append(cover);
         }
         result.append(label," · ",a);if(details)result.append(details);
+        if(!preview.complete&&ref.kind==="playlist"){
+          const importFile=document.createElement("button");importFile.type="button";importFile.className="cloud-btn";
+          importFile.textContent="Importa le tracce da un file";
+          importFile.onclick=()=>{$("pcExportHelp").open=true;$("pcExportHelp").querySelector("summary").focus();};
+          result.append(importFile);
+        }
         status.textContent=preview.complete===true?"Metadati del brano: nessun audio scaricato.":
           ref.kind==="playlist"?"Spotify mostra l’anteprima senza login, ma non l’elenco, il totale o l’ordine. Per importarli senza collegare Spotify usa un file esportato.":
           "Spotify mostra titolo e copertina senza login. Durata, album e ISRC non sono disponibili nell’anteprima.";

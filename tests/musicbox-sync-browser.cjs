@@ -1,0 +1,56 @@
+
+"use strict";
+// Browser smoke with a local app and explicit API fixtures. No production writes or push delivery.
+const assert=require("node:assert/strict");
+const http=require("node:http"),fs=require("node:fs"),path=require("node:path");
+const {chromium}=require("playwright");
+const root=path.resolve(__dirname,"..");
+const types={".html":"text/html",".js":"application/javascript",".mjs":"application/javascript",
+  ".json":"application/json",".css":"text/css",".svg":"image/svg+xml",".png":"image/png"};
+(async()=>{
+  const server=http.createServer((req,res)=>{
+    const rel=new URL(req.url,"http://127.0.0.1").pathname;
+    const target=path.resolve(root,"."+rel);
+    if(!target.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
+    fs.readFile(target,(err,body)=>{
+      if(err){res.writeHead(404);res.end();return;}
+      res.writeHead(200,{"content-type":types[path.extname(target)]||"application/octet-stream"});
+      res.end(body);
+    });
+  });
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  let browser;
+  try{
+    browser=await chromium.launch({headless:true});
+    const origin="http://127.0.0.1:"+server.address().port;
+    const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:"block"});
+    const errors=[];
+    page.on("pageerror",error=>errors.push(String(error)));
+    const fixture={provider_name:"Spotify",title:"Playlist di prova"};
+    await page.route("**/*",route=>{
+      const url=new URL(route.request().url());
+      if(url.origin===origin)return route.continue();
+      if(url.origin==="https://open.spotify.com"&&url.pathname==="/oembed"){
+        assert.equal(route.request().headers().cookie,undefined);
+        return route.fulfill({json:fixture,headers:{"access-control-allow-origin":"*"}});
+      }
+      return route.abort();
+    });
+    await page.goto(origin+"/index.html",{waitUntil:"domcontentloaded"});
+    await page.locator("#fab").click();
+    await page.locator("#fabCloud").click();
+    await page.locator("#pcSyncPanel > summary").click();
+    await page.locator("#pcSpotifyLink").fill("https://open.spotify.com/playlist/2HFZ1BfFTMvJKMk4rjxEI7");
+    await page.locator("#pcSpotifyPreview").click();
+    await page.locator("#pcSpotifyPreviewResult button").click();
+    assert.equal(await page.locator("#pcExportHelp").getAttribute("open"),"");
+    assert.match(await page.locator("#pcExportHelp").innerText(),/Playlist1\.json/);
+    assert.match(await page.locator("#pcExportGate").innerText(),/codice Music Box/);
+    assert.match(await page.locator("#pcSpotifyStatus").innerText(),/non l['’]elenco/);
+    await page.locator("#syncHistory > summary").click();
+    await page.waitForFunction(()=>!/Controllo disponibilità/.test(document.querySelector("#syncPushStatus").textContent));
+    assert.equal(await page.locator("#syncPushEnable").isVisible(),false);
+    assert(!errors.some(x=>/SyntaxError|syncPush|pcExport|pcSync/.test(x)),errors.join("\n"));
+    console.log("Headless mobile-layout smoke passed: Spotify no-login preview, open file guide and safe defaults for push.");
+  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+})().catch(error=>{console.error(error);process.exitCode=1;});
