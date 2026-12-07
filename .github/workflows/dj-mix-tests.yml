@@ -171,10 +171,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install real offline-shell regression browser
-        run: |
-          npm install --no-save --no-package-lock playwright@1.64.1
-          npx playwright install --with-deps webkit
       - name: Check JavaScript syntax
         run: |
           node --check app.js
@@ -190,5 +186,19 @@ jobs:
           node --check immersive.js
       - name: Test DJ transition safety
         run: node --test tests/*.test.cjs
+  preserve-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install real offline-shell regression browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.64.1
+          npx playwright install --with-deps webkit
       - name: Preserve saved music and personal data through a real worker update
         run: node tests/offline-upgrade.cjs

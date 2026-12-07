@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
   const seed=await page.evaluate(async({prefix,previousRevision})=>{
    const sentinels=[];
-   for(const profile of ['Ste','Diego','Emanuele']){
+   for(const profile of ['Ste','Diego','Emanuele','Damiano','Thomas']){
     const name=prefix+'-brani-'+profile,url=new URL('/songs/'+profile+'-saved.mp3',location.href).href,body='original-download-'+profile;
     await(await caches.open(name)).put(url,new Response(body));sentinels.push({name,url,body});
    }
@@ -66,7 +66,7 @@ const server=http.createServer((req,res)=>{
    const indexed=await new Promise((resolve,reject)=>{const r=db.transaction('settings').objectStore('settings').get('account');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});db.close();
    return {savedPerProfile:exact,legacyRetained,foreign,localUnchanged:localStorage.getItem('upgrade-personal-sentinel')===seed.personal,indexed,cacheNames:await caches.keys()};
   },{seed,prefix});
-  assert.deepEqual(proof.savedPerProfile,[true,true,true]);assert.equal(proof.legacyRetained,true);assert.equal(proof.foreign,'keep-other-app');assert.equal(proof.localUnchanged,true);assert.equal(proof.indexed,'unchanged-user-data');
+  assert.deepEqual(proof.savedPerProfile,[true,true,true,true,true]);assert.equal(proof.legacyRetained,true);assert.equal(proof.foreign,'keep-other-app');assert.equal(proof.localUnchanged,true);assert.equal(proof.indexed,'unchanged-user-data');
   // A cache-first worker must not turn the app's deliberate index refresh
   // into another response containing old measurements for imported music.
   const refreshed=await page.evaluate(async prefix=>{

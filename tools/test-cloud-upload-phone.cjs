@@ -9,7 +9,9 @@ assert(add.includes("await _chiediDoveMandare(fresh)"),"Do not bypass confirmati
 const upload=between("  /* Cloud upload:","  async function _condividiAdesso()");
 assert(upload.includes("r.profile||profile||DEFAULT_PROFILE"),"Wrong upload profile");
 assert(upload.includes("r.condiviso=true")&&upload.includes("dbPut(r)"),"Success not saved locally");
-assert(upload.includes('fetch(SERVIZIO_PUBBLICA+"/aggiungi"'),"Cloud endpoint missing");
+assert(/new URL\(SERVIZIO_PUBBLICA\s*\+\s*"\/aggiungi"\)/.test(upload),"Cloud endpoint missing");
+assert(/new URL\(endpoint\.href\)/.test(upload) &&
+  /fetch\(url\.href,\{method:"POST"/.test(upload),"Upload must POST to the constructed endpoint");
 assert(app.includes('function _chiavePubblica()'),"Runtime key missing");
 assert(!app.includes("const CHIAVE_PUBBLICA"),"Stale key");
 const activation=between("  function _preparaCasellaServizio()","  /* Ste: il tasto in alto delle playlist");
