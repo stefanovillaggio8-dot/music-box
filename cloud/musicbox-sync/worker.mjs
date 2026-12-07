@@ -218,7 +218,14 @@ export default {async fetch(req,env){
   const origin=req.headers.get("origin");
   if(origin&&origin!==ORIGIN)return error("Origine non autorizzata",403);
   const route=new URL(req.url).pathname;
-  if(req.method==="OPTIONS")return json({ok:true});
+  if(req.method==="OPTIONS"){
+    const response=json({ok:true});
+    // Browsers may remember the permission to preflight, not the data
+    // or authorization: the POST still validates origin and bearer.
+    if(origin===ORIGIN&&route==="/v1"&&req.headers.get("access-control-request-method")==="POST")
+      response.headers.set("access-control-max-age","300");
+    return response;
+  }
   if(route==="/health"&&req.method==="GET"){
     let boot=false;try{boot=!!readBootRunners(env,profileTokens(env));}catch{}
     return json({ok:true,version:1,push:Boolean(await pushConfig(env)),...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});

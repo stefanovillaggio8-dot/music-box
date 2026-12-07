@@ -430,3 +430,17 @@ test("Web Push subscribes per profile, sends only after trusted final result and
     finally{Date.now=realNow;}
   }finally{globalThis.fetch=original;}
 });
+test("short preflight lifetime for the existing app route never caches data or broadens access",async()=>{
+ const options=(origin,path="/v1",method="POST")=>worker.fetch(new Request("https://example.test"+path,{method:"OPTIONS",
+  headers:{origin,"access-control-request-method":method,"access-control-request-headers":"authorization, content-type"}}),env);
+ const ok=await options(ORIGIN);
+ assert.equal(ok.status,200);assert.equal(ok.headers.get("access-control-max-age"),"300");
+ assert.equal(ok.headers.get("cache-control"),"no-store");
+ assert.equal(ok.headers.get("access-control-allow-origin"),ORIGIN);
+ assert.equal((await options("https://unrelated.example")).status,403);
+ assert.equal((await options(ORIGIN,"/health")).headers.get("access-control-max-age"),null);
+ assert.equal((await options(ORIGIN,"/v1","PUT")).headers.get("access-control-max-age"),null);
+ const noToken=await worker.fetch(new Request("https://example.test/v1",{method:"POST",headers:{origin:ORIGIN},
+  body:JSON.stringify({profile:"Ste",action:"list"})}),env);
+ assert.equal(noToken.status,401);assert.equal(noToken.headers.get("access-control-max-age"),null);
+});
