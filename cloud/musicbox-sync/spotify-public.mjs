@@ -1,6 +1,7 @@
 "use strict";
 
 const BASE="https://open.spotify.com";
+const SPOTIFY_REDIRECT_MODE="manual";
 const THUMB_HOSTS=new Set(["i.scdn.co","mosaic.scdn.co","image-cdn-ak.spotifycdn.com","image-cdn-fa.spotifycdn.com"]);
 const ID=/^[A-Za-z0-9]{22}$/;
 const tokens=new WeakMap();
@@ -40,7 +41,7 @@ function coverURL(input){
 async function request(fetchImpl,url,options={}){
   let res;
   try{
-    res=await fetchImpl(url,{...options,redirect:"manual",signal:AbortSignal.timeout(6000),
+    res=await fetchImpl(url,{...options,redirect:SPOTIFY_REDIRECT_MODE,signal:AbortSignal.timeout(6000),
       headers:{accept:"application/json",...options.headers}});
   }catch{
     throw new SpotifyPublicError("Spotify non è raggiungibile. Riprova tra poco.",503);
@@ -89,7 +90,7 @@ async function embedPlaylist(item,fetchImpl){
   // Read only the public playlist page. Never forward cookies, client headers,
   // authentication, or the preloaded audio URLs.
   const response=await fetchImpl(BASE+"/embed/playlist/"+item.id,{
-    redirect:"manual",credentials:"omit",signal:AbortSignal.timeout(6000),
+    redirect:SPOTIFY_REDIRECT_MODE,credentials:"omit",signal:AbortSignal.timeout(6000),
     headers:{accept:"text/html"}
   });
   if(!response.ok||!/^text\/html\b/i.test(response.headers.get("content-type")||"")||

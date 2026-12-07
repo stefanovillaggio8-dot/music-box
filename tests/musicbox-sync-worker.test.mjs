@@ -40,7 +40,7 @@ test("Spotify preview requires the profile key and validates provider before fet
     const calls=[];
     globalThis.fetch=async (url,init)=>{
       const target=new URL(url);calls.push(target);
-      assert.equal(init.redirect,"error");
+      assert.equal(init.redirect,"manual");
       assert(!init.headers.authorization);
       if(target.pathname.includes("/embed/playlist/"))return new Response("",{status:404});
       return Response.json({title:"Anteprima",provider_name:"Spotify",html:"<iframe>not to be returned</iframe>"});
