@@ -1357,6 +1357,7 @@
     { title: "Touch", file: "songs/track-1405.mp3", artist: "Sleeping At Last", profile: "Damiano", cover: "https://cdn-images.dzcdn.net/images/cover/a7c026b8e8e44254340ef57e82afe93c/500x500-000000-80-0-0.jpg" },
     { title: "Comma", file: "songs/track-1406.mp3", artist: "PierreLa", profile: "Ste" },
     { title: "Prova servizio Music Box 432 Hz", file: "songs/track-1407.mp3", artist: "William Boles", profile: "Ste" },
+    { title: "Monkeys Spinning Monkeys", file: "songs/track-1408.mp3", artist: "Kevin MacLeod", profile: "Ste" },
 ];
 
   const PALETTE = [
