@@ -2030,8 +2030,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "[\"molecole (interlude)\",\"thasup\"]": {
-    "v": 5,
-    "s": 580,
+    "v": 6,
+    "s": 614,
     "t": "molecole (interlude)",
     "a": "thasup"
    },
@@ -5012,8 +5012,8 @@
     "a": "Checco Zalone, Mitili Ignoti"
    },
    "m:2026-12|[\"molecole (interlude)\",\"thasup\"]": {
-    "v": 2,
-    "s": 142,
+    "v": 3,
+    "s": 181,
     "t": "molecole (interlude)",
     "a": "thasup"
    },
@@ -9313,6 +9313,12 @@
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
+   "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
+    "v": 1,
+    "s": 118,
+    "t": "non avere paura",
+    "a": "tommaso paradiso"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -10471,12 +10477,6 @@
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
-   "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
-    "v": 1,
-    "s": 118,
-    "t": "non avere paura",
-    "a": "tommaso paradiso"
-   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -11168,8 +11168,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"come un pittore\",\"modÃÂÃÂ \"]": {
-    "v": 4,
-    "s": 1037,
+    "v": 5,
+    "s": 1075,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂ "
    },
@@ -11462,8 +11462,8 @@
     "a": "ModÃÂÃÂ "
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 313,
+    "v": 3,
+    "s": 354,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂ "
    },
@@ -12327,7 +12327,7 @@
    },
    "[\"come un pittore\",\"modÃÂ \"]": {
     "v": 5,
-    "s": 1075,
+    "s": 1136,
     "t": "Come un pittore",
     "a": "ModÃÂ "
    },
@@ -12621,7 +12621,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modÃÂ \"]": {
     "v": 3,
-    "s": 354,
+    "s": 415,
     "t": "Come un pittore",
     "a": "ModÃÂ "
    },
@@ -13352,8 +13352,8 @@
     "a": "ModÃ "
    },
    "[\"le luci della cittÃ \",\"coez\"]": {
-    "v": 7,
-    "s": 1011,
+    "v": 8,
+    "s": 1044,
     "t": "Le luci della cittÃ ",
     "a": "Coez"
    },
@@ -13658,8 +13658,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"le luci della cittÃ \",\"coez\"]": {
-    "v": 2,
-    "s": 156,
+    "v": 3,
+    "s": 193,
     "t": "Le luci della cittÃ ",
     "a": "Coez"
    },
@@ -14511,7 +14511,7 @@
    },
    "[\"le luci della città\",\"coez\"]": {
     "v": 8,
-    "s": 1044,
+    "s": 1088,
     "t": "Le luci della città",
     "a": "Coez"
    },
@@ -14817,7 +14817,7 @@
    },
    "m:2026-12|[\"le luci della città\",\"coez\"]": {
     "v": 3,
-    "s": 193,
+    "s": 238,
     "t": "Le luci della città",
     "a": "Coez"
    },
