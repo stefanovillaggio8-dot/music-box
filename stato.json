@@ -7051,6 +7051,12 @@
     "t": "G&V",
     "a": "ivanBÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¬"
    },
+   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
+    "v": 1,
+    "s": 219,
+    "t": "Albachiara",
+    "a": "Vasco Rossi"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -8202,12 +8208,6 @@
     "s": 59,
     "t": "G&V",
     "a": "ivanBÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¬"
-   },
-   "m:2026-12|[\"albachiara\",\"vasco rossi\"]": {
-    "v": 1,
-    "s": 219,
-    "t": "Albachiara",
-    "a": "Vasco Rossi"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
@@ -13370,8 +13370,8 @@
     "a": "Tiziano Ferro"
    },
    "[\"lo stesso viso\",\"luchÃ¨, da blonde\"]": {
-    "v": 3,
-    "s": 882,
+    "v": 4,
+    "s": 921,
     "t": "Lo Stesso Viso",
     "a": "LuchÃ¨, Da Blonde"
    },
@@ -13742,8 +13742,8 @@
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"lo stesso viso\",\"luchÃ¨, da blonde\"]": {
-    "v": 1,
-    "s": 180,
+    "v": 2,
+    "s": 226,
     "t": "Lo Stesso Viso",
     "a": "LuchÃ¨, Da Blonde"
    },
@@ -14504,8 +14504,8 @@
     "a": "Guè"
    },
    "[\"balù - acoustic version\",\"tonypitony\"]": {
-    "v": 8,
-    "s": 836,
+    "v": 9,
+    "s": 873,
     "t": "BALÙ - Acoustic Version",
     "a": "TonyPitony"
    },
@@ -14529,7 +14529,7 @@
    },
    "[\"lo stesso viso\",\"luchè, da blonde\"]": {
     "v": 4,
-    "s": 921,
+    "s": 973,
     "t": "Lo Stesso Viso",
     "a": "Luchè, Da Blonde"
    },
@@ -14901,7 +14901,7 @@
    },
    "m:2026-12|[\"lo stesso viso\",\"luchè, da blonde\"]": {
     "v": 2,
-    "s": 226,
+    "s": 278,
     "t": "Lo Stesso Viso",
     "a": "Luchè, Da Blonde"
    },
@@ -14930,8 +14930,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"balù - acoustic version\",\"tonypitony\"]": {
-    "v": 3,
-    "s": 223,
+    "v": 4,
+    "s": 267,
     "t": "BALÙ - Acoustic Version",
     "a": "TonyPitony"
    },
