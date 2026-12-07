@@ -5,6 +5,10 @@ import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} f
 import {pushConfig,pushEndpoint,readPushSubscription,sendPush} from "./push.mjs";
 
 const PUSH_KEY="push:v1", PUSH_LIMIT=6, PUSH_INTERVAL=30000, PUSH_TEST_INTERVAL=60000;
+// A pending send can outlive a re-registration on the same endpoint. Only
+// discard the exact registration that triggered the provider's 404/410.
+const samePushRegistration=(a,b)=>a.endpoint===b.endpoint&&a.key===b.key&&
+  a.generation===b.generation&&a.keys?.p256dh===b.keys?.p256dh&&a.keys?.auth===b.keys?.auth;
 const PROFILE=/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u;
 const BODY_LIMIT=16000, LEASE_MS=180000, RETRIES=5, LIMIT=40;
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
@@ -286,7 +290,7 @@ export class SyncQueue {
           const incoming=b.subscription;
           const sameKey=record.subscriptions.filter(s=>s.key===incoming.key&&s.endpoint!==incoming.endpoint);
           if(sameKey.length>=PUSH_LIMIT)return {message:"Limite dispositivi con avvisi raggiunto",status:409};
-          record.subscriptions=[...sameKey,incoming];
+          record.subscriptions=[...sameKey,{...incoming,generation:crypto.randomUUID()}];
         }else record.subscriptions=record.subscriptions.filter(s=>s.endpoint!==b.endpoint);
         await tx.put(PUSH_KEY,record);
         return {data:{ok:true}};
@@ -495,8 +499,7 @@ export class SyncQueue {
         const record=await tx.get(PUSH_KEY);
         if(!record)return;
         const old=result.sub;
-        record.subscriptions=record.subscriptions.filter(s=>!(s.endpoint===old.endpoint&&s.key===old.key&&
-          s.keys.p256dh===old.keys.p256dh&&s.keys.auth===old.keys.auth));
+        record.subscriptions=record.subscriptions.filter(s=>!samePushRegistration(s,old));
         await tx.put(PUSH_KEY,record);
       });
       return error("Iscrizione scaduta: riattiva le notifiche su questo dispositivo",404);
@@ -507,13 +510,13 @@ export class SyncQueue {
   async deliverPush({kind,recipients},cfg){
     const stale=(await Promise.all(recipients.map(async sub=>{
       const status=await sendPush(sub,kind,cfg);
-      return status===404||status===410?sub.endpoint:null;
+      return status===404||status===410?sub:null;
     }))).filter(Boolean);
     if(!stale.length)return;
     await this.ctx.storage.transaction(async tx=>{
       const record=await tx.get(PUSH_KEY);
       if(!record)return;
-      record.subscriptions=record.subscriptions.filter(s=>s.key!==cfg.publicKey||!stale.includes(s.endpoint));
+      record.subscriptions=record.subscriptions.filter(s=>!stale.some(old=>samePushRegistration(s,old)));
       await tx.put(PUSH_KEY,record);
     });
   }

@@ -394,5 +394,39 @@ test("Web Push subscribes per profile, sends only after trusted final result and
     await Promise.all(background);
     assert.deepEqual(calls,[sub.endpoint]);
     assert.deepEqual(users.get("Ste").map.get("push:v1").subscriptions,[]);
+
+    // Delay the provider while the iPhone explicitly renews its registration.
+    // Even when the browser reuses the same URL and crypto keys, a stale
+    // provider reply must not silently disable the newly renewed notices.
+    assert.equal((await request("push-subscribe","Ste",s,{subscription:sub}))[0],200);
+    const registration=()=>users.get("Ste").map.get("push:v1").subscriptions[0]?.generation;
+    const before=registration();
+    const now=Date.now();
+    Date.now=()=>now+90001;
+    let entered,release;
+    const started=new Promise(resolve=>{entered=resolve;}), gate=new Promise(resolve=>{release=resolve;});
+    globalThis.fetch=async (url,init)=>{
+      assert.equal(url,sub.endpoint);
+      assert.equal(init.headers.Topic,"musicbox-completed");
+      entered();
+      await gate;
+      return new Response(null,{status:410});
+    };
+    try{
+      const [,en]=await request("enqueue","Ste",s,{rights:true,link:"https://media.example.com/one-more.mp3"});
+      const [,lease]=await request("claim","Ste",r);
+      assert.equal((await request("finish","Ste",r,{id:en.id,lease:lease.job.lease,ok:true}))[0],200);
+      await started;
+      assert.equal((await request("push-subscribe","Ste",s,{subscription:sub}))[0],200);
+      assert.notEqual(registration(),before);
+    }finally{release();Date.now=realNow;}
+    const renewed=registration();
+    await Promise.all(background);
+    assert.ok(renewed);
+    assert.equal(registration(),renewed);
+    globalThis.fetch=async ()=>new Response(null,{status:201});
+    Date.now=()=>now+240001;
+    try{assert.deepEqual(await request("push-test","Ste",s,{endpoint:sub.endpoint}),[200,{ok:true,accepted:true}]);}
+    finally{Date.now=realNow;}
   }finally{globalThis.fetch=original;}
 });

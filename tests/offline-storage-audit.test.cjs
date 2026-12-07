@@ -45,11 +45,11 @@ test('remove only exact identical copies, keeping unique tracks and protected fa
   'brani-Ste':{[url(1)]:audio(1),[url(7)]:audio(7)},
   'stream-Ste':{[url(1)]:audio(1)}});
  const r=await api().removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'});
- assert.equal(r.files,5);
- assert.equal(r.bytes,5*8192);
+ assert.equal(r.files,4);
+ assert.equal(r.bytes,4*8192);
  assert.deepEqual(f.deletes.map(([name,key])=>[name.slice(f.prefix.length),key]),[
-  ['stream-Diego',url(1)],['stream-Diego',url(2)],['prefetch-Diego',url(4)],['prefetch',url(1)],['brani-Diego',url(1)]]);
- for(const [name,n] of [['brani',1],['brani-Diego',2],['brani-Diego',3],['brani-Diego',4],
+  ['stream-Diego',url(1)],['stream-Diego',url(2)],['prefetch-Diego',url(4)],['prefetch',url(1)]]);
+ for(const [name,n] of [['brani',1],['brani-Diego',1],['brani-Diego',2],['brani-Diego',3],['brani-Diego',4],
      ['stream-Diego',5],['stream-Diego',7],['prefetch',7],['prefetch-Diego',8],['brani-Ste',1],['stream-Ste',1]])
   assert.equal(f.tracks[f.prefix+name].has(url(n)),true);
  assert.equal((await api().removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'})).files,0);
@@ -66,14 +66,14 @@ test('remove only exact identical copies, keeping unique tracks and protected fa
 test('bail out on incorrect size, partial response, variant or cancellation',async()=>{
  const f=cleanupFixture({
   brani:{[url(1)]:audio(1),[url(2)]:audio(2),[url(3)]:audio(3),[url(4)]:audio(4),[url(5)]:audio(5)},
-  'brani-Diego':{[url(1)]:{...audio(1,4096),length:8192},[url(2)]:{...audio(2),headers:{vary:'Range'}},
+  'stream-Diego':{[url(1)]:{...audio(1,4096),length:8192},[url(2)]:{...audio(2),headers:{vary:'Range'}},
    [url(3)]:{...audio(3),headers:{'content-range':'bytes 0-8191/8192'}},[url(4)]:{...audio(4),type:'text/html'},
    [url(5)]:audio(5)}});
  const a=api();
  assert.equal((await a.removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego',cancelled:()=>true})).files,0);
  assert.equal(f.deletes.length,0);
  assert.equal((await a.removeVerifiedCopies({cacheStorage:f.storage,profile:'Diego'})).files,1);
- assert.deepEqual(f.deletes,[[f.prefix+'brani-Diego',url(5)]]);
+ assert.deepEqual(f.deletes,[[f.prefix+'stream-Diego',url(5)]]);
 });
 
 test('read-only report separates protected profile downloads, stream and shared fallback',async()=>{
@@ -93,6 +93,10 @@ test('read-only report separates protected profile downloads, stream and shared 
  assert.equal(before.scopeBreakdown.profileTemporary.entries,4);
  assert.equal(before.verifiedCopies.files,4);
  assert.equal(before.verifiedCopies.bytes,32768);
+ assert.deepEqual(JSON.parse(JSON.stringify(before.verifiedCopies.bySource)),{
+  profileTemporary:{files:3,bytes:24576},sharedPrefetch:{files:1,bytes:8192},
+  profileDownloadsProtected:{files:0,bytes:0}
+ });
  assert.equal(before.verifiedCopies.readOnly,true);
  assert.equal(before.verifiedCopies.budgetExhausted,false);
  assert.equal(f.deletes.length,0);
@@ -134,4 +138,44 @@ test('visual summary totals exact profile audio only and treats shared fallback 
   temporary:{entries:3,bytes:1500,unknown:1},
   shared:{entries:4,bytes:2400,unknown:0}
  });
+});
+
+test('profiles report aged temporary stream and prefetch separately, with no body reads or deletion',async()=>{
+ const p='spotifynonavraiimieisoldi',day=86400000,now=100*day;
+ const row=(n,age,{status=200,method='GET',type='basic',length='8192',headers={}}={})=>{
+  const request={url:url(n)+'?private=do-not-show',method,headers:new Headers()};
+  const response={type,status,headers:new Headers({
+   'content-type':'audio/mpeg',...(length!=null?{'content-length':length}:{}),
+   ...(age==null?{}:{'x-scaricato':String(now-age)}),...headers}),
+   blob(){assert.fail('metadata-only report must not read audio')},
+   arrayBuffer(){assert.fail('metadata-only report must not read audio')}
+  };
+  return [request,response];
+ };
+ const names={
+  [p+'-stream-Ste']:[row(1,7*day),row(2,7*day-1),row(3,8*day,{status:206}),
+   row(4,null),row(5,-day),row(6,8*day,{type:'opaque',length:null}),
+   row(7,8*day,{method:'HEAD'}),row(8,8*day,{headers:{vary:'Range'}})],
+  [p+'-prefetch-Ste']:[row(9,8*day)],
+  [p+'-brani-Ste']:[row(10,8*day)],
+  [p+'-stream-Diego']:[row(11,10*day)],
+  [p+'-prefetch']:[row(12,10*day)],
+  [p+'-brani']:[row(13,10*day)]
+ };
+ const cacheStorage={keys:async()=>Object.keys(names),async open(name){
+  const map=new Map(names[name]);return {keys:async()=>Array.from(map.keys()),
+   match:async key=>map.get(key),delete(){assert.fail('read-only report must not delete entries')}};
+ }};
+ const a=api(),r=await a.inspect({profile:'Ste',cacheStorage,now});
+ assert.equal(r.temporaryAudio.staleAfterDays,7);
+ const plain=(part)=>JSON.parse(JSON.stringify(part));
+ assert.deepEqual(plain(r.temporaryAudio.stream),{
+  stale:{entries:1,bytes:8192,unknown:0},recent:{entries:1,bytes:8192,unknown:0},
+  unverified:{entries:6,bytes:40960,unknown:1}
+ });
+ assert.deepEqual(plain(r.temporaryAudio.prefetch.stale),{entries:1,bytes:8192,unknown:0});
+ assert.equal(JSON.stringify(r).includes('do-not-show'),false);
+ const d=await a.inspect({profile:'Diego',cacheStorage,now});
+ assert.deepEqual(plain(d.temporaryAudio.stream.stale),{entries:1,bytes:8192,unknown:0});
+ assert.deepEqual(plain(d.temporaryAudio.prefetch.stale),{entries:0,bytes:0,unknown:0});
 });

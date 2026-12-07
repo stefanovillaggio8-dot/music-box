@@ -30,24 +30,47 @@ function cacheRole(name,profile){
  if(name===prefix+'-dj-index')return 'musicalAnalysis';
  return 'otherMusicBoxData';
 }
-async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.storage,signal,profile,verifyCopies=false}={}){
+// Mirror the worker's seven-day age window as a diagnostic only. This is
+// the write timestamp, not last playback, and metadata does not prove a
+// complete body or that the worker will delete an entry.
+const TEMP_AUDIO_TTL=7*24*60*60*1000;
+const audioCount=()=>({entries:0,bytes:0,unknown:0});
+const ageBuckets=()=>({stale:audioCount(),recent:audioCount(),unverified:audioCount()});
+function addTemporaryAge(buckets,request,response,declared,now){
+ const size=request.method==='GET'&&!request.headers?.has('range')&&
+  typeof response?.headers?.has==='function'?fullAudioLength(response):0;
+ const raw=response?.headers?.get('x-scaricato')||'';
+ const stamp=/^\d+$/.test(raw)?Number(raw):0;
+ const known=!!size&&Number.isSafeInteger(stamp)&&stamp>0&&stamp<=now;
+ const row=buckets[!known?'unverified':now-stamp>=TEMP_AUDIO_TTL?'stale':'recent'];
+ row.entries++;
+ if(response?.type!=='opaque'&&Number.isSafeInteger(declared)&&declared>=0)row.bytes+=declared;
+ else row.unknown++;
+}
+async function inspect({db,cacheStorage=root.caches,storage=root.navigator?.storage,signal,profile,verifyCopies=false,now=Date.now()}={}){
  const cancelled=()=>{if(signal?.aborted)throw Error('Storage inventory cancelled');};
  const report={version:1,profile:String(profile||''),origin:root.location?.origin||'',readOnly:true,
   databaseAvailable:!!db,cacheStorageAvailable:!!cacheStorage,
   scope:'Music Box-prefixed CacheStorage and supplied musicbox database; shared HTTP cache and other sites are not attributable.',
   sizes:'Cache declared Content-Length and IndexedDB Blob sizes/UTF-8 metadata; NOT exact physical disk usage.',
   estimate:null,caches:[],databases:[],sameRequestCopies:[],unattributedCacheCount:0,
-  scopeBreakdown:{},verifiedCopies:null};
+  scopeBreakdown:{},verifiedCopies:null,temporaryAudio:profile&&cacheStorage?{
+   stream:ageBuckets(),prefetch:ageBuckets(),staleAfterDays:7,
+   meaning:'Current profile only. Stale means the cached audio write is at least seven days old and the response headers pass conservative checks. It does not prove the file is unused, intact or safe to remove. Bytes are declared payload, not measured disk savings.'
+  }:null};
  try{const e=await storage?.estimate?.();if(e)report.estimate={usage:e.usage,quota:e.quota,originWide:true,approximate:true};}catch(_){}
  const requests=new Map();
  for(const name of cacheStorage?await cacheStorage.keys():[]){
   cancelled();if(name!==prefix&&!name.startsWith(prefix+'-')){report.unattributedCacheCount++;continue;}
   const cache=await cacheStorage.open(name),groups={};
+  const temp=report.temporaryAudio&&(name===prefix+'-stream-'+profile?report.temporaryAudio.stream:
+   name===prefix+'-prefetch-'+profile?report.temporaryAudio.prefetch:null);
   for(const request of await cache.keys()){
    cancelled();const response=await cache.match(request),kind=category(request.url,response?.headers.get('content-type')||'');
    const group=groups[kind]??={entries:0,declaredBytes:0,unknownSizeEntries:0};group.entries++;
    const raw=response?.headers.get('content-length'),n=raw!=null&&raw.trim()!==''?Number(raw):NaN;
    if(response?.type!=='opaque'&&Number.isSafeInteger(n)&&n>=0)group.declaredBytes+=n;else group.unknownSizeEntries++;
+   if(temp&&kind==='audio')addTemporaryAge(temp,request,response,n,now);
    // Exact request URL only; identical URLs do not prove identical bytes.
    // URLs, lyrics and credentials never appear in the exported report.
    const prior=requests.get(request.url)||[];prior.push(name);requests.set(request.url,prior);
@@ -109,6 +132,8 @@ async function visitVerifiedCopies({cacheStorage=root.caches,profile,cancelled=(
  const budget=128*1024*1024,maxChecks=120;
  const stopped=()=>cancelled()||out.budgetExhausted===true;
  if(!remove)Object.assign(out,{readOnly:true,budgetExhausted:false,maxCheckedEntries:maxChecks,maxComparedPayloadBytes:budget,
+  bySource:{profileTemporary:{files:0,bytes:0},sharedPrefetch:{files:0,bytes:0},
+   profileDownloadsProtected:{files:0,bytes:0}},
   sizes:'Exact equal cached audio payload bytes (before browser storage/block overhead); not measured disk savings.'});
  if(!profile||typeof profile!=='string'||!cacheStorage||cancelled())return out;
  const names=new Set(await cacheStorage.keys()),open=name=>names.has(name)?cacheStorage.open(name):null;
@@ -116,10 +141,10 @@ async function visitVerifiedCopies({cacheStorage=root.caches,profile,cancelled=(
  // The service worker AND offline ready list already use the legacy cache as
  // a durable fallback for every profile. Keep it intact (it may be the only
  // copy for another profile). A byte-identical copy in the current profile
- // is redundant only when this exact URL is already available in legacy.
+ // can be reported when identical, but is never removed by cache cleanup.
  const legacy=await open(prefix+'-brani');
  const temporary=await Promise.all([open(prefix+'-stream-'+profile),open(prefix+'-prefetch-'+profile)]);
- async function compareAndDelete(source,retainedCaches){
+ async function compareAndDelete(source,retainedCaches,sourceRole){
   if(!source||!retainedCaches.some(Boolean)||stopped())return;
   for(const key of await source.keys()){
    if(stopped())return;
@@ -140,7 +165,10 @@ async function visitVerifiedCopies({cacheStorage=root.caches,profile,cancelled=(
      }
      const size=await equivalentAudio(original.clone(),other,cancelled);
      if(!size||cancelled())continue;
-     if(!remove||await source.delete(key)){out.files++;out.bytes+=size;}
+     if(!remove||await source.delete(key)){
+      out.files++;out.bytes+=size;
+      if(out.bySource){out.bySource[sourceRole].files++;out.bySource[sourceRole].bytes+=size;}
+     }
      break;
     }
    }catch(_){/* If validation fails, keep the entry. */}
@@ -148,11 +176,11 @@ async function visitVerifiedCopies({cacheStorage=root.caches,profile,cancelled=(
    if(out.checked%8===0){onProgress(out.checked,out.bytes);await new Promise(r=>setTimeout(r,0));}
   }
  }
- for(const source of temporary)await compareAndDelete(source,[saved,legacy]);
+ for(const source of temporary)await compareAndDelete(source,[saved,legacy],'profileTemporary');
  // A legacy prefetch entry is safe to remove only if the shared fallback
  // retains identical audio. Never use a private profile as its sole copy.
- await compareAndDelete(await open(prefix+"-prefetch"),[legacy]);
- await compareAndDelete(saved,[legacy]);
+ await compareAndDelete(await open(prefix+"-prefetch"),[legacy],'sharedPrefetch');
+ if(!remove)await compareAndDelete(saved,[legacy],'profileDownloadsProtected');
  out.interrupted=cancelled();
  return out;
 }

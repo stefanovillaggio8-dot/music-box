@@ -1509,7 +1509,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.799";
+  const APP_VERSION = "6.800";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -16467,6 +16467,11 @@ $("fabMenu").addEventListener("click", (e) => {
       $(id).textContent=fmtBytes(value.bytes)+" · "+value.entries+" file"+
         (value.unknown?" ("+value.unknown+" senza dimensione nota)":"");
     }
+    for(const [id,bucket] of [["offlineSpaceStreamOld",report.temporaryAudio?.stream],["offlineSpacePrefetchOld",report.temporaryAudio?.prefetch]]){
+      const stale=bucket?.stale,unverified=bucket?.unverified?.entries||0;
+      $(id).textContent=stale?fmtBytes(stale.bytes)+" · "+stale.entries+" file"+
+        (unverified?" (+"+unverified+" non verificati)":""):"Non disponibile";
+    }
     panel.hidden=false;
   }
   let _offlineStorageRun = null;
@@ -16492,7 +16497,11 @@ $("fabMenu").addEventListener("click", (e) => {
         const copies=report.verifiedCopies;
         estimate.textContent=copies?
           (copies.budgetExhausted?"Scansione parziale. ":"")+
-          copies.files+" copie identiche verificate ("+fmtBytes(copies.bytes)+"). È la dimensione dei file, non una misura dello spazio liberato su iPhone."
+          ((copies.bySource?.profileTemporary?.files||0)+(copies.bySource?.sharedPrefetch?.files||0))+
+          " copie temporanee identiche ("+fmtBytes((copies.bySource?.profileTemporary?.bytes||0)+(copies.bySource?.sharedPrefetch?.bytes||0))+"). "+
+          (copies.bySource?.profileDownloadsProtected?.files?
+            copies.bySource.profileDownloadsProtected.files+" copie nei download protetti, che non vengono rimosse. ":"")+
+          "Dimensioni dei file, non spazio effettivo liberato."
           :"Misura non disponibile su questo dispositivo.";
       }
       _mostraRiepilogoSpazio(owner,report);
@@ -16517,7 +16526,7 @@ $("fabMenu").addEventListener("click", (e) => {
     const transfers=()=>offlineBusy||offlinePreparing||offlineBackgroundOwner||offlineResumeBusy||offlineAbort;
     if(_offlineTidying||!audit?.removeVerifiedCopies||document.hidden)return;
     if(transfers()){toast("Finisci o ferma i download prima di rimuovere le copie.");return;}
-    if(!window.confirm("Rimuovo solo copie identiche già disponibili offline su questo dispositivo. Nessun brano viene tolto dalla libreria. Continuo?"))return;
+    if(!window.confirm("Rimuovo solo copie temporanee quando c’è già una copia identica offline. I download salvati non verranno toccati. Continuo?"))return;
     _offlineTidying=true;
     button.disabled=true;
     const cancelled=()=>document.hidden||profile!==owner||transfers();
@@ -16529,7 +16538,7 @@ $("fabMenu").addEventListener("click", (e) => {
       }});
       if(profile!==owner)return;
       const msg=result.files
-        ? "Tolte "+result.files+" copie identiche ("+fmtBytes(result.bytes)+"). I brani restano offline."
+        ? "Tolte "+result.files+" copie temporanee identiche ("+fmtBytes(result.bytes)+"). I download sono rimasti intatti."
         : "Nessuna copia eliminabile verificata. I download sono rimasti intatti.";
       status.textContent=(result.interrupted?"Controllo interrotto. ":"")+msg;
       if(!document.hidden){await scanOffline();await offlineSpaceInfo();}

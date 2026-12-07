@@ -37,25 +37,39 @@ const usableTrack = t => t?.origin === 'manual' && norm(t.title) && Array.isArra
 // title, uploader identity or attribution notice. Keep literal single-act
 // names (including ampersands) intact.
 function commonsArtistsMatch(raw, expected) {
-  if(expected.length===1)return norm(raw)===norm(expected[0]);
-  const names=raw.split(/\s*[,;]\s*|\s+(?:&|and|e|feat\.?|featuring|ft\.?)\s+/iu);
-  return names.length===expected.length && names.every((name,i)=>norm(name)===norm(expected[i]));
+  const names=expected.map(norm);
+  if(names.length===1)return norm(raw)===names[0];
+  const separators=[...raw.matchAll(/\s*[,;]\s*|\s+(?:&|and|e|feat\.?|featuring|ft\.?)\s+/giu)];
+  // Some artist names contain separators themselves (e.g. "Earth, Wind & Fire").
+  // Match whole exact credits in order rather than splitting on every separator;
+  // never infer an artist from a substring or from the source title alone.
+  let starts=new Set([0]);
+  for(const name of names.slice(0,-1)){
+    const next=new Set();
+    for(const start of starts)for(const match of separators){
+      if(match.index>start && norm(raw.slice(start,match.index))===name)
+        next.add(match.index+match[0].length);
+    }
+    starts=next;
+    if(!starts.size)return false;
+  }
+  return [...starts].some(start=>norm(raw.slice(start))===names.at(-1));
 }
 
 // An export may put the same exact featured artists in both fields,
 // while the recording registry keeps the suffix in only one. Compare
 // the core title only when the explicit parenthetical suffix agrees
 // with all named collaborators, without ignoring recording qualifiers.
-function recordingTitle(raw, artists) {
+function recordingCore(raw, artists) {
   const title=plain(raw).trim();
-  if(artists.length<2)return norm(title);
+  if(artists.length<2)return title;
   const feature=/^(.+?)\s*([([])\s*(?:feat\.?|featuring|ft\.?)\s+([^()[\]]+)\s*([)\]])$/iu.exec(title);
-  if(!feature)return norm(title);
+  if(!feature)return title;
   const [, core, open, credits, close]=feature;
-  if((open==='('?close===')':close===']')&&
-      commonsArtistsMatch(credits.trim(),artists.slice(1)))return norm(core);
-  return norm(title);
+  return (open==='('?close===')':close===']')&&
+      commonsArtistsMatch(credits.trim(),artists.slice(1)) ? core : title;
 }
+const recordingTitle=(raw,artists)=>norm(recordingCore(raw,artists));
 
 function rank(track, result) {
   const expected = result.provider==='commons'?recordingTitle(track.title,track.artists):norm(track.title);
@@ -167,7 +181,7 @@ function openLicense(meta) {
 }
 
 async function commons(track, options) {
-  const words = [safeQuery(track.title),safeQuery(track.artists[0])].filter(Boolean).join(' ');
+  const words = [safeQuery(recordingCore(track.title,track.artists)),safeQuery(track.artists[0])].filter(Boolean).join(' ');
   const result = await json(WIKI,{action:'query',generator:'search',gsrnamespace:6,
     gsrsearch:words+' filetype:audio',gsrlimit:12,prop:'imageinfo|videoinfo',viprop:'dimensions',
     iiprop:'url|extmetadata|mime|sha1',iilimit:1,format:'json',formatversion:2},options,
@@ -181,19 +195,22 @@ async function commons(track, options) {
     const urls=endpoints(info);
     if (!urls) continue;
     const meta=info.extmetadata;
-    const title=cappedText(value(meta,'ObjectName'));
-    const artist=cappedText(value(meta,'Artist'));
+    // Do not match on a truncated title or artist. A suffix beyond the
+    // display limit may name a different recording or additional performers.
+    const title=plainCredit(value(meta,'ObjectName'),180);
+    const artist=plainCredit(value(meta,'Artist'),180);
     if (!title || !artist) continue;
     const rights=openLicense(meta);
     const {url,sourceUrl}=urls;
     items.push({provider:'commons',title,artist,durationMs:Math.round(timing.duration*1000),sourceUrl,
-      license:null, ...(rights?{...rights,url,sha1:/^[a-f0-9]{40}$/i.test(info.sha1??'')?info.sha1:null}:{})});
+      license:null, ...(rights?{...rights,url,sha1:/^[a-f0-9]{40}$/i.test(info.sha1??'')?info.sha1.toLowerCase():null}:{})});
   }
   const candidates=sortAndChoose(track,items);
   const eligible=candidates.filter(x=>x.license && x.sha1 && x.plausible && x.confidence>=94);
   const first=eligible[0];
-  const ambiguous=Boolean(first && eligible.some(x=>x!==first && x.url!==first.url &&
-    !(x.sha1 && x.sha1===first.sha1)));
+  // Even two entries for the same URL are ambiguous if their verified
+  // digest metadata disagrees. Only byte-identical copies are equivalent.
+  const ambiguous=Boolean(first && eligible.some(x=>x.sha1!==first.sha1));
   return {status:ambiguous?'ambiguous':first?'ready':'no-authorized-source',candidates,
     authorized:!ambiguous&&first?{url:first.url,license:first.license,sourceUrl:first.sourceUrl,
       confidence:first.confidence,title:first.title,artist:first.artist,durationMs:first.durationMs,

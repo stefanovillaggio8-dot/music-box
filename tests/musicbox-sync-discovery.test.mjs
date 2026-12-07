@@ -195,3 +195,41 @@ test('licensed collaborations normalize only an exact already-credited feature s
   }
   assert.equal((await scan('Aria Blu (feat. Luca & Sara)','Aria Blu','Giulia')).authorized,null);
 });
+
+test('ordered Commons credits preserve separators inside a named act and keep query focused',async()=>{
+  const collab={...row,title:'Aria Blu (feat. Earth, Wind & Fire)',artists:['Giulia','Earth, Wind & Fire']};
+  const calls=[];
+  const official=page({meta:cc0({Artist:'Giulia feat. Earth, Wind &amp; Fire'})});
+  const found=await discoverSources(collab,{fetchImpl:scripted({calls,pages:[official]})});
+  assert.equal(found.status,'ready');
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].url.searchParams.get('gsrsearch'),'Aria Blu Giulia filetype:audio');
+  for(const artist of ['Giulia feat. Earth, Wind & Fire & Sara','Earth, Wind & Fire feat. Giulia','Giulia feat. Earth']) {
+    const rejected=await discoverSources(collab,{fetchImpl:scripted({pages:[page({meta:cc0({Artist:artist})})]})});
+    assert.equal(rejected.authorized,null,artist);
+  }
+  const rejected=await discoverSources({...collab,title:'Aria Blu (feat. Sara)'},{
+    fetchImpl:scripted({pages:[official]})});
+  assert.equal(rejected.authorized,null);
+});
+
+test('Commons never accepts a title or artist that matches only after truncation',async()=>{
+  for(const meta of [
+    cc0({ObjectName:'Aria Blu'+' '.repeat(450)+'(Live)'}),
+    cc0({Artist:'Giulia'+' '.repeat(450)+'feat. Luca'}),
+    cc0({ObjectName:'Aria Blu'+' '.repeat(2010)+'(Live)'}),
+  ]){
+    const r=await discoverSources(row,{fetchImpl:scripted({pages:[page({meta})]})});
+    assert.equal(r.authorized,null);
+  }
+});
+
+test('duplicate Commons rows must have the same digest, even for one URL',async()=>{
+  const first=page();
+  let r=await discoverSources(row,{fetchImpl:scripted({pages:[first,page({sha1:'d'.repeat(40)})]})});
+  assert.equal(r.status,'ambiguous');
+  assert.equal(r.authorized,null);
+  r=await discoverSources(row,{fetchImpl:scripted({pages:[first,page({sha1:'C'.repeat(40)})]})});
+  assert.equal(r.status,'ready');
+  assert.equal(r.authorized.sha1,'c'.repeat(40));
+});
