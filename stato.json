@@ -1063,8 +1063,8 @@
     "a": "Coez"
    },
    "[\"davverodavvero\",\"artie 5ive\"]": {
-    "v": 10,
-    "s": 677,
+    "v": 11,
+    "s": 737,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -3224,7 +3224,7 @@
    },
    "[\"stanotte\",\"ty1, coez, massimo pericolo\"]": {
     "v": 6,
-    "s": 646,
+    "s": 663,
     "t": "STANOTTE",
     "a": "TY1, Coez, Massimo Pericolo"
    },
@@ -5132,7 +5132,7 @@
    },
    "m:2026-12|[\"stanotte\",\"ty1, coez, massimo pericolo\"]": {
     "v": 1,
-    "s": 120,
+    "s": 137,
     "t": "STANOTTE",
     "a": "TY1, Coez, Massimo Pericolo"
    },
@@ -5413,8 +5413,8 @@
     "a": "Elodie"
    },
    "m:2026-12|[\"davverodavvero\",\"artie 5ive\"]": {
-    "v": 2,
-    "s": 141,
+    "v": 3,
+    "s": 207,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -7717,8 +7717,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
    },
    "[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 3,
-    "s": 660,
+    "v": 4,
+    "s": 708,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -8005,8 +8005,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 1,
-    "s": 113,
+    "v": 2,
+    "s": 167,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -8864,7 +8864,7 @@
    },
    "[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 4,
-    "s": 708,
+    "s": 765,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -9152,7 +9152,7 @@
    },
    "m:2026-12|[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 2,
-    "s": 167,
+    "s": 224,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -10777,8 +10777,8 @@
     "a": "ModÃÂÃÂ "
    },
    "[\"sono giÃÂÃÂ  solo\",\"modÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 436,
+    "v": 3,
+    "s": 500,
     "t": "Sono giÃÂÃÂ  solo",
     "a": "ModÃÂÃÂ "
    },
@@ -11383,8 +11383,8 @@
     "a": "LuchÃÂÃÂ¨"
    },
    "m:2026-12|[\"sono giÃÂÃÂ  solo\",\"modÃÂÃÂ \"]": {
-    "v": 0,
-    "s": 72,
+    "v": 1,
+    "s": 140,
     "t": "Sono giÃÂÃÂ  solo",
     "a": "ModÃÂÃÂ "
    },
@@ -11930,7 +11930,7 @@
    },
    "[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
     "v": 3,
-    "s": 500,
+    "s": 537,
     "t": "Sono giÃÂ  solo",
     "a": "ModÃÂ "
    },
@@ -12536,7 +12536,7 @@
    },
    "m:2026-12|[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
     "v": 1,
-    "s": 140,
+    "s": 177,
     "t": "Sono giÃÂ  solo",
     "a": "ModÃÂ "
    },
@@ -12707,6 +12707,12 @@
     "s": 90,
     "t": "ÃÂ sempre bello",
     "a": "Coez"
+   },
+   "m:2026-12|[\"neon\",\"sfera ebbasta & shiva\"]": {
+    "v": 1,
+    "s": 104,
+    "t": "NEON",
+    "a": "Sfera Ebbasta & Shiva"
    },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 5,
@@ -13859,12 +13865,6 @@
     "s": 90,
     "t": "Ã sempre bello",
     "a": "Coez"
-   },
-   "m:2026-12|[\"neon\",\"sfera ebbasta & shiva\"]": {
-    "v": 1,
-    "s": 104,
-    "t": "NEON",
-    "a": "Sfera Ebbasta & Shiva"
    },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
