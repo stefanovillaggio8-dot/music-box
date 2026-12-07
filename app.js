@@ -5336,33 +5336,44 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
     return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
-  function wordsOf(s) {
-    return filterText(s).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+  function paroleRicerca(testoNormalizzato) {
+    return testoNormalizzato.replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
   }
-
-  function matchScore(q, t) {
-    const all = wordsOf(q);
-    const words = all.filter((w) => w.length >= 2);
+  function preparaRicerca(q) {
+    const text=filterText(q);
+    const words=paroleRicerca(text).filter(w=>w.length>=2);
+    return {text,words,key:words.length?"":normKey(q)};
+  }
+  // Reuse normalization during typing, but invalidate on in-place rename and
+  // never retain the objects of a library that has been unloaded.
+  const _ricercaMetadati=new WeakMap();
+  function metadatiRicerca(t) {
+    const old=_ricercaMetadati.get(t);
+    if(old&&old.rawTitle===t.title&&old.rawArtist===t.artist)return old;
+    const title=filterText(t.title),artist=filterText(t.artist);
+    const next={rawTitle:t.title,rawArtist:t.artist,title,artist,tw:paroleRicerca(title),aw:paroleRicerca(artist)};
+    _ricercaMetadati.set(t,next);
+    return next;
+  }
+  function matchScore(search, t) {
+    const {words,key,text}=search;
     if (!words.length) {
-      const nq = normKey(q);
-      if (!nq) return 0;
+      if (!key) return 0;
       const hay = normKey(t.title + " " + t.artist);
-      return hay.indexOf(nq) >= 0 ? 5 : -1;
+      return hay.indexOf(key) >= 0 ? 5 : -1;
     }
-    const tw = wordsOf(t.title);
-    const aw = wordsOf(t.artist);
-    const hay = tw.concat(aw);
+    const {tw,aw,title,artist}=metadatiRicerca(t);
     let score = 0;
     for (const w of words) {
-      if (tw.some((x) => x === w)) score += 4;
+      if (tw.includes(w)) score += 4;
       else if (w.length >= 3 && tw.some((x) => x.length >= 3 && (x.startsWith(w) || w.startsWith(x)))) score += 3;
-      else if (aw.some((x) => x === w)) score += 2;
+      else if (aw.includes(w)) score += 2;
       else if (w.length >= 3 && aw.some((x) => x.length >= 3 && (x.startsWith(w) || w.startsWith(x)))) score += 1;
-      else if (w.length >= 3 && hay.some((x) => x.indexOf(w) >= 0)) score += 0.5;
+      else if (w.length >= 3 && (tw.some(x=>x.includes(w))||aw.some(x=>x.includes(w)))) score += 0.5;
       else return -1;
     }
-    if (filterText(t.title) === filterText(q)) score += 12;
-    if (t.artist && filterText(t.artist) === filterText(q)) score += 12;
+    if (title === text) score += 12;
+    if (t.artist && artist === text) score += 12;
     if (words.length === 1 && score >= 3) score += 1;
     return score;
   }
@@ -5708,9 +5719,9 @@ if (_playlistAttiva) {
     } catch (e) { /* noop */ }
   }
     if (!query) return ordinaLista(list);
-    const scored = [];
+    const scored = [],search=preparaRicerca(query);
     for (const t of list) {
-      const s = matchScore(query, t);
+      const s = matchScore(search, t);
       if (s >= 0) scored.push({ t, s });
     }
     /* Se l'utente ha scelto "Piu' recenti", rispetta l'ordine anche

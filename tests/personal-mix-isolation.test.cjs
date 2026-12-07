@@ -12,7 +12,7 @@ function library(name){
  let profile=name,DEFAULT_PROFILE='Ste',_playlistAttiva='',favOnly=false,soloMaiAscoltati=false,soloScaricate=false,query='',ordinamento='titolo';
  const _soloInPlaylist=new Set(),favorites=new Set([name]),hiddenTracks=new Set();
  const _chiaveSoloInPlaylist=id=>name+'.'+id,_nascostiDallePlaylist=()=>new Set(['playlist-only']),_mieiCopiati=()=>new Set(['copied']);
- const ordinaLista=list=>list,_diChe=()=>{},isCached=t=>t.id==='copied',_ascoltoDi=t=>({s:t.id===name?1:0}),matchScore=(q,t)=>t.id===q?1:-1;
+ const ordinaLista=list=>list,_diChe=()=>{},isCached=t=>t.id==='copied',_ascoltoDi=t=>({s:t.id===name?1:0}),preparaRicerca=q=>({text:q}),matchScore=(q,t)=>t.id===q.text?1:-1;
  ${visible}
  return {list:()=>visibleTracks(true),downloaded:()=>{soloScaricate=true},favorite:()=>{favOnly=true},search:q=>{query=q},unheard:()=>{soloMaiAscoltati=true}};
  `)(tracks,name);
