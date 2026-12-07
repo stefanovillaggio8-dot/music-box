@@ -53,6 +53,12 @@ const server=createServer(async(req,res)=>{
     _recapPrivatePaint();
     window.test={
       sync:()=>_recapPrivateRefresh(true), opt:()=>_recapPrivateOpt(profile),
+      close:()=>{$("recapPanel").hidden=true;},
+      visible:value=>{
+        Object.defineProperty(document,"hidden",{configurable:true,value:!value});
+        document.dispatchEvent(new Event("visibilitychange"));
+      },
+      acknowledged:()=>{const opt=_recapPrivateOpt(profile);return _recapPrivateKeys(_recapPrivatePrefix(profile,opt.id)).filter(k=>{const row=LS.get(k,{});return row?.ms>0&&row.sent===row.ms;}).length;},
       plays:(n,sec)=>{for(let i=0;i<n;i++){
         const s=_nuovaSessioneAscolto("track-one",profile);
         _recapPrivateRecord(profile,s,"track-one",m,_qualificaAscolto(s,sec,180,m));
@@ -86,17 +92,41 @@ try{
   assert.equal((await pageA.evaluate(()=>window.test.opt())).id,(await tabA.evaluate(()=>window.test.opt())).id);
   assert.notEqual((await pageA.evaluate(()=>window.test.opt())).id,(await pageB.evaluate(()=>window.test.opt())).id);
   const aBefore=await pageA.evaluate(()=>window.test.archive());
+  await Promise.all([pageA.evaluate(()=>window.test.close()),tabA.evaluate(()=>window.test.close())]);
+  const sentBeforeOffline=posts.length;
   await phone.setOffline(true);
   await Promise.all([pageA.evaluate(()=>{window.test.plays(18,1);window.test.plays(21,10);}),tabA.evaluate(()=>window.test.plays(27,10))]);
   const pending=await pageA.evaluate(()=>window.test.pending());
   assert.equal(new Set(pending).size,48);
-  await pageA.evaluate(()=>window.test.sync());
+  assert.equal(posts.length,sentBeforeOffline);
   assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{});
   await phone.setOffline(false);
-  await Promise.all([pageA.evaluate(()=>window.test.sync()),tabA.evaluate(()=>window.test.sync())]);
+  // No manual producer call. Reconnect must upload while both Recaps are closed.
+  await pageA.waitForFunction(()=>window.test.acknowledged()===48);
+  const resumed=posts.slice(sentBeforeOffline);
+  assert.equal(resumed.length,1,"cross-tab reconnect produces exactly one upload");
+  assert.equal(resumed[0].events.length,48);
+  assert.equal(resumed[0].includeRemote,false,"closed Recap does not fetch peer aggregates");
+  await phone.setOffline(true);
+  await phone.setOffline(false);
+  await pageA.waitForTimeout(500);
+  assert.equal(posts.length,sentBeforeOffline+1,"idle reconnect produces no cloud call");
+  await phone.setOffline(true);
+  await pageA.evaluate(()=>window.test.plays(1,10));
+  await Promise.all([pageA.evaluate(()=>window.test.visible(false)),tabA.evaluate(()=>window.test.visible(false))]);
+  await phone.setOffline(false);
+  await pageA.waitForTimeout(500);
+  assert.equal(posts.length,sentBeforeOffline+1,"no upload while the app is hidden");
+  // Browser page visibility is controlled explicitly in headless mode.
+  await pageA.evaluate(()=>window.test.visible(true));
+  await pageA.waitForFunction(()=>window.test.acknowledged()===49);
+  const resumedOnReturn=posts.slice(sentBeforeOffline+1);
+  assert.equal(resumedOnReturn.length,1);
+  assert.equal(resumedOnReturn[0].events.length,1);
+  assert.equal(resumedOnReturn[0].includeRemote,false);
   await pageB.evaluate(()=>window.test.sync());
   const row="m:"+rollover.getUTCFullYear()+"-01|track-one";
-  assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{[row]:{v:48,s:576,t:"One",a:"Artist"}});
+  assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{[row]:{v:49,s:588,t:"One",a:"Artist"}});
   assert.deepEqual(await pageA.evaluate(()=>window.test.read()),await pageB.evaluate(()=>window.test.read()),"do not add own cloud rows again");
   assert.deepEqual(await pageA.evaluate(()=>window.test.archive()),aBefore);
   await pageD.evaluate(()=>window.test.sync());
@@ -107,7 +137,7 @@ try{
   assert.deepEqual(await pageB.evaluate(()=>window.test.read()),{});
   for(const p of posts)assert.ok(Object.keys(p).every(k=>["profile","action","operation","month","install","events","includeRemote"].includes(k)));
   assert.deepEqual(errors,[]);
-  console.log("OK actual WebKit + Chromium: explicit opt-in, qualified vs skipped, offline/concurrent/replayed, profile isolation, archive, removal");
+  console.log("OK actual WebKit + Chromium: explicit opt-in, qualified vs skipped, offline/concurrent automatic pending-only reconnect, profile isolation, archive, removal");
 }finally{
   Date.now=realNow;
   await cr?.close();await wk?.close();server.close();

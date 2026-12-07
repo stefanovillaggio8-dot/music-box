@@ -19037,6 +19037,7 @@ if (sicura) {
   window.addEventListener("online",_recapCloudIfVisible);
   document.addEventListener("visibilitychange",_recapCloudIfVisible);
   const _recapPrivateBusy=new Set(),_recapPrivateLast=new Map();
+  let _recapPrivateWakeTimer=0;
   function _recapPrivatePaint(message=""){
     const b=$("recapPrivateToggle"),out=$("recapPrivateStatus");
     if(!b||!out||$("recapPanel").hidden)return;
@@ -19045,19 +19046,22 @@ if (sicura) {
     b.textContent=opt?.enabled?"Disattiva Recap cloud":opt?.deleting?"Riprova cancellazione":"Attiva Recap cloud";
     out.textContent=message||(opt?.deleting?"Eliminazione cloud non confermata. Riprova online.":opt?.enabled?"Attivo per "+profile+".":"Disattivato. Collega il profilo per attivarlo.");
   }
-  async function _recapPrivateRefresh(force=false){
+  function _recapPrivatePullRecent(owner){
+    return Date.now()-(_recapPrivateLast.get(owner)||0)<600000;
+  }
+  async function _recapPrivateRefresh(force=false,pendingOnly=false){
     const owner=profile,opt=_recapPrivateOpt(owner),token=LS.get(_pcKey(owner),""),now=new Date();
     if(!opt?.enabled||!token||typeof navigator.locks?.request!=="function"||navigator.onLine===false||_recapPrivateBusy.has(owner)||
-       (!force&&Date.now()-(_recapPrivateLast.get(owner)||0)<600000))return;
-    _recapPrivateBusy.add(owner);_recapPrivateLast.set(owner,Date.now());
-    let message="Aggiornamento riuscito. Riapri il Recap per vedere le statistiche aggiornate.";
+       (!pendingOnly&&!force&&_recapPrivatePullRecent(owner)))return;
+    _recapPrivateBusy.add(owner);
+    let attempted=false,message="Aggiornamento riuscito. Riapri il Recap per vedere le statistiche aggiornate.";
     try{
       await _recapCloudLock(_recapPrivateKey(owner),async()=>{
         _recapPrivateFlush(owner);
         const still=()=>_recapPrivateOpt(owner)?.enabled&&_recapPrivateOpt(owner).id===opt.id;
         const prefix=_recapPrivatePrefix(owner,opt.id),monthOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
         const current=monthOf(now);
-        const months=new Map([[current,[]]]);
+        const months=new Map(pendingOnly?[]:[[current,[]]]);
         let localOnly=false,limitedDevices=false;
         for(const key of _recapPrivateKeys(prefix)){
           const [month,id]=key.slice(prefix.length).split("."),item=LS.get(key,null);
@@ -19069,7 +19073,7 @@ if (sicura) {
         // On first use/reinstall read previous months of the running year as
         // well; ongoing refreshes read the current month only, or pending rows.
         const seenKey=prefix+"year."+now.getFullYear();
-        if(force||!LS.get(seenKey,false)){
+        if(!pendingOnly&&(force||!LS.get(seenKey,false))){
           for(let m=1;m<now.getMonth()+1;m++){
             const month=now.getFullYear()+"-"+String(m).padStart(2,"0");
             if(!months.has(month))months.set(month,[]);
@@ -19082,7 +19086,11 @@ if (sicura) {
             if(!still())return;
             if(++requests>16){message="Sincronizzazione parziale. Gli ascolti in coda restano su questo dispositivo.";return;}
             const batch=entries.slice(i,i+48),events=batch.map(({id,item})=>[opt.id+":"+id,item.track,item.ms]);
-            const includeRemote=i+48>=entries.length;
+            // Reconnection flushes only queued events. A Recap still closed
+            // should not fetch peer aggregates or spend the normal pull timer.
+            const includeRemote=!pendingOnly&&i+48>=entries.length;
+            attempted=true;
+            if(!pendingOnly)_recapPrivateLast.set(owner,Date.now());
             const result=await _pcSyncCall(owner,token,"recap-events-v1",{operation:"sync",month,install:opt.id,events,includeRemote});
             if(!still())return;
             if(!Array.isArray(result.acks)||!Array.isArray(result.full)||!Array.isArray(result.capacity)||(includeRemote&&!Array.isArray(result.remote)))
@@ -19098,7 +19106,7 @@ if (sicura) {
             }
           }
         }
-        LS.set(seenKey,true);
+        if(!pendingOnly)LS.set(seenKey,true);
         if(limitedDevices)message="Limite dispositivi Recap raggiunto. Esci dal cloud su un altro dispositivo per sincronizzare.";
         else if(localOnly)message="Spazio cloud Recap esaurito per alcuni ascolti. Restano visibili su questo dispositivo.";
       });
@@ -19106,7 +19114,7 @@ if (sicura) {
     }catch(error){message=error.status===404?"Recap cloud non disponibile sul server. Gli ascolti restano sul dispositivo.":
       error.status===409?"Limite o conflitto Recap cloud. Gli ascolti restano sul dispositivo.":
       "Recap cloud non aggiornato. Gli ascolti restano sul dispositivo.";}
-    finally{_recapPrivateBusy.delete(owner);if(profile===owner)_recapPrivatePaint(message);}
+    finally{_recapPrivateBusy.delete(owner);if(attempted&&profile===owner)_recapPrivatePaint(message);}
   }
   async function _recapPrivateToggle(){
     const owner=profile,opt=_recapPrivateOpt(owner),token=LS.get(_pcKey(owner),"");
@@ -19133,10 +19141,22 @@ if (sicura) {
   $("recapPrivateToggle")?.addEventListener("click",_recapPrivateToggle);
   $("recapPrivateRefresh")?.addEventListener("click",()=>void _recapPrivateRefresh(true));
   window.addEventListener("pagehide",()=>_recapPrivateFlush());
-  window.addEventListener("online",()=>{if(!document.hidden&&!$("recapPanel")?.hidden)void _recapPrivateRefresh();});
+  function _recapPrivateWake(){
+    if(document.hidden||navigator.onLine===false||!_recapPrivateOpt(profile)?.enabled)return;
+    const owner=profile;
+    clearTimeout(_recapPrivateWakeTimer);
+    _recapPrivateWakeTimer=setTimeout(()=>{
+      if(profile!==owner||document.hidden||navigator.onLine===false)return;
+      // Use the same busy guard and cross-tab lock as opening the Recap, so
+      // online and visibility events cannot upload the same queued batch.
+      const canPull=!$("recapPanel")?.hidden&&!_recapPrivatePullRecent(owner);
+      void _recapPrivateRefresh(false,!canPull);
+    },120);
+  }
+  window.addEventListener("online",_recapPrivateWake);
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden)_recapPrivateFlush();
-    else if(!$("recapPanel")?.hidden)void _recapPrivateRefresh();
+    else _recapPrivateWake();
   });
   const _pcPushLocal=owner=>"mb.pcPush.v1."+encodeURIComponent(owner);
   let _pcPushStatus=null,_pcPushRead=0,_pcPushBusy=false,_pcPushTestBusy=false;
