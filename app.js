@@ -1355,6 +1355,7 @@
     { title: "Solo Per Te", file: "songs/track-1403.mp3", artist: "Negramaro", profile: "Damiano", cover: "https://cdn-images.dzcdn.net/images/cover/74b3c9c0b2481780cd4de5025b690ef5/300x300-000000-80-0-0.jpg" },
     { title: "Superman", file: "songs/track-1404.mp3", artist: "Eminem, Dina Rae", profile: "Damiano", cover: "https://cdn-images.dzcdn.net/images/cover/ec3c8ed67427064c70f67e5815b74cef/500x500-000000-80-0-0.jpg" },
     { title: "Touch", file: "songs/track-1405.mp3", artist: "Sleeping At Last", profile: "Damiano", cover: "https://cdn-images.dzcdn.net/images/cover/a7c026b8e8e44254340ef57e82afe93c/500x500-000000-80-0-0.jpg" },
+    { title: "Comma", file: "songs/track-1406.mp3", artist: "PierreLa", profile: "Ste" },
 ];
 
   const PALETTE = [
