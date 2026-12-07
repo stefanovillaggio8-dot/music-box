@@ -5125,3 +5125,79 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
   .im-root .im-timeline input { appearance: auto; background: none; }
   .im-root .im-timeline input::-webkit-slider-thumb { appearance: auto; }
 }
+
+/* Recap stories: give the opening, winning track and finale their own identity
+   without keeping the compositor busy while someone reads a card. */
+.recap-story-stage { border: 1px solid #fff3; }
+.recap-story-stage::before,.recap-story-stage::after { animation: none; }
+.recap-story-progress button::before { inset: auto; position: static; height: 4px; }
+.recap-story-progress button { height: 18px; padding: 7px 0; }
+.recap-story-controls button { min-height: 44px; touch-action: manipulation; }
+.recap-story-stage .recap-story-tag {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: clamp(14px,3vw,24px);
+  padding: 6px 10px;
+  border: 1px solid #fff4;
+  border-radius: 999px;
+  background: #100d2499;
+  line-height: 1.35;
+}
+.recap-story-stage .recap-story-tag::before { flex: 0 0 7px; }
+.recap-story-stage.recap-theme-intro {
+  background: radial-gradient(ellipse at 2% 92%,#a92c5380,transparent 71%),
+    radial-gradient(ellipse at 84% 8%,#57329e,transparent 62%),#201343;
+}
+.recap-theme-intro .recap-big {
+  background-size: 100% 100%;
+  letter-spacing: -.075em;
+  font-size: clamp(64px,18vw,134px);
+  animation-name: recapNumber;
+}
+.recap-story-stage.recap-theme-song {
+  background: radial-gradient(ellipse at 21% 28%,#96467b94,transparent 72%),#241736;
+}
+.recap-theme-song :is(.recap-story-cover,.recap-story-disc) {
+  width: clamp(108px,41vw,220px);
+  max-width: 100%;
+  box-shadow: 0 10px 24px #10071dbb,0 0 0 4px #ffe2ff32;
+}
+.recap-theme-song .recap-highlight {
+  width: fit-content;
+  font-size: clamp(18px,4.2vw,25px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #100c236e;
+}
+.recap-story-stage.recap-theme-end {
+  background: radial-gradient(ellipse at 100% 0%,#44667f 0%,transparent 70%),#1d2244;
+}
+.recap-theme-end .recap-summary {
+  border-color: #b6f7ee77;
+  background: linear-gradient(140deg,#ddfff019,#101827a8);
+}
+@media(min-width: 650px) {
+  .recap-theme-song .recap-story-content {
+    display: grid;
+    grid-template-columns: minmax(0,39%) minmax(0,1fr);
+    gap: 8px clamp(18px,4vw,36px);
+    align-items: start;
+  }
+  .recap-theme-song .recap-story-tag { grid-column: 1/-1; }
+  .recap-theme-song :is(.recap-story-cover,.recap-story-disc) {
+    grid-column: 1;
+    grid-row: 2/span 4;
+    align-self: center;
+  }
+  .recap-theme-song .recap-story-content > :is(h2,p,.recap-highlight) {
+    grid-column: 2;
+    margin: 0;
+  }
+}
+@media(prefers-reduced-motion: reduce) {
+  .recap-theme-intro .recap-big { animation: none; }
+}
+@media(forced-colors: active) {
+  .recap-story-stage { border-color: CanvasText; }
+  .recap-theme-intro .recap-big { color: CanvasText; background: none; }
+}
