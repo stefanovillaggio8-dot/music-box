@@ -1502,8 +1502,8 @@
     "a": "Elisa, Calcutta"
    },
    "[\"cosa conta davvero\",\"nayt\"]": {
-    "v": 3,
-    "s": 665,
+    "v": 4,
+    "s": 672,
     "t": "cosa conta davvero",
     "a": "nayt"
    },
@@ -2366,8 +2366,8 @@
     "a": "Jovanotti"
    },
    "[\"sintetico\",\"kid yugi\"]": {
-    "v": 13,
-    "s": 992,
+    "v": 14,
+    "s": 1048,
     "t": "Sintetico",
     "a": "Kid Yugi"
    },
@@ -4736,8 +4736,8 @@
     "a": "thasup"
    },
    "m:2026-12|[\"cosa conta davvero\",\"nayt\"]": {
-    "v": 0,
-    "s": 75,
+    "v": 1,
+    "s": 87,
     "t": "cosa conta davvero",
     "a": "nayt"
    },
@@ -4832,8 +4832,8 @@
     "a": "thasup, Lazza, Sfera Ebbasta"
    },
    "m:2026-12|[\"sintetico\",\"kid yugi\"]": {
-    "v": 3,
-    "s": 164,
+    "v": 4,
+    "s": 226,
     "t": "Sintetico",
     "a": "Kid Yugi"
    },
@@ -7033,6 +7033,12 @@
     "t": "G&V",
     "a": "ivanBÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¬"
    },
+   "m:2026-12|[\"intro (la bella vita)\",\"artie 5ive\"]": {
+    "v": 1,
+    "s": 89,
+    "t": "INTRO (La Bella Vita)",
+    "a": "Artie 5ive"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -7790,8 +7796,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
    },
    "[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 4,
-    "s": 765,
+    "v": 5,
+    "s": 825,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -8072,8 +8078,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 2,
-    "s": 224,
+    "v": 3,
+    "s": 290,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -8184,12 +8190,6 @@
     "s": 59,
     "t": "G&V",
     "a": "ivanBÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¬"
-   },
-   "m:2026-12|[\"intro (la bella vita)\",\"artie 5ive\"]": {
-    "v": 1,
-    "s": 89,
-    "t": "INTRO (La Bella Vita)",
-    "a": "Artie 5ive"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
@@ -8949,7 +8949,7 @@
    },
    "[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 5,
-    "s": 825,
+    "s": 877,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -9231,7 +9231,7 @@
    },
    "m:2026-12|[\"il piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 3,
-    "s": 290,
+    "s": 341,
     "t": "Il PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
@@ -13460,8 +13460,8 @@
     "a": "ModÃ "
    },
    "[\"tappeto di fragole\",\"modÃ \"]": {
-    "v": 5,
-    "s": 701,
+    "v": 6,
+    "s": 770,
     "t": "Tappeto di fragole",
     "a": "ModÃ "
    },
@@ -13748,8 +13748,8 @@
     "a": "MÃ¥neskin"
    },
    "m:2026-12|[\"tappeto di fragole\",\"modÃ \"]": {
-    "v": 2,
-    "s": 178,
+    "v": 3,
+    "s": 252,
     "t": "Tappeto di fragole",
     "a": "ModÃ "
    },
@@ -14619,7 +14619,7 @@
    },
    "[\"tappeto di fragole\",\"modà\"]": {
     "v": 6,
-    "s": 770,
+    "s": 779,
     "t": "Tappeto di fragole",
     "a": "Modà"
    },
@@ -14907,7 +14907,7 @@
    },
    "m:2026-12|[\"tappeto di fragole\",\"modà\"]": {
     "v": 3,
-    "s": 252,
+    "s": 261,
     "t": "Tappeto di fragole",
     "a": "Modà"
    },
