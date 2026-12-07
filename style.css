@@ -5077,3 +5077,51 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
  .recap-compare-bars li:nth-child(2) i::after{animation-delay:.19s}
 }
 @keyframes recapFillIn {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+
+/* Immersive transport: keep a slim rail without making the touch target tiny.
+   The native range thumb and keyboard behavior stay intact. */
+.im-root .im-timeline input {
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(90deg, #ffe2cc 0%, #d2b7ff var(--im-progress, 0%),
+    #a7a5bba0 var(--im-progress, 0%)) center / 100% 5px no-repeat;
+  touch-action: pan-y;
+}
+.im-root .im-timeline input::-webkit-slider-thumb {
+  width: 17px;
+  height: 17px;
+  background: #fff8f2;
+  box-shadow: 0 0 0 2px #291947, 0 0 0 5px #ecd9ff3a;
+}
+.im-root .im-timeline input::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  background: #fff8f2;
+  box-shadow: 0 0 0 2px #291947, 0 0 0 5px #ecd9ff3a;
+}
+.im-root .im-times {
+  margin-top: 0;
+  font-variant-numeric: tabular-nums;
+  color: #eee8ff;
+}
+.im-root .im-times span {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #151221d9;
+}
+.im-root :is(.im-head button, .im-controls button, .im-timeline input, .im-lyrics-btn):focus-visible {
+  outline: 2px solid #fff3e9;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #261837;
+}
+@media (prefers-reduced-motion: reduce) {
+  .im-root :is(.im-head button, .im-controls button, .im-timeline input, .im-lyrics-btn) {
+    animation: none !important;
+    transition: none !important;
+  }
+  .im-root .im-controls button:is(:hover, :active) { transform: none; }
+}
+@media (forced-colors: active) {
+  .im-root .im-timeline input { appearance: auto; background: none; }
+  .im-root .im-timeline input::-webkit-slider-thumb { appearance: auto; }
+}

@@ -140,6 +140,27 @@ async function run(){
      overflow:root.scrollWidth-root.clientWidth};
    });
    assert.equal(state.title,"Notte stellata");
+   const seek=page.locator("#imSeek");
+   await seek.focus();
+   await page.keyboard.press("ArrowRight");
+   await page.waitForFunction(()=>window.fakeAudio.currentTime>12);
+   const transport=await seek.evaluate(el=>{
+    const css=getComputedStyle(el),t=getComputedStyle(document.querySelector(".im-times"));
+    const p=getComputedStyle(document.getElementById("imToggle"));
+    return {hitHeight:el.getBoundingClientRect().height,outline:css.outlineWidth,
+     tabular:t.fontVariantNumeric,animation:p.animationName,transition:p.transitionDuration};
+   });
+   assert.ok(transport.hitHeight>=44,"slim rail has a 44px seek target");
+   assert.equal(transport.outline,"2px","keyboard seeking has a visible focus ring");
+   assert.match(transport.tabular,/tabular-nums/);
+   assert.equal(transport.animation,"none");
+   assert.equal(transport.transition,"0s");
+   if(process.env.IMMERSIVE_TRANSPORT_SHOTS){
+    fs.mkdirSync(process.env.IMMERSIVE_TRANSPORT_SHOTS,{recursive:true});
+    await page.screenshot({path:path.join(process.env.IMMERSIVE_TRANSPORT_SHOTS,
+     "immersive-transport-"+engine+"-"+size.name+".png")});
+   }
+   await page.evaluate(()=>{window.fakeAudio.currentTime=12;document.activeElement?.blur()});
    assert.equal(await page.locator("#imVideoToggle").isHidden(),true,"no guessed video for an audio-only song");
    assert.equal(await page.locator("#imVideo").getAttribute("src"),null);
    if(size.name==="desktop"){
