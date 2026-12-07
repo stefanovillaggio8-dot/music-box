@@ -2440,10 +2440,11 @@ window.addEventListener("storage", (e) => {
      "b-" + nome del file, quindi lo riprendo da li'. Serve quando si toglie
      una rinomina: senza questo il nome restava quello cambiato fino a
      ricaricare la pagina. */
-function _originaleDi(id) {
+function _originaleDi(id, originalRows) {
   try {
     if (typeof id !== "string" || id.indexOf("b-") !== 0) return null;
     const file = id.slice(2) + ".mp3";
+    if(originalRows)return originalRows.get(file)||null;
     for (const b of BUILTIN) {
       if (String(b.file || "").replace(/^.*\//, "") === file) return b;
     }
@@ -5375,8 +5376,10 @@ const ORDINAMENTI = [
        alfabetico, e dentro ogni gruppo i brani per titolo. Cosi' i 5 brani
        di Nayt stanno insieme, poi i 5 di Kid Yugi, e se aggiungo un brano
        nuovo di un artista gia' presente finisce nel suo gruppo da solo. */
-    return lista.slice().sort((a, b) => {
-      const ga = gruppoArtista(a), gb = gruppoArtista(b);
+    // Calculate normalized keys once per row, not twice per sort comparison.
+    // The keys live only for this render; renames and profile changes are immediate.
+    return lista.map(t=>({t,group:gruppoArtista(t),title:titoloOrdinato(t)})).sort((a, b) => {
+      const ga = a.group, gb = b.group;
       /* I brani di cui proprio non so l'artista vanno in cima: finendo col
          gruppo "zzz" erano in fondo alla lista e sembravano spariti (e'
          successo con un file messo dal telefono). Gli altri artisti restano
@@ -5385,10 +5388,10 @@ const ORDINAMENTI = [
       const sb = gb === "zzz";
       if (sa !== sb) return sa ? -1 : 1;
       if (ga !== gb) return ga < gb ? -1 : 1;
-      const ta = titoloOrdinato(a), tb = titoloOrdinato(b);
+      const ta = a.title, tb = b.title;
       if (ta !== tb) return ta < tb ? -1 : 1;
-      return String(a.title || "") < String(b.title || "") ? -1 : 1;
-    });
+      return String(a.t.title || "") < String(b.t.title || "") ? -1 : 1;
+    }).map(row=>row.t);
   }
   /* I brani che l'utente ha deciso di tenere FUORI dalla libreria ma dentro
      una playlist. Non somigliano ai brani nascosti col menu "Togliere dalla
@@ -5590,7 +5593,7 @@ if (perLaCoda) {
 if (_playlistAttiva) {
     const pl = _playlistCercata(_playlistAttiva);
     const id = pl ? pl.id : null;
-    if (id) list = list.filter((t) => (pl.tracks || []).includes(t.id));
+    if (id) { const ids=new Set(pl.tracks||[]); list=list.filter(t=>ids.has(t.id)); }
     else if (_playlistAttiva) list = [];
   }
 
@@ -6298,8 +6301,8 @@ function _titoloPerSchermo(value, canonical="") {
   return text;
 }
 
-function _titoloOriginalePerSchermo(t) {
-  const fallback=_originaleDi(t?.id)?.title||"";
+function _titoloOriginalePerSchermo(t, originalRows) {
+  const fallback=_originaleDi(t?.id,originalRows)?.title||"";
   const album=String(t?.album||"").trim(),raw=String(t?.title||"").trim();
   const single=/^(.+?)\s+[-–]\s+Single$/i.exec(album);
   if(single&&!/[ÃÂ\uFFFD\u25A1]{3,}/u.test(album)){
@@ -6310,8 +6313,8 @@ function _titoloOriginalePerSchermo(t) {
   }
   return fallback;
 }
-function _artistaOriginalePerSchermo(t) {
-  const fallback=_originaleDi(t?.id)?.artist||"";
+function _artistaOriginalePerSchermo(t, originalRows) {
+  const fallback=_originaleDi(t?.id,originalRows)?.artist||"";
   const raw=String(t?.artist||"").trim();
   const prefix=raw.split(/[ÃÂ\uFFFD\u25A1]/u)[0].trim();
   if(prefix.length>=3&&!/\s/u.test(prefix)){
@@ -6415,8 +6418,8 @@ function _riparaMetadatiTraccia(t){
     // A playlist tab counts ONLY its own songs. The normal library
     // excludes playlist-only Gym tracks, on Safari and standalone iPhone.
     const currentPlaylist=_playlistAttiva?_playlistCercata(_playlistAttiva):null;
-    const countSource=_playlistAttiva?visibleAll.filter(t=>
-      !!currentPlaylist&&(currentPlaylist.tracks||[]).includes(t.id)):libraryAll;
+    const playlistIds=currentPlaylist?new Set(currentPlaylist.tracks||[]):null;
+    const countSource=_playlistAttiva?visibleAll.filter(t=>playlistIds?.has(t.id)):libraryAll;
     const total=countSource.length;
     const mine=countSource
       .filter(t=>!t.builtin&&!t.preview&&!eGiaCondiviso(t)).length;
@@ -6540,7 +6543,18 @@ emptyEl.textContent = !total
     _renderRowsSignature=rowsSignature;
     _renderRowsPrefix=isPhone?{context:pageContext,scope:rowScope,keys:rowKeys}:null;
     const firstNew=append?prev.keys.length:0;
-    displayed.slice(firstNew).forEach((t) => {
+    const newRows=displayed.slice(firstNew);
+    // Keep a render-local index: catalog updates do not need invalidation and
+    // a large page does not scan every built-in file again for each metadata field.
+    let originals=null;
+    if(newRows.length>8&&newRows.some(t=>t.id?.startsWith("b-"))){
+      originals=new Map();
+      for(const row of BUILTIN){
+        const file=String(row.file||"").replace(/^.*\//,"");
+        if(!originals.has(file))originals.set(file,row);
+      }
+    }
+    newRows.forEach((t) => {
       const li = document.createElement("li");
       li.className = "track" + (t.id === currentId ? " active" : "");
 
@@ -6581,7 +6595,7 @@ emptyEl.textContent = !total
          vengono mai tagliati. */
       const testoTitolo = document.createElement("span");
       testoTitolo.className = "track-testo";
-      testoTitolo.textContent = _titoloPerSchermo(t.title,_titoloOriginalePerSchermo(t));
+      testoTitolo.textContent = _titoloPerSchermo(t.title,_titoloOriginalePerSchermo(t,originals));
       title.appendChild(testoTitolo);
       const contrassegni = [];
       info.appendChild(title);
@@ -6589,8 +6603,8 @@ emptyEl.textContent = !total
       const meta = document.createElement("div");
       meta.className = "track-meta";
       const bits = [];
-      if (t.artist) bits.push(_titoloPerSchermo(t.artist,_artistaOriginalePerSchermo(t)));
-      if (t.album) bits.push(_titoloPerSchermo(t.album,_originaleDi(t.id)?.spotifyAlbum));
+      if (t.artist) bits.push(_titoloPerSchermo(t.artist,_artistaOriginalePerSchermo(t,originals)));
+      if (t.album) bits.push(_titoloPerSchermo(t.album,_originaleDi(t.id,originals)?.spotifyAlbum));
       if (t.preview) bits.push("anteprima 30s");
       // Una richiesta YouTube non viene spacciata per un audio disponibile.
       if (t.builtin) meta.textContent = bits.join(" ");

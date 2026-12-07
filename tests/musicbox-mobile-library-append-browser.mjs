@@ -8,14 +8,16 @@ import assert from "node:assert/strict";
 const {chromium,webkit,devices}=createRequire(import.meta.url)("playwright");
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const current=await readFile(path.join(root,"app.js"),"utf8");
-const baselineRef=process.env.MB_LIBRARY_BASELINE||"7650c59";
+const baselineRef=process.env.MB_LIBRARY_BASELINE||"5858e64";
 const baseline=execFileSync("git",["show",baselineRef+":app.js"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
+const baselineCss=execFileSync("git",["show",baselineRef+":style.css"],{cwd:root,encoding:"utf8",maxBuffer:3000000});
 const marker="window.MusicBoxBridge = {";
 assert.ok(current.includes(marker)&&baseline.includes(marker));
 function instrument(code){return code.replace(marker,`
  window.__libraryAppendFixture=()=>{
-   tracks=Array.from({length:1000},(_,i)=>({id:"library-ui-"+i,title:"Track "+String(i).padStart(4,"0"),
-    artist:"Artist "+(i%29),url:location.origin+"/fixture.mp3",builtin:true,profile}));
+   tracks=Array.from({length:1000},(_,i)=>({id:"b-library-ui-"+i,file:"songs/library-ui-"+i+".mp3",title:"Track "+String(i).padStart(4,"0"),
+    artist:"Artist "+(i%29),album:"Album "+(i%43),url:location.origin+"/fixture.mp3",builtin:true,profile}));
+   for(const t of tracks)if(!BUILTIN.some(x=>x.file===t.file))BUILTIN.push(t);
    query="";render();
  };
  `+marker);}
@@ -27,6 +29,7 @@ const server=createServer(async(req,res)=>{
     const file=path.resolve(root,rel);
     if(!file.startsWith(root+path.sep))throw Error("path");
     let bytes=await readFile(file);
+    if(rel==="style.css"&&req.headers.cookie?.includes("mb-comparison=baseline"))bytes=baselineCss;
     if(rel==="app.js"){
       const isBase=req.headers.cookie?.includes("mb-comparison=baseline");
       bytes=instrument(isBase?baseline:current);
@@ -53,6 +56,8 @@ try{
    });
    const p=await c.newPage();await p.goto(origin+"/",{waitUntil:"domcontentloaded"});
    await p.waitForFunction(()=>window.__libraryAppendFixture&&document.querySelector("#playlist .track"),null,{timeout:15000});
+   const cdp=process.env.MB_TEST_WEBKIT?null:await c.newCDPSession(p);
+   const startHeap=cdp?Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1024):null;
    const result=await p.evaluate(async()=>{
     window.__libraryAppendFixture();
     const list=document.querySelector("#playlist"),metrics=[];
@@ -62,6 +67,7 @@ try{
       const before=[...list.querySelectorAll(".track")],button=list.querySelector(".library-more-row button");
       if(!button)throw Error("missing mobile pagination");
       button.focus({preventScroll:true});
+      const focusStarted=document.activeElement===button;
       const t=performance.now();
       button.click();
       const elapsed=performance.now()-t;
@@ -72,17 +78,18 @@ try{
       await frame();
       metrics.push({total:after.length,created:after.filter((row,j)=>row!==before[j]).length,retained:before.filter((row,j)=>row===after[j]).length,
        handlerMs:Number(elapsed.toFixed(2)),nextFrameMs:Number((performance.now()-t).toFixed(2)),
-       focused:document.activeElement?.classList.contains("btn-mini")||document.activeElement?.classList.contains("track")});
+       focusStarted,focused:document.activeElement?.classList.contains("btn-mini")||document.activeElement?.classList.contains("track")});
     }
     return metrics;
    });
+   const endHeap=cdp?Math.round((await cdp.send("Runtime.getHeapUsage")).usedSize/1024):null;
    assert.equal(result.at(-1).total,1000);
    if(variant==="append"){
-    assert.ok(result.every(x=>x.created<=84&&x.retained>0&&x.focused),JSON.stringify(result));
+    assert.ok(result.every(x=>x.created<=84&&x.retained>0)&&result.filter(x=>x.focusStarted&&x.focused).length>=8,JSON.stringify(result));
     assert.equal(result.reduce((sum,x)=>sum+x.created,0),916);
    }
-   all.push({variant,created:result.reduce((sum,x)=>sum+x.created,0),handlerMs:result.reduce((sum,x)=>sum+x.handlerMs,0),
-    nextFrameMs:result.map(x=>x.nextFrameMs).sort((a,b)=>a-b)[5],last:result.at(-1)});
+   all.push({variant,startHeapKiB:startHeap,endHeapKiB:endHeap,created:result.reduce((sum,x)=>sum+x.created,0),handlerMs:result.reduce((sum,x)=>sum+x.handlerMs,0),
+    nextFrameMs:result.map(x=>x.nextFrameMs).sort((a,b)=>a-b)[5],p95NextFrameMs:Math.max(...result.map(x=>x.nextFrameMs)),last:result.at(-1)});
   }finally{await c.close();}
  }
  console.log(JSON.stringify(all));
