@@ -70,6 +70,25 @@ async function run(){
    assert.equal((await snap()).vol,.37);
    await click('#btnVolIcon');assert.equal((await snap()).vol,0);
    await click('#btnVolIcon');assert.equal((await snap()).vol,.37);
+   if(process.env.MUSICBOX_QA_SOAK_SECONDS){
+    const seconds=Number(process.env.MUSICBOX_QA_SOAK_SECONDS);
+    assert.ok(Number.isInteger(seconds)&&seconds>=20&&seconds<=300);
+    const cdp=mobile?null:await c.newCDPSession(p),samples=[];
+    const sample=async()=>{if(!cdp)return;await cdp.send('HeapProfiler.collectGarbage');const {usedSize}=await cdp.send('Runtime.getHeapUsage');samples.push(Math.round(usedSize/1024));};
+    const started=Date.now(); let polls=0,stalls=0,unchanged=0,last=null;
+    await sample();
+    for(let i=0;i<Math.floor(seconds/3);i++){
+     if(i%3===0){await click('#btnImmersive');await p.locator('#immersivePanel').waitFor();await p.locator('#imClose').click();await p.locator('#immersivePanel').waitFor({state:'hidden'});}
+     await new Promise(r=>setTimeout(r,3000));const now=await snap();polls++;
+     if(now.paused||now.muted)stalls++;
+     if(last?.id===now.id&&Math.abs(now.time-last.time)<.2)unchanged++;
+     if((i+1)%10===0)await sample();last=now;
+    }
+    await sample();
+    assert.equal(stalls,0,'Audio paused unexpectedly while navigating the player');
+    assert.equal(unchanged,0,'Audio clock stalled across multiple-second samples');
+    console.log(JSON.stringify({name,mode:'audio-soak',realElapsedSeconds:Math.round((Date.now()-started)/1000),polls,unexpectedPauses:stalls,clockStalls:unchanged,jsHeapAfterGcKiB:samples}));
+   }
    console.log(JSON.stringify({name,syntheticAudio:true,externalRequestsBlockedExceptSyntheticAudio:true,sessionAgeMinutes:104,resumeAfterReload:saved,immersiveContinuity:true,queueOrder:true,shuffle:true,smartMixToggle:true,volume:true}));
    await c.close();
   }finally{await b.close()}

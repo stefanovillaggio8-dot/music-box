@@ -19203,6 +19203,13 @@ if (sicura) {
     if(publisher&&paused)return {label:"Riprendi gli invii dal telefono",target:"phonePause"};
     return null;
   }
+  function _pcDiagnosticNetwork(status, service){
+    if(status===403)return "Accesso negato da "+service+". Verifica di avere aperto il sito ufficiale di Music Box.";
+    if(status===429)return service+" sta limitando le richieste. Aspetta qualche minuto prima di ricontrollare. Dati locali e download restano disponibili.";
+    if(status===408||status===504||status==="timeout")return "Tempo scaduto nel contatto con "+service+". Gli originali restano salvati.";
+    if(status>=500&&status<600)return service+" temporaneamente non disponibile. Riprova più tardi.";
+    return service+" non ha risposto.";
+  }
   function _pcShowDiagnosticAction(owner,key,action){
     const fix=$("pcSyncFix");
     _pcDiagnostic=action?{owner,key,action}:null;
@@ -19234,9 +19241,10 @@ if (sicura) {
       const [queue,upload]=await Promise.allSettled([key?_pcReadQueue(owner,key):Promise.resolve(null),
         fetch("https://musicbox-dal-telefono.stefanovillaggio8.workers.dev/health",{
           cache:"no-store",signal:AbortSignal.timeout(6000)
-        }).then(async r=>r.ok&&(await r.json()).ok===true)]);
+        }).then(async r=>({ok:r.ok&&(await r.json()).ok===true,status:r.status}))]);
       if(!_pcBatchActive(owner,key))return;
-      const publish=upload.status==="fulfilled"&&upload.value;
+      const publish=upload.status==="fulfilled"&&upload.value.ok;
+      const publishStatus=upload.status==="fulfilled"?upload.value.status:upload.reason?.name==="TimeoutError"?"timeout":0;
       const runner=queue.status==="fulfilled"?queue.value?.runner:null;
       const queueReason=queue.status==="rejected"?queue.reason:null;
       let repair="";
@@ -19257,8 +19265,8 @@ if (sicura) {
       out.textContent=(runner==="offline"?"Coda online; il convertitore non ha inviato un segnale recente.":
         runner==="storage"?"PC in pausa: controlla lo spazio libero.":runner==="gaming"?"PC in pausa per gaming.":
         ["online","busy"].includes(runner)?"Coda e convertitore raggiungibili.":
-        typeof runner==="string"?"Coda online; stato del convertitore non disponibile.":queueReason?.status===401?"Codice Music Box non valido per il profilo attivo.":key?"La coda non ha risposto.":"Coda PC non collegata per questo profilo.")+
-        (publish?" Servizio di pubblicazione raggiungibile; nessun invio di prova effettuato.":" Il servizio di pubblicazione non ha risposto.")+
+        typeof runner==="string"?"Coda online; stato del convertitore non disponibile.":queueReason?.status===401?"Codice Music Box non valido per il profilo attivo.":key?_pcDiagnosticNetwork(queueReason?.status,"La coda"):"Coda PC non collegata per questo profilo.")+
+        (publish?" Servizio di pubblicazione raggiungibile; nessun invio di prova effettuato.":" "+_pcDiagnosticNetwork(publishStatus,"Il servizio di pubblicazione"))+
         (!_chiavePubblica()?" Chiave per pubblicare dal telefono non impostata.":"")+
         (LS.get(_phoneOwnerKey("pause",owner),false)?" Riparazione della coda telefono sospesa: hai messo in pausa gli invii.":"")+
         repair+" Nessun file rimosso.";
