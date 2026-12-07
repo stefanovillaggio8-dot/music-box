@@ -2893,8 +2893,8 @@
     "a": "nayt"
    },
    "[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
-    "v": 8,
-    "s": 916,
+    "v": 9,
+    "s": 953,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -5173,8 +5173,8 @@
     "a": "Marracash, Coez"
    },
    "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
-    "v": 1,
-    "s": 139,
+    "v": 2,
+    "s": 182,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -7249,8 +7249,8 @@
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
-    "v": 3,
-    "s": 836,
+    "v": 4,
+    "s": 892,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
@@ -8011,8 +8011,8 @@
     "a": "MOSTRO"
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
-    "v": 1,
-    "s": 101,
+    "v": 2,
+    "s": 161,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
@@ -8390,7 +8390,7 @@
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
     "v": 4,
-    "s": 892,
+    "s": 919,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
@@ -9152,7 +9152,7 @@
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
     "v": 2,
-    "s": 161,
+    "s": 188,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
@@ -10338,6 +10338,12 @@
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
+   "m:2026-12|[\"bad vibes\",\"nayt\"]": {
+    "v": 1,
+    "s": 73,
+    "t": "Bad vibes",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -11483,12 +11489,6 @@
     "s": 97,
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂ¨"
-   },
-   "m:2026-12|[\"bad vibes\",\"nayt\"]": {
-    "v": 1,
-    "s": 73,
-    "t": "Bad vibes",
-    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
@@ -12752,7 +12752,7 @@
    },
    "[\"quel sorriso in volto\",\"modÃ \"]": {
     "v": 5,
-    "s": 1234,
+    "s": 1236,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
@@ -13136,7 +13136,7 @@
    },
    "[\"vibe\",\"guÃ¨\"]": {
     "v": 5,
-    "s": 412,
+    "s": 414,
     "t": "Vibe",
     "a": "GuÃ¨"
    },
@@ -13411,8 +13411,8 @@
     "a": "Jovanotti"
    },
    "[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
-    "v": 4,
-    "s": 350,
+    "v": 5,
+    "s": 356,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13603,8 +13603,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
-    "v": 1,
-    "s": 109,
+    "v": 2,
+    "s": 120,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -14281,8 +14281,8 @@
     "a": "Modà"
    },
    "[\"vibe\",\"guè\"]": {
-    "v": 5,
-    "s": 414,
+    "v": 6,
+    "s": 484,
     "t": "Vibe",
     "a": "Guè"
    },
@@ -14851,8 +14851,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"vibe\",\"guè\"]": {
-    "v": 1,
-    "s": 76,
+    "v": 2,
+    "s": 155,
     "t": "Vibe",
     "a": "Guè"
    },
