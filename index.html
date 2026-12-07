@@ -880,6 +880,15 @@
             <label><input id="pcSyncRights" type="checkbox" required/> Ho il permesso di convertire e pubblicare questo file</label>
             <button type="submit" class="cloud-btn">Metti in coda</button>
           </form>
+          <form id="pcSpotifyForm" hidden>
+            <label for="pcSpotifyLink">Brano o playlist Spotify (solo informazioni)</label>
+            <input id="pcSpotifyLink" type="text" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/…" required maxlength="250"/>
+            <button type="submit" class="cloud-btn">Leggi e salva da Spotify</button>
+          </form>
+          <div id="pcSpotifyStatus" role="status"></div>
+          <ul id="pcSpotifyPlans"></ul>
+          <div id="pcSpotifyTracks"></div>
+          <p id="pcSpotifySelection"></p>
           <ul id="pcSyncJobs"></ul>
         </details>
         <button id="cloudRetry" class="cloud-btn" type="button">Pubblica ora i file rimasti sul telefono</button>
@@ -1663,8 +1672,9 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="audio-lyrics-align.js?v=6738&amp;lang=21"></script>
 <script src="offline-storage-audit.js?v=5"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
+<script src="spotify-plan.js?v=6788"></script>
 <script src="upload-outbox.js?v=6787"></script>
-<script src="app.js?v=6787&amp;words=22"></script>
+<script src="app.js?v=6788&amp;words=22"></script>
 <script src="stanza.js?v=6570"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>

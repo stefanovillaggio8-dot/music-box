@@ -1508,7 +1508,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.787";
+  const APP_VERSION = "6.788";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -15487,7 +15487,7 @@ $("fabGuide").addEventListener("click", () => {
       : "Salva qui la chiave privata del servizio online prima di pubblicare.");
     el.hidden=false;
     _renderPhoneUploads();
-    if($("pcSyncPanel").open)void _pcSyncRefresh();
+    if($("pcSyncPanel").open){void _pcSyncRefresh();void _pcSpotifyList();}
     syncNoScroll();
     try{$("cloudClose")?.focus({preventScroll:true});}catch(_){}
   }
@@ -18407,7 +18407,7 @@ if (sicura) {
   setInterval(()=>{if(!document.hidden)_kickPhoneUploads();},15000);
   const _pcSyncBase="https://musicbox-sync.stefanovillaggio8.workers.dev";
   const _pcKey=owner=>"mb.pcSync.v1."+encodeURIComponent(owner);
-  let _pcReq=0;
+  let _pcReq=0,_pcSpotifyReq=0,_pcSelection=null;
   async function _pcSyncCall(owner,token,action,fields={}){
     const res=await fetch(_pcSyncBase+"/v1",{method:"POST",headers:{"content-type":"application/json",
       authorization:"Bearer "+token},body:JSON.stringify({profile:owner,action,...fields}),cache:"no-store",
@@ -18419,11 +18419,14 @@ if (sicura) {
   async function _pcSyncRefresh(){
     const seq=++_pcReq,owner=profile,key=LS.get(_pcKey(owner),"");
     const state=$("pcSyncState"),form=$("pcSyncForm"),jobs=$("pcSyncJobs");
-    if(!key){form.hidden=true;jobs.replaceChildren();state.textContent="Da collegare. Serve il codice del profilo.";return;}
+    if(!key){form.hidden=true;$("pcSpotifyForm").hidden=true;jobs.replaceChildren();
+      $("pcSpotifyPlans").replaceChildren();$("pcSpotifyTracks").replaceChildren();$("pcSpotifySelection").textContent="";
+      state.textContent="Da collegare. Serve il codice del profilo.";return;}
     try{
       const data=await _pcSyncCall(owner,key,"list");
       if(seq!==_pcReq||owner!==profile)return;
       form.hidden=false;
+      $("pcSpotifyForm").hidden=false;
       const heads={offline:"PC non raggiungibile: la coda resta salvata",online:"PC online",busy:"PC in lavorazione",gaming:"In pausa per gaming"};
       const labels={queued:"In coda",active:"In corso",completed:"Accettato per pubblicazione",error:"Errore",paused:"In pausa",cancelled:"Annullato"};
       const phases={download:"Download",conversion:"Conversione MP3",publish:"Pubblicazione"};
@@ -18444,14 +18447,14 @@ if (sicura) {
       }
     }catch(e){if(seq===_pcReq&&owner===profile)state.textContent="Coda non raggiungibile o accesso non valido. Nessun dato rimosso.";}
   }
-  $("pcSyncPanel").addEventListener("toggle",()=>{if($("pcSyncPanel").open)void _pcSyncRefresh();});
+  $("pcSyncPanel").addEventListener("toggle",()=>{if($("pcSyncPanel").open){void _pcSyncRefresh();void _pcSpotifyList();}});
   $("pcSyncConnect").addEventListener("click",async()=>{
     const owner=profile,el=$("pcSyncToken"),token=el.value.trim();
     if(!token){void _pcSyncRefresh();return;}
     try{
       await _pcSyncCall(owner,token,"list");
       if(owner!==profile)return;
-      LS.set(_pcKey(owner),token);el.value="";void _pcSyncRefresh();
+      LS.set(_pcKey(owner),token);el.value="";void _pcSyncRefresh();void _pcSpotifyList();
     }catch(e){if(owner===profile)$("pcSyncState").textContent="Collegamento non riuscito: "+e.message;}
   });
   $("pcSyncForm").addEventListener("submit",async e=>{
@@ -18459,12 +18462,102 @@ if (sicura) {
     const link=$("pcSyncLink"),title=$("pcSyncTitle"),rights=$("pcSyncRights"),button=e.currentTarget.querySelector("button");
     button.disabled=true;
     try{
-      const data=await _pcSyncCall(owner,key,"enqueue",{link:link.value,title:title.value,rights:rights.checked});
+      const selected=_pcSelection?.owner===owner?_pcSelection:null;
+      const data=await _pcSyncCall(owner,key,"enqueue",{link:link.value,title:title.value,rights:rights.checked,
+         ...(selected?{planId:selected.id,position:selected.position}:{})});
       if(owner!==profile)return;
-      link.value="";title.value="";rights.checked=false;
+      link.value="";title.value="";rights.checked=false;_pcSelection=null;$("pcSpotifySelection").textContent="";
       toast(data.existing?"Link già in coda o elaborato.":"Richiesta salvata online.",4500);
       await _pcSyncRefresh();
     }catch(error){if(owner===profile)$("pcSyncState").textContent=error.message;}
+    finally{button.disabled=false;}
+  });
+  function _pcSpotifyButton(text,fn){
+    const button=document.createElement("button");button.type="button";button.className="cloud-btn";button.textContent=text;button.onclick=fn;
+    return button;
+  }
+  async function _pcSpotifyList(){
+    const owner=profile,key=LS.get(_pcKey(owner),""),seq=++_pcSpotifyReq;
+    const ul=$("pcSpotifyPlans");
+    ul.replaceChildren();
+    if(_pcSelection?.owner!==owner){_pcSelection=null;$("pcSpotifySelection").textContent="";}
+    $("pcSpotifyTracks").replaceChildren();
+    if(!key)return;
+    try{
+      const data=await _pcSyncCall(owner,key,"plan-list");
+      if(seq!==_pcSpotifyReq||owner!==profile)return;
+      for(const row of data.plans){
+        const li=document.createElement("li"),name=document.createElement("span");
+        name.textContent=row.title+" · "+row.received+"/"+row.total+" voci";
+        li.append(name);
+        if(row.received)li.append(_pcSpotifyButton("Apri elenco",()=>void _pcSpotifyPage(owner,key,row,0)));
+        if(row.state!=="ready")li.append(_pcSpotifyButton("Riprendi lettura",()=>{
+          $("pcSpotifyLink").value=row.link;$("pcSpotifyForm").requestSubmit();
+        }));
+        li.append(_pcSpotifyButton("Rimuovi",async()=>{
+          if(owner!==profile)return;
+          if(!await askConfirm("Rimuovere l’elenco «"+row.title+"»?","I file audio e la libreria non verranno toccati.","Rimuovi elenco"))return;
+          if(owner!==profile)return;
+          try{await _pcSyncCall(owner,key,"plan-remove",{id:row.id});void _pcSpotifyList();}
+          catch(e){$("pcSpotifyStatus").textContent=e.message;}
+        }));
+        ul.append(li);
+      }
+    }catch(_){}
+  }
+  async function _pcSpotifyPage(owner,key,plan,page){
+    const seq=++_pcSpotifyReq,container=$("pcSpotifyTracks");
+    try{
+      const data=await _pcSyncCall(owner,key,"plan-read",{id:plan.id,page});
+      if(seq!==_pcSpotifyReq||owner!==profile)return;
+      container.replaceChildren();
+      const list=document.createElement("ol");list.start=page*6+1;
+      for(const row of data.tracks){
+        const li=document.createElement("li");
+        if(row.unavailable){li.textContent="Non disponibile su Spotify";list.append(li);continue;}
+        const label=document.createElement("span");
+        label.textContent=row.title+" · "+row.artists.join(", ")+(row.album?" · "+row.album:"")+
+          (row.durationMs?" · "+Math.floor(row.durationMs/60000)+":"+String(Math.floor(row.durationMs/1000)%60).padStart(2,"0"):"")+(row.isrc?" · "+row.isrc:"");
+        if(row.cover){const img=document.createElement("img");img.src=row.cover;img.alt="";img.width=30;img.height=30;img.loading="lazy";li.append(img);}
+        const search=document.createElement("a");
+        search.textContent=" Cerca audio ufficiale su YouTube";search.href=MusicBoxSpotifyPlan.youtubeSearch(row);
+        search.target="_blank";search.rel="noopener noreferrer";
+        li.append(label,search);
+        if(plan.state==="ready")li.append(_pcSpotifyButton("Abbina un file autorizzato",()=>{
+          if(owner!==profile)return;
+          _pcSelection={owner,id:plan.id,position:row.position};
+          $("pcSpotifySelection").textContent="Associazione: "+row.title+". Incolla il link diretto autorizzato nella coda PC.";
+          $("pcSyncTitle").value=row.title;
+          $("pcSyncLink").focus();
+        }));
+        list.append(li);
+      }
+      container.append(list);
+      if(page>0)container.append(_pcSpotifyButton("Indietro",()=>void _pcSpotifyPage(owner,key,plan,page-1)));
+      if(data.next!==null)container.append(_pcSpotifyButton("Avanti",()=>void _pcSpotifyPage(owner,key,plan,data.next)));
+    }catch(e){if(owner===profile)$("pcSpotifyStatus").textContent=e.message;}
+  }
+  $("pcSpotifyForm").addEventListener("submit",async e=>{
+    e.preventDefault();const owner=profile,key=LS.get(_pcKey(owner),""),link=$("pcSpotifyLink").value,button=e.currentTarget.querySelector("button");
+    const status=$("pcSpotifyStatus");
+    if(!key||button.disabled)return;
+    button.disabled=true;status.textContent="Leggo Spotify…";
+    try{
+      const plan=await MusicBoxSpotifyPlan.load(link,_spotifyApi);
+      if(owner!==profile)return;
+      const id=(await MusicBoxOutbox.digest(new Blob([JSON.stringify(plan)]))).slice(0,40);
+      if(owner!==profile)return;
+      const input="https://open.spotify.com/"+plan.kind+"/"+plan.id;
+      const ret=await _pcSyncCall(owner,key,"plan-create",{id,title:plan.title,link:input,total:plan.total});
+      for(let offset=ret.plan.received;offset<plan.total;offset+=6){
+        if(owner!==profile)return;
+        status.textContent="Salvataggio elenco: "+offset+"/"+plan.total;
+        await _pcSyncCall(owner,key,"plan-write",{id,page:offset/6,tracks:plan.tracks.slice(offset,offset+6)});
+      }
+      if(owner!==profile)return;
+      status.textContent="Elenco salvato: "+plan.total+" voci. Nessun audio è stato scaricato da Spotify o YouTube.";
+      await _pcSpotifyList();
+    }catch(error){if(owner===profile){status.textContent=error.message;void _pcSpotifyList();}}
     finally{button.disabled=false;}
   });
   setInterval(()=>{if(!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open)void _pcSyncRefresh();},25000);

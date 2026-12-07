@@ -39,9 +39,9 @@ async function gaming(){
     return stdout.split(/\r?\n/).some(x=>names.includes((/^"([^"]+)"/.exec(x)?.[1]||"").toLowerCase()));
   }catch{return true;} // When game detection is unavailable don't compete for resources.
 }
-async function readAudio(url){
+async function readAudio(url,signal){
   if(!normalizeLink(url,config.authorizedHosts||[])||normalizeLink(url,config.authorizedHosts||[]).kind!=="audio")throw fail("Sorgente non approvata");
-  const res=await fetch(url,{signal:AbortSignal.timeout(60000),redirect:"error"});
+  const res=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),redirect:"error"});
   if(!res.ok)throw fail("Sorgente HTTP "+res.status,res.status>=500||res.status===429);
   if(!res.body||Number(res.headers.get("content-length"))>MAX)throw fail("File oltre 25 MB");
   const stream=res.body.getReader(), chunks=[];
@@ -60,6 +60,22 @@ async function ffmpeg(args,signal){
     child.once("error",reject);child.once("close",c=>c===0?resolve():reject(fail("Conversione MP3 non riuscita")));
   });
 }
+async function verifyMp3(file,expectedMs,signal){
+  const ff=String(config.ffmpeg||"ffmpeg");
+  const probe=config.ffprobe||(path.isAbsolute(ff)?path.join(path.dirname(ff),process.platform==="win32"?"ffprobe.exe":"ffprobe"):"ffprobe");
+  let report;
+  try{
+    const {stdout}=await exec(probe,["-v","error","-select_streams","a:0","-show_entries","stream=codec_name:format=duration",
+      "-of","json",file],{windowsHide:true,timeout:12000,signal});
+    report=JSON.parse(stdout);
+  }catch(error){if(signal.aborted)throw error;throw fail("Non riesco a verificare il file MP3");}
+  const duration=Number(report.format?.duration)*1000;
+  if(report.streams?.[0]?.codec_name!=="mp3"||!Number.isFinite(duration)||duration<250)
+    throw fail("Audio mancante, illeggibile o troppo breve");
+  if(expectedMs>0&&Math.abs(duration-expectedMs)>Math.max(2000,Math.min(6000,expectedMs*.035)))
+    throw fail("Durata diversa da Spotify. Verifica che il link sia della versione giusta.");
+  return duration;
+}
 async function downloadAndPublish(profile,job){
   if(!/^[a-f0-9]{40}$/.test(job.id))throw fail("Identificativo non valido");
   const base=path.join(root,"jobs",sha(profile).slice(0,16)+"-"+job.id);
@@ -77,14 +93,23 @@ async function downloadAndPublish(profile,job){
     if(await gaming()){paused=true;return;}
     if(!(await stat(audio).catch(()=>null))?.size){
       if(!(await stat(source).catch(()=>null))?.size){
-        const body=await readAudio(job.link);
+        const body=await readAudio(job.link,ctl.signal);
         if(ctl.signal.aborted)throw fail("Invio sospeso",true);
         await writeFile(source+".tmp",body);await rename(source+".tmp",source);
       }
       phase="conversion";await update();
-      await ffmpeg(["-nostdin","-hide_banner","-loglevel","error","-y","-protocol_whitelist","file,pipe","-format_whitelist","mp3,wav,flac,ogg,mov,aac","-i",source,
-        "-map","0:a:0","-map","0:v?","-c:a","libmp3lame","-q:a","2","-c:v","mjpeg","-id3v2_version","3",
-        "-metadata","title="+(job.title||""),part],ctl.signal);
+      const m=job.metadata||{};
+      const labels={title:m.title||job.title||"",artist:m.artists?.join(", "),album:m.album,ISRC:m.isrc};
+      const tags=Object.entries(labels).filter(([,v])=>v).flatMap(([k,v])=>["-metadata",k+"="+v]);
+      const common=["-nostdin","-hide_banner","-loglevel","error","-y","-protocol_whitelist","file,pipe",
+        "-format_whitelist","mp3,wav,flac,ogg,mov,aac","-i",source,"-map","0:a:0","-map","0:v?",
+        "-c:v","mjpeg","-id3v2_version","3",...tags];
+      try{await verifyMp3(source,0,ctl.signal);await ffmpeg([...common,"-c:a","copy",part],ctl.signal);}
+      catch(error){
+        if(ctl.signal.aborted)throw error;
+        await ffmpeg([...common,"-c:a","libmp3lame","-q:a","2",part],ctl.signal);
+      }
+      await verifyMp3(part,m.durationMs,ctl.signal);
       const n=(await stat(part)).size;if(n<512||n>=MAX)throw fail("MP3 vuoto o troppo grande");
       await rename(part,audio);
     }
