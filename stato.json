@@ -2167,8 +2167,8 @@
     "a": "Artie 5ive"
    },
    "[\"nuts\",\"lil peep\"]": {
-    "v": 8,
-    "s": 439,
+    "v": 9,
+    "s": 477,
     "t": "nuts",
     "a": "Lil Peep"
    },
@@ -2192,7 +2192,7 @@
    },
    "[\"bad vibes\",\"nayt\"]": {
     "v": 5,
-    "s": 513,
+    "s": 544,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -4195,8 +4195,8 @@
     "a": "thasup"
    },
    "[\"favola (live)\",\"moda\"]": {
-    "v": 7,
-    "s": 380,
+    "v": 8,
+    "s": 396,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4669,8 +4669,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "m:2026-12|[\"nuts\",\"lil peep\"]": {
-    "v": 2,
-    "s": 80,
+    "v": 3,
+    "s": 125,
     "t": "nuts",
     "a": "Lil Peep"
    },
@@ -4927,8 +4927,8 @@
     "a": "Tony Boy"
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
-    "v": 0,
-    "s": 1,
+    "v": 1,
+    "s": 23,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -10681,8 +10681,8 @@
     "a": "MÃÂÃÂ¥neskin"
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
-    "v": 3,
-    "s": 836,
+    "v": 4,
+    "s": 892,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂ , Bianca Atzei"
    },
@@ -11443,8 +11443,8 @@
     "a": "MOSTRO"
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
-    "v": 1,
-    "s": 101,
+    "v": 2,
+    "s": 161,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂ , Bianca Atzei"
    },
@@ -11828,7 +11828,7 @@
    },
    "[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
     "v": 4,
-    "s": 892,
+    "s": 919,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
    },
@@ -12590,7 +12590,7 @@
    },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
     "v": 2,
-    "s": 161,
+    "s": 188,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
    },
@@ -13776,6 +13776,12 @@
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
    },
+   "m:2026-12|[\"bad vibes\",\"nayt\"]": {
+    "v": 1,
+    "s": 73,
+    "t": "Bad vibes",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 5,
     "s": 856,
@@ -14921,12 +14927,6 @@
     "s": 97,
     "t": "Torna Da Me",
     "a": "Luchè"
-   },
-   "m:2026-12|[\"bad vibes\",\"nayt\"]": {
-    "v": 1,
-    "s": 43,
-    "t": "Bad vibes",
-    "a": "nayt"
    }
   },
   "Diego": {
