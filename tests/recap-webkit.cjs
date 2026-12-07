@@ -35,15 +35,23 @@ async function run(){
     const page=await context.newPage();
     await page.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort());
     await page.route("**/stato.json*",r=>r.fulfill({json:{}}));
-    const code=fs.readFileSync(path.join(root,"app.js"),"utf8");
+    const code=fs.readFileSync(path.join(root,"app.js"),"utf8").replace(/\r\n/g,"\n");
     const marker="window.MusicBoxBridge = {";
-    const positionMarker="    navigator.mediaSession.setPositionState({";
-    assert.equal(code.split(positionMarker).length,2);
-    const remoteMarker="    const setHandler = (action, fn) => {";
-    assert.equal(code.split(remoteMarker).length,2);
-    const bootMarker="\nawait loadAll();\n";
+    // The iOS lock screen is not available in desktop WebKit. Stub only the
+    // system interface; the real app still controls the real audio elements.
+    await page.addInitScript(()=>{
+      window.__recapMediaActions=Object.create(null);
+      Object.defineProperty(navigator,"mediaSession",{value:{
+        metadata:null,playbackState:"none",
+        setActionHandler(action,fn){window.__recapMediaActions[action]=fn;},
+        setPositionState(state){window.__musicBoxPublishedPosition=state?.position||0;}
+      }});
+      window.MediaMetadata=class {constructor(metadata){Object.assign(this,metadata);}};
+    });
+    const bootMarker="\n    await loadAll(false,true);\n";
     assert.equal(code.split(bootMarker).length,2);
     assert.equal(code.split(marker).length,2);
+    assert.equal(code.split("async function loadAll(forceRemote=false,localFirst=false) {").length,2);
     // Retain real buttons, event handlers, audio, DOM and timing. Only seed an
     // isolated catalog/stat history and expose observations to the test.
     const hook=`window.__recapTest={
@@ -98,7 +106,7 @@ async function run(){
       blockOnce(){const p=HTMLMediaElement.prototype,original=p.play;
         p.play=function(){if(this===_recapAudio){p.play=original;return Promise.reject(new DOMException("Test autoplay policy","NotAllowedError"));}return original.apply(this,arguments);};}
     };\n`;
-    await page.route("**/app.js?*",r=>r.fulfill({contentType:"text/javascript",body:code.replace(marker,hook+marker).replace(positionMarker,"    window.__musicBoxPublishedPosition=p;\n"+positionMarker).replace(remoteMarker,remoteMarker+"\n      (window.__recapMediaActions??={})[action]=fn;").replace(bootMarker,bootMarker+"window.__recapBooted=true;\n").replace("async function loadAll(forceRemote=false) {","async function loadAll(forceRemote=false) { if(window.__recapTestSeeded)return;")}));
+    await page.route("**/app.js?*",r=>r.fulfill({contentType:"text/javascript",body:code.replace(marker,hook+marker).replace(bootMarker,bootMarker+"window.__recapBooted=true;\n").replace("async function loadAll(forceRemote=false,localFirst=false) {","async function loadAll(forceRemote=false,localFirst=false) { if(window.__recapTestSeeded)return;")}));
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     if(process.env.RECAP_TRACE){

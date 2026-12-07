@@ -2998,13 +2998,22 @@ if (t) {
   function _resetEmanueleSeNecessario() {
     const st = profileState("Emanuele");
     if (st.statsResetId === _RESET_EMANUELE_ID) return false;
-    writeProfileState("Emanuele", { stats: {}, statsResetId: _RESET_EMANUELE_ID });
+    // The epoch already excludes pre-reset rows. A missing marker (e.g. after a
+    // restore) must not erase either legacy rows or valid new listening stats.
+    writeProfileState("Emanuele", { statsResetId: _RESET_EMANUELE_ID });
     return true;
+  }
+
+  function _chiaveStatEmanueleCorrente(chiave) {
+    const k=String(chiave);
+    const mensile=/^m:[0-9]{4}-(?:0[1-9]|1[0-2])\|/.exec(k);
+    const id=mensile?k.slice(mensile[0].length):k;
+    return id.startsWith(_EPOCH_EMANUELE)&&id.length>_EPOCH_EMANUELE.length;
   }
 
   function _chiaveStatVisibile(nome, chiave) {
     if (String(chiave).startsWith("m:")) return false;
-    if (nome === "Emanuele") return String(chiave).startsWith(_EPOCH_EMANUELE);
+    if (nome === "Emanuele") return _chiaveStatEmanueleCorrente(chiave);
     return !String(chiave).startsWith(_EPOCH_EMANUELE);
   }
 
@@ -3086,12 +3095,11 @@ function _unisciStatistiche(remote) {
            arrivano anche i minuti di Diego). */
         const copia = JSON.parse(JSON.stringify(profileState(nome) || {}));
         if (!copia.stats || typeof copia.stats !== "object") copia.stats = {};
+        const primaProfilo=cambiati;
         for (const k of Object.keys(arrivo)) {
           /* La vecchia statistica di Emanuele e' stata azzerata.
              Le chiavi storiche del Worker NON possono ripristinarla. */
-          if (nome === "Emanuele" &&
-              !(k.startsWith(_EPOCH_EMANUELE) ||
-                (k.startsWith("m:") && k.includes("|" + _EPOCH_EMANUELE)))) continue;
+          if (nome === "Emanuele" && !_chiaveStatEmanueleCorrente(k)) continue;
           const a = arrivo[k] || {};
           const b = copia.stats[k] || { v: 0, s: 0 };
           const v = Math.max(Number(b.v) || 0, Number(a.v) || 0);
@@ -3099,7 +3107,7 @@ function _unisciStatistiche(remote) {
           if (v !== (b.v || 0) || sec !== (b.s || 0)) cambiati++;
           copia.stats[k] = { v: v, s: sec, t: b.t || a.t || "", a: b.a || a.a || "" };
         }
-        if (cambiati) writeProfileState(nome, { stats: copia.stats });
+        if (cambiati!==primaProfilo) writeProfileState(nome, { stats: copia.stats });
       }
       return cambiati;
     } catch (e) { return 0; }
@@ -3114,9 +3122,7 @@ function _unisciStatistiche(remote) {
       if (st && st.stats && typeof st.stats === "object" && Object.keys(st.stats).length) {
         fuori[nome] = {};
         for (const k of Object.keys(st.stats)) {
-          if (nome === "Emanuele" &&
-              !(k.startsWith(_EPOCH_EMANUELE) ||
-                (k.startsWith("m:") && k.includes("|" + _EPOCH_EMANUELE)))) continue;
+          if (nome === "Emanuele" && !_chiaveStatEmanueleCorrente(k)) continue;
           const r = st.stats[k] || {};
           fuori[nome][k] = { v: r.v || 0, s: r.s || 0, t: r.t || "", a: r.a || "" };
         }
