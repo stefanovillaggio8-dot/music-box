@@ -37,7 +37,7 @@ export async function smoke(fetcher = fetch, { requirePush = false, requireRecap
   const report = health.ok ? await health.json() : null;
   if (report?.ok !== true || report?.version !== 1) throw new Error('Queue health is not version 1.');
   if (requirePush && report.push !== true) throw new Error('Configured push is unavailable.');
-  if (requireRecap && report.recapEventsEnabled !== true) throw new Error('Recap synchronization is not enabled.');
+  if (requireRecap && (report.recapEventsEnabled !== true || report.recapCredentialIsolation !== true)) throw new Error('Recap synchronization or profile credential isolation is not ready.');
   const denied = await fetcher(BASE + '/v1', {
     ...options, signal: AbortSignal.timeout(8000), method: 'POST',
     headers: { origin: PAGES, 'content-type': 'application/json' },

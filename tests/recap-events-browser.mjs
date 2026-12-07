@@ -78,6 +78,7 @@ const server=createServer(async(req,res)=>{
       read:()=>_recapPrivateCurrent(profile,year)?.stats,
       pending:()=>{const opt=_recapPrivateOpt(profile);return _recapPrivateKeys(_recapPrivatePrefix(profile,opt.id)).filter(k=>LS.get(k,{})?.ms);},
       archive:()=>_recapStatsDelProfilo(profile,year,new Date(year+1,0,2)),
+      busy:()=>_recapPrivateBusy.has(profile),
       toggle:_recapPrivateToggle
     };<\/script>`);
   }catch(e){res.writeHead(500);res.end("fixture failure");console.error(e);}
@@ -141,7 +142,7 @@ try{
   await pageA.waitForFunction(()=>window.test.acknowledged()===49);
   const resumedOnReturn=posts.slice(sentBeforeOffline+1);
   assert.equal(resumedOnReturn.length,2);
-  assert.deepEqual(resumedOnReturn.map(r=>r.month),[refuseMonth,y+"-01"]);
+  assert.deepEqual(resumedOnReturn.map(r=>r.month).sort(),[refuseMonth,y+"-01"]);
   assert.ok(resumedOnReturn.every(r=>r.events.length===1&&r.includeRemote===false));
   const localRows=await pageA.evaluate(keys=>keys.map(window.test.saved),held);
   assert.ok(localRows.every(r=>r?.ms===12345&&r.sent===0&&!r.localOnly),"retain expired, future and rejected events unchanged");
@@ -153,6 +154,17 @@ try{
   assert.deepEqual(await pageA.evaluate(()=>window.test.archive()),aBefore);
   await pageD.evaluate(()=>window.test.sync());
   assert.deepEqual(await pageD.evaluate(()=>window.test.read()),{});
+  const steadyBefore=posts.length;
+  await pageA.evaluate(()=>{
+    const real=window.setTimeout.bind(window);
+    window.setTimeout=(fn,ms,...args)=>real(fn,ms===300000?70:ms,...args);
+    window.test.plays(1,10);
+  });
+  await pageA.waitForFunction(()=>window.test.acknowledged()>=50);
+  await pageB.evaluate(()=>window.test.sync());
+  assert.equal((await pageB.evaluate(()=>window.test.read()))[row].v,50);
+  assert.ok(posts.slice(steadyBefore).some(p=>p.month===y+"-01"&&p.includeRemote===false&&p.events.length===1),"ongoing playback syncs without opening the Recap");
+  await pageA.waitForFunction(()=>!window.test.busy());
   await pageA.evaluate(()=>window.test.toggle());
   assert.equal(await pageA.evaluate(()=>window.test.opt()),null);
   await pageB.evaluate(()=>window.test.sync());

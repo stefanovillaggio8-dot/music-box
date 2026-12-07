@@ -80,3 +80,18 @@ test("installation capacity is retryable after another installation opts out",as
   assert.equal((await send(devices[0],[],{del:true})).status,200);
   assert.deepEqual((await send(newcomer,event(newcomer))).data.acks,[eid]);
 });
+
+test("Recap is refused if the configured profile credentials are not independent",async()=>{
+  const {send,env}=fixture();
+  env.PROFILE_TOKENS=JSON.stringify({Ste:secret.Ste,Diego:secret.Ste});
+  assert.equal((await send(A)).status,403);
+});
+
+test("Existing device opt-out cannot be blocked by an old lifetime revocation cap",async()=>{
+  const {send}=fixture();
+  for(let i=0;i<257;i++)assert.equal((await send(i.toString(16).padStart(32,"0"),[],{del:true})).status,200);
+  assert.equal((await send(A,[[A+":"+eid,"song-12",10000]])).status,200);
+  assert.equal((await send(A,[],{del:true})).status,200);
+  assert.equal((await send(A,[[A+":"+eid,"song-12",10000]])).status,409);
+  assert.deepEqual((await send(B)).data.remote,[]);
+});

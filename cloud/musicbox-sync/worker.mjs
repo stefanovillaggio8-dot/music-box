@@ -201,6 +201,12 @@ function profileTokens(env) {
   if(!values||typeof values!=="object"||Array.isArray(values))throw Error("Invalid profile configuration");
   return values;
 }
+function independentRecapProfile(profiles,profile) {
+  const credential=profiles[profile];
+  return typeof credential==="string"&&credential.length>=40&&
+    Object.values(profiles).filter(value=>value===credential).length===1;
+}
+const recapProfiles=["Ste","Damiano","Diego","Emanuele","Thomas"];
 function bootLeaseOwner(id,token){return hash(id+":"+token);}
 const runnerActions=new Set(["claim","heartbeat","progress","finish","batch-read","batch-result","publish-grant"]);
 const bootDirectSource=link=>normalizeLink(link,["upload.wikimedia.org"])?.kind==="audio";
@@ -230,8 +236,13 @@ export default {async fetch(req,env){
     return response;
   }
   if(route==="/health"&&req.method==="GET"){
-    let boot=false;try{boot=!!readBootRunners(env,profileTokens(env));}catch{}
-    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),recapRhythmEnabled:env.RECAP_RHYTHM_V1==="enabled",recapEventsEnabled:env.RECAP_EVENTS_V1==="enabled",...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
+    let boot=false,recapCredentialIsolation=false;
+    try{
+      const profiles=profileTokens(env);
+      boot=!!readBootRunners(env,profiles);
+      recapCredentialIsolation=recapProfiles.every(profile=>independentRecapProfile(profiles,profile));
+    }catch{}
+    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),recapRhythmEnabled:env.RECAP_RHYTHM_V1==="enabled",recapEventsEnabled:env.RECAP_EVENTS_V1==="enabled",recapCredentialIsolation,...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
   }
   if(route!=="/v1"||req.method!=="POST")return error("Percorso non disponibile",404);
   let b,profiles;
@@ -269,6 +280,7 @@ export default {async fetch(req,env){
   }else if(!await secretMatch(token,profiles[profile]))return error("Accesso non autorizzato",401);
   if(b.action===EVENTS_ACTION){
     if(env.RECAP_EVENTS_V1!=="enabled")return error("Sincronizzazione Recap completa non attiva",404);
+    if(!independentRecapProfile(profiles,profile))return error("Credenziali indipendenti richieste per il Recap",403);
     const command=normalizeEventsRequest(b,Date.now());
     if(!command)return error("Dati Recap non validi",400);
     const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));

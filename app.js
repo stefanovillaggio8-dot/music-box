@@ -3598,7 +3598,10 @@ function _salvaStatistiche() {
     draft.ms=Math.min(21600000,draft.ms+q.mensili*1000);
     const key=_recapPrivatePrefix(owner,opt.id)+month+"."+draft.id;
     _recapPrivateWrites.set(key,draft);
-    if(q.nuovoMensile||draft.ms-draft.saved>=10000)_recapPrivatePersist(key,draft);
+    if(q.nuovoMensile||draft.ms-draft.saved>=10000){
+      _recapPrivatePersist(key,draft);
+      _recapPrivateScheduleUpload(owner);
+    }
   }
   function _recapPrivateKeys(prefix){
     const keys=[];
@@ -19038,6 +19041,18 @@ if (sicura) {
   document.addEventListener("visibilitychange",_recapCloudIfVisible);
   const _recapPrivateBusy=new Set(),_recapPrivateLast=new Map();
   let _recapPrivateWakeTimer=0;
+  let _recapPrivateUploadTimer=0, _recapPrivateUploadOwner="";
+  function _recapPrivateScheduleUpload(owner){
+    if(profile!==owner||document.hidden||navigator.onLine===false||!LS.get(_pcKey(owner),""))return;
+    if(_recapPrivateUploadTimer&&_recapPrivateUploadOwner===owner)return;
+    clearTimeout(_recapPrivateUploadTimer);
+    _recapPrivateUploadOwner=owner;
+    _recapPrivateUploadTimer=setTimeout(()=>{
+      _recapPrivateUploadTimer=0;
+      if(profile===owner&&!document.hidden&&navigator.onLine!==false)
+        void _recapPrivateRefresh(false,true);
+    },300000);
+  }
   function _recapPrivatePaint(message=""){
     const b=$("recapPrivateToggle"),out=$("recapPrivateStatus");
     if(!b||!out||$("recapPanel").hidden)return;

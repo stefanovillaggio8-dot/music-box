@@ -2,7 +2,7 @@ export const EVENTS_ACTION="recap-events-v1";
 const ID=/^[a-f0-9]{32}$/, TRACK=/^[a-zA-Z0-9_.:%~-]{1,72}$/;
 const MAX_DEVICES=12, MAX_EVENTS=900, MAX_BATCH=48, MAX_MS=6*3600000;
 const index="recap-events:v1:index";
-const revoked="recap-events:v1:revoked";
+const revoked=id=>"recap-events:v1:revoked:"+id;
 const shardIds=[0,1,2,3],shard=id=>parseInt(id[0],16)%shardIds.length;
 const key=(month,id,shard)=>"recap-events:v1:"+month+":"+id+":"+shard;
 const err=(message,status)=>({message,status});
@@ -31,7 +31,9 @@ export function normalizeEventsRequest(body,now){
   return {action:EVENTS_ACTION,operation:"sync",install:body.install,month:body.month,events,includeRemote:body.includeRemote!==false};
 }
 export async function eventsRequest(tx,b,now){
-  const months=await tx.get(index)||{},tomb=await tx.get(revoked)||{};
+  const tombKey=revoked(b.install);
+  const [stored,wasRevoked]=await Promise.all([tx.get(index),tx.get(tombKey)]);
+  const months=stored||{};
   const floor=(new Date(now-12*3600000).getUTCFullYear()-1)+"-01";
   let changed=false;
   for(const [month,slots] of Object.entries(months)){
@@ -40,8 +42,7 @@ export async function eventsRequest(tx,b,now){
     delete months[month];changed=true;
   }
   if(b.operation==="delete"){
-    if(!Object.hasOwn(tomb,b.install)&&Object.keys(tomb).length>=256)
-      return err("Limite revoche Recap raggiunto",409);
+    if(wasRevoked)return {data:{ok:true}};
     for(const [month,slots] of Object.entries(months)){
       if(!slots.includes(b.install))continue;
       months[month]=slots.filter(id=>id!==b.install);
@@ -49,12 +50,11 @@ export async function eventsRequest(tx,b,now){
       for(const sid of shardIds)await tx.delete(key(month,b.install,sid));
       changed=true;
     }
-    tomb[b.install]=true;
     if(changed)await tx.put(index,months);
-    await tx.put(revoked,tomb);
+    await tx.put(tombKey,true);
     return {data:{ok:true}};
   }
-  if(Object.hasOwn(tomb,b.install))return err("Sincronizzazione del dispositivo disattivata",409);
+  if(wasRevoked)return err("Sincronizzazione del dispositivo disattivata",409);
   const slots=months[b.month]||[],byShard=new Map(),acks=[],full=[],capacity=[];
   for(const event of b.events){
     const sid=shard(event[0]);
