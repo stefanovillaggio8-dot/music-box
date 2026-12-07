@@ -1,3 +1,4 @@
+import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
 
 import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
@@ -251,6 +252,13 @@ export default {async fetch(req,env){
       b.bootRunner={id,owner:await bootLeaseOwner(id,entry.token)};
     }
   }else if(!await secretMatch(token,profiles[profile]))return error("Accesso non autorizzato",401);
+  if(b.action===RHYTHM_ACTION){
+    if(env.RECAP_RHYTHM_V1!=="enabled")return error("Sincronizzazione Recap non attiva",404);
+    const command=normalizeRhythmRequest(b,Date.now());
+    if(!command)return error("Dati Recap non validi",400);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify(command)});
+  }
   if(b.action==="push-status"){
     const cfg=await pushConfig(env);
     return json({ok:true,enabled:!!cfg,publicKey:cfg?.publicKey||""});
@@ -291,6 +299,7 @@ export class SyncQueue {
     const cfg=b.action==="finish"||b.action==="push-test"?await pushConfig(this.env):null;
     if(b.action==="push-test")return this.testPush(b.endpoint,cfg,now);
     const result=await this.ctx.storage.transaction(async tx=>{
+      if(b.action===RHYTHM_ACTION)return rhythmRequest(tx,b,now);
       if(b.action==="push-subscribe"||b.action==="push-unsubscribe"){
         const record=await tx.get(PUSH_KEY)||{subscriptions:[],at:{}};
         if(b.action==="push-subscribe"){

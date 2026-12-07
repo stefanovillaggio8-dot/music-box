@@ -444,3 +444,27 @@ test("short preflight lifetime for the existing app route never caches data or b
   body:JSON.stringify({profile:"Ste",action:"list"})}),env);
  assert.equal(noToken.status,401);assert.equal(noToken.headers.get("access-control-max-age"),null);
 });
+
+test("Recap coarse aggregates are gated, isolated, monotone under stale updates, and revocable",async()=>{
+  const action="recap-rhythm-v1", ste="s".repeat(48), damiano="d".repeat(48);
+  const a="a".repeat(32),b="b".repeat(32),year=new Date().getUTCFullYear();
+  const sync=(profile,token,install,days)=>call(action,profile,token,{operation:"sync",year,install,days});
+  assert.equal((await sync("Ste",ste,a,{}))[0],404);
+  env.RECAP_RHYTHM_V1="enabled";
+  try{
+    assert.equal((await sync("Damiano",ste,a,{}))[0],401);
+    assert.equal((await sync("Ste",env.RUNNER_TOKEN,a,{}))[0],401);
+    assert.equal((await sync("Ste",ste,a,{"01-01":[1,0,0,0]}))[0],400);
+    assert.equal((await sync("Ste",ste,a,{"04-31":[1,0,0,0]}))[0],400);
+    assert.equal((await sync("Ste",ste,a,{"02-01":[1,0,-1,0]}))[0],400);
+    assert.equal((await call(action,"Ste",ste,{operation:"sync",year,install:a,days:{},track:"private"}))[0],400);
+    await Promise.all([sync("Ste",ste,a,{"01-02":[2,1,0,2]}),sync("Ste",ste,b,{"01-02":[1,0,2,0]})]);
+    const [status,data]=await sync("Ste",ste,a,{"01-02":[1,0,0,2]});
+    assert.equal(status,200);
+    assert.deepEqual(data,{ok:true,days:{"01-02":[3,1,2,2]},own:{"01-02":[2,1,0,2]}});
+    assert.deepEqual((await sync("Damiano",damiano,a,{}))[1].days,{});
+    assert.equal((await call(action,"Ste",ste,{operation:"delete",install:a}))[0],200);
+    assert.equal((await sync("Ste",ste,a,{"01-02":[2,1,0,2]}))[0],409);
+    assert.deepEqual((await sync("Ste",ste,b,{}))[1].days,{"01-02":[1,0,2,0]});
+  }finally{delete env.RECAP_RHYTHM_V1;}
+});

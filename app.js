@@ -3288,7 +3288,7 @@ function _salvaStatistiche() {
       const secondi=Math.min(quanto,_STATI_MAX);
       const giornata=new Date(adesso);
       const q=_qualificaAscolto(_statsSessione,secondi,audio.duration,_chiaveMensile("",giornata));
-      if(q.nuovoMensile)_recapRegistraRitmo(profile,giornata);
+      if(q.nuovoMensile){_recapRegistraRitmo(profile,giornata);_recapRegistraRitmoCloud(profile,giornata);}
       _segnaAscolto(t,secondi,q.nuovo,q.mensili,q.nuovoMensile);
     } catch (e) { /* noop */ }
   }
@@ -3505,8 +3505,38 @@ function _salvaStatistiche() {
       LS.set(key,dati);
     }catch(_){/* Optional: never interfere with playback counters. */}
   }
+  function _recapCloudKey(nome){return "mb.recap.ritmo.cloud.v1."+encodeURIComponent(nome);}
+  function _recapCloudSettings(nome){return LS.get(_recapCloudKey(nome),null);}
+  function _recapCloudDataKey(nome,id,anno){return _recapCloudKey(nome)+"."+id+"."+anno;}
+  function _recapRegistraRitmoCloud(nome,data){
+    try{
+      const opt=_recapCloudSettings(nome);
+      if(!opt?.enabled||!_chiaveMensile("",data))return;
+      const key=_recapCloudDataKey(nome,opt.id,data.getFullYear()),rows=LS.get(key,{});
+      const day=String(data.getMonth()+1).padStart(2,"0")+"-"+String(data.getDate()).padStart(2,"0");
+      const bins=rows[day]||[0,0,0,0],i=Math.floor(data.getHours()/6);
+      bins[i]=Math.min(1440,bins[i]+1);rows[day]=bins;LS.set(key,rows);
+    }catch(_){/* Optional, isolated from the local Recap. */}
+  }
+  function _recapCloudSnapshot(nome,anno){
+    const opt=_recapCloudSettings(nome);
+    if(!opt?.enabled)return null;
+    const key=_recapCloudDataKey(nome,opt.id,anno);
+    const local=LS.get(key,{}),cache=LS.get(key+".last",null);
+    if(!cache)return null; // No cloud claims before a real response.
+    const all={...cache.days};
+    for(const [day,bins] of Object.entries(local)){
+      const fromServer=all[day]||[0,0,0,0];
+      all[day]=bins.map((n,i)=>fromServer[i]+Math.max(0,n-(cache.own[day]?.[i]||0)));
+    }
+    const result=_recapSintetizzaRitmo(all);
+    return result?{...result,condiviso:true}:null;
+  }
   function _recapRitmoLocale(nome,anno){
-    const dati=LS.get(_recapRitmoKey(nome,anno),{}),totali=[0,0,0,0],giorni=[];
+    return _recapSintetizzaRitmo(LS.get(_recapRitmoKey(nome,anno),{}));
+  }
+  function _recapSintetizzaRitmo(dati){
+    const totali=[0,0,0,0],giorni=[];
     for(const [giorno,fasce] of Object.entries(dati||{})){
       if(!/^\d{2}-\d{2}$/.test(giorno)||!Array.isArray(fasce)||fasce.length!==4||
         fasce.some(v=>!Number.isSafeInteger(v)||v<0))continue;
@@ -3526,6 +3556,8 @@ function _salvaStatistiche() {
     const d=_riepilogoAnnoDaStats(statisticheProfilo(nome),anno,nome);
     const ritmo=_recapRitmoLocale(nome,anno);
     if(ritmo)d.ritmoLocale=ritmo;
+    const cloud=_recapCloudSnapshot(nome,anno);
+    if(cloud)d.ritmoCondiviso=cloud;
     // Preserve monthly data and synchronization; never delete listening history.
     if(anno>=2026&&anno<=_recapAnnoDaArchiviare(oggi)&&(d.secondi||d.ascolti))
       LS.set(key,{schema:1,archivedAt:oggi.toISOString(),data:d});
@@ -3784,7 +3816,7 @@ function _salvaStatistiche() {
       const broad=trend.variety;
       result.push(card("variety","IL MESE PIÙ VARIO",'<h2>'+e(_RECAP_MESI[broad.numero-1])+'</h2><div class="recap-big">'+n(broad.artistiIdentificati)+'</div><p>artisti identificati con ascolti registrati, il massimo nei mesi disponibili di '+d.anno+'.</p>'));
     }
-    const ritmo=d.ritmoLocale;
+    const ritmo=d.ritmoCondiviso||d.ritmoLocale;
     if(ritmo?.fascia||ritmo?.record){
       const labels=["00–06","06–12","12–18","18–24"];
       const boxes=[];
@@ -3793,7 +3825,11 @@ function _salvaStatistiche() {
         const [mese,giorno]=String(ritmo.record.giorno).split("-").map(Number);
         if(giorno&&_RECAP_MESI[mese-1])boxes.push(metrica(giorno+" "+_RECAP_MESI[mese-1],"giorno record · "+n(ritmo.record.ascolti)+" ascolti"));
       }
-      if(boxes.length)result.push(card("habit","LE ORE DELLA TUA MUSICA",'<h2>Il ritmo su questo dispositivo.</h2><div class="recap-mini-grid recap-2">'+boxes.join("")+'</div><p>Basato sui '+n(ritmo.totale)+' ascolti registrati qui da quando questa funzione è attiva. Gli orari sono locali.</p>'));
+      if(boxes.length){
+        const titolo=ritmo.condiviso?"Il ritmo sui dispositivi collegati.":"Il ritmo su questo dispositivo.";
+        const nota=ritmo.condiviso?"Dall'ultimo aggiornamento, più i nuovi ascolti di questo dispositivo. Conta l'ora locale di ciascun dispositivo.":"Gli orari sono locali.";
+        result.push(card("habit","LE ORE DELLA TUA MUSICA",'<h2>'+titolo+'</h2><div class="recap-mini-grid recap-2">'+boxes.join("")+'</div><p>Basato su '+n(ritmo.totale)+' ascolti raccolti dopo l’attivazione. '+nota+'</p>'));
+      }
     }
     const returning=_recapRitorni(d);
     if(returning){
@@ -3870,6 +3906,7 @@ function _salvaStatistiche() {
     _recapStories=_recapStoriesPer(d,inCorso);_recapStep=0;
     corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div class="recap-experience-tools"><button type="button" id="recapAutoToggle" data-recap-action="auto" aria-pressed="false">▶ Storie automatiche</button><button type="button" id="recapCinemaToggle" data-recap-action="cinema" aria-pressed="false">⛶ Schermo intero</button></div><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div><div class="recap-audio-dock"><div id="recapAudioLabel" class="recap-audio-label"></div><p id="recapAudioStatus" class="recap-audio-status" role="status" hidden></p><progress id="recapAudioProgress" max="100" value="0" aria-label="Progresso musica del Recap"></progress><div class="recap-audio-buttons"><button type="button" id="recapAudioToggle" data-recap-action="sound">▶ Ascolta</button><button type="button" id="recapAudioMute" data-recap-action="mute" aria-pressed="false">♪ Audio</button></div></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
     _recapMostraStory(0);
+    _recapCloudPaint();void _recapCloudRefresh();
     const sel = $("recapSelectYear");
     if (sel) {sel.innerHTML = Array.from({length:annoAttuale-2026+1},(_,i)=>2026+i)
       .reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join("");
@@ -18695,6 +18732,59 @@ if (sicura) {
       parentSignal?.removeEventListener("abort",abort);
     }
   }
+  const _recapCloudBusy=new Set(),_recapCloudLast=new Map();
+  function _recapCloudPaint(message=""){
+    const button=$("recapCloudToggle"),status=$("recapCloudStatus");
+    if(!button||!status||$("recapPanel").hidden)return;
+    const opt=_recapCloudSettings(profile),paired=Boolean(LS.get(_pcKey(profile),""));
+    button.disabled=(!paired&&!opt?.enabled)||_recapCloudBusy.has(profile);
+    button.textContent=opt?.enabled?"Disattiva su questo dispositivo":opt?.deleting?"Riprova cancellazione dal cloud":"Attiva su questo dispositivo";
+    status.textContent=message||(opt?.deleting?"Rimozione dal cloud non confermata. Riprova quando sei online.":opt?.enabled?"Attiva per "+profile+".":"Disattivata"+(paired?".":". Collega prima il profilo con il suo codice in Sincronizzazione e conversioni."));
+  }
+  async function _recapCloudRefresh(force=false){
+    const owner=profile,opt=_recapCloudSettings(owner),token=LS.get(_pcKey(owner),"");
+    if(!token||!opt?.enabled||_recapCloudBusy.has(owner)||navigator.onLine===false)return;
+    const year=new Date().getFullYear(),runKey=owner+"|"+opt.id+"|"+year;
+    if(!force&&Date.now()-(_recapCloudLast.get(runKey)||0)<600000)return;
+    _recapCloudLast.set(runKey,Date.now());_recapCloudBusy.add(owner);_recapCloudPaint("Sincronizzazione in corso…");
+    const fullKey=_recapCloudDataKey(owner,opt.id,year);
+    let status="";
+    try{
+      const out=await _pcSyncCall(owner,token,"recap-rhythm-v1",{operation:"sync",year,install:opt.id,days:LS.get(fullKey,{})});
+      if(_recapCloudSettings(owner)?.id===opt.id&&_recapCloudSettings(owner)?.enabled)
+        LS.set(fullKey+".last",{days:out.days,own:out.own});
+      status="Aggiornamento riuscito. I dati aggiornati appariranno alla prossima apertura del Recap.";
+    }catch(e){
+      if(e.status===404&&!LS.get(fullKey+".last",null)&&_recapCloudSettings(owner)?.id===opt.id){
+        LS.set(_recapCloudKey(owner),null);
+        status="Sincronizzazione Recap non ancora disponibile sul server. Nessun dato è stato salvato nel cloud.";
+      }else status="Non sincronizzato. I dati restano su questo dispositivo.";
+    }
+    finally{_recapCloudBusy.delete(owner);if(profile===owner)_recapCloudPaint(status);}
+  }
+  async function _recapCloudToggle(){
+    const owner=profile,opt=_recapCloudSettings(owner),token=LS.get(_pcKey(owner),"");
+    if(_recapCloudBusy.has(owner)||(!token&&!opt?.enabled))return;
+    if(!opt){
+      const id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+      LS.set(_recapCloudKey(owner),{id,enabled:true}); // No backfill from local records.
+      await _recapCloudRefresh(true);return;
+    }
+    LS.set(_recapCloudKey(owner),{id:opt.id,deleting:true});
+    if(!token){_recapCloudPaint("Disattivata. Ricollega il profilo per confermare la cancellazione dal cloud.");return;}
+    _recapCloudBusy.add(owner);_recapCloudPaint("Rimozione dal cloud in corso…");
+    try{
+      await _pcSyncCall(owner,token,"recap-rhythm-v1",{operation:"delete",install:opt.id});
+      LS.set(_recapCloudKey(owner),null);
+    }catch(_){/* Keep offline opt-out and let the user retry deletion. */}
+    finally{_recapCloudBusy.delete(owner);if(profile===owner)_recapCloudPaint();}
+  }
+  $("recapCloudToggle")?.addEventListener("click",_recapCloudToggle);
+  function _recapCloudIfVisible(){
+    if(!document.hidden&&!$("recapPanel")?.hidden)void _recapCloudRefresh();
+  }
+  window.addEventListener("online",_recapCloudIfVisible);
+  document.addEventListener("visibilitychange",_recapCloudIfVisible);
   const _pcPushLocal=owner=>"mb.pcPush.v1."+encodeURIComponent(owner);
   let _pcPushStatus=null,_pcPushRead=0,_pcPushBusy=false,_pcPushTestBusy=false;
   async function _pcPushRefresh(){

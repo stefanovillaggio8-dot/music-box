@@ -1424,6 +1424,12 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
         <label class="recap-year-label">Anno
           <select id="recapSelectYear" aria-label="Scegli anno del recap"></select>
         </label>
+        <details class="recap-details">
+          <summary>Sincronizzazione delle fasce di ascolto</summary>
+          <p>Facoltativa. Condivide tra i dispositivi dello stesso profilo soltanto conteggi per giorno e fasce di sei ore, calcolati nell’ora locale. Non invia orari esatti o titoli e non recupera il passato. I dispositivi contribuiscono solo dopo l’attivazione. Disattivando, rimuovi dal cloud i dati di questo dispositivo; il Recap locale resta intatto.</p>
+          <button class="recap-details-button" type="button" id="recapCloudToggle">Attiva su questo dispositivo</button>
+          <p id="recapCloudStatus" role="status" aria-live="polite"></p>
+        </details>
         <div id="recapBody"></div>
       </div>
     </div>

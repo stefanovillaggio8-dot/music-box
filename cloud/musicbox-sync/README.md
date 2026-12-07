@@ -77,3 +77,29 @@ the playlist when foregrounded without opening the queue, preserving other
 playlists and local edits. No write to the legacy shared playlist endpoint.
 Windows pauses jobs safely if it cannot verify enough free space;
 `minFreeBytes` is a runner configuration value (default 512 MiB).
+
+## Optional Recap rhythm sync (v1)
+
+The default Worker stays off. After a private staging check set the Worker
+variable RECAP_RHYTHM_V1 to enabled; clients still must opt in explicitly on
+each installation. The existing per-profile bearer and Durable Object
+partition are used. Do not copy the aggregates into shared state or GitHub.
+No title, artist, track ID, region or exact listening timestamp is accepted.
+Only daily counts in four six-hour local-time intervals, a year and a random
+per-profile installation ID are accepted. Old local counters are never copied.
+
+Requests piggyback on opening or returning to the Recap, including coming
+online while it is visible; no polling. The client throttles successful or
+failed attempts to one per ten minutes for the current year unless explicitly
+activating. Counts and request retries are reconciled via per-installation
+bin maxima; different installations contribute separately. Opting out stops
+collection locally and deletes that installation's cloud contribution upon
+confirmation; deletion can be retried if the network is down. Clients show
+the last confirmed aggregate plus any unacknowledged local increments. Changes
+from other devices become visible after reopening Recap.
+
+Scope limits: no more than twelve contributing installations per profile
+per year; each contact ages out older cloud rows (no perpetual timer). Existing
+annual Recap archives are never overwritten, and the calendar is local to the
+recording device (no timezone or location is transferred). Previous-year
+archives are point-in-time snapshots; this is not a retroactive history sync.

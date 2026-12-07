@@ -34,7 +34,7 @@ function setup(){
     +section("  /* MUSIC BOX RECAP:", "  let _recapStories=")
     +section("  function _recapRitorni(","  function _recapMostraStory(")
     +`return {monthly:_chiaveMensile, archive:_recapArchiviaAnni, read:_recapStatsDelProfilo,
-      select:nome=>{profile=nome}, streak:_recapMesiConsecutivi, stories:_recapStoriesPer, record:_recapRegistraRitmo, rhythm:_recapRitmoLocale};`)(local,raw,epoch);
+      select:nome=>{profile=nome}, streak:_recapMesiConsecutivi, stories:_recapStoriesPer, record:_recapRegistraRitmo, rhythm:_recapRitmoLocale, optKey:_recapCloudKey, cloudKey:_recapCloudDataKey, cloudRecord:_recapRegistraRitmoCloud, cloudRead:_recapCloudSnapshot};`)(local,raw,epoch);
   return {api,raw,local,key};
 }
 test("five owners with shared song IDs stay isolated at the local New Year boundary",()=>{
@@ -153,4 +153,27 @@ test("device rhythm counts qualified local plays without backfilling, crossing p
   const current=api.rhythm("Ste",2026);
   assert.equal(current.record,null);
   assert.equal(api.read("Ste",2026,new Date(2027,0,2)).ritmoLocale.record.giorno,"12-28");
+});
+
+test("Recap clouds only newly opted-in qualified counts and adds only unacknowledged local increments",()=>{
+  const {api,local}=setup();
+  const id="a".repeat(32),year=2026,key=api.cloudKey("Ste",id,year);
+  const day=(d,h)=>new Date(year,11,d,h);
+  api.record("Ste",day(10,21));
+  api.cloudRecord("Ste",day(11,21));
+  assert.equal(local.has(key),false);
+  local.set(api.optKey("Ste"),{enabled:true,id});
+  for(let i=0;i<4;i++)api.cloudRecord("Ste",day(11,21));
+  api.cloudRecord("Ste",day(12,21));
+  api.cloudRecord("Ste",day(13,9));
+  api.cloudRecord("Diego",day(13,9));
+  assert.deepEqual(local.get(key),{"12-11":[0,0,0,4],"12-12":[0,0,0,1],"12-13":[0,1,0,0]});
+  assert.equal(api.cloudRead("Ste",year),null,"without server receipt, no cloud claim");
+  local.set(key+".last",{days:{"12-11":[0,0,0,7],"12-12":[0,0,0,2],"12-13":[0,2,0,0]},
+    own:{"12-11":[0,0,0,3],"12-12":[0,0,0,1],"12-13":[0,1,0,0]}});
+  assert.deepEqual(api.cloudRead("Ste",year),{totale:12,fascia:{i:3,ascolti:10},record:{giorno:"12-11",ascolti:8},condiviso:true});
+  assert.equal(api.cloudRead("Diego",year),null);
+  local.set(api.optKey("Ste"),{deleting:true,id});
+  assert.equal(api.cloudRead("Ste",year),null);
+  assert.ok(local.has("mb.recap.ritmo.locale.v1.Ste.2026"));
 });
