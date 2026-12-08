@@ -2396,8 +2396,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"we fell in love in october\",\"girl in red\"]": {
-    "v": 7,
-    "s": 909,
+    "v": 8,
+    "s": 991,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -3705,7 +3705,7 @@
    },
    "[\"romantici\",\"tommaso paradiso\"]": {
     "v": 4,
-    "s": 1229,
+    "s": 1230,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -4850,8 +4850,8 @@
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
-    "v": 2,
-    "s": 253,
+    "v": 3,
+    "s": 336,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -4935,7 +4935,7 @@
    },
    "m:2026-12|[\"romantici\",\"tommaso paradiso\"]": {
     "v": 2,
-    "s": 379,
+    "s": 380,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -11360,8 +11360,8 @@
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
    "[\"non ÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂ \"]": {
-    "v": 13,
-    "s": 742,
+    "v": 14,
+    "s": 795,
     "t": "Non ÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂ "
    },
@@ -11456,8 +11456,8 @@
     "a": "ModÃÂÃÂ "
    },
    "m:2026-12|[\"non ÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂ \"]": {
-    "v": 6,
-    "s": 330,
+    "v": 7,
+    "s": 390,
     "t": "Non ÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂ "
    },
@@ -12525,7 +12525,7 @@
    },
    "[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
     "v": 14,
-    "s": 795,
+    "s": 840,
     "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
@@ -12621,7 +12621,7 @@
    },
    "m:2026-12|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
     "v": 7,
-    "s": 390,
+    "s": 435,
     "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
