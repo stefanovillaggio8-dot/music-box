@@ -3236,8 +3236,8 @@
     "a": "TY1, Coez, Massimo Pericolo"
    },
    "[\"lulu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 5,
-    "s": 891,
+    "v": 6,
+    "s": 930,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -3669,7 +3669,7 @@
    },
    "[\"solo per te\",\"negromaro\"]": {
     "v": 7,
-    "s": 962,
+    "s": 1000,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -4688,8 +4688,8 @@
     "a": "nayt, Canova"
    },
    "m:2026-12|[\"lulu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 2,
-    "s": 222,
+    "v": 3,
+    "s": 267,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -5121,7 +5121,7 @@
    },
    "m:2026-12|[\"solo per te\",\"negromaro\"]": {
     "v": 3,
-    "s": 357,
+    "s": 395,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -8239,6 +8239,12 @@
     "t": "TiscatterÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 95,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -9396,12 +9402,6 @@
     "s": 112,
     "t": "TiscatterÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 1,
-    "s": 95,
-    "t": "Ci nasci, ci muori",
-    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
