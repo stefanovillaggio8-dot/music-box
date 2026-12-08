@@ -11048,8 +11048,8 @@
     "a": "TonyPitony"
    },
    "[\"tiscatterÃÂÃÂ² una foto\",\"tiziano ferro\"]": {
-    "v": 3,
-    "s": 1143,
+    "v": 4,
+    "s": 1164,
     "t": "TiscatterÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -11683,6 +11683,12 @@
     "t": "G&V",
     "a": "ivanBÃÂÃÂ¬"
    },
+   "m:2026-12|[\"tiscatterÃÂÃÂ² una foto\",\"tiziano ferro\"]": {
+    "v": 1,
+    "s": 25,
+    "t": "TiscatterÃÂÃÂ² una foto",
+    "a": "Tiziano Ferro"
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -12207,7 +12213,7 @@
    },
    "[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
     "v": 4,
-    "s": 1164,
+    "s": 1236,
     "t": "TiscatterÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -12843,7 +12849,7 @@
    },
    "m:2026-12|[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 25,
+    "s": 97,
     "t": "TiscatterÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -13371,7 +13377,7 @@
    },
    "[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
     "v": 4,
-    "s": 1236,
+    "s": 1250,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -13622,8 +13628,8 @@
     "a": "Jovanotti"
    },
    "[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
-    "v": 5,
-    "s": 356,
+    "v": 6,
+    "s": 420,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13814,8 +13820,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
-    "v": 2,
-    "s": 120,
+    "v": 3,
+    "s": 188,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -14007,7 +14013,7 @@
    },
    "m:2026-12|[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 97,
+    "s": 112,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -14630,8 +14636,8 @@
     "a": "Night Skinny, Luchè"
    },
    "[\"la notte\",\"modà\"]": {
-    "v": 8,
-    "s": 1052,
+    "v": 9,
+    "s": 1092,
     "t": "La notte",
     "a": "Modà"
    },
@@ -14787,7 +14793,7 @@
    },
    "[\"bocca di rosa\",\"fabrizio de andré\"]": {
     "v": 6,
-    "s": 420,
+    "s": 470,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
    },
@@ -14900,8 +14906,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"la notte\",\"modà\"]": {
-    "v": 4,
-    "s": 386,
+    "v": 5,
+    "s": 428,
     "t": "La notte",
     "a": "Modà"
    },
@@ -14979,7 +14985,7 @@
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andré\"]": {
     "v": 3,
-    "s": 188,
+    "s": 238,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
    },
