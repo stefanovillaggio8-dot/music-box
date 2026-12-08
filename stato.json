@@ -2978,8 +2978,8 @@
     "a": "nayt"
    },
    "[\"15 piani\",\"sfera ebbasta, marracash\"]": {
-    "v": 6,
-    "s": 431,
+    "v": 7,
+    "s": 495,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -3615,7 +3615,7 @@
    },
    "[\"di abbattere le mura (18 donne)\",\"nayt\"]": {
     "v": 6,
-    "s": 998,
+    "s": 1004,
     "t": "Di abbattere le mura (18 Donne)",
     "a": "nayt"
    },
@@ -4862,8 +4862,8 @@
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
-    "v": 2,
-    "s": 164,
+    "v": 3,
+    "s": 235,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -5703,7 +5703,7 @@
    },
    "m:2026-12|[\"di abbattere le mura (18 donne)\",\"nayt\"]": {
     "v": 3,
-    "s": 291,
+    "s": 297,
     "t": "Di abbattere le mura (18 Donne)",
     "a": "nayt"
    },
@@ -10561,6 +10561,12 @@
     "t": "TiscatterÃÂÃÂÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 95,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -11724,12 +11730,6 @@
     "s": 112,
     "t": "TiscatterÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 1,
-    "s": 95,
-    "t": "Ci nasci, ci muori",
-    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 6,
