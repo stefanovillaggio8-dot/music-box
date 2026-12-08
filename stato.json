@@ -13364,8 +13364,8 @@
     "a": "TonyPitony"
    },
    "[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
-    "v": 3,
-    "s": 1143,
+    "v": 4,
+    "s": 1164,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -13999,6 +13999,12 @@
     "t": "G&V",
     "a": "ivanBÃ¬"
    },
+   "m:2026-12|[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
+    "v": 1,
+    "s": 25,
+    "t": "TiscatterÃ² una foto",
+    "a": "Tiziano Ferro"
+   },
    "[\"ventanni\",\"måneskin\"]": {
     "v": 6,
     "s": 959,
@@ -14523,7 +14529,7 @@
    },
    "[\"tiscatterò una foto\",\"tiziano ferro\"]": {
     "v": 4,
-    "s": 1164,
+    "s": 1236,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
    },
@@ -15159,7 +15165,7 @@
    },
    "m:2026-12|[\"tiscatterò una foto\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 25,
+    "s": 97,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
    }
