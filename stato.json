@@ -2979,7 +2979,7 @@
    },
    "[\"15 piani\",\"sfera ebbasta, marracash\"]": {
     "v": 7,
-    "s": 495,
+    "s": 510,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -3668,8 +3668,8 @@
     "a": "MOSTRO"
    },
    "[\"solo per te\",\"negromaro\"]": {
-    "v": 6,
-    "s": 887,
+    "v": 7,
+    "s": 962,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -4863,7 +4863,7 @@
    },
    "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
     "v": 3,
-    "s": 235,
+    "s": 250,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -5120,8 +5120,8 @@
     "a": "Blake el Diablo"
    },
    "m:2026-12|[\"solo per te\",\"negromaro\"]": {
-    "v": 2,
-    "s": 279,
+    "v": 3,
+    "s": 357,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -9397,6 +9397,12 @@
     "t": "TiscatterÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 95,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -10560,12 +10566,6 @@
     "s": 112,
     "t": "TiscatterÃÂÃÂÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 1,
-    "s": 95,
-    "t": "Ci nasci, ci muori",
-    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 6,
