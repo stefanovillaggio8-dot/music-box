@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6816";
+const CACHE = "spotifynonavraiimieisoldi-v6817";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -46,6 +46,7 @@ const CORE = [
   "./",
   "./index.html",
   "./style.css?v=6816&lyrics=22",
+  "./stanza-ui.css?v=1",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6816&words=14",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -57,8 +58,8 @@ const CORE = [
   "./spotify-plan.js?v=6816",
   "./playlist-file.js?v=6816",
   "./upload-outbox.js?v=6816",
-  "./app.js?v=6816&words=23",
-  "./stanza.js?v=6570",
+  "./app.js?v=6817&words=23&room=2",
+  "./stanza.js?v=6570&room=3",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
   "./discord-fallback.webp",
@@ -106,6 +107,7 @@ const CORE = [
 const OFFLINE_SHELL = [
   "./index.html",
   "./style.css?v=6816&lyrics=22",
+  "./stanza-ui.css?v=1",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6816&words=14",
   "./karaoke-acoustic-proof.js?v=6738&proof=2",
@@ -117,8 +119,8 @@ const OFFLINE_SHELL = [
   "./spotify-plan.js?v=6816",
   "./playlist-file.js?v=6816",
   "./upload-outbox.js?v=6816",
-  "./app.js?v=6816&words=23",
-  "./stanza.js?v=6570",
+  "./app.js?v=6817&words=23&room=2",
+  "./stanza.js?v=6570&room=3",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
   "./voice-analysis.js?v=6570",

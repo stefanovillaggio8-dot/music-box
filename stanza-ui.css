@@ -1,0 +1,84 @@
+/* Ascolta insieme. Only the room dialog is styled here. */
+#stanzaPanel {
+  --room-text:#f8f3ff;--room-muted:#c6bdd9;--room-line:#493a67;--room-focus:#8df2d5;
+  align-items:center;justify-content:center;box-sizing:border-box;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+#stanzaPanel [hidden]{display:none!important}
+#stanzaPanel .stanza-card{
+  min-width:0;width:min(100%,650px);max-width:650px;
+  max-height:calc(100vh - 16px);max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+  overflow:hidden;margin:0;padding:0;color:var(--room-text);background:#191428;
+  border:1px solid var(--room-line);border-radius:24px;box-shadow:0 20px 70px #080513bf;
+}
+#stanzaPanel .import-head{flex:0 0 auto;min-width:0;gap:12px;padding:13px 15px;background:linear-gradient(120deg,#302043,#221934 72%)}
+#stanzaTitolo{font-size:clamp(1rem,3.8vw,1.3rem);margin:0;line-height:1.2}
+#stanzaPanel .import-sub{color:var(--room-muted);font-size:.77rem;line-height:1.35}
+#stanzaPanel .import-body{min-height:0;padding:14px 16px 21px;overflow:auto;overscroll-behavior:contain}
+#stanzaPanel .stanza-emblem{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:14px;background:#d7c1ff;color:#2b1746}
+#stanzaPanel .stanza-emblem svg{width:24px;height:24px}
+#stanzaPanel button{touch-action:manipulation;min-height:44px}
+#stanzaPanel #stanzaClose{width:44px;height:44px;color:var(--room-text);background:#45365e}
+#stanzaPanel #stanzaEsciTop{color:#ffd4e0;background:#41283b;border:1px solid #81516a}
+/* The sticky header already provides the same exit action. */
+#stanzaPanel .stanza-play-controls #stanzaEsci{display:none}
+#stanzaPanel :is(button,input,a):focus-visible{outline:2px solid var(--room-focus);outline-offset:3px}
+#stanzaPanel .stanza-overview{padding:10px 12px;border:1px solid var(--room-line);border-radius:16px;background:linear-gradient(145deg,#29203d,#211b34)}
+#stanzaPanel .stanza-stage{display:inline-flex;align-items:center;gap:7px;padding:4px 8px;border-radius:20px;background:#49376f;color:#f6eeff;font-size:.72rem;font-weight:800}
+#stanzaPanel .stanza-stage::before{content:"";width:7px;height:7px;border-radius:50%;background:#c9adff}
+#stanzaPanel[data-playing="true"] .stanza-stage::before{background:#80efce}
+#stanzaPanel[data-connection="offline"] .stanza-stage{background:#593744;color:#ffe1e7}
+#stanzaPanel[data-connection="offline"] .stanza-stage::before{background:#ffb5a2}
+#stanzaPanel #stanzaInfo{margin:8px 0 0;color:var(--room-muted);font-size:.86rem;line-height:1.45}
+#stanzaPanel .stanza-people{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#stanzaPanel .stanza-people li{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0;overflow-wrap:anywhere;border-radius:99px;background:#322849;color:#f7efff;font-size:.73rem;padding:3px 8px 3px 4px}
+#stanzaPanel .stanza-people li span:first-child{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:#d7c1ff;color:#332246;font-weight:800}
+#stanzaPanel .stanza-people li:nth-child(3n+2) span:first-child{background:#a1e2d4}
+#stanzaPanel .stanza-people li:nth-child(3n) span:first-child{background:#fec9a4}
+#stanzaPanel #stanzaStato{margin:8px 0;padding:8px 10px;color:#e3daf4;border:1px solid #493c60;background:#241d35}
+#stanzaPanel[data-connection="offline"] #stanzaStato{border-color:#81516a;color:#ffe1e7}
+#stanzaPanel .stanza-buttons{gap:7px;margin:8px 0}
+#stanzaPanel .stanza-buttons button{flex:1 1 140px;color:#f6eeff;background:#34294b;border:1px solid #635286}
+#stanzaPanel .stanza-buttons button.stanza-primary{background:linear-gradient(132deg,#e1cfff,#b8a1fa);color:#28143f;border-color:#e1cfff}
+#stanzaPanel .stanza-buttons button:disabled{opacity:.55;cursor:default}
+#stanzaPanel .stanza-play-controls:not(:has(button:not([hidden]))),#stanzaPanel .stanza-invite-actions:not(:has(button:not([hidden]))){display:none}
+#stanzaPanel #stanzaLinkTools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:7px;margin-top:8px}
+#stanzaPanel #stanzaLinkTools .stanza-search-label{grid-column:1/-1;margin:0 0 6px}
+#stanzaPanel #stanzaLinkTools .stanza-buttons{margin:0}
+#stanzaPanel #stanzaLinkInput,#stanzaPanel #stanzaCercaBrano{min-height:44px;width:100%;min-width:0;padding:10px 11px;box-sizing:border-box;font:inherit;font-size:16px;color:#f6eeff;background:#252039;border:1px solid var(--room-line);border-radius:11px}
+#stanzaPanel #stanzaLibrerie{min-inline-size:0;margin:13px 0 0;padding:8px 10px 9px;border:1px solid var(--room-line);border-radius:15px;background:#211b33}
+#stanzaPanel #stanzaLibrerie legend{padding:0 6px;font-weight:800;color:#f0e2ff}
+#stanzaPanel #stanzaFiltroStato{margin:1px 0 7px;color:#dacbff;opacity:1}
+#stanzaPanel .stanza-library-options{display:flex;flex-wrap:wrap;gap:6px}
+#stanzaPanel .stanza-library-option{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:44px;padding:6px 10px;box-sizing:border-box;border:1px solid #635286;border-radius:99px;color:#fff;background:#322849;font-size:.83rem;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+#stanzaPanel .stanza-library-option:has(input:checked){color:#28143f;background:#d7c1ff;border-color:#e1cfff}
+#stanzaPanel .stanza-library-option input{width:16px;height:16px;margin:0;accent-color:#6339ab;flex:0 0 auto}
+#stanzaPanel .stanza-hint{color:#d1c6e1;opacity:1}
+#stanzaPanel .stanza-now{display:flex;align-items:center;gap:12px;min-width:0;padding:11px 13px;border:1px solid #65518e;border-radius:14px;background:linear-gradient(120deg,#372653,#2d2248)}
+#stanzaPanel .stanza-now-copy{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+#stanzaPanel .stanza-now-copy small{color:#ded3ef;font-weight:500;line-height:1.45}
+#stanzaPanel .stanza-now-tag{font-size:.69rem;color:#cdbbf8;text-transform:uppercase;letter-spacing:.065em}
+#stanzaPanel .stanza-wave{display:flex;align-items:center;gap:3px;height:24px;flex:0 0 auto;color:#b5eddb}
+#stanzaPanel .stanza-wave i{display:block;width:4px;height:15px;border-radius:5px;background:currentColor;transform:scaleY(.5)}
+#stanzaPanel .stanza-queue-actions button{min-width:44px;padding:5px 7px}
+@media (max-width:390px){
+  #stanzaPanel .import-head{gap:8px;padding:10px}
+  #stanzaPanel .stanza-emblem{display:none}
+  #stanzaPanel .import-body{padding:10px 10px 16px}
+  #stanzaPanel .stanza-queue-actions{padding:0;flex-wrap:wrap}
+  #stanzaPanel .stanza-queue-row{display:grid}
+  #stanzaPanel .stanza-play-controls button{flex-basis:100px}
+}
+@media (prefers-reduced-motion:no-preference){
+  #stanzaPanel .stanza-card{animation:stanza-enter .23s ease-out both}
+  #stanzaPanel :is(button,.stanza-library-option){transition:background-color .17s,border-color .17s,color .17s}
+  #stanzaPanel[data-playing="true"][data-connection="online"] .stanza-wave i{animation:stanza-wave .95s ease-in-out infinite alternate}
+  #stanzaPanel .stanza-wave i:nth-child(2){animation-delay:-.43s}
+  #stanzaPanel .stanza-wave i:nth-child(3){animation-delay:-.68s}
+}
+@media (forced-colors:active){
+ #stanzaPanel :is(button,input,.stanza-library-option){border:1px solid ButtonText}
+ #stanzaPanel :is(button,input,a):focus-visible{outline:2px solid Highlight}
+}
+@keyframes stanza-enter{from{transform:translateY(12px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes stanza-wave{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}

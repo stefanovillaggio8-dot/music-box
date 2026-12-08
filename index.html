@@ -27,6 +27,7 @@
     })();
   </script>
   <link rel="stylesheet" href="style.css?v=6816&amp;lyrics=22" />
+  <link rel="stylesheet" href="stanza-ui.css?v=1" />
     <script>
       /* Ste: "non va ancora, porta sempre ad accedi con spotify".
          Motivo: su iPhone, quando Spotify rimanda all'app, il sistema passa la
@@ -1715,30 +1716,55 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
     </div>
   </div>
 </div>
-<div class="import-overlay" id="stanzaPanel" hidden role="dialog" aria-label="Ascolto insieme">
+<div class="import-overlay" id="stanzaPanel" hidden role="dialog" aria-modal="true" aria-labelledby="stanzaTitolo">
   <div class="import-card stanza-card">
     <div class="import-head">
-      <div class="import-head-info"><p class="import-title">Ascolta insieme</p><p class="import-sub">Fino a 8 persone · ascolto sincronizzato · coda condivisa</p></div>
+      <span class="stanza-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13v-2a9 9 0 0 1 18 0v2M5 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2ZM17 11h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z"/></svg>
+      </span>
+      <div class="import-head-info"><h2 class="import-title" id="stanzaTitolo" tabindex="-1">Ascolta insieme</h2><p class="import-sub">Stanza privata per un massimo di 8 persone</p></div>
       <div class="stanza-head-actions">
         <button class="stanza-exit-top" id="stanzaEsciTop" type="button" hidden>Esci dalla stanza</button>
         <button class="import-close" id="stanzaClose" type="button" title="Chiudi il pannello senza uscire dalla stanza" aria-label="Chiudi il pannello">×</button>
       </div>
     </div>
     <div class="import-body">
-      <p id="stanzaInfo" class="step-hint">Crea una stanza e manda lo stesso invito a più amici. Ognuno porta i brani pubblicati della propria libreria.</p>
-      <div class="stanza-buttons">
-        <button id="stanzaCrea" type="button">Crea stanza</button>
-        <button id="stanzaEntra" type="button" hidden>Entra con l'invito</button>
-        <button id="stanzaCopia" type="button" hidden>Copia invito</button>
+      <section class="stanza-overview" aria-label="Stato della stanza">
+        <span class="stanza-stage" id="stanzaFase"></span>
+        <p id="stanzaInfo" class="step-hint">Crea una stanza e manda lo stesso invito a più amici. Puoi partecipare anche senza brani pubblicati.</p>
+        <ul class="stanza-people" id="stanzaPersone" hidden aria-label="Partecipanti"></ul>
+      </section>
+      <div class="stanza-buttons stanza-invite-actions">
+        <button class="stanza-primary" id="stanzaCrea" type="button">Crea stanza</button>
+        <button class="stanza-primary" id="stanzaEntra" type="button" hidden>Entra con l'invito</button>
+        <button id="stanzaAnnullaInvito" type="button" hidden>Annulla invito</button>
+        <button class="stanza-primary" id="stanzaCopia" type="button" hidden>Copia invito</button>
       </div>
-      <p id="stanzaStato" class="step-hint" role="status"></p>
-      <div class="stanza-buttons">
+      <div id="stanzaLinkTools">
+        <label for="stanzaLinkInput" class="stanza-search-label">Hai già un invito?</label>
+        <input id="stanzaLinkInput" type="url" placeholder="Incolla il link di Ascolta insieme" autocomplete="off" spellcheck="false" />
+        <div class="stanza-buttons"><button id="stanzaUsaLink" type="button">Apri invito</button></div>
+      </div>
+      <p id="stanzaStato" class="step-hint" role="status" aria-atomic="true"></p>
+      <div class="stanza-buttons stanza-play-controls">
         <button id="stanzaAscolta" type="button" hidden>▶ Attiva audio sul dispositivo</button>
-        <button id="stanzaPlay" type="button" hidden>Play / Pausa</button>
+        <button class="stanza-primary" id="stanzaPlay" type="button" hidden>Play / Pausa</button>
         <button id="stanzaNext" type="button" hidden>Successiva</button>
-        <button id="stanzaRimescola" type="button" hidden>Rimescola per entrambi</button>
+        <button id="stanzaRimescola" type="button" hidden>Rimescola la coda</button>
         <button id="stanzaEsci" type="button" hidden>Esci dalla stanza</button>
       </div>
+      <fieldset id="stanzaLibrerie" class="stanza-queue-area" hidden>
+        <legend>Librerie da ascoltare</legend>
+        <p id="stanzaFiltroStato" class="stanza-hint" aria-live="polite"></p>
+        <div id="stanzaLibrerieComandi" hidden>
+          <div id="stanzaScelteLibrerie" class="stanza-library-options"></div>
+          <div class="stanza-buttons">
+            <button class="stanza-primary" id="stanzaApplicaLibrerie" type="button">Applica al gruppo</button>
+            <button id="stanzaTutteLibrerie" type="button">Tutte</button>
+          </div>
+          <p class="stanza-hint">La scelta vale per tutti, solo per i brani già condivisi qui. Non apre altri profili.</p>
+        </div>
+      </fieldset>
       <section id="stanzaActivity" class="stanza-activity-area" hidden aria-label="Attività del gruppo">
         <div class="stanza-activity-head"><h3>Attività stanza</h3><span>Ultime azioni</span></div>
         <div id="stanzaActivityList" class="stanza-activity-list" role="log" aria-live="off"></div>
@@ -1775,8 +1801,8 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="spotify-plan.js?v=6816"></script>
 <script src="playlist-file.js?v=6816"></script>
 <script src="upload-outbox.js?v=6816"></script>
-<script src="app.js?v=6816&amp;words=23"></script>
-<script src="stanza.js?v=6570"></script>
+<script src="app.js?v=6817&amp;words=23&amp;room=2"></script>
+<script src="stanza.js?v=6570&amp;room=3"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>
 <script src="voice-analysis.js?v=6570"></script>

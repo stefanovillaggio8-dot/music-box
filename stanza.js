@@ -8,6 +8,24 @@ const bridge=()=>window.MusicBoxBridge;
 let creds=null,room=null,invitation=null,inviteUrl="",busy=false,localPlay=false,lastRevision=0;
 // Invalidate late network replies whenever the user exits.
 let roomSessionGeneration=0;
+let inviteStatus="",filterKey="",filterPending=false,rosterKey="",roomReturnFocus=null;
+let connection="idle",serverClock=null;
+const invitePattern=/^#musicbox-room=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([0-9a-f]{64})$/i;
+const pendingInviteKey="mb.stanza.invite.v2";
+const matchesScope=item=>!Array.isArray(room?.libraryProfiles)||
+  room.libraryProfiles.includes(item?.profile)&&(room.libraryChoices||[]).includes(item?.profile);
+function explainRoomError(e){
+ const s=String(e?.message||"");
+ if(/not found or expired/i.test(s))return "L’invito è scaduto o la stanza non esiste più. Chiedi un nuovo link a chi l’ha creata.";
+ if(/not authorized|invalid invitation|shared invite/i.test(s))return "Link non valido per questa stanza. Chiedi a chi l’ha creata di copiarlo di nuovo.";
+ if(/request too large/i.test(s))return "La libreria è troppo grande per questo invito. Nessun brano è stato modificato.";
+ if(/room is full/i.test(s))return "Stanza piena (8 persone). Puoi riprovare quando si libera un posto.";
+ if(/room changed|queue changed/i.test(s))return "La stanza è cambiata nel frattempo. Riprova.";
+ if(/no playable song/i.test(s))return "Nessun brano disponibile nelle librerie selezionate.";
+ if(e?.name==="TimeoutError")return "La stanza non risponde. Il link è ancora qui: riprova.";
+ if(e instanceof TypeError)return "Connessione alla stanza non riuscita. Controlla internet e riprova.";
+ return s||"Connessione non riuscita.";
+}
 let applying=false,suppressEventsUntil=0,attachedAudio=null,needsGesture=false;
 let commandChain=Promise.resolve();
 // L'ultimo comando Play/Pausa prevale immediatamente sul polling.
@@ -22,31 +40,52 @@ const suppress=()=>{suppressEventsUntil=Date.now()+650;};
 // contro gli eventi echo (play/seek) prodotti dal server.
 const isApplying=()=>applying;
 const isRemoteEvent=()=>applying||Date.now()<suppressEventsUntil;
-function status(msg){const el=$("stanzaStato");if(el)el.textContent=msg;}
+function text(el,msg){if(el&&el.textContent!==msg)el.textContent=msg;}
+function status(msg){text($("stanzaStato"),msg);}
+function roomTime(){
+ if(!serverClock||serverClock.id!==creds?.id)return Date.now();
+ return serverClock.server+Math.max(0,performance.now()-serverClock.at);
+}
+function observeRoomClock(id,value,sent,received){
+ const server=Date.parse(value),at=(sent+received)/2;
+ if(!id||!Number.isFinite(server)||(serverClock?.id===id&&at<serverClock.at))return;
+ // Estima il tempo di server al punto medio della richiesta; da qui
+ // avanza con il tempo monotono, anche se il dispositivo cambia orario.
+ serverClock={id,server,at};
+}
 function tell(msg){if(bridge()?.toast)bridge().toast(msg);else status(msg);}
 function available(){
  const app=bridge();if(!app)return [];
  const profile=app.profile();
- // Un filtro o una playlist possono escludere il brano che l'host sta
- // ascoltando: includilo, altrimenti il guest partirebbe su un altro brano.
- const playing=app.allTracks()?.find(t=>t?.id===app.currentId()&&t.source!=="stanza-condivisa");
- const list=[...(app.playable()||[])];
- if(playing&&!list.some(t=>t.id===playing.id))list.push(playing);
+ // The room uses the profile's actual library, not the current search or playlist.
+ // Older app versions may still expose only the old bridge during a PWA update.
+ const list=app.roomLibrary?.()||app.playable?.()||[];
  return list.filter(t=>{
    if(!t||!t.url)return false;
    const f=String(t.file||"");
    if(/^songs\/(?:track-\d+|youtube-[A-Za-z0-9_-]{11})\.mp3$/.test(f))return true;
    return /^cloud\/youtube-[A-Za-z0-9_-]{11}\.mp3$/.test(f) &&
      /^https:\/\/adnteitlhopehllutlua\.supabase\.co\/functions\/v1\/musicbox-import-queue\?action=audio&id=[0-9a-f-]{36}$/i.test(String(t.url));
-  }).map(t=>({profile:t.profile||profile,file:t.file,title:t.title,
-     artist:t.artist||"",...(t.source==="cloud-audio"?{url:t.url}:{})}));
+  }).map(t=>{
+   const original=String(t.copiedFrom||t.profile||"");
+   return {profile,file:t.file,title:t.title,artist:t.artist||"",
+     ...(original&&original!==profile?{sourceProfile:original}:{}),
+     ...(t.source==="cloud-audio"?{url:t.url}:{})};
+  });
 }
 async function request(body){
- const res=await fetch(ENDPOINT,{method:"POST",cache:"no-store",
+ const abort=new AbortController(),sent=performance.now();
+ const timer=setTimeout(()=>abort.abort(new DOMException("La stanza non risponde","TimeoutError")),12000);
+ try{
+ const res=await fetch(ENDPOINT,{method:"POST",cache:"no-store",signal:abort.signal,
   headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  let result;try{result=await res.json()}catch(e){throw Error("Il cloud non risponde correttamente")}
  if(!res.ok||!result.ok)throw Error(String(result.error||"Connessione non riuscita"));
+ const id=body.id||result.id;
+ if(id&&(id===creds?.id||id===invitation?.id||body.action==="create"))
+  observeRoomClock(id,result.room?.serverNow||result.serverNow,sent,performance.now());
  return result;
+ }finally{clearTimeout(timer)}
 }
 function save(){try{localStorage.setItem("mb.stanza.v1",creds?JSON.stringify(creds):"")}catch(e){}}
 function roomTrack(item){return "stanza-"+String(item.key||item.file||"").replace(/[^a-zA-Z0-9_-]/g,"_");}
@@ -66,13 +105,14 @@ function registerTracks(){
    const track=known.get(id);
    if(track?.source==="stanza-condivisa"){
     track.addedBy=String(item.addedBy||item.profile||"");
+    track.sourceProfile=String(item.sourceProfile||"");
     track.ownerAccounts=Array.isArray(item.ownerAccounts)?item.ownerAccounts:[item.profile];
    }
    continue;
   }
   known.set(id,null);
   tracks.push({id,file:item.file,profile:item.profile||app.profile(),title:String(item.title||"Brano"),
-   artist:String(item.artist||""),addedBy:String(item.addedBy||item.profile||""),
+   artist:String(item.artist||""),addedBy:String(item.addedBy||item.profile||""),sourceProfile:String(item.sourceProfile||""),
    ownerAccounts:Array.isArray(item.ownerAccounts)?item.ownerAccounts:[item.profile],
    url:cloud?item.url:app.urlForFile(item.file),
    source:"stanza-condivisa",builtin:true,gradient:"linear-gradient(150deg,#623cbd,#1f2135)"});
@@ -97,14 +137,13 @@ let catalog=[],catalogFor="",catalogBusy=false,drawnRevision=-1;
 function nextItems(){
  if(!room?.joined||!room.playlist?.length)return [];
  const i=Number(room.currentIndex)||0;
- return [...room.playlist.slice(i+1),...room.playlist.slice(0,i)];
+ return [...room.playlist.slice(i+1),...room.playlist.slice(0,i)].filter(matchesScope);
 }
-function snapshot(){
+function snapshot(songs){
  const app=bridge(),a=app?.audio(),t=app?.allTracks()?.find(t=>t.id===app.currentId());
  const isSource=!!t&&t.source!=="stanza-condivisa"&&
-  (/^songs\/(?:track-\d+|youtube-[A-Za-z0-9_-]{11})\.mp3$/.test(String(t.file||""))||
-   /^cloud\/youtube-[A-Za-z0-9_-]{11}\.mp3$/.test(String(t.file||"")));
- return {currentKey:isSource?String(t.profile||app.profile())+":"+String(t.file):"",
+  (songs||room?.playlist||[]).some(x=>x.file===t.file&&x.profile===app.profile());
+ return {currentKey:isSource?String(app.profile())+":"+String(t.file):"",
   playing:!!a&&!a.paused&&!a.ended,seconds:Math.max(0,Number(a?.currentTime)||0)};
 }
 async function hostSync(){
@@ -113,7 +152,7 @@ async function hostSync(){
  const x=snapshot(),t=room?.playlist?.[Number(room.currentIndex)||0];
  if(!x.currentKey||!room.playlist.some(t=>t.key===x.currentKey))return;
  const at=(Number(room.offset)||0)+(room.playing&&room.startedAt?
-   Math.max(0,(Date.now()-Date.parse(room.startedAt))/1000):0);
+   Math.max(0,(roomTime()-Date.parse(room.startedAt))/1000):0);
  if(t?.key===x.currentKey&&!!room.playing===x.playing&&Math.abs(at-x.seconds)<3.5)return;
  try{
   const res=await request({action:"host-sync",id:creds.id,token:creds.token,...x});
@@ -143,7 +182,9 @@ function findKey(id){
  const t=bridge()?.allTracks()?.find(t=>t.id===id);
  if(!t)return "";
  const key=String(t.profile||bridge().profile())+":"+String(t.file||"");
- return catalog.some(t=>t.key===key)||room?.playlist?.some(t=>t.key===key)?key:"";
+ const owned=String(bridge().profile())+":"+String(t.file||"");
+ const row=[...catalog,...(room?.playlist||[])].find(x=>(x.key===key||x.key===owned)&&matchesScope(x));
+ return row?.key||"";
 }
 function enqueue(id,front=false){
  if(!isActive())return false;
@@ -166,7 +207,11 @@ function button(label,description,fn){
 function ownerLabel(t){
  const accounts=[...new Set((Array.isArray(t.ownerAccounts)?t.ownerAccounts:[])
    .concat(t.profile||[]).map(x=>String(x||"").trim()).filter(Boolean))];
- return "Account: "+(accounts.length?accounts.join(", "):"non indicato");
+ const source=String(t.sourceProfile||"");
+ const current=String(t.profile||"");
+ const also=accounts.filter(x=>x!==current);
+ return "Libreria: "+(current||"non indicata")+(also.length?" · Anche in: "+also.join(", "):"")+
+  (source&&source!==current?" · Origine: "+source:"");
 }
 function songRow(t,actions,number){
  const row=document.createElement("div");row.className="stanza-queue-row";
@@ -188,7 +233,8 @@ function activityText(event){
   reshuffle:"ha rimescolato la coda",select:"ha scelto il brano"+track,
   "queue-add":"ha aggiunto in coda"+track,
   "queue-remove":"ha rimosso dalla coda"+track,
-  "queue-move":"ha spostato nella coda"+track
+  "queue-move":"ha spostato nella coda"+track,
+  "library-filter":"ha scelto le librerie: "+String(event.detail||"Tutte")
  };
  const isSongAction=["queue-add","queue-remove","queue-move","select","next","previous"].includes(act);
  const owners=Array.isArray(event.ownerAccounts)?event.ownerAccounts.filter(Boolean):[];
@@ -218,7 +264,7 @@ function searchSongs(){
  container.replaceChildren();
  const term=String($("stanzaCercaBrano")?.value||"").trim().toLocaleLowerCase("it");
  if(!term){container.textContent="Cerca un brano nelle librerie del gruppo per aggiungerlo alla coda.";return;}
- const matches=catalog.filter(t=>[t.title,t.artist,t.profile,t.addedBy,...(t.ownerAccounts||[])].join(" ").toLocaleLowerCase("it").includes(term));
+ const matches=catalog.filter(t=>matchesScope(t)&&[t.title,t.artist,t.profile,t.addedBy,...(t.ownerAccounts||[])].join(" ").toLocaleLowerCase("it").includes(term));
  for(const t of matches.slice(0,14)){
   const actions=document.createElement("span");actions.className="stanza-queue-actions";
   actions.append(button("Dopo","Aggiungi dopo questo brano",()=>control("queue-add",{key:t.key,position:"next"})),
@@ -235,6 +281,7 @@ function clearRoomPanels(){
  const search=$("stanzaCercaBrano");if(search)search.value="";
  const queue=$("stanzaQueueArea");if(queue)queue.hidden=true;
  const activity=$("stanzaActivity");if(activity)activity.hidden=true;
+ const library=$("stanzaLibrerie");if(library)library.hidden=true;
  drawnRevision=-1;
 }
 function drawSharedQueue(){
@@ -244,14 +291,23 @@ function drawSharedQueue(){
  const activity=$("stanzaActivity");
  if(activity)activity.hidden=!active;
  if(!active){clearRoomPanels();return;}
+ drawLibraries();
  if($("stanzaPanel")?.hidden)return;
  if(drawnRevision===Number(room.revision))return;
  drawnRevision=Number(room.revision);
  const list=$("stanzaCodaLista");if(!list)return;list.replaceChildren();
  const now=selected();
- if(now){const el=document.createElement("div");el.className="stanza-now";
-  el.textContent="♫ Ora: "+now.title+" · "+(now.artist||now.profile)+
-   " · "+ownerLabel(now)+(now.addedBy?" · Aggiunta da "+now.addedBy:"");list.append(el);}
+ if(now&&matchesScope(now)){
+  const el=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small");
+  const wave=document.createElement("span");
+  el.className="stanza-now";wave.className="stanza-wave";wave.setAttribute("aria-hidden","true");
+  for(let i=0;i<3;i++)wave.append(document.createElement("i"));
+  title.textContent=now.title;
+  sub.textContent=[now.artist||now.profile,ownerLabel(now),now.addedBy?"Aggiunta da "+now.addedBy:""].filter(Boolean).join(" · ");
+  const copy=document.createElement("span"),tag=document.createElement("span");
+  copy.className="stanza-now-copy";tag.className="stanza-now-tag";tag.textContent="Brano della stanza";
+  copy.append(tag,title,sub);el.append(wave,copy);list.append(el);
+ }
  const next=nextItems();
  for(const [i,t] of next.slice(0,18).entries()){
   const actions=document.createElement("span");actions.className="stanza-queue-actions";
@@ -270,20 +326,122 @@ function drawSharedQueue(){
 function upcoming(limit=10){
  if(!creds||!room?.joined||!room.playlist?.length)return [];
  registerTracks();
- const list=room.playlist,count=list.length;
  const out=[];
- for(let i=1;i<=Math.min(limit,count-1);i++){
-  const item=list[(Number(room.currentIndex||0)+i)%count];
+ for(const item of nextItems().slice(0,limit)){
   const t=bridge()?.allTracks()?.find(t=>t.id===roomTrack(item));
   if(t)out.push(t);
  }
  return out;
 }
+function readInvite(hash){
+ const found=String(hash).match(invitePattern);
+ return found?{id:found[1].toLowerCase(),token:found[2].toLowerCase()}:null;
+}
+function savedSession(){
+ try{
+  const c=JSON.parse(localStorage.getItem("mb.stanza.v1")||"null");
+  return readInvite("#musicbox-room="+c?.id+"."+c?.token)?c:null;
+ }catch(e){return null}
+}
+function persistInvite(){
+ try{if(invitation)sessionStorage.setItem(pendingInviteKey,JSON.stringify(invitation));
+  else sessionStorage.removeItem(pendingInviteKey)}catch(e){}
+}
+function restoreInvite(){
+ try{
+  const p=JSON.parse(sessionStorage.getItem(pendingInviteKey)||"null");
+  if(readInvite("#musicbox-room="+p?.id+"."+p?.token))return p;
+ }catch(e){}
+ return null;
+}
+function clearInvite(){
+ invitation=null;inviteStatus="";persistInvite();
+ if(readInvite(location.hash))history.replaceState(history.state,"",location.pathname+location.search);
+ const box=$("stanzaLinkInput");if(box)box.value="";
+}
+function acceptInvite(next){
+ if(invitation?.id!==next.id||invitation?.token!==next.token){
+  const stored=restoreInvite();
+  invitation=stored?.id===next.id&&stored.token===next.token?stored:next;
+ }
+ inviteStatus="";persistInvite();
+}
+function readUrlInvite(){
+ const next=readInvite(location.hash);
+ if(!next)return false;
+ const saved=savedSession();
+ if(creds&&creds.id!==next.id){
+  tell("Sei già in un’altra stanza. Esci prima di usare il nuovo invito.");return true;
+ }
+ if(creds?.id===next.id||(saved?.id===next.id&&(!saved.profile||saved.profile===bridge()?.profile()))){
+  creds=creds||saved;
+  if(creds.role==="host"&&/^[0-9a-f]{64}$/i.test(creds.guestToken||""))
+   inviteUrl=location.origin+location.pathname+"#musicbox-room="+creds.id+"."+creds.guestToken;
+  clearInvite();
+  setTimeout(refresh,100);
+ }else acceptInvite(next);
+ open();return true;
+}
+function drawLibraries(){
+ const field=$("stanzaLibrerie"),label=$("stanzaFiltroStato"),box=$("stanzaScelteLibrerie");
+ if(!field||!label||!box)return;
+ const supported=Array.isArray(room?.libraryChoices);
+ const host=creds?.role==="host";
+ field.hidden=!supported||!isActive();
+ if(field.hidden)return;
+ const names=[...new Set(room.libraryChoices)];
+ const scope=room.libraryProfiles;
+ const bucket=Array.isArray(scope)?scope:null;
+ const unavailable=bucket&&!bucket.some(x=>names.includes(x));
+ text(label,bucket?(bucket.length===1?"Solo "+bucket[0]:bucket.join(", "))+
+   (unavailable?" · Nessun brano disponibile; scegli un’altra libreria.":""):
+   "Tutte le librerie della stanza");
+ const tools=$("stanzaLibrerieComandi");if(tools)tools.hidden=!host;
+ const key=JSON.stringify([names,bucket,host]);
+ if(filterKey!==key){
+  filterKey=key;box.replaceChildren();
+  if(host)for(const name of names){
+   const el=document.createElement("label"),cb=document.createElement("input");
+   cb.type="checkbox";cb.value=name;cb.checked=!!bucket?.includes(name);
+   el.className="stanza-library-option";
+   const caption=document.createElement("span");caption.textContent=name;
+   el.append(cb,caption);box.append(el);
+  }
+ }
+ $("stanzaApplicaLibrerie").disabled=filterPending||!names.length;
+ $("stanzaTutteLibrerie").disabled=filterPending||!bucket;
+}
+async function setLibraries(all){
+ if(filterPending||creds?.role!=="host"||!Array.isArray(room?.libraryChoices))return;
+ const profiles=all?null:[...$("stanzaScelteLibrerie").querySelectorAll("input:checked")].map(x=>x.value);
+ if(!all&&!profiles.length){tell("Seleziona almeno una libreria o premi Tutte.");return;}
+ filterPending=true;drawLibraries();
+ try{await control("library-filter",{profiles});}
+ finally{filterPending=false;drawLibraries();}
+}
+function drawRoster(names){
+ const list=$("stanzaPersone");if(!list)return;
+ list.hidden=!names.length;
+ const nextKey=JSON.stringify(names);
+ if(nextKey===rosterKey)return;
+ rosterKey=nextKey;
+ list.replaceChildren();
+ for(const [index,name] of names.entries()){
+  const entry=document.createElement("li"),initial=document.createElement("span"),who=document.createElement("span");
+  initial.setAttribute("aria-hidden","true");initial.textContent=Array.from(String(name).trim())[0]?.toLocaleUpperCase("it")||"•";
+  who.textContent=name+(index===0?" · Creatore":"");
+  entry.append(initial,who);list.append(entry);
+ }
+}
 function draw(){
- if(!$("stanzaPanel"))return;
- const active=!!creds,joined=isActive();
+ const panel=$("stanzaPanel");if(!panel)return;
+ const active=!!creds,joined=isActive(),playing=joined&&shouldPlay();
+ panel.dataset.connection=active?connection:"idle";
+ panel.dataset.playing=String(playing);
  $("stanzaCrea").hidden=active||!!invitation;
  $("stanzaEntra").hidden=active||!invitation;
+ const linkTools=$("stanzaLinkTools");if(linkTools)linkTools.hidden=active||!!invitation;
+ const clear=$("stanzaAnnullaInvito");if(clear)clear.hidden=active||!invitation;
  $("stanzaCopia").hidden=!active||!inviteUrl;
  $("stanzaEsci").hidden=!active;
  const topExit=$("stanzaEsciTop");if(topExit)topExit.hidden=!active;
@@ -293,34 +451,59 @@ function draw(){
   closeBtn.setAttribute("aria-label",closeBtn.title);
  }
  $("stanzaAscolta").hidden=!joined||!needsGesture;
- $("stanzaPlay").textContent=shouldPlay()?"Pausa per entrambi":"Riprendi per entrambi";
+ text($("stanzaPlay"),playing?"Metti in pausa per tutti":"Riprendi per tutti");
  for(const id of ["stanzaPlay","stanzaNext","stanzaRimescola"])
   $(id).hidden=!joined;
  const people=active?(room?.participants||[room?.hostProfile,room?.guestProfile].filter(Boolean)):[];
  const count=Array.isArray(people)?people.length:0;
  const limit=Number(room?.maxParticipants)||8;
  const activity=$("stanzaActivity");if(activity)activity.hidden=!joined;
- $("stanzaInfo").textContent=invitation&&!active?
-   "Invito a una stanza di gruppo. Entrando aggiungi i tuoi MP3 pubblicati e ti sincronizzi con gli altri.":
-   active?"Stanza di gruppo ("+count+"/"+limit+"): "+(people.length?people.join(" · "):"in attesa")+
-      ". Puoi inviare lo stesso link ad altri amici.":
-   "Crea una stanza privata per massimo 8 persone. Tutti possono contribuire alla coda collaborativa.";
- if(active)status(joined?count+" partecipanti · "+(room.playlist?.length||0)+" brani · "+
+ text($("stanzaFase"),active?(connection==="offline"?"Connessione interrotta":joined?
+   playing?"In ascolto":"In pausa":"In attesa"):(invitation?"Invito ricevuto":"Ascolta con i tuoi amici"));
+ text($("stanzaInfo"),invitation&&!active?
+   "Stai entrando come "+(bridge()?.profile()||"profilo non selezionato")+". Contribuisci con gli MP3 pubblicati della tua libreria, se presenti. Puoi partecipare anche senza aggiungerne.":
+   active?"Stanza di gruppo · "+count+"/"+limit+" posti. Lo stesso link funziona per più amici.":
+   "Crea una stanza privata o apri un invito. Chi partecipa può contribuire alla coda.");
+ drawRoster(Array.isArray(people)?people:[]);
+ if(active)status(connection==="offline"?"Connessione non disponibile. Appena torna, la stanza si risincronizza.":
+   joined?count+" partecipanti · "+(room.playlist?.filter(matchesScope).length||0)+" brani · "+
    (needsGesture?"tocca Attiva audio una volta sul dispositivo":"sincronizzazione automatica attiva"):
    "Stanza creata, in attesa del secondo partecipante.");
- else if(invitation)status("Controlla il profilo attivo, poi premi Entra.");
+ else if(invitation)status(inviteStatus||"Controlla il profilo attivo, poi premi Entra.");
  else status("La sessione parte solo quando premi Crea.");
  drawSharedQueue();
 }
-function open(){const el=$("stanzaPanel");if(!el)return;el.hidden=false;drawnRevision=-1;bridge()?.syncScroll?.();draw();}
-function close(){if(!$("stanzaPanel"))return;$("stanzaPanel").hidden=true;bridge()?.syncScroll?.();}
+function open(){
+ const el=$("stanzaPanel");if(!el)return;
+ const opening=el.hidden;
+ if(opening)roomReturnFocus=document.activeElement;
+ el.hidden=false;drawnRevision=-1;bridge()?.syncScroll?.();draw();
+ if(opening)$("stanzaTitolo")?.focus({preventScroll:true});
+}
+function close(){
+ if(!$("stanzaPanel"))return;
+ $("stanzaPanel").hidden=true;bridge()?.syncScroll?.();
+ const next=[roomReturnFocus,$("btnAscoltoCondiviso"),$("btnAltro"),$("btnPlay")].find(el=>el?.getClientRects().length);
+ next?.focus({preventScroll:true});roomReturnFocus=null;
+}
+function roomKeys(event){
+ if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();return;}
+ if(event.key!=="Tab")return;
+ const controls=[...$("stanzaPanel").querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]')]
+   .filter(el=>el.getClientRects().length);
+ if(!controls.length){event.preventDefault();return;}
+ const index=controls.indexOf(document.activeElement);
+ if(index<0||(event.shiftKey&&index===0)||(!event.shiftKey&&index===controls.length-1)){
+  event.preventDefault();controls[event.shiftKey?controls.length-1:0].focus();
+ }
+}
 async function create(){
  const sessionGeneration=roomSessionGeneration;
  const songs=available();
  if(!songs.length){tell("Questa libreria non contiene MP3 online da condividere");return;}
  const btn=$("stanzaCrea");btn.disabled=true;
  try{
-  const result=await request({action:"create",profile:bridge().profile(),tracks:songs,...snapshot()});
+  const result=await request({action:"create",profile:bridge().profile(),tracks:songs,...snapshot(songs)});
   if(sessionGeneration!==roomSessionGeneration)return;
   creds={id:result.id,token:result.hostToken,guestToken:result.guestToken,
     role:"host",profile:bridge().profile()};
@@ -331,24 +514,43 @@ async function create(){
  finally{btn.disabled=false;draw()}
 }
 async function join(){
- if(!invitation)return;
+ if(!invitation||creds)return;
  const sessionGeneration=roomSessionGeneration;
- const songs=available();
- if(!songs.length){tell("Seleziona un account con MP3 pubblicati");return;}
- const b=$("stanzaEntra");b.disabled=true;
+ const profile=bridge()?.profile();
+ if(!profile){inviteStatus="Scegli un profilo Music Box prima di entrare.";draw();return;}
+ const start=invitation;
+ const b=$("stanzaEntra");if(b.disabled)return;
+ b.disabled=true;inviteStatus="Sto entrando…";draw();
+ const isCurrent=()=>sessionGeneration===roomSessionGeneration&&invitation===start;
  try{
-  const payload={action:"join",id:invitation.id,token:invitation.token,profile:bridge().profile(),tracks:songs};
+  if(start.joinProfile!==profile||!/^[0-9a-f]{64}$/.test(start.joinToken||"")){
+   start.joinProfile=profile;
+   start.joinToken=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
+   persistInvite();
+  }
+  const payload={action:"join",id:start.id,token:start.token,profile,tracks:available(),joinToken:start.joinToken};
   let result;
-  try{result=await request(payload)}
-  catch(e){if(!/Room changed/.test(e.message))throw e;result=await request(payload)}
-  if(sessionGeneration!==roomSessionGeneration)return;
-  creds={...invitation,token:result.memberToken||invitation.token,
-    role:result.memberToken?"member":"guest",profile:bridge().profile(),
-    memberName:result.memberName||bridge().profile()};
-  invitation=null;room=result.room;
-  localPlay=true;needsGesture=false;catalog=[];catalogFor="";drawnRevision=-1;save();lastRevision=0;await refresh();
+  for(let attempt=0;attempt<3;attempt++){
+   if(!isCurrent())return;
+   try{result=await request(payload);break;}
+   catch(e){
+    if(attempt===2||!/Room changed/i.test(e.message))throw e;
+    await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));
+   }
+  }
+  if(!isCurrent()||profile!==bridge()?.profile()){
+   if(result?.memberToken)await request({action:"leave",id:start.id,token:result.memberToken}).catch(()=>{});
+   if(isCurrent())inviteStatus="Il profilo è cambiato. Premi Entra per continuare con quello attivo.";
+   return;
+  }
+  creds={id:start.id,token:result.memberToken||start.token,
+    role:result.memberToken?"member":"guest",profile,
+    memberName:result.memberName||profile};
+  room=result.room;
+  clearInvite();localPlay=true;needsGesture=false;catalog=[];catalogFor="";drawnRevision=-1;save();lastRevision=0;
+  await refresh();
   tell("Sei nel gruppo ("+(room?.participants?.length||2)+"/8)! Coda e musica sincronizzate.");
- }catch(e){tell("Invito: "+e.message)}
+ }catch(e){if(isCurrent())inviteStatus=explainRoomError(e);}
  finally{b.disabled=false;draw()}
 }
 function reportPlaybackFailure(){
@@ -383,14 +585,19 @@ function attachAudio(){
 async function apply(){
  if(!creds||!room?.joined)return;
  registerTracks();
- const t=selected(),app=bridge();if(!t||!app)return;
+ const t=selected(),app=bridge();if(!app)return;
+ if(!t||!matchesScope(t)){
+  suppress();app.setRoomPlaybackIntent?.(false);
+  try{app.audio()?.pause()}catch(e){}
+  return;
+ }
  const id=roomTrack(t);
  const secondsAt=()=>{
   if(pendingPlayback?.id===creds?.id&&!pendingPlayback.playing)
    return pendingPlayback.seconds;
   let seconds=Math.max(0,Number(room.offset)||0);
   if(shouldPlay()&&room.startedAt)
-   seconds+=Math.max(0,(Date.now()-Date.parse(room.startedAt))/1000);
+   seconds+=Math.max(0,(roomTime()-Date.parse(room.startedAt))/1000);
   return seconds;
  };
  let changed=false;
@@ -442,6 +649,7 @@ async function refresh(){
   const response=await request({action:"state",id:activeId,token:activeToken,
     knownRevision:room?.id===activeId?Number(room.revision)||0:0});
   if(!stillHere())return;
+  connection="online";
   if(!response.unchanged){
    if(!response.room)return;
    // Una risposta di polling vecchia non puo' annullare un comando recente.
@@ -469,6 +677,8 @@ async function refresh(){
    // non inviare un'altra notifica di leave con quel token.
    resetRoomLocally();
    status("Stanza scaduta (12 ore). Creane una nuova e manda un nuovo invito.");
+  }else if(e instanceof TypeError||e?.name==="TimeoutError"||navigator.onLine===false){
+   connection="offline";draw();
   }else if(!$("stanzaPanel").hidden)status("Connessione: "+e.message);
  }finally{busy=false}
 }
@@ -503,7 +713,7 @@ function control(command,extra){
    let response;
    try{response=await request(payload)}
    catch(e){
-    if(!command.startsWith("queue-")||!/Queue changed/.test(e.message))throw e;
+    if((!command.startsWith("queue-")&&command!=="library-filter")||!/Queue changed/.test(e.message))throw e;
     const state=await request({action:"state",id:activeId,token:activeToken});
     if(!stillHere())return;
     if(!state.room)return;
@@ -526,7 +736,7 @@ function control(command,extra){
     pendingPlayback=null;
     bridge()?.setRoomPlaybackIntent?.(Boolean(room?.playing));
    }
-   tell("Sincronizzazione: "+e.message);
+   tell("Sincronizzazione: "+explainRoomError(e));
    await refresh();
   }
  };
@@ -542,7 +752,7 @@ function listen(){
  const id=roomTrack(t),wasPlaying=shouldPlay();
  if(!wasPlaying)control("play");
  const elapsed=(Number(room.offset)||0)+(room.playing&&room.startedAt?
-   Math.max(0,(Date.now()-Date.parse(room.startedAt))/1000):0);
+   Math.max(0,(roomTime()-Date.parse(room.startedAt))/1000):0);
  // Se il brano e' gia' caricato, non ricominciare da 0:00.
  const action=Promise.resolve(app.currentId()===id?
    (wasPlaying?app.playCurrent():null):app.play(id,true,elapsed));
@@ -566,14 +776,14 @@ function interceptTrack(id){
    if(index<0)index=list.findIndex(t=>String(t.file)===String(track.file));
   }
  }
- if(index<0){tell("Questo brano non è nella libreria condivisa.");return true;}
+ if(index<0||!matchesScope(list[index])){tell("Questo brano non è nelle librerie selezionate.");return true;}
  control("select",{index});return true;
 }
 
 function resetRoomLocally(){
  roomSessionGeneration++;
- creds=null;room=null;invitation=null;inviteUrl="";
- localPlay=false;needsGesture=false;lastRevision=0;
+ creds=null;room=null;clearInvite();inviteUrl="";filterKey="";
+ localPlay=false;needsGesture=false;lastRevision=0;connection="idle";serverClock=null;
  pendingPlayback=null;playbackSequence++;
  catalog=[];catalogFor="";catalogBusy=false;drawnRevision=-1;
  // A deleted session must never keep an old playlist or activity rendered.
@@ -599,6 +809,7 @@ function start(){
  $("btnAscoltoCondiviso").addEventListener("click",()=>{bridge()?.closeOther?.();open()});
  $("stanzaClose").addEventListener("click",close);
  $("stanzaPanel").addEventListener("click",e=>{if(e.target===$("stanzaPanel"))close()});
+ $("stanzaPanel").addEventListener("keydown",roomKeys);
  $("stanzaCrea").addEventListener("click",create);
  $("stanzaEntra").addEventListener("click",join);
  $("stanzaCopia").addEventListener("click",async()=>{
@@ -614,6 +825,16 @@ function start(){
   $("stanzaCercaBrano")?.addEventListener("input",searchSongs);
   $("stanzaEsci").addEventListener("click",leave);
   $("stanzaEsciTop")?.addEventListener("click",leave);
+  $("stanzaApplicaLibrerie")?.addEventListener("click",()=>setLibraries(false));
+  $("stanzaTutteLibrerie")?.addEventListener("click",()=>setLibraries(true));
+  $("stanzaAnnullaInvito")?.addEventListener("click",()=>{clearInvite();draw();});
+  const useLink=()=>{
+   const value=$("stanzaLinkInput")?.value||"";
+   if(!joinFromLink(value))status("Incolla un link di Ascolta insieme di Music Box.");
+  };
+  $("stanzaUsaLink")?.addEventListener("click",useLink);
+  $("stanzaLinkInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();useLink()}});
+  window.addEventListener("hashchange",readUrlInvite);
  // Capture intercetta i controlli principali mentre la stanza e' aperta,
  // per impedire che partano due canzoni diverse sui due dispositivi.
  for(const [id,cmd] of [["btnNext","next"],["btnPrev","previous"],
@@ -628,44 +849,29 @@ function start(){
   e.preventDefault();e.stopImmediatePropagation();
   playPause();
  },true);
- try{
-  const match=location.hash.match(/^#musicbox-room=([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
-  if(match){
-   // Aprendo nuovamente lo stesso link sullo stesso telefono non creo una
-   // seconda persona per sbaglio: riutilizzo la sessione personale salvata.
-   let saved=null;
-   try{saved=JSON.parse(localStorage.getItem("mb.stanza.v1")||"null")}catch(e){}
-   if(saved?.id===match[1]&&/^[0-9a-f]{64}$/i.test(saved.token||"")&&
-      (!saved.profile||saved.profile===bridge()?.profile())){
-    creds=saved;
-    if(saved.role==="host"&&/^[0-9a-f]{64}$/i.test(saved.guestToken||""))
-     inviteUrl=location.origin+location.pathname+"#musicbox-room="+saved.id+"."+saved.guestToken;
-    setTimeout(refresh,500);
-   }else invitation={id:match[1],token:match[2]};
-   history.replaceState({}, "",location.pathname+location.search);
-   setTimeout(open,1000);
-  }else{
-   const raw=localStorage.getItem("mb.stanza.v1");
-   const saved=raw?JSON.parse(raw):null;
-   if(saved&&/^[0-9a-f-]{36}$/i.test(saved.id||"")&&/^[0-9a-f]{64}$/i.test(saved.token||"")){
-    creds=saved;
-    if(saved.role==="host"&&/^[0-9a-f]{64}$/i.test(saved.guestToken||""))
-      inviteUrl=location.origin+location.pathname+"#musicbox-room="+saved.id+"."+saved.guestToken;
-    setTimeout(refresh,1500);
-   }
-  }
- }catch(e){}
+ if(!readUrlInvite()){
+  const saved=savedSession();
+  if(saved){
+   creds=saved;
+   if(saved.role==="host"&&/^[0-9a-f]{64}$/i.test(saved.guestToken||""))
+    inviteUrl=location.origin+location.pathname+"#musicbox-room="+saved.id+"."+saved.guestToken;
+   setTimeout(refresh,500);
+  }else if((invitation=restoreInvite()))open();
+ }
  setInterval(()=>{if(creds&&!document.hidden)refresh()},1800);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&creds)refresh()});
+ window.addEventListener("offline",()=>{if(creds){connection="offline";draw()}});
+ window.addEventListener("online",()=>{if(creds)refresh()});
  draw();
 }
 // Share the existing room only after the host approves a specific request.
 function joinFromLink(link){
  if(creds)return false;
- let url;try{url=new URL(link,location.href)}catch(e){return false}
- const match=url.hash.match(/^#musicbox-room=([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
- if(!match)return false;
- invitation={id:match[1],token:match[2]};open();return true;
+ let url;try{url=new URL(String(link).trim(),location.href)}catch(e){return false}
+ if(url.origin!==location.origin)return false;
+ const next=readInvite(url.hash);
+ if(!next)return false;
+ acceptInvite(next);open();return true;
 }
 function getInviteLink(){return creds?.role==="host"&&inviteUrl?inviteUrl:"";}
 window.MusicBoxRoom={open,isActive,isApplying,interceptTrack,upcoming,control,refresh,leave,enqueue,queueAction,

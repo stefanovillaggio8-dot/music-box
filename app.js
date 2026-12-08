@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.816";
+  const APP_VERSION = "6.817";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -14790,6 +14790,15 @@ window.MusicBoxBridge = {
   profile:()=>profile,
   mixScope:()=>profile+"|"+String(_playlistAttiva||"library"),
   playable:()=>_listaPerIlSeguito(),
+  // Room participation uses the current library, independent of temporary views.
+  // Never publish local files, playlist-only tracks, or another profile's library.
+  roomLibrary:()=>{
+    const playlistOnly=_nascostiDallePlaylist(), copied=_mieiCopiati();
+    return tracks.filter(t=>t?.builtin&&t.url&&!t.youtubeId&&t.source!=="stanza-condivisa"&&
+      ((t.profile||DEFAULT_PROFILE)===profile||copied.has(t.id))&&
+      !playlistOnly.has(t.id)&&!_soloInPlaylist.has(_chiaveSoloInPlaylist(t.id))&&
+      !(profile===DEFAULT_PROFILE&&_soloInPlaylist.has(t.id)));
+  },
   allTracks:()=>tracks,
   currentId:()=>currentId,
   audio:()=>audio,
