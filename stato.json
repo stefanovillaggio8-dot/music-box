@@ -12206,8 +12206,8 @@
     "a": "TonyPitony"
    },
    "[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
-    "v": 3,
-    "s": 1143,
+    "v": 4,
+    "s": 1164,
     "t": "TiscatterÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -12841,6 +12841,12 @@
     "t": "G&V",
     "a": "ivanBÃÂ¬"
    },
+   "m:2026-12|[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
+    "v": 1,
+    "s": 25,
+    "t": "TiscatterÃÂ² una foto",
+    "a": "Tiziano Ferro"
+   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -13365,7 +13371,7 @@
    },
    "[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
     "v": 4,
-    "s": 1164,
+    "s": 1236,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -14001,7 +14007,7 @@
    },
    "m:2026-12|[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 25,
+    "s": 97,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -14529,7 +14535,7 @@
    },
    "[\"tiscatterò una foto\",\"tiziano ferro\"]": {
     "v": 4,
-    "s": 1236,
+    "s": 1250,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
    },
@@ -14780,8 +14786,8 @@
     "a": "Jovanotti"
    },
    "[\"bocca di rosa\",\"fabrizio de andré\"]": {
-    "v": 5,
-    "s": 356,
+    "v": 6,
+    "s": 420,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
    },
@@ -14972,8 +14978,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andré\"]": {
-    "v": 2,
-    "s": 120,
+    "v": 3,
+    "s": 188,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
    },
@@ -15165,7 +15171,7 @@
    },
    "m:2026-12|[\"tiscatterò una foto\",\"tiziano ferro\"]": {
     "v": 1,
-    "s": 97,
+    "s": 112,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
    }
