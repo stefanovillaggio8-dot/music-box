@@ -3105,7 +3105,7 @@
    },
    "[\"niente canzoni d'amore\",\"elodie\"]": {
     "v": 3,
-    "s": 539,
+    "s": 598,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
@@ -5409,7 +5409,7 @@
    },
    "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
     "v": 2,
-    "s": 122,
+    "s": 180,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
@@ -14522,8 +14522,8 @@
     "a": "TonyPitony"
    },
    "[\"tiscatterò una foto\",\"tiziano ferro\"]": {
-    "v": 3,
-    "s": 1143,
+    "v": 4,
+    "s": 1164,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
    },
@@ -15156,6 +15156,12 @@
     "s": 59,
     "t": "G&V",
     "a": "ivanBì"
+   },
+   "m:2026-12|[\"tiscatterò una foto\",\"tiziano ferro\"]": {
+    "v": 1,
+    "s": 25,
+    "t": "Tiscatterò una foto",
+    "a": "Tiziano Ferro"
    }
   },
   "Diego": {
