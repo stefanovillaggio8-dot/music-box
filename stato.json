@@ -1550,8 +1550,8 @@
     "a": "Vasco Rossi"
    },
    "[\"domenica\",\"coez\"]": {
-    "v": 2,
-    "s": 796,
+    "v": 3,
+    "s": 860,
     "t": "Domenica",
     "a": "Coez"
    },
@@ -2397,7 +2397,7 @@
    },
    "[\"we fell in love in october\",\"girl in red\"]": {
     "v": 8,
-    "s": 991,
+    "s": 994,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -4851,7 +4851,7 @@
    },
    "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
     "v": 3,
-    "s": 336,
+    "s": 340,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -4898,8 +4898,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"domenica\",\"coez\"]": {
-    "v": 1,
-    "s": 177,
+    "v": 2,
+    "s": 246,
     "t": "Domenica",
     "a": "Coez"
    },
@@ -10196,8 +10196,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
    "[\"non ÃÂÃÂÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 13,
-    "s": 742,
+    "v": 14,
+    "s": 795,
     "t": "Non ÃÂÃÂÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10292,8 +10292,8 @@
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"non ÃÂÃÂÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 6,
-    "s": 330,
+    "v": 7,
+    "s": 390,
     "t": "Non ÃÂÃÂÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -11361,7 +11361,7 @@
    },
    "[\"non ÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂ \"]": {
     "v": 14,
-    "s": 795,
+    "s": 840,
     "t": "Non ÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂ "
    },
@@ -11457,7 +11457,7 @@
    },
    "m:2026-12|[\"non ÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂ \"]": {
     "v": 7,
-    "s": 390,
+    "s": 435,
     "t": "Non ÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂ "
    },
