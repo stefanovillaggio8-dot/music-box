@@ -1442,8 +1442,8 @@
     "a": "Franco126"
    },
    "[\"il tuo sorriso\",\"medy\"]": {
-    "v": 3,
-    "s": 481,
+    "v": 4,
+    "s": 497,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
@@ -3639,7 +3639,7 @@
    },
    "[\"frosinone\",\"calcutta\"]": {
     "v": 4,
-    "s": 931,
+    "s": 996,
     "t": "Frosinone",
     "a": "Calcutta"
    },
@@ -5001,7 +5001,7 @@
    },
    "m:2026-12|[\"frosinone\",\"calcutta\"]": {
     "v": 2,
-    "s": 184,
+    "s": 248,
     "t": "Frosinone",
     "a": "Calcutta"
    },
@@ -5918,8 +5918,8 @@
     "a": "Vasco Rossi"
    },
    "m:2026-12|[\"il tuo sorriso\",\"medy\"]": {
-    "v": 1,
-    "s": 68,
+    "v": 2,
+    "s": 86,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
@@ -11731,6 +11731,12 @@
     "t": "TiscatterÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
+   "m:2026-12|[\"non ti dimentico\",\"modÃÂÃÂ \"]": {
+    "v": 1,
+    "s": 51,
+    "t": "Non ti dimentico",
+    "a": "ModÃÂÃÂ "
+   },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -12453,7 +12459,7 @@
    },
    "[\"non ti dimentico\",\"modÃÂ \"]": {
     "v": 3,
-    "s": 567,
+    "s": 613,
     "t": "Non ti dimentico",
     "a": "ModÃÂ "
    },
@@ -12769,12 +12775,6 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃÂÃÂ "
    },
-   "m:2026-12|[\"non ti dimentico\",\"modÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 51,
-    "t": "Non ti dimentico",
-    "a": "ModÃÂÃÂ "
-   },
    "m:2026-12|[\"il piÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 3,
     "s": 341,
@@ -12897,7 +12897,7 @@
    },
    "m:2026-12|[\"non ti dimentico\",\"modÃÂ \"]": {
     "v": 1,
-    "s": 51,
+    "s": 91,
     "t": "Non ti dimentico",
     "a": "ModÃÂ "
    },
