@@ -3237,7 +3237,7 @@
    },
    "[\"lulu - acoustic version\",\"nayt, 3d\"]": {
     "v": 6,
-    "s": 930,
+    "s": 980,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -4689,7 +4689,7 @@
    },
    "m:2026-12|[\"lulu - acoustic version\",\"nayt, 3d\"]": {
     "v": 3,
-    "s": 267,
+    "s": 317,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -7081,6 +7081,12 @@
     "t": "TiscatterÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 95,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
     "s": 959,
@@ -8238,12 +8244,6 @@
     "s": 112,
     "t": "TiscatterÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² una foto",
     "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 1,
-    "s": 95,
-    "t": "Ci nasci, ci muori",
-    "a": "nayt"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 6,
@@ -14780,8 +14780,8 @@
     "a": "Fabrizio De André"
    },
    "[\"non ti dimentico\",\"modà\"]": {
-    "v": 2,
-    "s": 526,
+    "v": 3,
+    "s": 561,
     "t": "Non ti dimentico",
     "a": "Modà"
    },
@@ -15222,6 +15222,12 @@
     "s": 112,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
+   },
+   "m:2026-12|[\"non ti dimentico\",\"modà\"]": {
+    "v": 1,
+    "s": 39,
+    "t": "Non ti dimentico",
+    "a": "Modà"
    }
   },
   "Diego": {
