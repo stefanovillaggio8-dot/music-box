@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.821";
+  const APP_VERSION = "6.822";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -7737,6 +7737,13 @@ a.addEventListener("pause", () => {
       syncPlayUI();setPlaybackState("paused");
       return;
     }
+    // In a room, this raw event does not distinguish an OS interruption
+    // from a gesture. The room handles foreground events and the explicit
+    // system controls go directly to the shared player.
+    if(window.MusicBoxRoom?.isActive?.()){
+      syncPlayUI();setPlaybackState("paused");
+      return;
+    }
     // Buffering after a seek is not an intentional iPhone pause.
     const pausaPerSeek = a.seeking || (Date.now()-_ultimoSeekUtente < 2500 && a.readyState < 3);
     if (_pausaNativaVolontaria(a,eDelSistema || pausaPerSeek)) {
@@ -10252,6 +10259,13 @@ function playNext() {
     }
     if(azione==="pause"||azione==="stop"){
       if(recap){recap.pause();updateMediaSession();return;}
+      const room=window.MusicBoxRoom;
+      if(room?.isActive()){
+        // Some WebKit releases deliver a pause action for an interruption
+        // too. When the OS reports an interruption, don't stop the room.
+        if(azione==="pause"&&navigator.audioSession?.state==="interrupted")return;
+        return room.control("pause",null,{fromSystem:true});
+      }
       return _pausaVolontaria();
     }
     if(azione==="next"||azione==="previous"){

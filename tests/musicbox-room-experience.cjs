@@ -142,7 +142,8 @@ function wavTone(hz){
   users.push(result);
   return result;
  }
- const narrow=process.env.CASE==="stale-poll";
+ const mixedQueue=process.env.CASE==="mixed-queue";
+ const narrow=process.env.CASE==="stale-poll"||mixedQueue;
  const [ste,d,t,da,e]=await Promise.all([
   page("Ste",{viewport:{width:1366,height:768},mobile:false}),
   page("Diego",{reducedMotion:"reduce"}),...(narrow?[]:[page("Thomas",{skew:180000}),
@@ -159,6 +160,33 @@ function wavTone(hz){
  await wait(ste.p,()=>Boolean(window.MusicBoxRoom.getInviteLink()));
  await wait(ste.p,()=>document.getElementById("stanzaStato").textContent.includes("in attesa"));
  const link=await ste.p.evaluate(()=>window.MusicBoxRoom.getInviteLink());
+ if(mixedQueue){
+  await d.p.goto(link);await d.p.click("#stanzaEntra");
+  for(const entry of [ste,d])await wait(entry.p,()=>window.MusicBoxRoom.upcoming().length===3);
+  const readOrder=entry=>entry.p.evaluate(()=>window.MusicBoxRoom.upcoming().map(t=>({id:t.id,profile:t.profile})));
+  const both=await Promise.all([ste,d].map(readOrder));
+  assert.deepEqual(both[0].map(t=>t.profile),["Diego","Ste","Diego"]);
+  assert.deepEqual(both[0],both[1],"both clients must render the same play order");
+  await ste.p.click("#stanzaPlay");
+  for(const entry of [ste,d]){
+   if(await entry.p.locator("#stanzaAscolta").isVisible())await entry.p.click("#stanzaAscolta");
+   await wait(entry.p,()=>{const p=window.qaRoom.playback();return p.id?.includes("Ste")&&!p.paused&&p.ready>=2;});
+  }
+  const before=await Promise.all([ste,d].map(entry=>entry.p.evaluate(()=>window.qaRoom.playback())));
+  await ste.p.evaluate(()=>window.MusicBoxRoom.control("library-filter",{profiles:["Ste","Diego"]}));
+  for(const [i,entry] of [ste,d].entries()){
+   await wait(entry.p,()=>document.getElementById("stanzaFiltroStato").textContent.includes("Ste, Diego"));
+   const now=await entry.p.evaluate(()=>window.qaRoom.playback());
+   assert.equal(now.id,before[i].id);assert.equal(now.loads,before[i].loads);assert.equal(now.paused,false);
+  }
+  await ste.p.click("#stanzaNext");
+  for(const entry of [ste,d])await wait(entry.p,()=>{const p=window.qaRoom.playback();return p.id?.includes("Diego")&&!p.paused&&p.ready>=2;});
+  await ste.p.click("#stanzaNext");
+  for(const entry of [ste,d])await wait(entry.p,()=>{const p=window.qaRoom.playback();return p.id?.includes("Ste")&&!p.paused&&p.ready>=2;});
+  assert.deepEqual(fail,[]);
+  console.log(JSON.stringify({case:"mixed-queue",contexts:2,decodedWav:real,upcoming:both[0].map(t=>t.profile),restoredSameOrder:true,activeLoadUnchanged:true,synchronizedNext:["Diego","Ste"]}));
+  return;
+ }
  if(narrow){
   // The GET-like room state is a POST and is intercepted before any network.
   // Retain a completed older snapshot until the newer Skip ACK was delivered.

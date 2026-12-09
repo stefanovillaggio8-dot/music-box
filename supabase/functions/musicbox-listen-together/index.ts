@@ -37,6 +37,36 @@ function randomOrder(items:any[]){
   for(let i=list.length-1;i>0;i--){const b=new Uint32Array(1);crypto.getRandomValues(b);const j=b[0]%(i+1);[list[i],list[j]]=[list[j],list[i]];}
   return list;
 }
+// Reorder only the upcoming slots that participants can actually play.
+// Rotate away from the current library, then take one from each in turn.
+function mixUpcoming(items:any[],currentIndex:number,eligible:(track:any)=>boolean,shuffle=false){
+  const current=items[currentIndex];
+  if(!current)return items;
+  const slots:number[]=[];
+  for(let offset=1;offset<items.length;offset++){
+    const ix=(currentIndex+offset)%items.length;
+    if(eligible(items[ix]))slots.push(ix);
+  }
+  const tracks=slots.map(ix=>items[ix]);
+  const buckets=new Map<string,any[]>();
+  for(const track of shuffle?randomOrder(tracks):tracks){
+    if(!buckets.has(track.profile))buckets.set(track.profile,[]);
+    buckets.get(track.profile)!.push(track);
+  }
+  if(!shuffle&&buckets.size<2)return items;
+  const own=buckets.get(current.profile);
+  if(own){buckets.delete(current.profile);buckets.set(current.profile,own);}
+  const result=[...items];
+  let slot=0;
+  let active=Array.from(buckets.values(),tracks=>({tracks,index:0}));
+  while(active.length){
+    active=active.filter(bucket=>{
+      result[slots[slot++]]=bucket.tracks[bucket.index++];
+      return bucket.index<bucket.tracks.length;
+    });
+  }
+  return result;
+}
 function merge(a:any[],b:any[]){
   const seen=new Set<string>();return [...a,...b].filter(t=>{if(seen.has(t.key))return false;seen.add(t.key);return true;});
 }
@@ -302,11 +332,16 @@ Deno.serve(async(req)=>{
       const name=uniqueName(profile,room);
       const guests=[...members,{profile,name,tracks,tokenHashes:[deviceHash]}];
       const oldPlaylist=Array.isArray(room.playlist)?room.playlist:[];
-      const allNew=randomOrder(tracks.filter((t:any)=>!oldPlaylist.some((h:any)=>h.key===t.key)))
+      const oldKeys=new Set(oldPlaylist.map((t:any)=>t.key));
+      const allNew=randomOrder(tracks.filter((t:any)=>!oldKeys.has(t.key)))
         .map((t:any)=>({...t,addedBy:name}));
-      // Joining never restarts the current song: append only new tracks.
+      const merged=[...oldPlaylist,...allNew];
+      const scope=Array.isArray(room.library_profiles)?new Set(room.library_profiles):null;
+      // Mix new music into the room's upcoming tracks without changing its playback anchor.
+      const playlist=allNew.length&&(!scope||scope.has(profile))?
+        mixUpcoming(merged,Number(room.current_index),t=>!scope||scope.has(t.profile)):merged;
       const updates={participants:guests,guest_profile:guests[0].profile,
-        guest_tracks:guests[0].tracks,playlist:[...oldPlaylist,...allNew],
+        guest_tracks:guests[0].tracks,playlist,
         activity:journal(room,"join",name),
         revision:Number(room.revision)+1,updated_at:new Date().toISOString()};
       const edited=await rest("PATCH","?id=eq."+id+"&revision=eq."+room.revision,updates);
@@ -369,6 +404,10 @@ Deno.serve(async(req)=>{
           ix=list.length;
           list=[...list,...added];
         }
+        const prior=room.library_profiles;
+        const sameScope=scope===prior||(Array.isArray(scope)&&Array.isArray(prior)&&
+          scope.length===prior.length&&scope.every(p=>prior.includes(p)));
+        if(!sameScope)list=mixUpcoming(list,ix,inScope);
         const edited=await rest("PATCH","?id=eq."+id+"&revision=eq."+room.revision,{
           library_profiles:scope,playlist:list,current_index:ix,
           ...(!unchanged?{offset_seconds:0,started_at:room.playing?new Date().toISOString():null}:{}),
@@ -458,13 +497,10 @@ Deno.serve(async(req)=>{
         if(Number(data.expectedRevision)!==Number(room.revision))
           return json({ok:false,error:"Queue changed; resync"},409);
         // Il rimescolamento NON ferma la canzone che entrambi ascoltano.
-        const upcoming=[...items.slice(index+1),...items.slice(0,index)];
-        const shuffled=scoped?[items[index],...randomOrder(upcoming.filter(eligible)),...upcoming.filter((t:any)=>!eligible(t))]:
-          [items[index],...randomOrder(upcoming)];
+        const shuffled=mixUpcoming(items,index,eligible,true);
         const edited=await rest("PATCH","?id=eq."+id+"&revision=eq."+room.revision,
-          {playlist:shuffled,current_index:0,offset_seconds:offset,
+          {playlist:shuffled,
            activity:journal(room,"reshuffle",actor),
-           started_at:playing?new Date().toISOString():null,
            revision:Number(room.revision)+1,updated_at:new Date().toISOString()});
         if(!edited?.length)return json({ok:false,error:"Queue changed; resync"},409);
         return json({ok:true,room:present(edited[0])});

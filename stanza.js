@@ -30,7 +30,9 @@ function explainRoomError(e){
  return s||"Connessione non riuscita.";
 }
 let applying=new Set(),applyRun=null,suppressEventsUntil=0,attachedAudio=null,needsGesture=false;
-let commandChain=Promise.resolve();
+let stalledPlayback=null;
+const roomMediaDeadline=7000;
+let commandChain=Promise.resolve(),commandsQueued=0;
 // L'ultimo comando Play/Pausa prevale immediatamente sul polling.
 let pendingPlayback=null,playbackSequence=0;
 // When both state objects are null, optional-chained ids would both be
@@ -84,12 +86,15 @@ function available(){
      ...(t.source==="cloud-audio"?{url:t.url}:{})};
   });
 }
-async function request(body){
+async function request(body,keepalive=false){
  const abort=new AbortController(),sent=performance.now(),session=roomSessionGeneration;
  const timer=setTimeout(()=>abort.abort(new DOMException("La stanza non risponde","TimeoutError")),12000);
  try{
+ // The Edge Function parses JSON from text too. A small simple POST avoids
+ // waiting for a CORS preflight after iOS stops the last playing decoder.
  const res=await fetch(ENDPOINT,{method:"POST",cache:"no-store",signal:abort.signal,
-  headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  ...(keepalive?{keepalive:true}:{}),
+  headers:{"Content-Type":keepalive?"text/plain;charset=UTF-8":"application/json"},body:JSON.stringify(body)});
  let result;try{result=await res.json()}catch(e){throw Error("Il cloud non risponde correttamente")}
  if(!res.ok||!result.ok){
   const error=Error(String(result.error||"Connessione non riuscita"));
@@ -180,17 +185,18 @@ async function hostSync(){
 }
 async function fetchCatalog(){
  if(!creds||!room?.joined)return;
+ const session=roomSessionGeneration;
  const marker=creds.id+":"+(room.participants||[room.hostProfile,room.guestProfile]).join("|");
  if(catalogFor===marker||catalogBusy)return;
  catalogBusy=true;
  try{
   const result=await request({action:"catalog",id:creds.id,token:creds.token});
-  if(!creds||!room?.joined||
+  if(session!==roomSessionGeneration||!creds||!room?.joined||
       creds.id+":"+(room.participants||[room.hostProfile,room.guestProfile]).join("|")!==marker)return;
   catalog=Array.isArray(result.catalog)?result.catalog:[];
   catalogFor=marker;drawnRevision=-1;draw();
- }catch(e){status("Catalogo stanza: "+e.message)}
- finally{catalogBusy=false}
+ }catch(e){if(session===roomSessionGeneration)status("Catalogo stanza: "+e.message)}
+ finally{if(session===roomSessionGeneration)catalogBusy=false}
 }
 function findKey(id){
  const item=room?.playlist?.find(t=>roomTrack(t)===id);
@@ -795,8 +801,15 @@ function attachAudio(){
  const a=bridge()?.audio();
  if(!a||a===attachedAudio)return;
  attachedAudio=a;
+ // A slow source may become playable after the room's local wait expires.
+ // Retry only on that decoder's readiness, not on every state poll.
+ a.addEventListener("canplay",()=>{
+  if(stalledPlayback?.audio!==a||a!==bridge()?.audio())return;
+  stalledPlayback=null;
+  void applyLatest();
+ });
  a.addEventListener("play",()=>{
-  if(!isActive()||!room?.joined)return;
+  if(a!==bridge()?.audio()||!isActive()||!room?.joined)return;
   // Il retry locale non deve annullare la pausa dell'intera stanza.
   if(!shouldPlay()){
    suppress();bridge()?.setRoomPlaybackIntent?.(false);
@@ -807,32 +820,64 @@ function attachAudio(){
   needsGesture=false;
  });
  a.addEventListener("pause",()=>{
-  if(!isActive()||isRemoteEvent()||document.hidden||a._mbCambioBrano||a.ended)return;
+  if(a!==bridge()?.audio()||!isActive()||isRemoteEvent()||document.hidden||a._mbCambioBrano||a.ended||
+     a.seeking||navigator.audioSession?.state==="interrupted")return;
   if(shouldPlay())control("pause");
  });
  a.addEventListener("seeked",()=>{
-  if(!isActive()||isRemoteEvent()||!room?.joined||!a.seekable?.length)return;
+  if(a!==bridge()?.audio()||!isActive()||isRemoteEvent()||!room?.joined||!a.seekable?.length)return;
   if(shouldPlay()||room.offset>0)control("seek",{seconds:Math.max(0,a.currentTime||0)});
  });
 }
 function applyLatest(){
  if(!creds||!room?.joined)return Promise.resolve();
  const session=roomSessionGeneration;
- if(applyRun?.session===session){applyRun.pending=true;return applyRun.promise;}
- const run={session,pending:true,promise:null};applyRun=run;
+ if(applyRun?.session===session){
+  const run=applyRun,waiting=run.waiting,t=selected();
+  run.pending=true;
+  // A new track or Pause no longer has to wait on the old native decoder.
+  if(waiting&&(!t||!matchesScope(t)||waiting.id!==roomTrack(t)||waiting.want!==shouldPlay()))
+   waiting.cancel();
+  return run.promise;
+ }
+ const run={session,pending:true,promise:null,waiting:null};applyRun=run;
  // Acknowledgements and polling feed one local renderer per room. A new
  // session can proceed without waiting on the old room's media promise.
  run.promise=Promise.resolve().then(async()=>{
   try{
    while(applyRun===run&&roomSessionGeneration===session&&run.pending){
     run.pending=false;
-    await apply();
+    try{await apply(run);}
+    catch(e){if(session===roomSessionGeneration)reportPlaybackFailure();}
    }
   }finally{if(applyRun===run)applyRun=null;}
  });
  return run.promise;
 }
-async function apply(){
+async function waitForRoomMedia(run,app,id,want,start){
+ let finish;
+ const result=new Promise(resolve=>{finish=resolve;});
+ const waiting={id,want,cancel:()=>finish("superseded")};
+ run.waiting=waiting;
+ const timeout=setTimeout(()=>finish("timeout"),roomMediaDeadline);
+ let a;
+ try{
+  const request=start();
+  a=app.audio();attachAudio();
+  // Consume the old native result even if the room stopped waiting for it.
+  Promise.resolve(request).then(()=>finish("ready"),()=>finish("failed"));
+  const outcome=await result;
+  if(run.session!==roomSessionGeneration)return "superseded";
+  if(outcome==="superseded"&&a&&a===app.audio()){
+   suppress();try{a.pause()}catch(e){}
+  }else if(outcome==="timeout"&&want&&a&&a===app.audio()&&app.currentId()===id){
+   if(!a.paused&&a.readyState>=3)return "ready";
+   stalledPlayback={id,audio:a};reportPlaybackFailure();
+  }
+  return outcome;
+ }finally{clearTimeout(timeout);if(run.waiting===waiting)run.waiting=null;}
+}
+async function apply(run){
  if(!creds||!room?.joined)return;
  registerTracks();
  const t=selected(),app=bridge();if(!app)return;
@@ -856,10 +901,16 @@ async function apply(){
  const endPlayback=beginRoomPlayback();
  try{
   const want=shouldPlay();
+  if(stalledPlayback?.id!==id||stalledPlayback?.audio!==app.audio()||!want)stalledPlayback=null;
   app.setRoomPlaybackIntent?.(want);
+  if(stalledPlayback?.id===id)return;
   if(app.currentId()!==id){
    suppress();changed=true;
-   await app.play(id,want,secondsAt());
+   const loaded=await waitForRoomMedia(run,app,id,want,()=>app.play(id,want,secondsAt()));
+   if(loaded!=="ready"){
+    if(loaded==="failed"&&isCurrent())reportPlaybackFailure();
+    return;
+   }
   }
   if(!isCurrent()||want!==shouldPlay())return;
   const a=app.audio();attachAudio();if(!a)return;
@@ -881,7 +932,11 @@ async function apply(){
   else if(want&&a.paused){
    suppress();changed=true;
    try{
-    await app.playCurrent();
+    const started=await waitForRoomMedia(run,app,id,want,()=>app.playCurrent());
+    if(started!=="ready"){
+     if(started==="failed"&&isCurrent())reportPlaybackFailure();
+     return;
+    }
     // Alcuni player gestiscono internamente NotAllowedError.
     if(!isCurrent()||!shouldPlay())return;
     if(a.paused)setTimeout(()=>{if(isCurrent()&&shouldPlay()&&app.audio()===a&&a.paused)reportPlaybackFailure()},800);
@@ -919,10 +974,11 @@ async function refresh(){
   if(!room.joined)await hostSync();
   if(!stillHere()||!sameProfile())return;
   if(lastRevision!==room.revision){lastRevision=room.revision;bridge()?.refreshQueue();}
-  await applyLatest();
-  if(!stillHere())return;
-  if(room.joined)await fetchCatalog();
-  if(stillHere()&&!$("stanzaPanel").hidden)draw();
+  // Only network state reception owns the polling lock. A frozen media
+  // promise or catalog request must not stop subsequent room updates.
+  void applyLatest();
+  if(room.joined)void fetchCatalog();
+  if(stillHere()&&$("stanzaPanel")?.hidden===false)draw();
  }catch(e){
   if(!stillHere())return;
   if(isClosed(e)){
@@ -934,30 +990,21 @@ async function refresh(){
    status("Stanza scaduta (12 ore). Creane una nuova e manda un nuovo invito.");
   }else if(e instanceof TypeError||e?.name==="TimeoutError"||navigator.onLine===false){
    connection="offline";draw();
-  }else if(!$("stanzaPanel").hidden)status("Connessione: "+e.message);
+  }else if($("stanzaPanel")?.hidden===false)status("Connessione: "+e.message);
  }finally{if(refreshingSession===session)refreshingSession=-1}
 }
-function control(command,extra){
+function control(command,extra,{fromSystem=false}={}){
  if(!creds||!room?.joined)return Promise.resolve();
  const session=roomSessionGeneration,activeId=creds.id,activeToken=creds.token;
  const stillHere=()=>session===roomSessionGeneration&&creds?.id===activeId&&creds?.token===activeToken;
  const isPlayback=command==="pause"||command==="play";
+ const backgroundPause=fromSystem&&command==="pause";
+ const want=command==="play",a=isPlayback?bridge()?.audio():null;
  let seq=0;
  if(isPlayback){
-  const want=command==="play",a=bridge()?.audio();
   seq=++playbackSequence;
-  pendingPlayback={id:creds.id,seq,playing:want,
+  pendingPlayback={id:activeId,seq,playing:want,
    seconds:Math.max(0,Number(a?.currentTime)||Number(room.offset)||0)};
-  // L'effetto e' immediato, mentre il server conferma in seguito.
-  bridge()?.setRoomPlaybackIntent?.(want);
-  suppress();
-  if(!want){
-   if(a&&!a.paused)try{a.pause()}catch(e){}
-  }else if(a?.paused&&bridge()?.currentId?.()===roomTrack(selected()||{})){
-   // Play nello stesso gesto: necessario per Safari iOS.
-   Promise.resolve(bridge()?.playCurrent?.()).catch(()=>{});
-  }
-  draw();
  }
  const action=async()=>{
   if(!stillHere()||!room?.joined)return;
@@ -966,13 +1013,15 @@ function control(command,extra){
    const payload={action:"control",command,id:activeId,token:activeToken,
      expectedRevision:room.revision,...(extra||{})};
    let response;
-   try{response=await request(payload)}
+   try{response=await request(payload,backgroundPause)}
    catch(e){
-    if((!command.startsWith("queue-")&&command!=="library-filter")||!/Queue changed/.test(e.message))throw e;
-    const state=await request({action:"state",id:activeId,token:activeToken});
-    if(!stillHere())return;
-    if(!state.room)return;
-    room=state.room;payload.expectedRevision=room.revision;response=await request(payload);
+    const retryQueue=(command.startsWith("queue-")||command==="library-filter")&&/Queue changed/.test(e.message);
+    const retryPause=backgroundPause&&pendingPlayback?.seq===seq&&/Room changed/.test(e.message);
+    if(!retryQueue&&!retryPause)throw e;
+    const state=await request({action:"state",id:activeId,token:activeToken},retryPause);
+    if(!stillHere()||!state.room||retryPause&&pendingPlayback?.seq!==seq)return;
+    if(Number(state.room.revision)>=Number(room.revision))room=state.room;
+    payload.expectedRevision=room.revision;response=await request(payload,backgroundPause);
    }
    if(!stillHere())return;
    if(response.room&&(!room||Number(response.room.revision)>=Number(room.revision))){
@@ -984,10 +1033,7 @@ function control(command,extra){
     pendingPlayback=null;
     bridge()?.setRoomPlaybackIntent?.(Boolean(room?.playing));
    }
-   // An in-flight poll may hold a stale snapshot. Apply the server's ACK
-   // before joining the poll path instead of waiting for its next interval.
-   await applyLatest();
-   if(stillHere())await refresh();
+   return "ack";
   }catch(e){
    if(!stillHere())return;
    if(isPlayback&&pendingPlayback?.id===activeId&&pendingPlayback.seq===seq){
@@ -996,11 +1042,37 @@ function control(command,extra){
    }
    if(isClosed(e)){finishClosedRoom(closedNotice);return;}
    tell("Sincronizzazione: "+explainRoomError(e));
-   await refresh();
+   return "retry-state";
   }
  };
- commandChain=commandChain.then(action,action);
- return commandChain;
+ // Start an explicit system Pause on the same event stack, BEFORE pausing
+ // the native player: iOS may suspend JavaScript as soon as the audio stops.
+ // Preserve order if a previous local mutation is still awaiting its ACK.
+ const runNow=backgroundPause&&commandsQueued===0;
+ commandsQueued++;
+ const delivery=runNow?action():commandChain.then(action,action);
+ const release=()=>{if(stillHere())commandsQueued--;};
+ commandChain=delivery.then(release,release);
+ if(isPlayback&&stillHere()){
+  bridge()?.setRoomPlaybackIntent?.(want);
+  suppress();
+  if(!want){
+   if(a&&!a.paused)try{a.pause()}catch(e){}
+  }else if(a?.paused&&bridge()?.currentId?.()===roomTrack(selected()||{})){
+   // Play nello stesso gesto: necessario per Safari iOS.
+   Promise.resolve(bridge()?.playCurrent?.()).catch(()=>{});
+  }
+  draw();
+ }
+ // A slow local media load or a stale poll must not block new commands.
+ return delivery.then(async result=>{
+  if(!stillHere()||!result)return;
+  if(result==="ack"){
+   void applyLatest();
+   if(backgroundPause&&document.hidden)return;
+  }
+  if(stillHere())await refresh();
+ });
 }
 function listen(){
  if(!room?.joined)return;
@@ -1016,11 +1088,15 @@ function listen(){
  // Se il brano e' gia' caricato, non ricominciare da 0:00.
  const action=Promise.resolve(app.currentId()===id?
    (wasPlaying?app.playCurrent():null):app.play(id,true,elapsed));
+ const timeout=setTimeout(()=>{
+  endPlayback();
+  if(session===roomSessionGeneration&&app.currentId()===id)reportPlaybackFailure();
+ },roomMediaDeadline);
  action.then(()=>{
   const a=app.audio();
-  if(session===roomSessionGeneration&&a?.paused)reportPlaybackFailure();
- }).catch(()=>{if(session===roomSessionGeneration)reportPlaybackFailure()}).finally(()=>{
-  endPlayback();if(session===roomSessionGeneration){suppress();draw();}
+  if(session===roomSessionGeneration&&app.currentId()===id&&a?.paused)reportPlaybackFailure();
+ }).catch(()=>{if(session===roomSessionGeneration&&app.currentId()===id)reportPlaybackFailure()}).finally(()=>{
+  clearTimeout(timeout);endPlayback();if(session===roomSessionGeneration){suppress();draw();}
  });
  draw();
 }
@@ -1043,8 +1119,8 @@ function interceptTrack(id){
 }
 
 function resetRoomLocally(){
- roomSessionGeneration++;commandChain=Promise.resolve();avatarRun=null;
- applying=new Set();applyRun=null;
+ roomSessionGeneration++;commandChain=Promise.resolve();commandsQueued=0;avatarRun=null;
+ applying=new Set();applyRun?.waiting?.cancel();applyRun=null;stalledPlayback=null;
  closingRun=null;closePrompt=false;roomNotice="";rememberPhotoDraft=false;
  creds=null;room=null;clearInvite();inviteUrl="";filterKey="";
  localPlay=false;needsGesture=false;lastRevision=0;connection="idle";serverClock=null;
@@ -1134,10 +1210,17 @@ function start(){
    setTimeout(refresh,500);
   }else if((invitation=restoreInvite()))open();
  }
- setInterval(()=>{if(creds&&!document.hidden)refresh()},1800);
+ // A receiver listening from its lock screen must still receive Pause.
+ // Don't wake the network for hidden paused/ended/autoplay-blocked players.
+ setInterval(()=>{
+  if(!creds)return;
+  if(!document.hidden){refresh();return;}
+  const a=bridge()?.audio();
+  if(shouldPlay()&&a&&!a.paused&&!a.ended)refresh();
+ },1800);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&creds)refresh()});
  window.addEventListener("offline",()=>{if(creds){connection="offline";draw()}});
- window.addEventListener("online",()=>{if(creds)refresh()});
+ window.addEventListener("online",()=>{if(creds){stalledPlayback=null;refresh()}});
  draw();
 }
 // Share the existing room only after the host approves a specific request.

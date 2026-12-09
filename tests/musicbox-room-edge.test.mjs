@@ -297,3 +297,47 @@ test("legacy leave remains compatible and polling never closes the room",async()
  assert.equal(state.room.canCloseRoom,true);
  assert.equal(f.rows.get(h.id).activity.at(-1).action,"leave");
 });
+
+test("joining mixes both contributed libraries immediately without replacing the current track or playback clock", async () => {
+ const f=fixture();
+ const a=[1,2,3,4,5].map(n=>song("Ste",n)),b=[21,22,23].map(n=>song("Diego",n));
+ const h=await f.req({action:"create",profile:"Ste",tracks:a,currentKey:"Ste:songs/track-1.mp3",playing:true,seconds:40});
+ assert.equal(h.status,200);
+ const row=f.rows.get(h.id);
+ row.playlist.sort((l,r)=>l.key.localeCompare(r.key));row.current_index=0;
+ const before=(await f.req({action:"state",id:h.id,token:h.hostToken})).room;
+ const d=await join(f,h,"Diego",b,"3a".repeat(32));
+ assert.equal(d.status,200);
+ const order=r=>[...r.playlist.slice(r.currentIndex),...r.playlist.slice(0,r.currentIndex)];
+ assert.deepEqual(order(d.room).map(t=>t.profile),["Ste","Diego","Ste","Diego","Ste","Diego","Ste","Ste"]);
+ assert.equal(order(d.room)[0].key,order(before)[0].key);
+ assert.equal(d.room.offset,before.offset);assert.equal(d.room.startedAt,before.startedAt);assert.equal(d.room.playing,true);
+ assert.equal(new Set(d.room.playlist.map(t=>t.key)).size,8);
+ const hView=await f.req({action:"state",id:h.id,token:h.hostToken});
+ assert.deepEqual(order(hView.room),order(d.room));
+ const next=await f.req({action:"control",id:h.id,token:d.memberToken,command:"next",expectedRevision:d.room.revision});
+ assert.equal(next.room.playlist[next.room.currentIndex].profile,"Diego");
+});
+
+test("selecting a pair balances only the selected profiles; repeating a filter preserves a manual next pick", async () => {
+ const {f,h,room,members,control}=await createGroup("Ste");
+ const row=f.rows.get(h.id), current=row.playlist[row.current_index];
+ const priority=["Ste","Diego","Thomas","Damiano","Emanuele"];
+ row.playlist=[current,...row.playlist.filter(t=>t.key!==current.key).sort((a,b)=>priority.indexOf(a.profile)-priority.indexOf(b.profile))];
+ row.current_index=0;
+ const hiddenBefore=row.playlist.flatMap((t,i)=>["Ste","Diego"].includes(t.profile)?[]:[[i,t.key]]);
+ const r=await control(room,"library-filter",{profiles:["Ste","Diego"]});
+ assert.equal(r.status,200);
+ const visible=(room)=>[...room.playlist.slice(room.currentIndex),...room.playlist.slice(0,room.currentIndex)].filter(t=>["Ste","Diego"].includes(t.profile));
+ assert.deepEqual(visible(r.room).map(t=>t.profile),["Ste","Diego","Ste","Diego"]);
+ assert.deepEqual(r.room.playlist.flatMap((t,i)=>["Ste","Diego"].includes(t.profile)?[]:[[i,t.key]]),hiddenBefore);
+ const pick=visible(r.room).find(t=>t.profile==="Ste"&&t.key!==current.key);
+ const pinned=await control(r.room,"queue-add",{key:pick.key,position:"next"},members.get("Diego"));
+ assert.equal(pinned.status,200);
+ const again=await control(pinned.room,"library-filter",{profiles:["Diego","Ste"]});
+ assert.equal(again.status,200);assert.equal(visible(again.room)[1].key,pick.key);
+ const shuffled=await control(again.room,"reshuffle");
+ assert.equal(shuffled.status,200);
+ assert.deepEqual(visible(shuffled.room).map(t=>t.profile),["Ste","Diego","Ste","Diego"]);
+ assert.equal(visible(shuffled.room)[0].key,current.key);
+});
