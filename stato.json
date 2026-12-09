@@ -1447,8 +1447,8 @@
     "a": "thasup"
    },
    "[\"spettri\",\"nayt, 3d\"]": {
-    "v": 4,
-    "s": 692,
+    "v": 5,
+    "s": 711,
     "t": "Spettri",
     "a": "nayt, 3D"
    },
@@ -7808,7 +7808,7 @@
    },
    "[\"end of beginning\",\"djo\"]": {
     "v": 13,
-    "s": 1042,
+    "s": 1075,
     "t": "End of Beginning",
     "a": "Djo"
    },
@@ -12961,8 +12961,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"spettri\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 166,
+    "v": 2,
+    "s": 191,
     "t": "Spettri",
     "a": "nayt, 3D"
    },
@@ -13160,7 +13160,7 @@
    },
    "m:2026-12|[\"end of beginning\",\"djo\"]": {
     "v": 4,
-    "s": 300,
+    "s": 333,
     "t": "End of Beginning",
     "a": "Djo"
    },
