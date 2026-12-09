@@ -29,7 +29,7 @@ function explainRoomError(e){
  if(e instanceof TypeError)return "Connessione alla stanza non riuscita. Controlla internet e riprova.";
  return s||"Connessione non riuscita.";
 }
-let applying=false,suppressEventsUntil=0,attachedAudio=null,needsGesture=false;
+let applying=new Set(),applyRun=null,suppressEventsUntil=0,attachedAudio=null,needsGesture=false;
 let commandChain=Promise.resolve();
 // L'ultimo comando Play/Pausa prevale immediatamente sul polling.
 let pendingPlayback=null,playbackSequence=0;
@@ -41,8 +41,12 @@ const shouldPlay=()=>Boolean(pendingPlayback&&creds&&pendingPlayback.id===creds.
 const suppress=()=>{suppressEventsUntil=Date.now()+650;};
 // I comandi intenzionali non devono essere bloccati dalla breve protezione
 // contro gli eventi echo (play/seek) prodotti dal server.
-const isApplying=()=>applying;
-const isRemoteEvent=()=>applying||Date.now()<suppressEventsUntil;
+const isApplying=()=>applying.size>0;
+const isRemoteEvent=()=>isApplying()||Date.now()<suppressEventsUntil;
+function beginRoomPlayback(){
+ const activeSet=applying,claim={};activeSet.add(claim);
+ return ()=>activeSet.delete(claim);
+}
 function text(el,msg){if(el&&el.textContent!==msg)el.textContent=msg;}
 function status(msg){text($("stanzaStato"),msg);}
 function roomTime(){
@@ -51,10 +55,14 @@ function roomTime(){
 }
 function observeRoomClock(id,value,sent,received){
  const server=Date.parse(value),at=(sent+received)/2;
- if(!id||!Number.isFinite(server)||(serverClock?.id===id&&at<serverClock.at))return;
+ if(!id||!Number.isFinite(server))return;
+ // The midpoint of a delayed older poll can be newer than the midpoint of
+ // the command it predates. Order clock samples by request start instead.
+ if(serverClock?.id===id&&(sent<serverClock.sent||
+    sent===serverClock.sent&&server<=serverClock.server))return;
  // Estima il tempo di server al punto medio della richiesta; da qui
  // avanza con il tempo monotono, anche se il dispositivo cambia orario.
- serverClock={id,server,at};
+ serverClock={id,server,at,sent};
 }
 function tell(msg){if(bridge()?.toast)bridge().toast(msg);else status(msg);}
 function available(){
@@ -77,7 +85,7 @@ function available(){
   });
 }
 async function request(body){
- const abort=new AbortController(),sent=performance.now();
+ const abort=new AbortController(),sent=performance.now(),session=roomSessionGeneration;
  const timer=setTimeout(()=>abort.abort(new DOMException("La stanza non risponde","TimeoutError")),12000);
  try{
  const res=await fetch(ENDPOINT,{method:"POST",cache:"no-store",signal:abort.signal,
@@ -89,7 +97,8 @@ async function request(body){
   throw error;
  }
  const id=body.id||result.id;
- if(id&&(id===creds?.id||id===invitation?.id||body.action==="create"))
+ if(session===roomSessionGeneration&&id&&
+    (id===creds?.id||id===invitation?.id||body.action==="create"))
   observeRoomClock(id,result.room?.serverNow||result.serverNow,sent,performance.now());
  return result;
  }finally{clearTimeout(timer)}
@@ -806,6 +815,23 @@ function attachAudio(){
   if(shouldPlay()||room.offset>0)control("seek",{seconds:Math.max(0,a.currentTime||0)});
  });
 }
+function applyLatest(){
+ if(!creds||!room?.joined)return Promise.resolve();
+ const session=roomSessionGeneration;
+ if(applyRun?.session===session){applyRun.pending=true;return applyRun.promise;}
+ const run={session,pending:true,promise:null};applyRun=run;
+ // Acknowledgements and polling feed one local renderer per room. A new
+ // session can proceed without waiting on the old room's media promise.
+ run.promise=Promise.resolve().then(async()=>{
+  try{
+   while(applyRun===run&&roomSessionGeneration===session&&run.pending){
+    run.pending=false;
+    await apply();
+   }
+  }finally{if(applyRun===run)applyRun=null;}
+ });
+ return run.promise;
+}
 async function apply(){
  if(!creds||!room?.joined)return;
  registerTracks();
@@ -815,7 +841,9 @@ async function apply(){
   try{app.audio()?.pause()}catch(e){}
   return;
  }
- const id=roomTrack(t);
+ const id=roomTrack(t),session=roomSessionGeneration;
+ const isCurrent=()=>session===roomSessionGeneration&&room?.joined&&
+  roomTrack(selected()||{})===id&&matchesScope(selected());
  const secondsAt=()=>{
   if(pendingPlayback?.id===creds?.id&&!pendingPlayback.playing)
    return pendingPlayback.seconds;
@@ -825,16 +853,15 @@ async function apply(){
   return seconds;
  };
  let changed=false;
- applying=true;
+ const endPlayback=beginRoomPlayback();
  try{
-  const activeId=creds.id,activeToken=creds.token;
   const want=shouldPlay();
   app.setRoomPlaybackIntent?.(want);
   if(app.currentId()!==id){
    suppress();changed=true;
    await app.play(id,want,secondsAt());
   }
-  if(creds?.id!==activeId||creds?.token!==activeToken||!room?.joined)return;
+  if(!isCurrent()||want!==shouldPlay())return;
   const a=app.audio();attachAudio();if(!a)return;
   if(a.readyState>=1){
    if(Math.abs((a.currentTime||0)-secondsAt())>2.3){
@@ -845,7 +872,7 @@ async function apply(){
    a._mbRoomMetadataSeekFor=id;
    a.addEventListener("loadedmetadata",()=>{
     a._mbRoomMetadataSeekFor="";
-    if(!isActive()||app.currentId()!==id||roomTrack(selected()||{})!==id)return;
+    if(!isCurrent()||app.currentId()!==id)return;
     suppress();
     try{a.currentTime=secondsAt()}catch(e){}
    },{once:true});
@@ -856,11 +883,12 @@ async function apply(){
    try{
     await app.playCurrent();
     // Alcuni player gestiscono internamente NotAllowedError.
-    if(a.paused)setTimeout(()=>{if(isActive()&&shouldPlay()&&app.audio()===a&&a.paused)reportPlaybackFailure()},800);
+    if(!isCurrent()||!shouldPlay())return;
+    if(a.paused)setTimeout(()=>{if(isCurrent()&&shouldPlay()&&app.audio()===a&&a.paused)reportPlaybackFailure()},800);
     else needsGesture=false;
-   }catch(e){reportPlaybackFailure();}
+   }catch(e){if(isCurrent())reportPlaybackFailure();}
   }else if(want&&!a.paused)needsGesture=false;
- }finally{applying=false;if(changed)suppress();draw();}
+ }finally{endPlayback();if(session===roomSessionGeneration){if(changed)suppress();draw();}}
 }
 
 async function refresh(){
@@ -891,7 +919,7 @@ async function refresh(){
   if(!room.joined)await hostSync();
   if(!stillHere()||!sameProfile())return;
   if(lastRevision!==room.revision){lastRevision=room.revision;bridge()?.refreshQueue();}
-  await apply();
+  await applyLatest();
   if(!stillHere())return;
   if(room.joined)await fetchCatalog();
   if(stillHere()&&!$("stanzaPanel").hidden)draw();
@@ -956,7 +984,10 @@ function control(command,extra){
     pendingPlayback=null;
     bridge()?.setRoomPlaybackIntent?.(Boolean(room?.playing));
    }
-   await refresh();
+   // An in-flight poll may hold a stale snapshot. Apply the server's ACK
+   // before joining the poll path instead of waiting for its next interval.
+   await applyLatest();
+   if(stillHere())await refresh();
   }catch(e){
    if(!stillHere())return;
    if(isPlayback&&pendingPlayback?.id===activeId&&pendingPlayback.seq===seq){
@@ -976,7 +1007,8 @@ function listen(){
  const app=bridge(),t=selected();if(!app||!t)return;
  // Il play() locale avviene durante il gesto dell'utente, prima di qualsiasi
  // richiesta asincrona. Safari iOS può rifiutare un play solo dopo la rete.
- needsGesture=false;applying=true;
+ needsGesture=false;
+ const session=roomSessionGeneration,endPlayback=beginRoomPlayback();
  const id=roomTrack(t),wasPlaying=shouldPlay();
  if(!wasPlaying)control("play");
  const elapsed=(Number(room.offset)||0)+(room.playing&&room.startedAt?
@@ -986,8 +1018,10 @@ function listen(){
    (wasPlaying?app.playCurrent():null):app.play(id,true,elapsed));
  action.then(()=>{
   const a=app.audio();
-  if(a?.paused)reportPlaybackFailure();
- }).catch(reportPlaybackFailure).finally(()=>{applying=false;suppress();draw()});
+  if(session===roomSessionGeneration&&a?.paused)reportPlaybackFailure();
+ }).catch(()=>{if(session===roomSessionGeneration)reportPlaybackFailure()}).finally(()=>{
+  endPlayback();if(session===roomSessionGeneration){suppress();draw();}
+ });
  draw();
 }
 function interceptTrack(id){
@@ -1010,6 +1044,7 @@ function interceptTrack(id){
 
 function resetRoomLocally(){
  roomSessionGeneration++;commandChain=Promise.resolve();avatarRun=null;
+ applying=new Set();applyRun=null;
  closingRun=null;closePrompt=false;roomNotice="";rememberPhotoDraft=false;
  creds=null;room=null;clearInvite();inviteUrl="";filterKey="";
  localPlay=false;needsGesture=false;lastRevision=0;connection="idle";serverClock=null;

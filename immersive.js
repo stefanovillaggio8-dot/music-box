@@ -4,6 +4,8 @@
 const $=id=>document.getElementById(id), api=()=>window.MusicBoxBridge;
 let opened=false,lastId="",lastProfile="",lastLyrics=null,lastLyricsId="",lastLine=-1,anim=0,lyricAnimation=0,gestureY=null,focusBefore=null,lockBefore=false,lastLyricsRefreshAt=0;
 let lastLyricsSignature="",lyricRows=[],lyricTimed=false,lastLyricScrollAt=0;
+// The document may enter the back/forward cache before visibility changes.
+let pageAway=false;
 let lyricPointer=null,suppressLyricTapUntil=0;
 const fmt=n=>{const value=Number(n);const s=Number.isFinite(value)?Math.max(0,Math.floor(value)):0;return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 function safeCover(t){
@@ -260,7 +262,7 @@ function atmosphereForTrack(id,title,artist){
  function updateCanvas(audio){
   if(!opened||!canvasEnabled||canvasWaitingForLocal)return;
   const stage=$("imSongAnimation");
-  if(document.hidden||window.MusicBoxRoom?.isActive?.()||!audio||audio.paused||audio.ended){
+  if(pageAway||document.hidden||window.MusicBoxRoom?.isActive?.()||!audio||audio.paused||audio.ended){
    if(canvasLoadStarted||stage&&!stage.hidden)stopCanvas();
    return;
   }
@@ -557,28 +559,54 @@ function renderLyrics(force){
   }
  }
 }
+function visualsCanPaint(){return opened&&!pageAway&&!document.hidden}
+function cancelVisualWork(){
+ if(anim)clearTimeout(anim);
+ anim=0;
+ if(lyricAnimation)cancelAnimationFrame(lyricAnimation);
+ lyricAnimation=0;
+}
+function suspendVisuals(){
+ if(!opened)return;
+ cancelVisualWork();
+ $("immersivePanel")?.classList.add("im-away");
+ // Stops only the muted Canvas video and the scene renderer, never audio.
+ stopCanvas();
+}
+function resumeVisuals(){
+ if(!visualsCanPaint())return;
+ $("immersivePanel")?.classList.remove("im-away");
+ if(!anim)paint();
+}
+function visualText(id,value){
+ const node=$(id);
+ if(node.textContent!==value)node.textContent=value;
+}
 // Advance LRC lines at media-clock precision without repainting the player.
 function precisionLyrics(){
  lyricAnimation=0;
- if(!opened||document.hidden)return;
+ if(!visualsCanPaint())return;
  const a=api()?.audio?.();
  if(!a||a.paused||a.ended||audioNeedsBuffer(a))return;
  renderLyrics(false);
  lyricAnimation=requestAnimationFrame(precisionLyrics);
 }
 function paint(){
- if(!opened)return;
+ anim=0;
+ if(!visualsCanPaint())return;
  const b=api(),a=b?.audio?.(),id=b?.currentId?.()||"",profile=b?.profile?.()||"";
  if(id!==lastId||profile!==lastProfile){lastId=id;lastProfile=profile;fillCurrent()}
  const length=Number.isFinite(a?.duration)?Math.max(0,Number(a.duration)):0;
  const position=Number.isFinite(a?.currentTime)?Math.max(0,Number(a.currentTime)):0;
  const seek=$("imSeek");
  if(!seek.matches(":active")&&document.activeElement!==seek){
-  seek.value=length?String(Math.min(1000,Math.round(position/length*1000))):"0";
+  const value=length?String(Math.min(1000,Math.round(position/length*1000))):"0";
+  if(seek.value!==value)seek.value=value;
  }
- seek.style.setProperty("--im-progress",(Math.max(0,Math.min(1000,Number(seek.value)||0))/10)+"%");
- $("imCurrent").textContent=fmt(position);
- $("imDuration").textContent=fmt(length);
+ const progress=(Math.max(0,Math.min(1000,Number(seek.value)||0))/10)+"%";
+ if(seek.style.getPropertyValue("--im-progress")!==progress)seek.style.setProperty("--im-progress",progress);
+ visualText("imCurrent",fmt(position));
+ visualText("imDuration",fmt(length));
  const room=window.MusicBoxRoom;
  const paused=room?.isActive?.()&&typeof room.shouldPlay==="function"
   ? !room.shouldPlay():!a||a.paused;
@@ -598,14 +626,13 @@ function paint(){
  toggle.setAttribute("aria-label",paused?"Riprendi":"Metti in pausa");
  toggle.setAttribute("aria-pressed",String(!paused));
  $("immersivePanel").classList.toggle("im-paused",paused);
- $("immersivePanel").classList.toggle("im-away",document.hidden);
  if(!$("imSyncPanel")?.hidden)updateSyncValue();
- $("imState").textContent=window.MusicBoxRoom?.isActive?.()?"ASCOLTO CONDIVISO":"ORA IN RIPRODUZIONE";
+ visualText("imState",room?.isActive?.()?"ASCOLTO CONDIVISO":"ORA IN RIPRODUZIONE");
  $("imVisualizer").classList.toggle("im-stopped",!a||a.paused);
  updateCanvas(a);
  if(Date.now()-lastLyricsRefreshAt>1800)renderLyrics(true);
  else renderLyrics(false);
- if(!lyricAnimation&&!document.hidden&&a&&!a.paused&&!a.ended&&!audioNeedsBuffer(a))
+ if(!lyricAnimation&&a&&!a.paused&&!a.ended&&!audioNeedsBuffer(a))
    lyricAnimation=requestAnimationFrame(precisionLyrics);
  anim=window.setTimeout(paint,120);
 }
@@ -622,7 +649,7 @@ function open(){
  root.hidden=false;
  document.body.classList.add("no-scroll");
  $("btnImmersive")?.setAttribute("aria-expanded","true");
- paint();
+ if(visualsCanPaint())resumeVisuals();else suspendVisuals();
  $("imClose").focus({preventScroll:true});
 }
 function close(){
@@ -633,9 +660,7 @@ function close(){
  localCanvasKey=null;canvasImportKey=null;canvasWaitingForLocal=0;songAnimation=null;canvasEnabled=false;renderCanvasButton();
  closeSyncControls();
  lyricPointer=null;suppressLyricTapUntil=0;
- if(anim)clearTimeout(anim);anim=0;
- if(lyricAnimation)cancelAnimationFrame(lyricAnimation);
- lyricAnimation=0;
+ cancelVisualWork();
  $("immersivePanel").hidden=true;
  $("btnImmersive")?.setAttribute("aria-expanded","false");
  if(!lockBefore)document.body.classList.remove("no-scroll");
@@ -711,10 +736,11 @@ function start(){
  $("imVideoFile")?.addEventListener("change",importLocalCanvas);
  $("imVideo")?.addEventListener("ended",()=>updateCanvas(api()?.audio?.()));
  document.addEventListener("visibilitychange",()=>{
-  if(document.hidden)stopCanvas();
-  else if(opened&&lastId===api()?.currentId?.()&&lastProfile===api()?.profile?.())updateCanvas(api()?.audio?.());
+  if(document.hidden)suspendVisuals();
+  else resumeVisuals();
  });
- window.addEventListener("pagehide",stopCanvas);
+ window.addEventListener("pagehide",()=>{pageAway=true;suspendVisuals()});
+ window.addEventListener("pageshow",()=>{pageAway=false;resumeVisuals()});
  $("imSyncEarlier")?.addEventListener("click",()=>changeSyncDelay(-.2));
  $("imSyncLater")?.addEventListener("click",()=>changeSyncDelay(.2));
  $("imSyncReset")?.addEventListener("click",()=>{

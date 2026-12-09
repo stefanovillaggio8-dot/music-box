@@ -32,7 +32,7 @@ const wait=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:8500});
 const users=[];
 const fail=[];
 function wavTone(hz){
- const rate=22050,n=rate*10;
+ const rate=22050,n=rate*(process.env.CASE==="stale-poll"?30:10);
  const out=Buffer.alloc(44+2*n);
  out.write("RIFF",0);out.writeUInt32LE(out.length-8,4);out.write("WAVEfmt ",8);out.writeUInt32LE(16,16);
  out.writeUInt16LE(1,20);out.writeUInt16LE(1,22);out.writeUInt32LE(rate,24);out.writeUInt32LE(rate*2,28);
@@ -110,7 +110,7 @@ function wavTone(hz){
     urlForFile:f=>"/"+f,toast:x=>window.qaRoom.lastToast=x, refreshQueue:()=>{},setRoomPlaybackIntent:()=>{}
    };
   },{tracks,profile,skew,real});
-  const sent=[];let offline=false,dropJoin=false;const holds=new Map();
+  const sent=[];let offline=false,dropJoin=false;const holds=new Map(),heldResponses=new Map();
   await ctx.route("**/*",async route=>{
    if(route.request().url().startsWith(origin)||route.request().url().startsWith("blob:"+origin)||route.request().url().startsWith("data:image/")){await route.continue();return;}
    if(route.request().url()!==endpoint){await route.abort();return;}
@@ -118,9 +118,14 @@ function wavTone(hz){
    const hold=holds.get(body.action);
    if(hold){holds.delete(body.action);hold.seen(body);await hold.untilRelease;}
    if(offline){await route.abort("internetdisconnected");return;}
-   const response=await edge(new Request(endpoint,{method:"POST",body:JSON.stringify(body)}));
+   const responseControl=heldResponses.get(body.action);
+   const requestBody=responseControl?.full?{...body,knownRevision:0}:body;
+   const response=await edge(new Request(endpoint,{method:"POST",body:JSON.stringify(requestBody)}));
    if(dropJoin&&body.action==="join"){dropJoin=false;await route.abort("connectionreset");return;}
-   await route.fulfill({status:response.status,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:await response.text()});
+   const responseBody=await response.text();
+   const heldResponse=heldResponses.get(body.action);
+   if(heldResponse){heldResponses.delete(body.action);heldResponse.seen(JSON.parse(responseBody));await heldResponse.untilRelease;}
+   await route.fulfill({status:response.status,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:responseBody});
   });
   const result={p,ctx,sent,dropNextJoin:()=>{dropJoin=true},setOffline:v=>{offline=v},
    holdNext:action=>{
@@ -128,14 +133,20 @@ function wavTone(hz){
     const wasSent=new Promise(ok=>seen=ok),untilRelease=new Promise(ok=>release=ok);
     holds.set(action,{seen,untilRelease});
     return {wasSent,release};
+   },holdNextResponse:(action,{full=false}={})=>{
+    let seen,release;
+    const wasSent=new Promise(ok=>seen=ok),untilRelease=new Promise(ok=>release=ok);
+    heldResponses.set(action,{seen,untilRelease,full});
+    return {wasSent,release};
    }};
   users.push(result);
   return result;
  }
+ const narrow=process.env.CASE==="stale-poll";
  const [ste,d,t,da,e]=await Promise.all([
   page("Ste",{viewport:{width:1366,height:768},mobile:false}),
-  page("Diego",{reducedMotion:"reduce"}),page("Thomas",{skew:180000}),
-  page("Damiano",{viewport:{width:320,height:680}}),page("Emanuele",{viewport:{width:414,height:896}})
+  page("Diego",{reducedMotion:"reduce"}),...(narrow?[]:[page("Thomas",{skew:180000}),
+  page("Damiano",{viewport:{width:320,height:680}}),page("Emanuele",{viewport:{width:414,height:896}})])
  ]);
  await ste.p.goto(origin);await ste.p.click("#btnAscoltoCondiviso");
  if(process.env.CASE==="keyboard"){
@@ -148,6 +159,77 @@ function wavTone(hz){
  await wait(ste.p,()=>Boolean(window.MusicBoxRoom.getInviteLink()));
  await wait(ste.p,()=>document.getElementById("stanzaStato").textContent.includes("in attesa"));
  const link=await ste.p.evaluate(()=>window.MusicBoxRoom.getInviteLink());
+ if(narrow){
+  // The GET-like room state is a POST and is intercepted before any network.
+  // Retain a completed older snapshot until the newer Skip ACK was delivered.
+  await d.p.goto(link);await d.p.click("#stanzaEntra");
+  await wait(d.p,()=>window.MusicBoxRoom.isActive());
+  await ste.p.click("#stanzaPlay");
+  await wait(ste.p,()=>!window.qaRoom.playback().paused&&window.qaRoom.playback().ready>=1);
+  await wait(d.p,()=>!window.qaRoom.playback().paused&&window.qaRoom.playback().ready>=1);
+  const old=await ste.p.evaluate(()=>window.qaRoom.playback());
+  const row=()=>[...ctxRows.values()][0];
+  const full=process.env.ROOM_STALE_FULL==="1",clockCase=process.env.ROOM_STALE_CLOCK==="1";
+  const ad=ste.holdNextResponse("state",{full});
+  await ste.p.evaluate(()=>{window.MusicBoxRoom.refresh();});
+  let stale;
+  try{
+   stale=await Promise.race([ad.wasSent,new Promise((_,no)=>setTimeout(()=>no(Error("stale poll not captured")),4000))]);
+   const before=row().revision;
+   if(full)assert.equal(stale.room.revision,before,"captured a full older snapshot before command acceptance");
+   await ste.p.click("#stanzaNext");
+   for(let until=Date.now()+3500;row().revision===before&&Date.now()<until;){await new Promise(r=>setTimeout(r,25));}
+   assert.equal(row().revision,before+1,"authoritative next already accepted exactly once");
+   const wanted="stanza-"+row().playlist[row().current_index].key.replace(/[^a-zA-Z0-9_-]/g,"_");
+   assert.notEqual(wanted,old.id,"a genuine Next is used in the fixture");
+   try{
+    await ste.p.waitForFunction(id=>window.qaRoom.playback().id===id&&window.qaRoom.playback().ready>=1,wanted,{timeout:1450});
+   }catch(_){
+    const live=await ste.p.evaluate(()=>window.qaRoom.playback());
+    assert.equal(live.id,wanted,"Skip ACK must apply the actual audio while an older state response is still in flight");
+    throw Error("new audio not ready after Skip ACK");
+   }
+   const newAudio=await ste.p.evaluate(()=>window.qaRoom.playback());
+   assert.equal(newAudio.loads,old.loads+1,"only one local load is allowed for one acknowledged Skip");
+   // An old, very slow unchanged state can carry a server clock sampled
+   // before the Skip. Its late arrival must not scrub the current song.
+   if(clockCase){assert.equal(stale.unchanged,true);await new Promise(r=>setTimeout(r,6650));}
+   const beforeRelease=await ste.p.evaluate(()=>window.qaRoom.playback());
+   const returned=ste.p.waitForResponse(r=>r.request().url()===endpoint&&r.request().postDataJSON().action==="state",{timeout:5000});
+   ad.release();
+   await returned;
+   await new Promise(r=>setTimeout(r,280));
+   const released=await ste.p.evaluate(()=>window.qaRoom.playback());
+   if(clockCase){
+    const step=released.at-beforeRelease.at;
+    console.log(JSON.stringify({case:"stale-server-clock",beforeSec:beforeRelease.at,afterSec:released.at,stepSec:step}));
+    assert.ok(step>=-.45,"older polling clock must not jump the confirmed track backwards (step "+step+" s)");
+   }
+   await wait(d.p,id=>window.qaRoom.playback().id===id,wanted);
+   assert.equal(released.id,wanted,"older poll may not resurrect the previous track");
+   assert.equal(released.loads,newAudio.loads);
+   // Lose the guest's polls; the guest must not invent a skip while away.
+   d.setOffline(true);
+   await d.p.evaluate(()=>{window.dispatchEvent(new Event("offline"));return window.MusicBoxRoom.refresh()});
+   const guestBefore=await d.p.evaluate(()=>window.qaRoom.playback());
+   const revBefore=row().revision;
+   await ste.p.click("#stanzaNext");
+   for(let until=Date.now()+3500;row().revision===revBefore&&Date.now()<until;){await new Promise(r=>setTimeout(r,25));}
+   assert.equal(row().revision,revBefore+1);
+   const next="stanza-"+row().playlist[row().current_index].key.replace(/[^a-zA-Z0-9_-]/g,"_");
+   assert.notEqual(next,wanted);
+   assert.equal((await d.p.evaluate(()=>window.qaRoom.playback())).id,wanted,"offline member holds its last track");
+   d.setOffline(false);
+   await d.p.evaluate(()=>{window.dispatchEvent(new Event("online"));return window.MusicBoxRoom.refresh()});
+   await wait(d.p,id=>window.qaRoom.playback().id===id&&window.qaRoom.playback().ready>=1,next);
+   const rejoined=await d.p.evaluate(()=>window.qaRoom.playback());
+   assert.equal(rejoined.loads,guestBefore.loads+1,"one local load to catch up with the authority");
+   assert.equal(d.sent.filter(x=>x.action==="control"&&["next","select"].includes(x.command)).length,0,"reconnection never sends local Next");
+   assert.deepEqual(fail,[]);
+   console.log(JSON.stringify({case:"stale-poll",contexts:2,decodedWav:real,oldPollingUnchanged:stale.unchanged===true,appliedBeforeStaleReply:true,numberOfLoadsOnAck:newAudio.loads-old.loads,stableAfterReply:true,rejoinLoads:rejoined.loads-guestBefore.loads,guestSentNext:false}));
+  }finally{ad.release();}
+  return;
+ }
  await d.p.goto(link);
  await d.p.waitForSelector("#stanzaEntra",{state:"visible"});
  d.dropNextJoin();

@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6819";
+const CACHE = "spotifynonavraiimieisoldi-v6820";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,7 +45,7 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6819&lyrics=22",
+  "./style.css?v=6820&lyrics=22",
   "./stanza-ui.css?v=3",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6819&words=14",
@@ -58,8 +58,8 @@ const CORE = [
   "./spotify-plan.js?v=6819",
   "./playlist-file.js?v=6819",
   "./upload-outbox.js?v=6819",
-  "./app.js?v=6819&words=23&room=2",
-  "./stanza.js?v=6570&room=5",
+  "./app.js?v=6820&words=23&room=2",
+  "./stanza.js?v=6570&room=6",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
   "./discord-fallback.webp",
@@ -80,7 +80,7 @@ const CORE = [
   "./immersive-textures.webp?v=1",
   "./immersive-kid-yugi.webp?v=3",
   "./immersive-ste.webp?v=2",
-  "./immersive.js?v=6772&words=41",
+  "./immersive.js?v=6820&words=41",
   "./manifest.json",
   "./lyrics.json",
   /* File minuscolo col numero di versione e di brani: serve al controllo
@@ -106,7 +106,7 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6819&lyrics=22",
+  "./style.css?v=6820&lyrics=22",
   "./stanza-ui.css?v=3",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6819&words=14",
@@ -119,8 +119,8 @@ const OFFLINE_SHELL = [
   "./spotify-plan.js?v=6819",
   "./playlist-file.js?v=6819",
   "./upload-outbox.js?v=6819",
-  "./app.js?v=6819&words=23&room=2",
-  "./stanza.js?v=6570&room=5",
+  "./app.js?v=6820&words=23&room=2",
+  "./stanza.js?v=6570&room=6",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
   "./voice-analysis.js?v=6570",
@@ -135,7 +135,7 @@ const OFFLINE_SHELL = [
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",
   "./immersive-textures.webp?v=1",
-  "./immersive.js?v=6772&words=41"
+  "./immersive.js?v=6820&words=41"
 ];
 const SONGS = [
   "https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/songs/track-1.mp3",

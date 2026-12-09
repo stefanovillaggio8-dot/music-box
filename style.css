@@ -4511,6 +4511,12 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 .im-root.im-away .im-cover::before,.im-root.im-away .im-mini-spectrum span{
   animation-play-state:paused;
 }
+/* Freeze CSS motion only in the hidden overlay, including new scene layers. */
+.im-root.im-away,
+.im-root.im-away::before,.im-root.im-away::after,
+.im-root.im-away *,.im-root.im-away *::before,.im-root.im-away *::after{
+  animation-play-state:paused!important;
+}
 @keyframes im-bloom-drift{
   from{transform:translate3d(-2%,1%,0) scale(.98)}
   to{transform:translate3d(3%,-3%,0) scale(1.05)}
