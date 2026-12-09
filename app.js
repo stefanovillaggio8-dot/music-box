@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.822";
+  const APP_VERSION = "6.823";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -10251,6 +10251,10 @@ function playNext() {
     if(azione==="toggle")azione=(recap||audio)?.paused===false?"pause":"play";
     if(azione==="play"){
       if(recap)return _recapAvviaAudio();
+      // System Play is intentional even during room rendering. Local
+      // decoder recovery must not turn a shared Resume into Select at 0.
+      const room=window.MusicBoxRoom;
+      if(room?.isActive())return room.control("play",null,{fromSystem:true});
       if(currentId&&(!audio||(!audio.currentSrc&&!audio.src)||audio.error)){
         const checkpoint=_pausaSalvata();
         return playById(currentId,true,Number(checkpoint?.time)||0);

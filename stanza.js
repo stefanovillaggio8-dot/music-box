@@ -32,6 +32,8 @@ function explainRoomError(e){
 let applying=new Set(),applyRun=null,suppressEventsUntil=0,attachedAudio=null,needsGesture=false;
 let stalledPlayback=null;
 const roomMediaDeadline=7000;
+const roomPollMs=1800,roomDuoPollMs=850,roomResumeWindowMs=20000;
+let roomStateBackoffUntil=0;
 let commandChain=Promise.resolve(),commandsQueued=0;
 // L'ultimo comando Play/Pausa prevale immediatamente sul polling.
 let pendingPlayback=null,playbackSequence=0;
@@ -87,6 +89,7 @@ function available(){
   });
 }
 async function request(body,keepalive=false){
+ const simple=keepalive||body.action==="state";
  const abort=new AbortController(),sent=performance.now(),session=roomSessionGeneration;
  const timer=setTimeout(()=>abort.abort(new DOMException("La stanza non risponde","TimeoutError")),12000);
  try{
@@ -94,7 +97,12 @@ async function request(body,keepalive=false){
  // waiting for a CORS preflight after iOS stops the last playing decoder.
  const res=await fetch(ENDPOINT,{method:"POST",cache:"no-store",signal:abort.signal,
   ...(keepalive?{keepalive:true}:{}),
-  headers:{"Content-Type":keepalive?"text/plain;charset=UTF-8":"application/json"},body:JSON.stringify(body)});
+  headers:{"Content-Type":simple?"text/plain;charset=UTF-8":"application/json"},body:JSON.stringify(body)});
+ if(body.action==="state"){
+  const throttled=res.status===429||res.status===402;
+  if(throttled||res.status===503||res.status===546)
+   roomStateBackoffUntil=Math.max(roomStateBackoffUntil,performance.now()+(throttled?30000:8000));
+ }
  let result;try{result=await res.json()}catch(e){throw Error("Il cloud non risponde correttamente")}
  if(!res.ok||!result.ok){
   const error=Error(String(result.error||"Connessione non riuscita"));
@@ -998,7 +1006,7 @@ function control(command,extra,{fromSystem=false}={}){
  const session=roomSessionGeneration,activeId=creds.id,activeToken=creds.token;
  const stillHere=()=>session===roomSessionGeneration&&creds?.id===activeId&&creds?.token===activeToken;
  const isPlayback=command==="pause"||command==="play";
- const backgroundPause=fromSystem&&command==="pause";
+ const backgroundSystem=fromSystem&&isPlayback;
  const want=command==="play",a=isPlayback?bridge()?.audio():null;
  let seq=0;
  if(isPlayback){
@@ -1013,15 +1021,15 @@ function control(command,extra,{fromSystem=false}={}){
    const payload={action:"control",command,id:activeId,token:activeToken,
      expectedRevision:room.revision,...(extra||{})};
    let response;
-   try{response=await request(payload,backgroundPause)}
+   try{response=await request(payload,backgroundSystem)}
    catch(e){
     const retryQueue=(command.startsWith("queue-")||command==="library-filter")&&/Queue changed/.test(e.message);
-    const retryPause=backgroundPause&&pendingPlayback?.seq===seq&&/Room changed/.test(e.message);
-    if(!retryQueue&&!retryPause)throw e;
-    const state=await request({action:"state",id:activeId,token:activeToken},retryPause);
-    if(!stillHere()||!state.room||retryPause&&pendingPlayback?.seq!==seq)return;
+    const retrySystem=backgroundSystem&&pendingPlayback?.seq===seq&&/Room changed/.test(e.message);
+    if(!retryQueue&&!retrySystem)throw e;
+    const state=await request({action:"state",id:activeId,token:activeToken},retrySystem);
+    if(!stillHere()||!state.room||retrySystem&&pendingPlayback?.seq!==seq)return;
     if(Number(state.room.revision)>=Number(room.revision))room=state.room;
-    payload.expectedRevision=room.revision;response=await request(payload,backgroundPause);
+    payload.expectedRevision=room.revision;response=await request(payload,backgroundSystem);
    }
    if(!stillHere())return;
    if(response.room&&(!room||Number(response.room.revision)>=Number(room.revision))){
@@ -1045,10 +1053,10 @@ function control(command,extra,{fromSystem=false}={}){
    return "retry-state";
   }
  };
- // Start an explicit system Pause on the same event stack, BEFORE pausing
- // the native player: iOS may suspend JavaScript as soon as the audio stops.
+ // Send explicit system controls on the same event stack, before changing
+ // the native player: iOS may suspend JavaScript once the audio stops.
  // Preserve order if a previous local mutation is still awaiting its ACK.
- const runNow=backgroundPause&&commandsQueued===0;
+ const runNow=backgroundSystem&&commandsQueued===0;
  commandsQueued++;
  const delivery=runNow?action():commandChain.then(action,action);
  const release=()=>{if(stillHere())commandsQueued--;};
@@ -1069,7 +1077,7 @@ function control(command,extra,{fromSystem=false}={}){
   if(!stillHere()||!result)return;
   if(result==="ack"){
    void applyLatest();
-   if(backgroundPause&&document.hidden)return;
+   if(backgroundSystem&&document.hidden)return;
   }
   if(stillHere())await refresh();
  });
@@ -1210,14 +1218,21 @@ function start(){
    setTimeout(refresh,500);
   }else if((invitation=restoreInvite()))open();
  }
- // A receiver listening from its lock screen must still receive Pause.
- // Don't wake the network for hidden paused/ended/autoplay-blocked players.
- setInterval(()=>{
-  if(!creds)return;
-  if(!document.hidden){refresh();return;}
-  const a=bridge()?.audio();
-  if(shouldPlay()&&a&&!a.paused&&!a.ended)refresh();
- },1800);
+ // Accelerate the common two-listener case only while audio is playing
+ // or briefly after Pause if foreground, so Resume can arrive quickly too.
+ // A hidden paused, ended or autoplay-blocked tab still makes no requests.
+ const poll=()=>{
+  const a=creds?bridge()?.audio():null;
+  const audible=!!(creds&&shouldPlay()&&a&&!a.paused&&!a.ended);
+  const online=navigator.onLine!==false;
+  const backoff=Math.max(0,roomStateBackoffUntil-performance.now());
+  if(creds&&online&&(!document.hidden||audible)&&!backoff)void refresh();
+  const pausedFor=roomTime()-Date.parse(room?.updatedAt||"");
+  const readyForResume=!document.hidden&&!shouldPlay()&&pausedFor>=-2000&&pausedFor<roomResumeWindowMs;
+  const fast=online&&connection==="online"&&room?.participants?.length===2&&(audible||readyForResume);
+  setTimeout(poll,Math.max(fast?roomDuoPollMs:roomPollMs,backoff));
+ };
+ setTimeout(poll,roomPollMs);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&creds)refresh()});
  window.addEventListener("offline",()=>{if(creds){connection="offline";draw()}});
  window.addEventListener("online",()=>{if(creds){stalledPlayback=null;refresh()}});
