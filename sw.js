@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6824";
+const CACHE = "spotifynonavraiimieisoldi-v6825";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,7 +45,7 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6824&lyrics=22",
+  "./style.css?v=6825&lyrics=22",
   "./stanza-ui.css?v=3",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6819&words=14",
@@ -55,10 +55,10 @@ const CORE = [
   "./offline-storage-audit.js?v=10",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6824",
-  "./playlist-file.js?v=6824",
-  "./upload-outbox.js?v=6824",
-  "./app.js?v=6824&words=23&room=4",
+  "./spotify-plan.js?v=6825",
+  "./playlist-file.js?v=6825",
+  "./upload-outbox.js?v=6825",
+  "./app.js?v=6825&words=23&room=4",
   "./stanza.js?v=6570&room=8",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -69,7 +69,7 @@ const CORE = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6824&dj=64", // Refresh the actual URL used by the PWA on worker install
+  "./mix-intelligente.js?v=6825&dj=64", // Refresh the actual URL used by the PWA on worker install
   "./mix-monitor-bridge.js?v=4",
   "./smart-mix-lab/index.html",
   "./smart-mix-lab/app.js",
@@ -80,7 +80,7 @@ const CORE = [
   "./immersive-textures.webp?v=1",
   "./immersive-kid-yugi.webp?v=3",
   "./immersive-ste.webp?v=2",
-  "./immersive.js?v=6824&words=41",
+  "./immersive.js?v=6825&words=41",
   "./manifest.json",
   "./lyrics.json",
   /* File minuscolo col numero di versione e di brani: serve al controllo
@@ -106,7 +106,7 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6824&lyrics=22",
+  "./style.css?v=6825&lyrics=22",
   "./stanza-ui.css?v=3",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6819&words=14",
@@ -116,10 +116,10 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=10",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6824",
-  "./playlist-file.js?v=6824",
-  "./upload-outbox.js?v=6824",
-  "./app.js?v=6824&words=23&room=4",
+  "./spotify-plan.js?v=6825",
+  "./playlist-file.js?v=6825",
+  "./upload-outbox.js?v=6825",
+  "./app.js?v=6825&words=23&room=4",
   "./stanza.js?v=6570&room=8",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -130,12 +130,12 @@ const OFFLINE_SHELL = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6824&dj=64",
+  "./mix-intelligente.js?v=6825&dj=64",
   "./mix-monitor-bridge.js?v=4",
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",
   "./immersive-textures.webp?v=1",
-  "./immersive.js?v=6824&words=41"
+  "./immersive.js?v=6825&words=41"
 ];
 const SONGS = [
   "https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/songs/track-1.mp3",
@@ -1324,6 +1324,75 @@ async function scaricaPerContoMio(urls,nomeCache,signal) {
  await Promise.all([runner(),runner()]);
 }
 
+// Only these CSS/JS URLs are referenced by the installed index. Worker
+// scripts and modules have their own callers and remain in OFFLINE_SHELL.
+let releaseDocumentSpec;
+function currentReleaseDocument() {
+  if(!releaseDocumentSpec){
+    const assets=new Set(OFFLINE_SHELL
+      .filter(file=>/\.(?:js|css)(?:\?|$)/i.test(file)&&!/-worker\.js(?:\?|$)/i.test(file))
+      .map(file=>new URL(file,self.registration.scope).href));
+    releaseDocumentSpec={assets,paths:new Set([...assets].map(file=>new URL(file).pathname)),
+      player:[...assets].find(url=>new URL(url).pathname.endsWith("/app.js"))};
+  }
+  return releaseDocumentSpec;
+}
+
+function shellAttribute(tag,name) {
+  const match=new RegExp("\\s"+name+"\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)')","i").exec(tag);
+  return (match?.[1]??match?.[2]??"").replace(/&amp;|&#38;|&#x26;/gi,"&");
+}
+async function matchesInstalledDocument(response) {
+  if(!response?.ok||response.status!==200)return false;
+  const html=await response.clone().text();
+  if(html.length>512*1024)return false;
+  const {assets}=currentReleaseDocument();
+  const found=new Set();
+  for(const [tag,kind] of html.matchAll(/<(script|link)(?=[\s>])[^>]*>/gi)){
+    const js=kind.toLowerCase()==="script";
+    if(!js&&!shellAttribute(tag,"rel").toLowerCase().split(/\s+/).includes("stylesheet"))continue;
+    const value=shellAttribute(tag,js?"src":"href");
+    if(!value)continue; // Inline JS has no URL to check.
+    const url=new URL(value,self.registration.scope).href;
+    if(!assets.has(url))return false;
+    found.add(url);
+  }
+  return found.size===assets.size;
+}
+async function missingDocumentAssets(cache) {
+  return (await Promise.all([...currentReleaseDocument().assets].map(async url=>{
+    const hit=await cache.match(url);
+    return hit?.ok&&hit.status===200?null:url;
+  }))).filter(Boolean);
+}
+async function versionMatchesInstalledPlayer(player) {
+  const {player:releaseAppUrl}=currentReleaseDocument();
+  if(!releaseAppUrl||!player?.ok||player.status!==200)return false;
+  const version=/^\s*const APP_VERSION\s*=\s*"([0-9]+\.[0-9]+)"/m.exec(await player.text())?.[1];
+  return version?.replace(".","")===new URL(releaseAppUrl).searchParams.get("v");
+}
+async function installedDocumentVersionMatches(cache) {
+  const {player:releaseAppUrl}=currentReleaseDocument();
+  const index=new URL("./index.html",self.registration.scope).href;
+  return await matchesInstalledDocument(await cache.match(index))&&
+    await versionMatchesInstalledPlayer(releaseAppUrl&&await cache.match(releaseAppUrl));
+}
+async function recoverCurrentDocumentAssets(cache) {
+  const missing=await missingDocumentAssets(cache);
+  if(!missing.length)return true;
+  // CacheStorage can be evicted without removing the registration. Repair
+  // only our own known shell, and don't publish HTML until all assets exist.
+  const downloads=await Promise.all(missing.map(async url=>[url,
+    await fetchShellWithDeadline(new Request(url,{credentials:"same-origin"}),3000,{reload:true})]));
+  if(downloads.some(([,response])=>!response.ok||response.status!==200))return false;
+  const {player:releaseAppUrl}=currentReleaseDocument();
+  const player=downloads.find(([url])=>url===releaseAppUrl)?.[1]?.clone()||
+    await cache.match(releaseAppUrl);
+  if(!await versionMatchesInstalledPlayer(player))return false;
+  await Promise.all(downloads.map(([url,response])=>cache.put(url,response)));
+  return (await missingDocumentAssets(cache)).length===0;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
@@ -1344,6 +1413,8 @@ self.addEventListener("install", (event) => {
         console.warn("Music Box: shell offline incompleto:", absent.join(", "));
         throw new Error("App offline incompleta: " + absent.join(", "));
       }
+      if(!await installedDocumentVersionMatches(cache))
+        throw new Error("App offline incompleta: HTML e risorse appartengono a versioni diverse.");
       cacheSongs(cache);
       /* Ste: "l'app si aggiorna continuamente e ogni volta toglie le
          canzoni". Prima facevo "skipWaiting": la nuova versione si
@@ -1719,9 +1790,12 @@ self.addEventListener("fetch", (event) => {
     const fallback=async()=>{
       if(appEntry){
         const cache=await caches.open(CACHE);
-        const shell=await cache.match(index.href)||await cache.match(home.href)
-          ||await caches.match(index.href);
-        if(shell?.status===200)return shell;
+        if((await missingDocumentAssets(cache)).length===0){
+          for(const page of [index.href,home.href]){
+            const shell=await cache.match(page);
+            if(await matchesInstalledDocument(shell))return shell;
+          }
+        }
       }
       return new Response(PAGINA_SENZA_RETE,{
         headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}
@@ -1732,9 +1806,14 @@ self.addEventListener("fetch", (event) => {
       try{
         const response=appEntry?await fetchShellWithDeadline(event.request,forced?9500:4500,{reload:forced}):await fetch(event.request);
         if(appEntry&&response.ok&&response.status===200){
+          const cache=await caches.open(CACHE);
+          // The old worker can see newer HTML before the new worker is
+          // installed. Keep the known complete release until its successor
+          // has verified its own shell; never overwrite it with only new HTML.
+          if(!await matchesInstalledDocument(response)||!await recoverCurrentDocumentAssets(cache))return fallback();
           const copy=response.clone();
           // Forced refreshes should not create a cache entry for every timestamp.
-          retention=caches.open(CACHE).then(c=>c.put(forced?index.href:event.request,copy)).catch(()=>{});
+          retention=cache.put(forced?index.href:event.request,copy).catch(()=>{});
         }
         if(appEntry&&(response.status>=500||response.status===408||response.status===429))return fallback();
         return response;
@@ -1795,6 +1874,26 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Pages stranded on another release may use its exact cached URL, not
+  // a response whose query/version was ignored by the CDN or CacheStorage.
+  const versionedReleaseAsset=/^\d+$/.test(url.searchParams.get("v")||"")&&
+    self.registration?.scope&&currentReleaseDocument().paths.has(url.pathname);
+  if(versionedReleaseAsset&&!currentReleaseDocument().assets.has(url.href)){
+    event.respondWith(caches.match(event.request).then(hit=>hit?.ok&&hit.status===200?
+      hit:new Response("",{status:504})).catch(()=>new Response("",{status:504})));
+    return;
+  }
+  const retryableAssetError=response=>response&&(response.status>=500||response.status===408||response.status===429);
+  const offlineCoreMatch=async cache=>{
+    if(versionedReleaseAsset){
+      const exact=await cache.match(event.request).catch(()=>null)||await caches.match(event.request).catch(()=>null);
+      return exact?.ok&&exact.status===200?exact:new Response("",{status:504});
+    }
+    const compatible=await cache.match(event.request,{ignoreSearch:true}).catch(()=>null)||
+      await caches.match(event.request,{ignoreSearch:true}).catch(()=>null);
+    return compatible?.ok&&compatible.status===200?compatible:new Response("",{status:504});
+  };
+
   const isCore = CORE_EXT.some((ext) => url.pathname.endsWith(ext));
 
   /* Due file devono restare SEMPRE freschi:
@@ -1843,18 +1942,14 @@ self.addEventListener("fetch", (event) => {
           /* e vado a prenderlo dalla rete */
           return fetch(new Request(event.request.url, { cache: "reload", credentials: "same-origin" }))
             .then((response) => {
+              if(retryableAssetError(response))return offlineCoreMatch(c);
               if (response && response.status === 200) {
                 const clone = response.clone();
                 c.put(event.request, clone).catch(() => {});
               }
               return response;
             })
-            .catch(async () => {
-              const older = await caches.match(event.request, { ignoreSearch: true })
-                .catch(() => null);
-              return older?.ok && older.status === 200 ?
-                older : new Response("", { status: 504 });
-            });
+            .catch(()=>offlineCoreMatch(c));
         }
         /* Cached static assets must NOT trigger full background downloads:
            Safari MP3 buffering had to compete with duplicate app downloads.
@@ -1876,22 +1971,14 @@ self.addEventListener("fetch", (event) => {
       /* non l'ho mai preso: vado a prenderlo dalla rete */
       return fetch(new Request(event.request.url, { cache: "reload", credentials: "same-origin" }))
         .then((response) => {
+          if(retryableAssetError(response))return offlineCoreMatch(c);
           if (response && response.status === 200) {
             const clone = response.clone();
             c.put(event.request, clone).catch(() => {});
           }
           return response;
         })
-        .catch(async () => {
-          // Legacy workers precached the bare path, but the HTML requests
-          // ?v=... . Reuse the existing file only if offline network fails.
-          const compatible = await c.match(event.request, { ignoreSearch: true })
-            .catch(() => null) ||
-            await caches.match(event.request, { ignoreSearch: true })
-              .catch(() => null);
-          return compatible?.ok && compatible.status === 200 ?
-            compatible : new Response("", { status: 504 });
-        });
+        .catch(()=>offlineCoreMatch(c));
     }));
     event.respondWith(lavoro);
     // The response is immediate; waitUntil retains only optional metadata refresh.

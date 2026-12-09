@@ -39,7 +39,7 @@ test("explicit background remote Play retries on the same player and cancels on 
  const timers=[],calls=[];
  const build=new Function("fake","timers","calls",
   "let audio=fake,currentId='track',_vuoleSuonare=true,_pausaEsplicita=false;"+
-  "const window={};const setTimeout=(fn,ms)=>timers.push({fn,ms});"+
+  "const window={},navigator={};const setTimeout=(fn,ms)=>{const entry={fn,ms};timers.push(entry);return entry};const clearTimeout=entry=>{const i=timers.indexOf(entry);if(i>=0)timers.splice(i,1)};"+
   "const doPlay=async keep=>{calls.push(keep);if(calls.length===2)fake.paused=false;return calls.length===2};"+
   app.slice(start,end)+
   "return {start:()=>{fake.paused=true;_riprovaPlayEsternoIos(fake,'track',++_remoteIosPlayGeneration,Promise.resolve(false))},pause:()=>{_pausaEsplicita=true;_vuoleSuonare=false;++_remoteIosPlayGeneration},resume:()=>{_pausaEsplicita=false;_vuoleSuonare=true},switchTrack:()=>{currentId='other'}};"

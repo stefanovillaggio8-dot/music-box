@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.824";
+  const APP_VERSION = "6.825";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -7295,6 +7295,7 @@ const playFromRow = () => {
     }
     _bloccoRipresaAudio=null;
     _ripristinoPausaAtteso=null;
+    if(Math.abs(resumeAt-gate.target)<.01)resumeAt=0;
     try{audio.muted=gate.wasMuted}catch(_){}
     return true;
   }
@@ -7429,8 +7430,10 @@ function handleMetadata() {
       // A saved paused playhead is not a near-end skip. Safari must seek
       // the ACTUAL HTMLAudioElement before the UI advertises that position.
       const pausedSaved=_pausaSalvata();
+      const restoringPause=_bloccoRipresaAudio?.player===audio&&
+        _bloccoRipresaAudio.id===currentId;
       const wasPaused=pausedSaved&&pausedSaved.id===currentId&&
-        (LS.get("mb.suonava","no")!=="si"||_pausaEsplicita);
+        (restoringPause||LS.get("mb.suonava","no")!=="si"||_pausaEsplicita);
       const at=d>0?Math.min(want,Math.max(0,d-(wasPaused?.04:3))):want;
       try{
         audio.currentTime=at;
@@ -10167,31 +10170,52 @@ function playNext() {
   }
   let _remoteIosPlayGeneration=0;
   function _riprovaPlayEsternoIos(player,id,generation,started,onStarted) {
+    const source=player.src;
     const valid=()=>generation===_remoteIosPlayGeneration&&audio===player&&
-      currentId===id&&_vuoleSuonare&&!_pausaEsplicita&&
+      currentId===id&&player.src===source&&_vuoleSuonare&&!_pausaEsplicita&&
       !player.ended&&!window.MusicBoxRoom?.isActive?.();
+    const available=()=>valid()&&navigator.audioSession?.state!=="interrupted";
     const delays=[250,750,1500];
-    const retry=async(index)=>{
-      if(!valid()||!player.paused||index>=delays.length)return;
-      setTimeout(async()=>{
-        if(!valid()||!player.paused)return;
-        // An AbortError can follow the other app releasing the audio session.
-        // Keep the existing decoder and the exact playhead.
-        const ok=await doPlay(true,true);
-        if(!ok||player.paused)retry(index+1);
-        else if(valid())onStarted?.();
+    const retry=(index,stuck=()=>player.paused)=>{
+      if(!available()||!stuck()||index>=delays.length)return;
+      setTimeout(()=>{
+        if(!available()||!stuck())return;
+        // Never get a new URL/decoder or discard the paused playhead.
+        observe(doPlay(true,true),index+1,false);
       },delays[index]);
     };
-    Promise.resolve(started).then(ok=>{
-      if(!ok||player.paused)retry(0);
-      else if(valid())setTimeout(()=>{if(valid()&&player.paused)retry(0)},300);
-    },()=>retry(0));
+    const observe=(attempt,index,initial)=>{
+      let settled=false;
+      const at=Number(player.currentTime);
+      const stuck=()=>!player.error&&!player.seeking&&
+        (player.paused||(player.readyState>=2&&Number.isFinite(at)&&
+          Math.abs(Number(player.currentTime)-at)<.12));
+      const timeout=setTimeout(()=>{
+        if(settled||!available()||!stuck())return;
+        // WebKit can leave play() pending even with data ready and no
+        // progress. Don't wait for rejection; a genuine buffer/seek is
+        // left alone. All retries are bounded and tied to this command.
+        settled=true;retry(index,stuck);
+      },1250);
+      const finish=ok=>{
+        if(settled)return;
+        settled=true;clearTimeout(timeout);
+        if(!available())return;
+        if(!ok||player.paused)retry(index);
+        else if(initial)setTimeout(()=>{if(available()&&player.paused)retry(index)},300);
+        else onStarted?.();
+      };
+      Promise.resolve(attempt).then(finish,()=>finish(false));
+    };
+    observe(started,0,true);
   }
   function _riproduciVolontaria(daControlloEsterno=false) {
     if(window.MusicBoxRoom?.isActive()&&!window.MusicBoxRoom.isApplying()){
       window.MusicBoxRoom.control("play");return;
     }
     if(!currentId)return _avviaPrimaRiproduzione();
+    const ripristinaPausaEsterna=daControlloEsterno&&_usaControlliNativiIos()&&
+      _pausaEsplicita&&audio?.paused&&!_ripresaAvvio;
     // The headset / lock-screen Play command is already a native media
     // activation. A synchronous seek, log or storage write BEFORE play()
     // can lose that activation on iPhone Safari and installed PWAs.
@@ -10217,6 +10241,9 @@ function playNext() {
     const recuperaUscita=!!(daControlloEsterno||_ripresaAvvio);
     if(_usaControlliNativiIos()&&player)_mantieniCronometroRipresa(_ripresaAvvio?.target);
     const started=remoteIos?doPlay(true,true):doPlay();
+    // Keep the activating play() first, but recover a cursor that iOS
+    // discarded during the pause just as the in-app Play does.
+    if(ripristinaPausaEsterna&&_preparaRipresaAudio())_riallineaPausaReale();
     const ripristina=()=>{
       if(recuperaUscita&&_usaControlliNativiIos()&&player&&
          generation===_remoteIosPlayGeneration&&audio===player&&

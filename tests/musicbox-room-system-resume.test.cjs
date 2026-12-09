@@ -76,7 +76,8 @@ async function client(cloud,{profile="Ste",held=false,outOfSource=false,solo=fal
   const _titoloPerSchermo=v=>v,_titoloOriginalePerSchermo=()=>null,_artistaOriginalePerSchermo=()=>null;
   const _aggiornaPosizioneSchermo=()=>{},_notificaStatoNativo=()=>{},setPlaybackState=()=>{},syncPlayUI=()=>{};
   const _usaControlliNativiIos=()=>true,_mantieniCronometroRipresa=()=>{},_riprovaPlayEsternoIos=()=>{},
-   _riattivaUscitaIos=()=>{},_segnaIntenzioneSono=()=>{},_pausaSalvata=()=>({time:0});
+   _riattivaUscitaIos=()=>{},_segnaIntenzioneSono=()=>{},_pausaSalvata=()=>({time:0}),
+   _preparaRipresaAudio=()=>false;
   const doPlay=()=>{events.push("local");return window.MusicBoxRoom?.isActive()&&!window.MusicBoxRoom.shouldPlay()?
    Promise.resolve(false):media.play()};
   const playById=(id,autoplay,at)=>{`+roomIntercept+`events.push("rebuild "+at)};

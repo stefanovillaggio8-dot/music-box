@@ -8,7 +8,9 @@ const root=path.resolve(__dirname,"..");
 const mime={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",
  ".json":"application/json",".svg":"image/svg+xml",".png":"image/png",
  ".webp":"image/webp",".jpg":"image/jpeg",".mp3":"audio/mpeg"};
+let rejectOrigin=false,offlineAttempts=0;
 const server=http.createServer((req,res)=>{
+ if(rejectOrigin){offlineAttempts++;res.writeHead(503,{"Cache-Control":"no-store"}).end();return}
  let name;
  try{name=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname)}
  catch(_){res.writeHead(400).end();return}
@@ -37,7 +39,7 @@ async function run(){
  // Test the actual installed HTML URLs, never a stale CSS/JS guess.
  const versionedAsset=(name,requiredRelease=null)=>{
   const re=new RegExp('(?:src|href)="('+name.replace(".", "\\.")+
-   '\\?v=([0-9]+)(?:&amp;[a-z]+=[0-9]+)?)"');
+   '\\?v=([0-9]+)(?:&amp;[a-z]+=[0-9]+)*)"');
   const match=re.exec(html);
   if(!match||(requiredRelease&&match[2]!==requiredRelease))return "";
   return match[1].replace(/&amp;/g,"&");
@@ -55,6 +57,12 @@ async function run(){
   const context=await browser.newContext({viewport:{width:390,height:844},
    isMobile:true,hasTouch:true,serviceWorkers:"allow",
    userAgent:"Mozilla/5.0 (iPhone; CPU iPhone OS 26_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1"});
+  // Do not let a cloud bridge or a raw audio host mask a missing cache.
+  // Some desktop WebKit builds reject cold navigation before trying the
+  // worker when setOffline(true) is used. This alternative blocks every
+  // fetch at the origin while still allowing the real worker to respond.
+  const emulateOriginFailure=process.env.MUSICBOX_OFFLINE_ORIGIN_BLOCK==="1";
+  if(emulateOriginFailure)await context.route(u=>u.origin!==new URL(url).origin,r=>r.abort());
   const page=await context.newPage();
   await page.goto(url,{waitUntil:"domcontentloaded",timeout});
   await page.waitForFunction(()=>!!window.MusicBoxBridge,{timeout});
@@ -112,7 +120,7 @@ async function run(){
   });
   assert.deepEqual(audioBytes,[200,11,200,22],"shared and promoted songs must be served without an audio file on the network");
   await page.close();
-  await context.setOffline(true);
+  if(emulateOriginFailure)rejectOrigin=true;else await context.setOffline(true);
   const cold=await context.newPage();
   await cold.goto(url,{waitUntil:"domcontentloaded",timeout});
   await cold.waitForFunction(()=>!!window.MusicBoxBridge,{timeout:30000});
@@ -142,6 +150,7 @@ async function run(){
    "offline app must have styles and a populated library, not giant icons or zero songs");
   assert.equal(offline.downloadStillSaved,true,
    "saved MP3s must remain in the profile cache after offline restart");
+  if(emulateOriginFailure)assert.ok(offlineAttempts>0,"origin rejected live requests during cold boot");
   console.log("[IPHONE OFFLINE SHELL]",JSON.stringify(offline));
   await context.close();
  }finally{if(browser)await browser.close();server.close()}
