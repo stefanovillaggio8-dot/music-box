@@ -1,39 +1,5 @@
 {
- "eliminati": [
-  "Ste.b-track-1",
-  "Ste.b-track-123",
-  "Ste.b-track-1406",
-  "Ste.b-track-141",
-  "Ste.b-track-162",
-  "Ste.b-track-174",
-  "Ste.b-track-183",
-  "Ste.b-track-211",
-  "Ste.b-track-219",
-  "Ste.b-track-224",
-  "Ste.b-track-231",
-  "Ste.b-track-24",
-  "Ste.b-track-247",
-  "Ste.b-track-254",
-  "Ste.b-track-258",
-  "Ste.b-track-264",
-  "Ste.b-track-266",
-  "Ste.b-track-28",
-  "Ste.b-track-287",
-  "Ste.b-track-290",
-  "Ste.b-track-32",
-  "Ste.b-track-42",
-  "Ste.b-track-45",
-  "Ste.b-track-488",
-  "Ste.b-track-504",
-  "Ste.b-track-511",
-  "Ste.b-track-517",
-  "Ste.b-track-64",
-  "Ste.b-track-65",
-  "Ste.b-track-71",
-  "Ste.b-track-91",
-  "Ste.b-youtube-tRuyFtXGNQA",
-  "Ste.yt-tRuyFtXGNQA"
- ],
+ "eliminati": [],
  "soloInPlaylist": [],
  "soloInPlaylistRimossi": [],
  "preferiti": [],
@@ -2064,7 +2030,7 @@
    },
    "[\"è sempre bello\",\"coez\"]": {
     "v": 5,
-    "s": 960,
+    "s": 1003,
     "t": "È sempre bello",
     "a": "Coez"
    },
@@ -9605,8 +9571,8 @@
     "a": "nayt, 3D"
    },
    "[\"chic\",\"izi\"]": {
-    "v": 9,
-    "s": 1072,
+    "v": 10,
+    "s": 1142,
     "t": "Chic",
     "a": "Izi"
    },
@@ -12563,8 +12529,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"chic\",\"izi\"]": {
-    "v": 4,
-    "s": 383,
+    "v": 5,
+    "s": 459,
     "t": "Chic",
     "a": "Izi"
    },
@@ -15000,7 +14966,7 @@
    },
    "m:2026-12|[\"è sempre bello\",\"coez\"]": {
     "v": 2,
-    "s": 141,
+    "s": 183,
     "t": "È sempre bello",
     "a": "Coez"
    },
