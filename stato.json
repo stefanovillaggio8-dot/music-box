@@ -18423,13 +18423,13 @@
    },
    "[\"tutto questo sei tu\",\"ultimo\"]": {
     "v": 5,
-    "s": 284,
+    "s": 295,
     "t": "Tutto questo sei tu",
     "a": "Ultimo"
    },
    "m:2026-12|[\"tutto questo sei tu\",\"ultimo\"]": {
     "v": 5,
-    "s": 316,
+    "s": 327,
     "t": "Tutto questo sei tu",
     "a": "Ultimo"
    },
@@ -18482,8 +18482,8 @@
     "a": "Ultimo"
    },
    "[\"il bambino che contava le stelle\",\"ultimo\"]": {
-    "v": 5,
-    "s": 233,
+    "v": 6,
+    "s": 260,
     "t": "Il bambino che contava le stelle",
     "a": "Ultimo"
    },
@@ -18512,8 +18512,8 @@
     "a": "Ultimo"
    },
    "m:2026-12|[\"il bambino che contava le stelle\",\"ultimo\"]": {
-    "v": 5,
-    "s": 258,
+    "v": 6,
+    "s": 293,
     "t": "Il bambino che contava le stelle",
     "a": "Ultimo"
    },
@@ -18559,6 +18559,12 @@
     "t": "La stella piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ fragile dell'universo",
     "a": "Ultimo"
    },
+   "[\"lentiggini (video ufficiale)\",\"settembre\"]": {
+    "v": 1,
+    "s": 37,
+    "t": "LENTIGGINI (Video Ufficiale)",
+    "a": "SETTEMBRE"
+   },
    "[\"la stella piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 4,
     "s": 206,
@@ -18583,9 +18589,9 @@
     "t": "03 - ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ  - Non ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": ""
    },
-   "[\"lentiggini (video ufficiale)\",\"settembre\"]": {
+   "m:2026-12|[\"lentiggini (video ufficiale)\",\"settembre\"]": {
     "v": 1,
-    "s": 37,
+    "s": 43,
     "t": "LENTIGGINI (Video Ufficiale)",
     "a": "SETTEMBRE"
    },
@@ -18613,11 +18619,17 @@
     "t": "03 - ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ  - Non ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai abbastanza",
     "a": ""
    },
-   "m:2026-12|[\"lentiggini (video ufficiale)\",\"settembre\"]": {
+   "[\"forwards beckon rebound\",\"adrianne lenker\"]": {
     "v": 1,
-    "s": 43,
-    "t": "LENTIGGINI (Video Ufficiale)",
-    "a": "SETTEMBRE"
+    "s": 41,
+    "t": "forwards beckon rebound",
+    "a": "Adrianne Lenker"
+   },
+   "m:2026-12|[\"forwards beckon rebound\",\"adrianne lenker\"]": {
+    "v": 1,
+    "s": 49,
+    "t": "forwards beckon rebound",
+    "a": "Adrianne Lenker"
    },
    "[\"la stella piÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 4,
@@ -18643,18 +18655,6 @@
     "t": "03 - ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ  - Non ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ mai abbastanza",
     "a": ""
    },
-   "[\"forwards beckon rebound\",\"adrianne lenker\"]": {
-    "v": 1,
-    "s": 41,
-    "t": "forwards beckon rebound",
-    "a": "Adrianne Lenker"
-   },
-   "m:2026-12|[\"forwards beckon rebound\",\"adrianne lenker\"]": {
-    "v": 1,
-    "s": 49,
-    "t": "forwards beckon rebound",
-    "a": "Adrianne Lenker"
-   },
    "[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 4,
     "s": 206,
@@ -18679,6 +18679,18 @@
     "t": "03 - ModÃÂÃÂÃÂÃÂ  - Non ÃÂÃÂÃÂÃÂ¨ mai abbastanza",
     "a": ""
    },
+   "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
+    "v": 1,
+    "s": 47,
+    "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
+    "a": "Adriano Celentano"
+   },
+   "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
+    "v": 1,
+    "s": 54,
+    "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
+    "a": "Adriano Celentano"
+   },
    "[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 4,
     "s": 206,
@@ -18702,18 +18714,6 @@
     "s": 98,
     "t": "03 - ModÃÂÃÂ  - Non ÃÂÃÂ¨ mai abbastanza",
     "a": ""
-   },
-   "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
-    "v": 1,
-    "s": 47,
-    "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
-    "a": "Adriano Celentano"
-   },
-   "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
-    "v": 1,
-    "s": 54,
-    "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
-    "a": "Adriano Celentano"
    },
    "[\"la stella piÃ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 4,
