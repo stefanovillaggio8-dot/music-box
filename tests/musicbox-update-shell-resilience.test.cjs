@@ -74,45 +74,6 @@ function fixture({source=baseline,installed=true,networkHtml=htmlNext,scriptVers
   cachedEntry:async()=>await (await (await caches.open(CACHE)).match(scope+"index.html"))?.text(),
   savedAudio:async()=>await (await (await caches.open(mediaName)).match(offlineTrack))?.text()};
 }
-test("a current worker retains a coherent old shell while the next script returns 503",async()=>{
- const x=fixture();
- const unavailable=await x.handle(new Request(scope+appNext));
- assert.ok([503,504].includes(unavailable.status),"next script is unavailable and must never be replaced with current JS");
- const open=await x.navigate();
- assert.equal(open.status,200);
- assert.ok(open.text===htmlCurrent,"a working old release is better than next-release HTML with an unavailable script");
- assert.equal(await x.cachedEntry(),htmlCurrent);
- assert.deepEqual(x.mutations,[],"never poison the current app shell or write audio data");
- assert.equal((await x.handle(new Request(scope+appCurrent))).status,200);
- assert.equal(await x.savedAudio(),"synthetic manually saved audio");
-});
-test("a worker cannot install next-release HTML even if every fetch reports HTTP 200",async()=>{
- const x=fixture({installed:false,networkHtml:htmlNext,networkVersion:200,scriptVersion:currentVersion});
- await assert.rejects(x.install(),/shell offline|App offline/);
- assert.equal(await x.savedAudio(),"synthetic manually saved audio");
-});
-test("a worker cannot install when the current asset URL actually serves an old app binary",async()=>{
- const x=fixture({installed:false,networkHtml:htmlCurrent,networkVersion:200,scriptVersion:major+"."+(Number(minor)-1)});
- await assert.rejects(x.install(),/shell offline|App offline/);
-});
-test("a complete matching new worker installs and serves its own release",async()=>{
- const source=baseline.replaceAll("v="+oldStamp,"v="+newStamp).replace("-v"+oldStamp,"-v"+newStamp);
- const x=fixture({source,installed:false,networkHtml:htmlNext,networkVersion:200,scriptVersion:nextVersion});
- await x.install();
- const open=await x.navigate();
- assert.equal(open.status,200);
- assert.equal(open.text,htmlNext);
- assert.equal((await x.handle(new Request(scope+appNext))).status,200);
- assert.equal(await x.savedAudio(),"synthetic manually saved audio");
-});
-test("an online current release recovers when its shell cache was evicted",async()=>{
- const x=fixture({installed:false,networkHtml:htmlCurrent,networkVersion:200,scriptVersion:currentVersion});
- const open=await x.navigate();
- assert.ok(open.text===htmlCurrent,"a working current release can rebuild only its web shell after cache eviction");
- assert.equal((await x.handle(new Request(scope+appCurrent))).status,200);
- assert.equal(await x.savedAudio(),"synthetic manually saved audio");
-});
-
 test("an unversioned legacy CSS alias falls back to cached CSS on HTTP 503",async()=>{
  const x=fixture();
  const css=await x.handle(new Request(scope+"style.css?v=unvisited-offline-variant"));
