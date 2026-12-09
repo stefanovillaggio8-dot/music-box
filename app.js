@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.826";
+  const APP_VERSION = "6.827";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -5060,7 +5060,7 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
     /* Il PC può avere copertine locali che non sono nel deploy GitHub:
        non modificare i percorsi sul server di casa. */
     if (!/\.github\.io$/i.test(location.hostname)) return;
-    let cambia = false;
+    const cambiate = new Set();
     const daVerificare = tracks.filter(t => t && t.builtin && !t.userCover &&
       /^copertine\/.+\.(?:png|jpe?g|webp)$/i.test(String(t.cover || "")));
     for (const t of daVerificare) {
@@ -5081,9 +5081,17 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
         ? sicura.cover : "";
       if (t.cover && !t.album) t.album = sicura.album || "";
       _ricercaCopertineTentate.delete(t.id);
-      cambia = true;
+      cambiate.add(t);
     }
-    if (cambia) {
+    if (cambiate.size) {
+      const inAscolto=current();
+      if(cambiate.has(inAscolto)){
+        // The list renderer does not update the current player or artwork
+        // already published to the device's MediaSession.
+        setArt($("playerArt"),inAscolto);
+        setArt($("hudArt"),inAscolto);
+        try { updateMediaSession(true); } catch (_) { /* system artwork is optional */ }
+      }
       render();
       _programmaRicercaCopertine();
     }
@@ -8950,13 +8958,14 @@ box.innerHTML = "";
   function setArt(el, t) {
     if (!el) return;
     const cover = t && t.cover ? String(t.cover).replace(/["'()]/g, "") : "";
+    el.style.background = t?.gradient || "linear-gradient(135deg,#333,#222)";
     if (cover) {
-      el.style.backgroundImage = 'url("' + cover + '")';
+      // CSS images may fail without an error event. Keep the track's
+      // fallback underneath, also while the real artwork is loading.
+      const fallback=el.style.backgroundImage;
+      el.style.backgroundImage = 'url("' + cover + '")'+(fallback&&fallback!=="none"?", "+fallback:"");
       el.style.backgroundSize = "cover";
       el.style.backgroundPosition = "center";
-    } else {
-      el.style.backgroundImage = "";
-      el.style.background = t ? t.gradient : "linear-gradient(135deg,#333,#222)";
     }
   }
 
@@ -10463,6 +10472,7 @@ function _aggiornaPosizioneSchermo() {
   let _mediaSessionActionMode="";
   let _mediaSessionTrackId="";
   function updateMediaSession() {
+    const coverRepaired=arguments[0]===true;
     if (!("mediaSession" in navigator)) return;
     const recap=_audioRecapPerSistema(),t=recap?_recapAudioTrack:current();
     const session=navigator.mediaSession;
@@ -10477,8 +10487,8 @@ function _aggiornaPosizioneSchermo() {
     _configuraSessioneAudio();
     const mediaId=recap?"recap:"+t.id:currentId;
     // Keep the SAME metadata object across pause, resume and background.
-    // Replacing it is necessary for a new song, not for every play/pause.
-    if (_mediaSessionTrackId!==mediaId || !session.metadata) {
+    // Only a new track or explicitly repaired artwork needs replacement.
+    if (_mediaSessionTrackId!==mediaId || !session.metadata || (!recap&&coverRepaired)) {
       const cop = _copertinaPerSchermo(t);
       session.metadata = new MediaMetadata({
         title: _titoloPerSchermo(t.title,_titoloOriginalePerSchermo(t)) || APP_NAME,
