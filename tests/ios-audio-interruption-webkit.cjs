@@ -53,10 +53,16 @@ async function run(){
    session.state="inactive";
    Object.defineProperty(session,"type",{get:()=>type,set:v=>{if(v!==type)trace.push(v);type=v}});
    Object.defineProperty(navigator,"audioSession",{value:session});
-   let hidden=false;
+   let hidden=false,frozen=false,blockedTimers=0;
    Object.defineProperty(document,"hidden",{get:()=>hidden});
+   const realTimeout=window.setTimeout.bind(window);
+   window.setTimeout=(fn,delay,...args)=>{
+    if(hidden&&frozen&&Number(delay)===0){blockedTimers++;return 100000+blockedTimers;}
+    return realTimeout(fn,delay,...args);
+   };
    window.__iosAudio={trace,state:v=>{session.state=v;session.dispatchEvent(new Event("statechange"))},
-    hide:v=>{hidden=v;document.dispatchEvent(new Event("visibilitychange"))}};
+    hide:v=>{hidden=v;document.dispatchEvent(new Event("visibilitychange"))},
+    freeze:v=>{frozen=v},type:()=>session.type,blockedTimers:()=>blockedTimers};
   },id);
   await page.goto(origin+"/index.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(id=>window.MusicBoxBridge?.currentId()===id,id);
@@ -65,14 +71,20 @@ async function run(){
   await page.evaluate(()=>{
    const f=__iosAudio;f.trace.length=0;f.nativePlayer=MusicBoxBridge.audio();f.before=f.nativePlayer.currentTime;
    f.seeks=0;f.nativePlayer.addEventListener("seeking",()=>f.seeks++);
-   f.hide(true);f.state("interrupted");f.state("active");
+   f.hide(true);f.freeze(true);f.state("interrupted");f.state("active");
   });
   await page.waitForFunction(()=>MusicBoxBridge.audio().currentTime>__iosAudio.before+.2);
   const resumed=await page.evaluate(()=>({trace:__iosAudio.trace.slice(),same:__iosAudio.nativePlayer===MusicBoxBridge.audio(),
-   seeks:__iosAudio.seeks,muted:MusicBoxBridge.audio().muted}));
+   seeks:__iosAudio.seeks,muted:MusicBoxBridge.audio().muted,category:__iosAudio.type()}));
+  assert.equal(resumed.category,"playback","the background category must survive frozen JavaScript timers");
   assert.deepEqual(resumed.trace,["ambient","playback"],"native resume never invokes a notification Play command");
   assert.equal(resumed.same,true);assert.equal(resumed.muted,false);assert.equal(resumed.seeks,0);
-  await page.evaluate(()=>__iosAudio.hide(false));
+  await page.evaluate(()=>{
+   const f=__iosAudio;f.state("interrupted");
+   window.dispatchEvent(new CustomEvent("musicbox-native-control",{detail:{action:"pause"}}));
+  });
+  assert.equal(await page.evaluate(()=>MusicBoxBridge.audio().paused),false,"a WebKit interruption must not commit an explicit Pause");
+  await page.evaluate(()=>{__iosAudio.hide(false);__iosAudio.freeze(false);__iosAudio.state("active")});
   await page.waitForTimeout(550);
   await page.evaluate(()=>{__iosAudio.trace.length=0;__iosAudio.state("interrupted")});
   await page.click("#btnPlay",{force:true});
@@ -80,7 +92,7 @@ async function run(){
   await page.waitForTimeout(500);
   assert.deepEqual(await page.evaluate(()=>({trace:__iosAudio.trace,paused:MusicBoxBridge.audio().paused})),{trace:[],paused:true});
   assert.deepEqual(errors,[]);
-  console.log("WebKit: hidden native resume repaired the category without reloading or rewinding; deliberate Pause stayed paused.");
+  console.log("WebKit: real WAV advanced through synthetic background/timer freeze; native decoder and position retained, confirmed interruption ignored and deliberate Pause respected.");
  }finally{if(browser)await browser.close();server.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

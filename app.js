@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.823";
+  const APP_VERSION = "6.824";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -1605,6 +1605,8 @@ document.addEventListener("visibilitychange", () => {
     // real track's native MediaSession BEFORE slow local/cloud saves;
     // a paused source must remain "paused", never "none" or fake playing.
     try {
+      // Finish a foreground route reset before iOS can freeze its timer.
+      _completaRipristinoCategoriaIos();
       if (audio && currentId && !audio.ended) updateMediaSession();
       setPlaybackState(audio && !audio.paused && !audio.ended ? "playing" : "paused");
     } catch (e) { /* WebKit owns the lock-screen widget */ }
@@ -10099,8 +10101,8 @@ function playNext() {
   }
 
   // WebKit can cache "playback" even though the OS route was deactivated.
-  // Force a real category change, then restore it on the next task. Do not
-  // create a second player, change volume, or replay a paused track.
+  // Force a real category change without keeping the player in ambient
+  // while iOS can freeze JavaScript. Never replace or rewind the decoder.
   let _ripristinoCategoriaTimer=null,_ultimoRipristinoCategoria=-Infinity;
   let _interruzioneIos=null;
   function _annullaInterruzioneIos(){_interruzioneIos=null;}
@@ -10138,6 +10140,12 @@ function playNext() {
       });
     }catch(_){}
   }
+  function _completaRipristinoCategoriaIos(){
+    if(_ripristinoCategoriaTimer!==null){
+      clearTimeout(_ripristinoCategoriaTimer);_ripristinoCategoriaTimer=null;
+    }
+    if(navigator.audioSession?.type==="ambient")_configuraSessioneAudio();
+  }
   function _riattivaUscitaIos(){
     try{
       const session=navigator.audioSession;
@@ -10146,9 +10154,13 @@ function playNext() {
       _annullaInterruzioneIos();
       _ultimoRipristinoCategoria=Date.now();
       session.type="ambient";
+      if(typeof document!=="undefined"&&document.hidden){
+        _completaRipristinoCategoriaIos();
+        return;
+      }
       _ripristinoCategoriaTimer=setTimeout(()=>{
         _ripristinoCategoriaTimer=null;
-        if(session.type==="ambient")_configuraSessioneAudio();
+        _completaRipristinoCategoriaIos();
         _ultimaPosizioneSchermo=0;_aggiornaPosizioneSchermo();_notificaStatoNativo(true);
       },0);
     }catch(_){}
@@ -10263,13 +10275,11 @@ function playNext() {
     }
     if(azione==="pause"||azione==="stop"){
       if(recap){recap.pause();updateMediaSession();return;}
+      // WebKit can deliver a MediaSession Pause for an OS interruption.
+      // Preserve the user's playback intent, in solo as well as in a room.
+      if(azione==="pause"&&navigator.audioSession?.state==="interrupted")return;
       const room=window.MusicBoxRoom;
-      if(room?.isActive()){
-        // Some WebKit releases deliver a pause action for an interruption
-        // too. When the OS reports an interruption, don't stop the room.
-        if(azione==="pause"&&navigator.audioSession?.state==="interrupted")return;
-        return room.control("pause",null,{fromSystem:true});
-      }
+      if(room?.isActive())return room.control("pause",null,{fromSystem:true});
       return _pausaVolontaria();
     }
     if(azione==="next"||azione==="previous"){
