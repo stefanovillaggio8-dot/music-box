@@ -121,13 +121,55 @@ async function rest(method:string,path:string,body?:unknown,prefer="return=repre
   if(!r.ok)throw new Error("Database unavailable: "+r.status);
   return data;
 }
+const AVATAR_PREFIX="data:image/jpeg;base64,";
+function validAvatar(photo:unknown):photo is string {
+  if(typeof photo!=="string"||!photo.startsWith(AVATAR_PREFIX)||photo.length>7200)return false;
+  const encoded=photo.slice(AVATAR_PREFIX.length);
+  if(!encoded||encoded.length%4||!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))return false;
+  try {
+    const bytes=atob(encoded),n=bytes.length,b=(i:number)=>bytes.charCodeAt(i);
+    const u16=(i:number)=>(b(i)<<8)|b(i+1);
+    if(n<120||u16(0)!==0xffd8||u16(n-2)!==0xffd9)return false;
+    // Inspect only the bounded JPEG headers. Size on disk alone does not bound decoded pixels.
+    let p=2;
+    while(p+5<n){
+      if(b(p++)!==255)return false;
+      while(p<n&&b(p)===255)p++;
+      const marker=b(p++);
+      if(marker===0xda||marker===0xd9)return false;
+      const length=u16(p);
+      if(length<2||p+length>n-2)return false;
+      if(marker===0xc0||marker===0xc1||marker===0xc2){
+        if(length<8||b(p+2)!==8)return false;
+        const h=u16(p+3),w=u16(p+5);
+        return (w===56||w===72)&&h===w;
+      }
+      p+=length;
+    }
+    return false;
+  } catch{return false;}
+}
+function roomAvatars(room:any,people=profiles(room)){
+  const stored=room.room_avatars;
+  const result:Record<string,string>=Object.create(null);
+  if(!stored||typeof stored!=="object"||Array.isArray(stored))return result;
+  for(const name of people)if(typeof name==="string"&&Object.hasOwn(stored,name)&&validAvatar(stored[name]))result[name]=stored[name];
+  return result;
+}
 function present(room:any) {
   const roster=profiles(room),owners=ownerIndex(room);
+  const supported=Object.hasOwn(room,"library_profiles");
+  const counts=new Map<string,number>();
+  if(supported)for(const track of scopeTracks(room)){
+    const name=track?.profile;
+    if(typeof name==="string"&&name)counts.set(name,(counts.get(name)||0)+1);
+  }
   return {id:room.id,hostProfile:room.host_profile,guestProfile:roster[1]||null,
     participants:roster,participantProfiles:memberProfiles(room),maxParticipants:MAX_PARTICIPANTS,
     joined:roster.length>1,
-    ...(Object.hasOwn(room,"library_profiles")?{libraryProfiles:room.library_profiles,
-      libraryChoices:[...new Set(scopeTracks(room).map((t:any)=>t.profile).filter(Boolean))]}:{}),
+    ...(Object.hasOwn(room,"room_avatars")?{canShareAvatar:true,participantAvatars:roomAvatars(room,roster)}:{}),
+    ...(supported?{libraryProfiles:room.library_profiles,
+      libraryChoices:[...counts.keys()],libraryTrackCounts:Object.fromEntries(counts)}:{}),
     playlist:(room.playlist||[]).map((t:any)=>withOwners(t,owners)),
     activity:(room.activity||[]).slice(-80),
     currentIndex:room.current_index,playing:room.playing,offset:room.offset_seconds,
@@ -182,6 +224,22 @@ Deno.serve(async(req)=>{
         return json({ok:true,unchanged:true,revision:Number(room.revision),
           serverNow:new Date().toISOString()});
       return json({ok:true,role,room:present(room)});
+    }
+    if(action==="avatar"){
+      if(role!=="host"&&role!=="member")return json({ok:false,error:"Join the room before sharing a photo"},403);
+      if(!Object.hasOwn(room,"room_avatars"))return json({ok:false,error:"Room photos are not available"},409);
+      if(Object.hasOwn(data,"profile")||Object.hasOwn(data,"name")||
+           (data.photo!==null&&!validAvatar(data.photo)))return json({ok:false,error:"Invalid room photo"},400);
+      // The authorized device seat determines the key. Never accept a name from the payload.
+      const avatars=roomAvatars(room);
+      if((avatars[actor]||null)===data.photo)return json({ok:true,room:present(room)});
+      if(data.photo===null)delete avatars[actor];
+      else avatars[actor]=data.photo;
+      const edited=await rest("PATCH","?id=eq."+id+"&revision=eq."+room.revision,{
+        room_avatars:avatars,revision:Number(room.revision)+1
+      });
+      if(!edited?.length)return json({ok:false,error:"Room changed, try again"},409);
+      return json({ok:true,room:present(edited[0])});
     }
     if(action==="catalog"){
       // Catalogo solo per i due possessori dei token; evita di inviarlo ad
@@ -243,6 +301,10 @@ Deno.serve(async(req)=>{
         members.filter((p:any)=>!p.tokenHashes.includes(digest)):members;
       const updates:any={activity:journal(room,"leave",actor),
         revision:Number(room.revision)+1,updated_at:new Date().toISOString()};
+      if(Object.hasOwn(room,"room_avatars")){
+        const avatars=roomAvatars(room);
+        if(Object.hasOwn(avatars,actor)){delete avatars[actor];updates.room_avatars=avatars;}
+      }
       if(role==="member"){
         updates.participants=guests;
         updates.guest_profile=guests[0]?.profile||null;

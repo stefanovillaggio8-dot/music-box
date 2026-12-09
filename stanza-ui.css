@@ -32,9 +32,7 @@
 #stanzaPanel #stanzaInfo{margin:8px 0 0;color:var(--room-muted);font-size:.86rem;line-height:1.45}
 #stanzaPanel .stanza-people{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 #stanzaPanel .stanza-people li{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0;overflow-wrap:anywhere;border-radius:99px;background:#322849;color:#f7efff;font-size:.73rem;padding:3px 8px 3px 4px}
-#stanzaPanel .stanza-people li span:first-child{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:#d7c1ff;color:#332246;font-weight:800}
-#stanzaPanel .stanza-people li:nth-child(3n+2) span:first-child{background:#a1e2d4}
-#stanzaPanel .stanza-people li:nth-child(3n) span:first-child{background:#fec9a4}
+#stanzaPanel .stanza-roster-avatar{width:21px;height:21px}
 #stanzaPanel #stanzaStato{margin:8px 0;padding:8px 10px;color:#e3daf4;border:1px solid #493c60;background:#241d35}
 #stanzaPanel[data-connection="offline"] #stanzaStato{border-color:#81516a;color:#ffe1e7}
 #stanzaPanel .stanza-buttons{gap:7px;margin:8px 0}
@@ -82,3 +80,49 @@
 }
 @keyframes stanza-enter{from{transform:translateY(12px);opacity:.5}to{transform:none;opacity:1}}
 @keyframes stanza-wave{from{transform:scaleY(.45)}to{transform:scaleY(1.15)}}
+
+/* Avatars and counts are only for libraries contributed to this room. */
+#stanzaPanel .stanza-filter-active{
+  display:grid;gap:3px;margin:0 0 9px;padding:8px 11px;
+  background:#2e2345;border:1px solid #55436f;border-inline-start:3px solid #bca3f7;border-radius:10px;
+}
+#stanzaPanel .stanza-filter-eyebrow{font-weight:800;font-size:.68rem;letter-spacing:.07em;color:#d9c6ff;text-transform:uppercase}
+#stanzaPanel #stanzaFiltroStato{font-size:.92rem;font-weight:800;color:#fff;margin:0;overflow-wrap:anywhere}
+#stanzaPanel #stanzaFiltroTotale{font-size:.74rem;line-height:1.35;color:#dbcfee;margin:0}
+#stanzaPanel .stanza-library-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#stanzaPanel .stanza-library-option{
+  cursor:default;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;
+  min-height:49px;padding:5px 6px;border-radius:12px;line-height:1.1;
+}
+#stanzaPanel label.stanza-library-option{cursor:pointer}
+#stanzaPanel .stanza-library-option[data-applied=true]{box-shadow:inset 0 0 0 1px #8f72c1}
+#stanzaPanel .stanza-library-caption{display:flex;flex-direction:column;gap:3px;min-width:0}
+#stanzaPanel .stanza-library-name{font-weight:800;font-size:.79rem;overflow-wrap:anywhere}
+#stanzaPanel .stanza-library-count{font-size:.69rem;color:#dcd0ee}
+#stanzaPanel .stanza-library-option:has(input:checked) .stanza-library-count{color:#402b5c}
+#stanzaPanel .stanza-avatar{
+  display:grid;place-items:center;flex:none;border-radius:50%;font-weight:900;
+  background:#d7c1ff;color:#2d1f48;font-size:.74rem;
+}
+#stanzaPanel .stanza-library-avatar{width:26px;height:26px}
+#stanzaPanel .stanza-avatar[data-tint="0"]{background:#d7c1ff;color:#2d1f48}
+#stanzaPanel .stanza-avatar[data-tint="1"]{background:#a1e2d4;color:#153a34}
+#stanzaPanel .stanza-avatar[data-tint="2"]{background:#fec9a4;color:#482718}
+#stanzaPanel .stanza-avatar[data-tint="3"]{background:#a9d8ff;color:#1c344d}
+#stanzaPanel .stanza-avatar[data-tint="4"]{background:#ffbed9;color:#48253c}
+#stanzaPanel #stanzaFiltroModifiche{margin:6px 0 0;min-height:1.25em}
+#stanzaPanel #stanzaFiltroModifiche[data-dirty=true]{color:#ffe0a2;font-weight:750}
+@media (max-width:575px){
+ #stanzaPanel .stanza-library-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+#stanzaPanel .stanza-avatar{position:relative;overflow:hidden}
+#stanzaPanel .stanza-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+#stanzaPanel .stanza-photo-tools{margin-top:7px}
+#stanzaPanel .stanza-photo-tools .stanza-hint{margin:4px 0 0}
+#stanzaPanel .stanza-photo-tools .stanza-buttons{margin:0}
+#stanzaPanel .stanza-photo-tools button{min-height:44px}
+@media (prefers-reduced-motion:no-preference){
+ #stanzaPanel .stanza-avatar img{animation:stanza-photo-in .18s ease-out both}
+ @keyframes stanza-photo-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+}

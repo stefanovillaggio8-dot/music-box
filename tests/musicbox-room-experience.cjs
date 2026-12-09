@@ -15,7 +15,7 @@ new Function("Deno","fetch",stripTypeScriptTypes(read(process.env.ROOM_EDGE||"su
  const url=new URL(u);
  assert.equal(url.hostname,"qa.invalid");
  const id=url.searchParams.get("id")?.slice(3);
- if(p.method==="POST"){const row=JSON.parse(p.body);ctxRows.set(row.id,{participants:[],library_profiles:null,
+ if(p.method==="POST"){const row=JSON.parse(p.body);ctxRows.set(row.id,{participants:[],library_profiles:null,room_avatars:null,
   revision:1,expires_at:new Date(Date.now()+43200000).toISOString(),...row});return Response.json([row]);}
  if(p.method==="GET")return Response.json(ctxRows.has(id)?[ctxRows.get(id)]:[]);
  assert.equal(p.method,"PATCH");
@@ -26,6 +26,7 @@ new Function("Deno","fetch",stripTypeScriptTypes(read(process.env.ROOM_EDGE||"su
 let browser,server;
 const html=read("index.html");
 const room=html.slice(html.indexOf('<div class="import-overlay" id="stanzaPanel"'),html.indexOf('<script src="fuoco.js'));
+const mixUnderTest=process.env.ROOM_MIX_JS?read(process.env.ROOM_MIX_JS):null;
 assert.ok(room.includes("stanzaCrea"));
 const wait=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:8500});
 const users=[];
@@ -58,8 +59,12 @@ function wavTone(hz){
    res.writeHead(200,{"content-type":"text/css"});
    res.end(fs.existsSync(f)?read(f):"");return;
   }
+  if(req.url==="/mix-under-test.js"&&mixUnderTest){
+   res.writeHead(200,{"content-type":"text/javascript; charset=utf-8"}).end(mixUnderTest);return;
+  }
+  if(req.url!=="/"){res.writeHead(404).end();return;}
   res.setHeader("Content-Type","text/html; charset=utf-8");
-  res.end('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app-style.css"><link rel="stylesheet" href="/room-style.css"><body>'+["btnAscoltoCondiviso","btnNext","btnPrev","btnShuffle","btnCasuale","btnPlay"].map(x=>'<button id="'+x+'">'+x+'</button>').join("")+room+'<script>'+read(process.env.ROOM_CLIENT||"stanza.js")+'</script></body></html>');
+  res.end('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app-style.css"><link rel="stylesheet" href="/room-style.css"><body>'+["btnAscoltoCondiviso","btnNext","btnPrev","btnShuffle","btnCasuale","btnPlay"].map(x=>'<button id="'+x+'">'+x+'</button>').join("")+room+'<script>'+read(process.env.ROOM_CLIENT||"stanza.js")+'</script>'+(mixUnderTest?'<script src="/mix-under-test.js"></script>':'')+'</body></html>');
  });
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const origin="http://127.0.0.1:"+server.address().port+"/";
@@ -68,6 +73,7 @@ function wavTone(hz){
  async function page(profile,{viewport={width:390,height:844},mobile=true,reducedMotion="no-preference",skew=0}={}){
   const ctx=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,reducedMotion});
   const p=await ctx.newPage();
+  p.setDefaultTimeout(10500);
   const tracks=songs[profile].map(n=>({id:"track-"+n,file:"songs/track-"+n+".mp3",title:"Track "+n,artist:"Fixture",url:"/songs/track-"+n+".mp3",profile,builtin:true}));
   p.on("pageerror", e=>fail.push(profile+": "+e.message));
   await p.addInitScript(({tracks,profile,skew,real})=>{
@@ -80,13 +86,19 @@ function wavTone(hz){
     Object.defineProperty(media,"currentTime",{get(){return elapsed+(this.paused?0:(performance.now()-base)/1000)},set(v){elapsed=v;base=performance.now()}});
     Object.assign(media,{paused:true,readyState:2,seekable:{length:1},pause(){if(this.paused)return;elapsed=this.currentTime;this.paused=true;this.dispatchEvent(new Event("pause"))},play(){if(this.paused){base=performance.now();this.paused=false;this.dispatchEvent(new Event("play"))}return Promise.resolve()}});
    }
-   let current=null;
-   window.qaRoom={lastToast:"",current:()=>current,playback:()=>({id:current,at:media.currentTime,paused:media.paused,ready:media.readyState})};
+   let current=null,loads=0,mixProbes=0,mixStops=0,compositeActive=false;
+   window.qaRoom={lastToast:"",current:()=>current,setCompositeActive:()=>{compositeActive=true},
+    mix:()=>({enabled:window.MusicBoxMix?.isEnabled(),probes:mixProbes,stops:mixStops}),
+    playback:()=>({id:current,at:media.currentTime,paused:media.paused,ready:media.readyState,loads})};
+   window.MusicBoxCompositeMix={
+    active:()=>compositeActive,stop:()=>{mixStops++;compositeActive=false},cancelPreparation:()=>{}
+   };
    window.MusicBoxBridge={
     profile:()=>profile, roomLibrary:()=>tracks.filter(t=>!t.id.startsWith("stanza-")), allTracks:()=>tracks,
     playable:()=>tracks,currentId:()=>current,audio:()=>media,
+    mixNext:()=>{if(window.MusicBoxRoom?.isActive())mixProbes++;return null;},
     play:async(id,playing,at)=>{
-     current=id;
+     current=id;loads++;
      if(real){
       const t=tracks.find(t=>t.id===id);media.src=t.url;
       await new Promise((ok,no)=>{const budget=setTimeout(()=>no(Error("audio metadata timeout")),5000);media.addEventListener("loadedmetadata",()=>{clearTimeout(budget);ok()},{once:true});media.addEventListener("error",()=>{clearTimeout(budget);no(Error("audio fixture decode failed"))},{once:true});});
@@ -98,17 +110,25 @@ function wavTone(hz){
     urlForFile:f=>"/"+f,toast:x=>window.qaRoom.lastToast=x, refreshQueue:()=>{},setRoomPlaybackIntent:()=>{}
    };
   },{tracks,profile,skew,real});
-  const sent=[];let offline=false,dropJoin=false;
+  const sent=[];let offline=false,dropJoin=false;const holds=new Map();
   await ctx.route("**/*",async route=>{
-   if(route.request().url().startsWith(origin)){await route.continue();return;}
+   if(route.request().url().startsWith(origin)||route.request().url().startsWith("blob:"+origin)||route.request().url().startsWith("data:image/")){await route.continue();return;}
    if(route.request().url()!==endpoint){await route.abort();return;}
    const body=route.request().postDataJSON();sent.push(body);
+   const hold=holds.get(body.action);
+   if(hold){holds.delete(body.action);hold.seen(body);await hold.untilRelease;}
    if(offline){await route.abort("internetdisconnected");return;}
    const response=await edge(new Request(endpoint,{method:"POST",body:JSON.stringify(body)}));
    if(dropJoin&&body.action==="join"){dropJoin=false;await route.abort("connectionreset");return;}
    await route.fulfill({status:response.status,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:await response.text()});
   });
-  const result={p,ctx,sent,dropNextJoin:()=>{dropJoin=true},setOffline:v=>{offline=v}};
+  const result={p,ctx,sent,dropNextJoin:()=>{dropJoin=true},setOffline:v=>{offline=v},
+   holdNext:action=>{
+    let seen,release;
+    const wasSent=new Promise(ok=>seen=ok),untilRelease=new Promise(ok=>release=ok);
+    holds.set(action,{seen,untilRelease});
+    return {wasSent,release};
+   }};
   users.push(result);
   return result;
  }
@@ -146,6 +166,92 @@ function wavTone(hz){
  await e.p.goto(link);await e.p.click("#stanzaEntra");await wait(e.p,()=>window.MusicBoxRoom.isActive());
  await wait(ste.p,()=>document.querySelectorAll("#stanzaScelteLibrerie input").length===5);
  for(const other of [t,da,e])assert.equal(await other.p.locator("#stanzaApplicaLibrerie").isVisible(),false);
+ if(process.env.CASE==="polish"){
+  for(const entry of [ste,d]){
+   await wait(entry.p,()=>document.querySelectorAll(".stanza-library-count").length===5);
+   const displayed=await entry.p.locator(".stanza-library-count").allTextContents();
+   assert.deepEqual(displayed,Array(5).fill("2 brani"));
+   assert.match(await entry.p.locator("#stanzaFiltroTotale").textContent(),/5 librerie.*10 brani/);
+   assert.equal(await entry.p.locator(".stanza-library-option img").count(),0);
+   assert.equal(await entry.p.locator(".stanza-library-avatar[aria-hidden=true]").count(),5);
+   const sameColors=await entry.p.evaluate(()=>[...document.querySelectorAll(".stanza-library-option")].every(option=>{
+    const roster=[...document.querySelectorAll("#stanzaPersone li")].find(x=>x.lastElementChild.textContent.split(" · ")[0]===option.dataset.library);
+    return roster&&getComputedStyle(roster.firstElementChild).backgroundColor===getComputedStyle(option.firstElementChild).backgroundColor;
+   }));
+   assert.equal(sameColors,true,"avatar colors must identify the same profile in both views");
+  }
+  if(mixUnderTest){
+   await ste.p.evaluate(()=>window.qaRoom.setCompositeActive());
+   await wait(ste.p,()=>window.qaRoom.mix().stops===1);
+   const state=await ste.p.evaluate(()=>window.qaRoom.mix());
+   assert.deepEqual(state,{enabled:true,probes:0,stops:1});
+  }
+ }
+ if(process.env.CASE==="photos"){
+  await ste.p.click('#stanzaScelteLibrerie input[value="Thomas"]');
+  const draft=ste.p.locator('#stanzaScelteLibrerie input[value="Thomas"]');
+  await draft.focus();
+  const fake=await t.p.evaluate(()=>{
+   const c=document.createElement("canvas");c.width=180;c.height=100;
+   const g=c.getContext("2d");g.fillStyle="#147d82";g.fillRect(0,0,180,100);
+   g.fillStyle="#eec259";g.beginPath();g.arc(90,50,35,0,7);g.fill();
+   return c.toDataURL("image/png").split(",")[1];
+  });
+  assert.equal(await t.p.locator("#stanzaAggiungiFoto").isVisible(),true);
+  assert.equal(await t.p.locator("#stanzaTogliFoto").isVisible(),false);
+  await t.p.locator("#stanzaFileFoto").setInputFiles({name:"synthetic-profile.png",mimeType:"image/png",buffer:Buffer.from(fake,"base64")});
+  try{
+   for(const entry of [ste,t])await wait(entry.p,()=>{
+    const img=document.querySelector('[data-library="Thomas"] .stanza-avatar img');
+    return img?.complete&&[56,72].includes(img.naturalWidth)&&img.naturalHeight===img.naturalWidth;
+   });
+  }catch(e){
+   console.error("photo diagnostics",JSON.stringify({serverAvatars:Object.keys([...ctxRows.values()][0].room_avatars||{}),
+    browser:await Promise.all([ste,t].map(entry=>entry.p.evaluate(()=>({notice:window.qaRoom.lastToast,
+      avatars:[...document.querySelectorAll(".stanza-avatar img")].map(x=>[x.naturalWidth,x.naturalHeight,x.complete])})))),
+    requestSizes:t.sent.filter(x=>x.action==="avatar").map(x=>x.photo?.length),fail}));
+   throw e;
+  }
+  assert.equal(await draft.isChecked(),true,"photo does not erase the host's draft");
+  assert.equal(await ste.p.evaluate(()=>document.activeElement?.value),"Thomas","photo does not steal keyboard focus");
+  assert.equal(await ste.p.locator('[data-library="Thomas"] small').textContent(),"2 brani");
+  const entry=t.sent.find(q=>q.action==="avatar");
+  assert.match(entry.photo,/^data:image\/jpeg;base64,/);assert.ok(entry.photo.length<=7200);
+  assert.equal(Object.keys(entry).sort().join(","),"action,id,photo,token");
+  if(process.env.ROOM_SCREENSHOT)await ste.p.screenshot({path:process.env.ROOM_SCREENSHOT+"-photos.png"});
+  await t.p.click("#stanzaTogliFoto");
+  await wait(ste.p,()=>!document.querySelector('[data-library="Thomas"] .stanza-avatar img'));
+  assert.equal(await ste.p.locator('[data-library="Thomas"] .stanza-avatar').textContent(),"T");
+  assert.deepEqual(fail,[]);
+  console.log("OK (actual browser photo decode) room-only JPEG, counts and draft/focus preserved, deletion clears photo and restores initials");
+  return;
+ }
+ if(process.env.CASE==="session-race"){
+  const old=await ste.p.evaluate(()=>JSON.parse(localStorage.getItem("mb.stanza.v1")).id);
+  const a=ste.holdNext("control"),poll=ste.holdNext("state");
+  try{
+   await ste.p.evaluate(()=>{window.MusicBoxRoom.control("next");window.MusicBoxRoom.control("previous");window.MusicBoxRoom.refresh();});
+   assert.equal((await a.wasSent).command,"next");
+   assert.equal((await poll.wasSent).id,old);
+   await ste.p.click("#stanzaEsciTop");
+   await ste.p.click("#stanzaCrea");
+   await wait(ste.p,()=>document.getElementById("stanzaStato").textContent.includes("in attesa"));
+   const pair=await ste.p.evaluate(()=>({id:JSON.parse(localStorage.getItem("mb.stanza.v1")).id,link:window.MusicBoxRoom.getInviteLink()}));
+   assert.notEqual(pair.id,old);
+   const newGuest=await page("Diego");
+   await newGuest.p.goto(pair.link);await newGuest.p.click("#stanzaEntra");
+   await wait(newGuest.p,()=>window.MusicBoxRoom.isActive());
+   await wait(ste.p,()=>window.MusicBoxRoom.isActive());
+   a.release();poll.release();
+   await ste.p.evaluate(()=>window.MusicBoxRoom.refresh());
+   await ste.p.click("#stanzaNext");
+   await wait(newGuest.p,()=>document.querySelector("#stanzaActivityList").textContent.toLowerCase().includes("successiva"));
+   assert.ok(ste.sent.every(x=>x.action!=="control"||x.id!==pair.id||x.command!=="previous"),"stale previous crossed room boundary");
+   assert.deepEqual(fail,[]);
+   console.log("OK (two rooms in same tab) late poll cannot block rejoin, queued old command cannot affect the new room");
+   return;
+  }finally{a.release();poll.release();}
+ }
  await ste.p.click('#stanzaScelteLibrerie input[value="Emanuele"]');await ste.p.click("#stanzaApplicaLibrerie");
  await wait(ste.p,()=>document.getElementById("stanzaFiltroStato").textContent.includes("Solo Emanuele"));
  await ste.p.click("#stanzaPlay");
@@ -160,6 +266,24 @@ function wavTone(hz){
  const steAudio=await ste.p.evaluate(()=>window.qaRoom.playback());
  const tAudio=await t.p.evaluate(()=>window.qaRoom.playback());
  assert.ok(Math.abs(steAudio.at-tAudio.at)<2.8,"three-minute device clock skew must not desynchronize audio: "+steAudio.at+" vs "+tAudio.at);
+ if(process.env.CASE==="polish"){
+  // A new filter still containing the current track must not reload, rewind
+  // or pause either the creator or the listener, even while Smart Mix is on.
+  const playing=await Promise.all([ste,t].map(entry=>entry.p.evaluate(()=>window.qaRoom.playback())));
+  await ste.p.click('#stanzaScelteLibrerie input[value="Ste"]');
+  await wait(ste.p,()=>document.getElementById("stanzaFiltroModifiche").textContent.includes("non ancora applicata"));
+  assert.match(await ste.p.locator("#stanzaFiltroStato").textContent(),/Solo Emanuele/);
+  await ste.p.click("#stanzaApplicaLibrerie");
+  await wait(t.p,()=>document.getElementById("stanzaFiltroStato").textContent.includes("Ste, Emanuele"));
+  assert.match(await t.p.locator("#stanzaFiltroTotale").textContent(),/2 librerie.*4 brani/);
+  for(const [i,entry] of [ste,t].entries()){
+   const after=await entry.p.evaluate(()=>window.qaRoom.playback());
+   assert.equal(after.id,playing[i].id);assert.equal(after.loads,playing[i].loads);assert.equal(after.paused,false);
+   assert.ok(after.at>=playing[i].at-.12,JSON.stringify({before:playing[i],after}));
+  }
+  await ste.p.click('#stanzaScelteLibrerie input[value="Ste"]');await ste.p.click("#stanzaApplicaLibrerie");
+  await wait(t.p,()=>document.getElementById("stanzaFiltroStato").textContent.includes("Solo Emanuele"));
+ }
  if(process.env.CASE==="clock"){
   console.log("OK (five contexts; "+(real?"actual HTML audio tones":"deterministic audio clock")+") 180s clock skew, measured playback delta "+Math.abs(steAudio.at-tAudio.at).toFixed(3)+"s");
   return;
@@ -205,6 +329,13 @@ function wavTone(hz){
   await ste.p.screenshot({path:process.env.ROOM_SCREENSHOT+"-desktop.png"});
   await ste.p.setViewportSize({width:390,height:844});
   await ste.p.screenshot({path:process.env.ROOM_SCREENSHOT+"-mobile.png"});
+ }
+ if(mixUnderTest){
+  for(const entry of [ste,d,t,da,e]){
+   const state=await entry.p.evaluate(()=>window.qaRoom.mix());
+   assert.equal(state.enabled,true);assert.equal(state.probes,0);
+  }
+  console.log("OK (actual Smart Mix engine) no private next candidate/overlap during a room; previous composite stopped; preference unchanged");
  }
  assert.deepEqual(fail,[]);
  console.log("OK (five contexts; "+(real?"actual HTML audio tones":"deterministic audio clock")+") deep/paste invite, response-loss retry, reload/rejoin, five profiles, private host selector, play/pause/seek/next, device-clock skew, interruption recovery, touch/desktop layout, reduced motion");

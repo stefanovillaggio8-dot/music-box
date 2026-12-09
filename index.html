@@ -26,8 +26,8 @@
       } catch (e) { }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6817&amp;lyrics=22" />
-  <link rel="stylesheet" href="stanza-ui.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=6818&amp;lyrics=22" />
+  <link rel="stylesheet" href="stanza-ui.css?v=2" />
     <script>
       /* Ste: "non va ancora, porta sempre ad accedi con spotify".
          Motivo: su iPhone, quando Spotify rimanda all'app, il sistema passa la
@@ -1733,6 +1733,14 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
         <span class="stanza-stage" id="stanzaFase"></span>
         <p id="stanzaInfo" class="step-hint">Crea una stanza e manda lo stesso invito a più amici. Puoi partecipare anche senza brani pubblicati.</p>
         <ul class="stanza-people" id="stanzaPersone" hidden aria-label="Partecipanti"></ul>
+        <div id="stanzaFotoComandi" class="stanza-photo-tools" hidden>
+          <div class="stanza-buttons">
+            <button type="button" id="stanzaAggiungiFoto" aria-describedby="stanzaFotoInfo">Condividi la mia foto</button>
+            <button type="button" id="stanzaTogliFoto" hidden>Rimuovi foto</button>
+            <input id="stanzaFileFoto" type="file" accept="image/*" hidden />
+          </div>
+          <p id="stanzaFotoInfo" class="stanza-hint">Visibile solo a chi entra in questa stanza. Puoi rimuoverla in ogni momento.</p>
+        </div>
       </section>
       <div class="stanza-buttons stanza-invite-actions">
         <button class="stanza-primary" id="stanzaCrea" type="button">Crea stanza</button>
@@ -1755,9 +1763,14 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
       </div>
       <fieldset id="stanzaLibrerie" class="stanza-queue-area" hidden>
         <legend>Librerie da ascoltare</legend>
-        <p id="stanzaFiltroStato" class="stanza-hint" aria-live="polite"></p>
+        <div class="stanza-filter-active" aria-live="polite" aria-atomic="true">
+          <span class="stanza-filter-eyebrow">Selezione attiva</span>
+          <p id="stanzaFiltroStato"></p>
+          <p id="stanzaFiltroTotale"></p>
+        </div>
+        <div id="stanzaScelteLibrerie" class="stanza-library-options" aria-label="Brani condivisi per libreria"></div>
         <div id="stanzaLibrerieComandi" hidden>
-          <div id="stanzaScelteLibrerie" class="stanza-library-options"></div>
+          <p id="stanzaFiltroModifiche" class="stanza-hint" aria-live="polite"></p>
           <div class="stanza-buttons">
             <button class="stanza-primary" id="stanzaApplicaLibrerie" type="button">Applica al gruppo</button>
             <button id="stanzaTutteLibrerie" type="button">Tutte</button>
@@ -1793,23 +1806,23 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 </div>
 </div>
 <script src="fuoco.js?v=6570"></script>
-<script src="word-karaoke.js?v=6817&amp;words=14"></script>
+<script src="word-karaoke.js?v=6818&amp;words=14"></script>
 <script src="karaoke-acoustic-proof.js?v=6738&amp;proof=2"></script>
-<script src="audio-lyrics-align.js?v=6817&amp;lang=22"></script>
+<script src="audio-lyrics-align.js?v=6818&amp;lang=22"></script>
 <script src="offline-storage-audit.js?v=10"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
-<script src="spotify-plan.js?v=6817"></script>
-<script src="playlist-file.js?v=6817"></script>
-<script src="upload-outbox.js?v=6817"></script>
-<script src="app.js?v=6817&amp;words=23&amp;room=2"></script>
-<script src="stanza.js?v=6570&amp;room=3"></script>
+<script src="spotify-plan.js?v=6818"></script>
+<script src="playlist-file.js?v=6818"></script>
+<script src="upload-outbox.js?v=6818"></script>
+<script src="app.js?v=6818&amp;words=23&amp;room=2"></script>
+<script src="stanza.js?v=6570&amp;room=4"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>
 <script src="voice-analysis.js?v=6570"></script>
 <script src="dj-vocal-stem-runtime.js?v=6720&amp;stem=1"></script>
 <script src="audio-stretch.js?v=5"></script>
 <script src="audio-composite-mix.js?v=14"></script>
-<script src="mix-intelligente.js?v=6817&amp;dj=64"></script>
+<script src="mix-intelligente.js?v=6818&amp;dj=64"></script>
 <script src="mix-monitor-bridge.js?v=4"></script>
 <script src="immersive-scenes.js?v=2"></script>
 <script src="immersive-animation.js?v=15"></script>

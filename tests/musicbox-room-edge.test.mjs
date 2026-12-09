@@ -6,7 +6,7 @@ const source=readFileSync(process.env.ROOM_EDGE||new URL("../supabase/functions/
 const {stripTypeScriptTypes}=await import("node:module");
 const executable=stripTypeScriptTypes(source);
 const clone=structuredClone;
-function fixture(){
+function fixture({photos=true}={}){
  const rows=new Map();
  let handler;
  const deno={env:{get:n=>n==="SUPABASE_URL"?"http://qa.invalid":"fixture-no-secret"},serve:fn=>{handler=fn}};
@@ -16,7 +16,7 @@ function fixture(){
   if(method==="POST"){
    const val=JSON.parse(body);
    const expires_at=new Date(Date.now()+43200000).toISOString();
-   rows.set(val.id,{participants:[],library_profiles:null,expires_at,revision:1,...val}); return Response.json([val]);
+   rows.set(val.id,{participants:[],library_profiles:null,...(photos?{room_avatars:null}:{}),expires_at,revision:1,...val}); return Response.json([val]);
   }
   if(method==="GET")return Response.json(rows.has(id)?[clone(rows.get(id))]:[]);
   if(method==="PATCH"){
@@ -189,4 +189,68 @@ test("modern invitations issue a member token at join; state is scoped to the ne
  assert.equal(state.status,200);
  assert.equal(state.role,"member");
  assert.equal(state.room.participants.length,2);
+});
+
+test("available track counts are unique and limited to the room; broadening its filter preserves playback",async()=>{
+ const {f,h,room,control}=await createGroup("Ste");
+ const expected=Object.fromEntries(fiveProfiles.map(profile=>[profile,2]));
+ assert.deepEqual(room.libraryTrackCounts,expected,
+   "each room library count is distinct by key, not queue plus catalog");
+ const current=room.playlist[room.currentIndex].key;
+ assert.equal(room.playing,true);
+ const filtered=await control(room,"library-filter",{profiles:["Ste","Damiano"]});
+ assert.equal(filtered.status,200);
+ assert.equal(filtered.room.playlist[filtered.room.currentIndex].key,current);
+ assert.equal(filtered.room.startedAt,room.startedAt);
+ assert.equal(filtered.room.offset,room.offset);
+ assert.equal(filtered.room.playing,true);
+ assert.deepEqual(filtered.room.libraryTrackCounts,expected);
+ const paused=await control(filtered.room,"pause");
+ assert.equal(paused.room.playing,false);
+ const all=await control(paused.room,"library-filter",{profiles:null});
+ assert.equal(all.room.playlist[all.room.currentIndex].key,current);
+ assert.equal(all.room.offset,paused.room.offset);
+ assert.equal(all.room.playing,false);
+ assert.equal(all.room.startedAt,null);
+ // Metadata of a private account that has never been contributed is absent.
+ assert.equal(Object.hasOwn(all.room.libraryTrackCounts,"Assente"),false);
+ assert.equal((await f.req({action:"state",id:h.id,token:h.guestToken})).status,403);
+});
+
+
+const photo="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABIAEgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDBooor0T5YKKsWNjPqF0tvbpudupPRR6n2rp7PwbAmGvLhpTwdkY2r7jPUj8q5MRjKOH0m9ex14fB1sRrBadzkKK7/AP4RnR/+fP8A8iP/AI1Tu/B9nKS1tNJbkkfKfnUDHbPP61yRzfDydndfL/K51yyjExV1Z/P/ADscZRVzUtLudLnEVwo+YZV15Vvoap16kJxnFSi7pnmThKEnGSs0FFFFUQFWLGxn1C6W3t03O3Unoo9T7VXrr/BtnstZrxl5kbYhK9h1IPoSf/Ha5MZiPq9FzW/Q68Hh/rFZQe3U3bGxg0+1W3t02ovUnqx9T71Yoor4uUnJuUnqfaxiopRitAoooqSiOeCK6geCdA8bjDKe9efavpcul3rROp8piTE/Xcv19fWvRaxfFVn9p0gyquXt2DjC5OOhHsO5+lenluJdGsoPaR5eZYVVqLmviicLRRRX1x8iFd/4Z/5F+2/4H/6Ga4Cuz8H3Zl06W2YkmB8jgYCtzj8w3515ObxcsPddGv8AL9T1soko4mz6p/5/odDRRRXyh9YFFFFABVTVf+QRef8AXB//AEE1brJ8TXZtdFlCkhpiIgQAevXP4A1th4udaMV3RhiJKFGUn2ZwNFFFfdnwgVc0vUpdLvRcRANxtdT/ABL6e3SqdFTOEZxcZK6ZcJyhJSi7NHqEE8V1Ak8Dh43GVYd6krzrS9XudLnDxMWiz88RPyt/geOtdXZ+KtNucLKzW7nAxIPlyfcdh6nFfJ4nLa1F3guZH1eFzKjWVpvlkbVFVP7V07/n/tv+/wAv+NVLvxNpdqSomM7AgEQjd2656frXFHD1Zu0Yv7jtliKMFeUl95qO6xozuwVVGSxOABXA69qzare/LgQRErFgdR6n64H0o1bXrnVX28wwYx5StkH3Prz+VZdfR5fl/sP3lT4vyPnMwzD2/wC7p/D+YUUUV7B44UUUUAFFFFABRRRQAUUUUAFFFFAH/9k=";
+test("room avatars are opt-in, tied to the authenticated seat, private, replaceable and do not reset playback",async()=>{
+ const f=fixture(),h=await host(f);
+ const a=await join(f,h,"Diego",[song("Diego",3)],joinToken);
+ const b=await join(f,h,"Diego",[],"bc".repeat(32));
+ const call=(token,data)=>f.req({id:h.id,token,...data});
+ assert.equal(a.room.canShareAvatar,true);assert.deepEqual(a.room.participantAvatars,{});
+ assert.equal((await call(h.guestToken,{action:"avatar",photo})).status,403);
+ assert.equal((await call(a.memberToken,{action:"avatar",photo,profile:"Ste"})).status,400);
+ for(const invalid of ["https://example.test/a.jpg","data:image/svg+xml;base64,abc=",
+   "data:image/jpeg;base64,AAABAA==",photo.repeat(50),42]){
+  assert.equal((await call(a.memberToken,{action:"avatar",photo:invalid})).status,400);
+ }
+ let x=await call(a.memberToken,{action:"avatar",photo});
+ assert.equal(x.status,200);assert.equal(x.room.participantAvatars.Diego,photo);
+ assert.equal(x.room.participantAvatars.Ste,undefined);
+ assert.equal(x.room.startedAt,b.room.startedAt);
+ assert.equal(x.room.currentIndex,b.room.currentIndex);
+ assert.equal(x.room.playing,true);
+ assert.deepEqual(x.room.libraryTrackCounts,b.room.libraryTrackCounts);
+ const y=await call(b.memberToken,{action:"avatar",photo});
+ assert.equal(y.room.participantAvatars["Diego #2"],photo);
+ const gone=await call(a.memberToken,{action:"leave"});
+ assert.equal(gone.room.participantAvatars.Diego,undefined);
+ assert.equal(gone.room.participantAvatars["Diego #2"],photo);
+ assert.deepEqual((await call(b.memberToken,{action:"avatar",photo:null})).room.participantAvatars,{});
+ assert.equal((await call(a.memberToken,{action:"state"})).status,403);
+ assert.equal((await call(h.hostToken,{action:"avatar",photo})).room.participantAvatars.Ste,photo);
+ assert.deepEqual((await call(h.hostToken,{action:"leave"})).room.participantAvatars,{});
+});
+test("rooms still work when the deployment has no avatar column",async()=>{
+ const f=fixture({photos:false}),h=await host(f);
+ assert.equal(h.room.canShareAvatar,undefined);
+ assert.equal((await f.req({action:"avatar",id:h.id,token:h.hostToken,photo})).status,409);
+ assert.equal((await join(f,h,"Diego",[],joinToken)).status,200);
 });
