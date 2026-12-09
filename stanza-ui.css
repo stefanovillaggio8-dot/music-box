@@ -19,7 +19,7 @@
 #stanzaPanel .stanza-emblem svg{width:24px;height:24px}
 #stanzaPanel button{touch-action:manipulation;min-height:44px}
 #stanzaPanel #stanzaClose{width:44px;height:44px;color:var(--room-text);background:#45365e}
-#stanzaPanel #stanzaEsciTop{color:#ffd4e0;background:#41283b;border:1px solid #81516a}
+#stanzaPanel :is(#stanzaEsciTop,#stanzaTermina){color:#ffd4e0;background:#41283b;border:1px solid #81516a}
 /* The sticky header already provides the same exit action. */
 #stanzaPanel .stanza-play-controls #stanzaEsci{display:none}
 #stanzaPanel :is(button,input,a):focus-visible{outline:2px solid var(--room-focus);outline-offset:3px}
@@ -126,3 +126,9 @@
  #stanzaPanel .stanza-avatar img{animation:stanza-photo-in .18s ease-out both}
  @keyframes stanza-photo-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 }
+
+#stanzaPanel .stanza-close-notice{margin:8px 0;padding:10px 12px;border:1px solid #81516a;border-radius:12px;background:#321f34;color:#ffe1e7}
+#stanzaPanel .stanza-close-notice p{margin:6px 0;font-size:.81rem;line-height:1.35}
+#stanzaPanel #stanzaConfermaChiusura{background:#713d56;color:#fff4f8;border-color:#c587a1}
+#stanzaPanel .stanza-photo-preference{display:flex;align-items:center;gap:8px;min-height:44px;color:#e3daf4;font-size:.78rem;line-height:1.35}
+#stanzaPanel .stanza-photo-preference input{width:17px;height:17px;flex:none;accent-color:#bca3f7}

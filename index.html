@@ -26,8 +26,8 @@
       } catch (e) { }
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6818&amp;lyrics=22" />
-  <link rel="stylesheet" href="stanza-ui.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=6819&amp;lyrics=22" />
+  <link rel="stylesheet" href="stanza-ui.css?v=3" />
     <script>
       /* Ste: "non va ancora, porta sempre ad accedi con spotify".
          Motivo: su iPhone, quando Spotify rimanda all'app, il sistema passa la
@@ -1725,6 +1725,7 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
       <div class="import-head-info"><h2 class="import-title" id="stanzaTitolo" tabindex="-1">Ascolta insieme</h2><p class="import-sub">Stanza privata per un massimo di 8 persone</p></div>
       <div class="stanza-head-actions">
         <button class="stanza-exit-top" id="stanzaEsciTop" type="button" hidden>Esci dalla stanza</button>
+        <button class="stanza-exit-top" id="stanzaTermina" type="button" hidden>Chiudi stanza per tutti</button>
         <button class="import-close" id="stanzaClose" type="button" title="Chiudi il pannello senza uscire dalla stanza" aria-label="Chiudi il pannello">×</button>
       </div>
     </div>
@@ -1740,6 +1741,21 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
             <input id="stanzaFileFoto" type="file" accept="image/*" hidden />
           </div>
           <p id="stanzaFotoInfo" class="stanza-hint">Visibile solo a chi entra in questa stanza. Puoi rimuoverla in ogni momento.</p>
+          <label class="stanza-photo-preference" for="stanzaRicordaFoto">
+            <input id="stanzaRicordaFoto" type="checkbox" autocomplete="off" />
+            <span>Condividi automaticamente la mia foto nelle nuove stanze su questo dispositivo</span>
+          </label>
+        </div>
+      </section>
+      <div class="stanza-buttons" id="stanzaFotoMemoria" hidden>
+        <button id="stanzaDimenticaFoto" type="button">Dimentica la mia foto su questo dispositivo</button>
+      </div>
+      <section id="stanzaChiusura" class="stanza-close-notice" aria-labelledby="stanzaChiusuraTitolo" hidden>
+        <strong id="stanzaChiusuraTitolo">Vuoi chiudere la stanza per tutti?</strong>
+        <p>La musica della stanza si fermerà e il link non funzionerà più. Le librerie non cambieranno.</p>
+        <div class="stanza-buttons">
+          <button id="stanzaAnnullaChiusura" type="button">Annulla</button>
+          <button id="stanzaConfermaChiusura" type="button">Chiudi per tutti</button>
         </div>
       </section>
       <div class="stanza-buttons stanza-invite-actions">
@@ -1806,23 +1822,23 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 </div>
 </div>
 <script src="fuoco.js?v=6570"></script>
-<script src="word-karaoke.js?v=6818&amp;words=14"></script>
+<script src="word-karaoke.js?v=6819&amp;words=14"></script>
 <script src="karaoke-acoustic-proof.js?v=6738&amp;proof=2"></script>
-<script src="audio-lyrics-align.js?v=6818&amp;lang=22"></script>
+<script src="audio-lyrics-align.js?v=6819&amp;lang=22"></script>
 <script src="offline-storage-audit.js?v=10"></script>
 <script src="native-mp3-metadata.js?v=1"></script>
-<script src="spotify-plan.js?v=6818"></script>
-<script src="playlist-file.js?v=6818"></script>
-<script src="upload-outbox.js?v=6818"></script>
-<script src="app.js?v=6818&amp;words=23&amp;room=2"></script>
-<script src="stanza.js?v=6570&amp;room=4"></script>
+<script src="spotify-plan.js?v=6819"></script>
+<script src="playlist-file.js?v=6819"></script>
+<script src="upload-outbox.js?v=6819"></script>
+<script src="app.js?v=6819&amp;words=23&amp;room=2"></script>
+<script src="stanza.js?v=6570&amp;room=5"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>
 <script src="voice-analysis.js?v=6570"></script>
 <script src="dj-vocal-stem-runtime.js?v=6720&amp;stem=1"></script>
 <script src="audio-stretch.js?v=5"></script>
 <script src="audio-composite-mix.js?v=14"></script>
-<script src="mix-intelligente.js?v=6818&amp;dj=64"></script>
+<script src="mix-intelligente.js?v=6819&amp;dj=64"></script>
 <script src="mix-monitor-bridge.js?v=4"></script>
 <script src="immersive-scenes.js?v=2"></script>
 <script src="immersive-animation.js?v=15"></script>

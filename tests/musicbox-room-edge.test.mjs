@@ -254,3 +254,46 @@ test("rooms still work when the deployment has no avatar column",async()=>{
  assert.equal((await f.req({action:"avatar",id:h.id,token:h.hostToken,photo})).status,409);
  assert.equal((await join(f,h,"Diego",[],joinToken)).status,200);
 });
+
+test("only an explicit host close ends playback and invalidates the room without deleting its queue",async()=>{
+ const f=fixture(),h=await host(f);
+ const a=await join(f,h,"Diego",[song("Diego",31)],joinToken);
+ assert.equal(a.room.canCloseRoom,true);
+ const initial=clone(f.rows.get(h.id));
+ for(const token of [h.guestToken,a.memberToken]){
+  assert.equal((await f.req({action:"close-room",id:h.id,token})).status,403);
+ }
+ assert.deepEqual(f.rows.get(h.id),initial,"a non-host cannot modify the room");
+ const end=await f.req({action:"close-room",id:h.id,token:h.hostToken});
+ assert.equal(end.status,200);assert.equal(end.closed,true);
+ assert.equal(end.room,undefined,"no closed playlist data is sent");
+ const closed=clone(f.rows.get(h.id));
+ assert.deepEqual(closed.playlist,initial.playlist);
+ assert.deepEqual(closed.participants,initial.participants);
+ assert.equal(closed.expires_at,initial.expires_at);
+ assert.equal(closed.playing,false);
+ assert.equal(closed.started_at,null);
+ assert.equal(closed.revision,initial.revision+1);
+ assert.equal(closed.activity.at(-1).action,"close-room");
+ for(const [action,token] of [["state",a.memberToken],["join",h.guestToken],["control",a.memberToken],
+    ["state",h.hostToken],["host-sync",h.hostToken],["avatar",a.memberToken],["catalog",a.memberToken]]){
+  const res=await f.req({action,id:h.id,token,profile:"Thomas",command:"play",photo:null,knownRevision:closed.revision});
+  assert.equal(res.status,404,action);assert.equal(res.code,"ROOM_CLOSED",action);
+  assert.match(res.error,/Room not found or expired/,"older clients also end their session");
+  assert.equal(res.room,undefined);assert.equal(res.unchanged,undefined);
+ }
+ const stranger=await f.req({action:"state",id:h.id,token:"ff".repeat(32)});
+ assert.equal(stranger.status,403);assert.equal(stranger.code,undefined);
+ assert.ok((await f.req({action:"close-room",id:h.id,token:h.hostToken})).closed,"retry after an unreceived ack is idempotent");
+ assert.deepEqual(f.rows.get(h.id),closed);
+});
+test("legacy leave remains compatible and polling never closes the room",async()=>{
+ const f=fixture({photos:false}),h=await host(f);
+ const a=await join(f,h,"Diego",[],joinToken);
+ await f.req({action:"leave",id:h.id,token:h.hostToken});
+ const state=await f.req({action:"state",id:h.id,token:a.memberToken});
+ assert.equal(state.status,200);
+ assert.equal(state.room.playing,true);
+ assert.equal(state.room.canCloseRoom,true);
+ assert.equal(f.rows.get(h.id).activity.at(-1).action,"leave");
+});

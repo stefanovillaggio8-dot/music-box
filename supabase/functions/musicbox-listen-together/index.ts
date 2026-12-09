@@ -166,7 +166,7 @@ function present(room:any) {
   }
   return {id:room.id,hostProfile:room.host_profile,guestProfile:roster[1]||null,
     participants:roster,participantProfiles:memberProfiles(room),maxParticipants:MAX_PARTICIPANTS,
-    joined:roster.length>1,
+    joined:roster.length>1,canCloseRoom:true,
     ...(Object.hasOwn(room,"room_avatars")?{canShareAvatar:true,participantAvatars:roomAvatars(room,roster)}:{}),
     ...(supported?{libraryProfiles:room.library_profiles,
       libraryChoices:[...counts.keys()],libraryTrackCounts:Object.fromEntries(counts)}:{}),
@@ -209,6 +209,25 @@ Deno.serve(async(req)=>{
     const member=members.find((p:any)=>p.tokenHashes.includes(digest));
     const role=digest===room.host_hash?"host":digest===room.guest_hash?"guest":member?"member":"";
     if(!role)return json({ok:false,error:"Invitation not authorized"},403);
+    // A close marker is terminal. Preserve the existing expiry and stored queue.
+    // The error wording also ends a session on 6.818 and older clients.
+    if(Array.isArray(room.activity)&&room.activity.at(-1)?.action==="close-room"){
+      if(action==="close-room"&&role==="host")return json({ok:true,closed:true});
+      return json({ok:false,code:"ROOM_CLOSED",error:"Room not found or expired: closed by host"},404);
+    }
+    if(action==="close-room"){
+      if(role!=="host")return json({ok:false,error:"Only the host can close the room"},403);
+      const now=new Date().toISOString();
+      const elapsed=room.playing&&room.started_at?Math.max(0,(Date.parse(now)-Date.parse(room.started_at))/1000):0;
+      const offset=Math.min(36000,Math.max(0,Number(room.offset_seconds)||0)+(Number.isFinite(elapsed)?elapsed:0));
+      const edited=await rest("PATCH","?id=eq."+id+"&revision=eq."+room.revision,{
+        playing:false,started_at:null,offset_seconds:offset,
+        activity:journal(room,"close-room",room.host_profile),
+        revision:Number(room.revision)+1,updated_at:now
+      });
+      if(!edited?.length)return json({ok:false,error:"Room changed, try again"},409);
+      return json({ok:true,closed:true});
+    }
     // A group invite is an entrance pass, not an active room member token.
     // Preserve the old two-person format only for an already active legacy row.
     const legacyGuest=!!room.guest_profile&&

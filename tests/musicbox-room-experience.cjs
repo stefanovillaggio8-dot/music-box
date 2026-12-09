@@ -187,6 +187,75 @@ function wavTone(hz){
    assert.deepEqual(state,{enabled:true,probes:0,stops:1});
   }
  }
+ if(process.env.CASE==="close-room"){
+  const close=ste.p.locator("#stanzaTermina");
+  await ste.p.setViewportSize({width:320,height:680});
+  assert.equal(await ste.p.locator("#stanzaPanel .import-head").evaluate(head=>head.scrollWidth<=head.clientWidth+1),true,"closure button fits a narrow mobile header");
+  assert.equal(await close.isVisible(),true,"host gets the global close action");
+  assert.equal(await d.p.locator("#stanzaTermina").isVisible(),false);
+  await ste.p.click("#stanzaPlay");
+  await wait(t.p,()=>!window.qaRoom.playback().paused);
+  ste.setOffline(true);
+  await ste.p.evaluate(()=>{window.dispatchEvent(new Event("offline"));return window.MusicBoxRoom.refresh();});
+  assert.equal(await t.p.evaluate(()=>window.MusicBoxRoom.hasSession()),true,"disconnect is not an exit");
+  ste.setOffline(false);
+  await ste.p.evaluate(()=>window.dispatchEvent(new Event("online")));
+  await wait(ste.p,()=>document.querySelector("#stanzaPanel").dataset.connection==="online");
+  await close.click();
+  await ste.p.click("#stanzaAnnullaChiusura");
+  assert.equal(ste.sent.filter(x=>x.action==="close-room").length,0,"cancel does not send anything");
+  await close.click();
+  await ste.p.click("#stanzaConfermaChiusura");
+  await wait(ste.p,()=>!window.MusicBoxRoom.hasSession());
+  await wait(t.p,()=>!window.MusicBoxRoom.hasSession()&&window.qaRoom.playback().paused);
+  assert.match(await t.p.locator("#stanzaStato").textContent(),/ha chiuso la stanza/);
+  await t.p.click("#stanzaClose");
+  await t.p.click("#btnAscoltoCondiviso");
+  assert.match(await t.p.locator("#stanzaStato").textContent(),/ha chiuso la stanza/,"notice survives reopening the panel");
+  assert.equal(ste.sent.filter(x=>x.action==="close-room").length,1);
+  assert.equal([...ctxRows.values()][0].playlist.length,10);
+  assert.deepEqual(fail,[]);
+  console.log("OK (five contexts) only confirmed host closure stops the room, not cancellation or disconnection");
+  return;
+ }
+ if(process.env.CASE==="remember-photo"){
+  const remember=t.p.locator("#stanzaRicordaFoto");
+  assert.equal(await remember.isChecked(),false,"automatic sharing must be off by default");
+  const fake=await t.p.evaluate(()=>{
+   const c=document.createElement("canvas");c.width=72;c.height=72;
+   const g=c.getContext("2d");g.fillStyle="#147d82";g.fillRect(0,0,72,72);
+   return c.toDataURL("image/png").split(",")[1];
+  });
+  const put=()=>t.p.locator("#stanzaFileFoto").setInputFiles({name:"synthetic-profile.png",mimeType:"image/png",buffer:Buffer.from(fake,"base64")});
+  const photoOn=()=>wait(ste.p,()=>document.querySelector('[data-library="Thomas"] .stanza-avatar img')?.naturalWidth>0);
+  const photoOff=()=>wait(ste.p,()=>!document.querySelector('[data-library="Thomas"] .stanza-avatar img'));
+  const reenter=async()=>{await t.p.goto(link);await t.p.click("#stanzaEntra");await wait(t.p,()=>window.MusicBoxRoom.isActive());};
+  const leave=async()=>{await t.p.click("#stanzaEsciTop");await wait(ste.p,()=>![...document.querySelectorAll("#stanzaPersone li")].some(row=>row.lastElementChild.textContent==="Thomas"));};
+  await put();await photoOn();await leave();await reenter();await photoOff();
+  await remember.check();await put();await photoOn();await leave();await reenter();await photoOn();
+  const another=await page("Thomas");await another.p.goto(link);await another.p.click("#stanzaEntra");
+  await wait(another.p,()=>window.MusicBoxRoom.isActive());
+  assert.equal(await another.p.locator("#stanzaRicordaFoto").isChecked(),false,"another device does not inherit authority by matching name");
+  assert.equal(another.sent.filter(x=>x.action==="avatar").length,0);
+  await leave();
+  const next=await page("Emanuele");await next.p.goto(origin);await next.p.click("#btnAscoltoCondiviso");
+  await next.p.click("#stanzaCrea");await wait(next.p,()=>Boolean(window.MusicBoxRoom.getInviteLink()));
+  const nextLink=await next.p.evaluate(()=>window.MusicBoxRoom.getInviteLink());assert.notEqual(nextLink,link);
+  const joinNext=async()=>{await t.p.goto(nextLink);await t.p.click("#stanzaEntra");await wait(t.p,()=>window.MusicBoxRoom.isActive());};
+  await joinNext();
+  await wait(next.p,()=>document.querySelector('[data-library="Thomas"] .stanza-avatar img')?.naturalWidth>0);
+  await t.p.click("#stanzaTogliFoto");
+  await wait(next.p,()=>!document.querySelector('[data-library="Thomas"] .stanza-avatar img'));
+  await t.p.click("#stanzaEsciTop");
+  await wait(next.p,()=>![...document.querySelectorAll("#stanzaPersone li")].some(row=>row.lastElementChild.textContent==="Thomas"));
+  await joinNext();
+  await wait(next.p,()=>[...document.querySelectorAll("#stanzaPersone li")].some(row=>row.lastElementChild.textContent==="Thomas"));
+  assert.equal(await remember.isChecked(),false);
+  assert.equal(t.sent.filter(x=>x.action==="avatar"&&x.photo).length,4,"two uploads plus reuse in the original and new rooms; no reuse after revocation");
+  assert.deepEqual(fail,[]);
+  console.log("OK (two rooms and separate browser contexts) photo reuse off by default, explicit opt-in, revocation and no same-name cross-device sharing");
+  return;
+ }
  if(process.env.CASE==="photos"){
   await ste.p.click('#stanzaScelteLibrerie input[value="Thomas"]');
   const draft=ste.p.locator('#stanzaScelteLibrerie input[value="Thomas"]');
@@ -233,7 +302,7 @@ function wavTone(hz){
    await ste.p.evaluate(()=>{window.MusicBoxRoom.control("next");window.MusicBoxRoom.control("previous");window.MusicBoxRoom.refresh();});
    assert.equal((await a.wasSent).command,"next");
    assert.equal((await poll.wasSent).id,old);
-   await ste.p.click("#stanzaEsciTop");
+   await ste.p.evaluate(()=>window.MusicBoxRoom.leave());
    await ste.p.click("#stanzaCrea");
    await wait(ste.p,()=>document.getElementById("stanzaStato").textContent.includes("in attesa"));
    const pair=await ste.p.evaluate(()=>({id:JSON.parse(localStorage.getItem("mb.stanza.v1")).id,link:window.MusicBoxRoom.getInviteLink()}));

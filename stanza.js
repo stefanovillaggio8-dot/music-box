@@ -9,12 +9,15 @@ let creds=null,room=null,invitation=null,inviteUrl="",refreshingSession=-1,local
 // Invalidate late network replies whenever the user exits.
 let roomSessionGeneration=0;
 let inviteStatus="",filterKey="",filterPending=false,rosterKey="",roomReturnFocus=null,avatarRun=null;
-let connection="idle",serverClock=null;
+let connection="idle",serverClock=null,roomNotice="",closePrompt=false,closingRun=null,rememberPhotoDraft=false;
+const closedNotice="Il creatore ha chiuso la stanza per tutti.";
+const isClosed=e=>e?.code==="ROOM_CLOSED";
 const invitePattern=/^#musicbox-room=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([0-9a-f]{64})$/i;
 const pendingInviteKey="mb.stanza.invite.v2";
 const matchesScope=item=>!Array.isArray(room?.libraryProfiles)||
   room.libraryProfiles.includes(item?.profile)&&(room.libraryChoices||[]).includes(item?.profile);
 function explainRoomError(e){
+ if(isClosed(e))return closedNotice;
  const s=String(e?.message||"");
  if(/not found or expired/i.test(s))return "L’invito è scaduto o la stanza non esiste più. Chiedi un nuovo link a chi l’ha creata.";
  if(/not authorized|invalid invitation|shared invite/i.test(s))return "Link non valido per questa stanza. Chiedi a chi l’ha creata di copiarlo di nuovo.";
@@ -80,7 +83,11 @@ async function request(body){
  const res=await fetch(ENDPOINT,{method:"POST",cache:"no-store",signal:abort.signal,
   headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  let result;try{result=await res.json()}catch(e){throw Error("Il cloud non risponde correttamente")}
- if(!res.ok||!result.ok)throw Error(String(result.error||"Connessione non riuscita"));
+ if(!res.ok||!result.ok){
+  const error=Error(String(result.error||"Connessione non riuscita"));
+  if(result.code==="ROOM_CLOSED")error.code=result.code;
+  throw error;
+ }
  const id=body.id||result.id;
  if(id&&(id===creds?.id||id===invitation?.id||body.action==="create"))
   observeRoomClock(id,result.room?.serverNow||result.serverNow,sent,performance.now());
@@ -364,7 +371,7 @@ function acceptInvite(next){
   const stored=restoreInvite();
   invitation=stored?.id===next.id&&stored.token===next.token?stored:next;
  }
- inviteStatus="";persistInvite();
+ inviteStatus="";roomNotice="";persistInvite();
 }
 function readUrlInvite(){
  const next=readInvite(location.hash);
@@ -383,12 +390,29 @@ function readUrlInvite(){
  open();return true;
 }
 const AVATAR_PREFIX="data:image/jpeg;base64,";
-function avatarFor(name){
- const map=room?.participantAvatars;
- const value=map&&Object.hasOwn(map,name)?map[name]:"";
+function validPhotoValue(value){
  return typeof value==="string"&&value.length<=7200&&value.startsWith(AVATAR_PREFIX)&&
   /^[A-Za-z0-9+/]+={0,2}$/.test(value.slice(AVATAR_PREFIX.length))?value:"";
 }
+function avatarFor(name){
+ const map=room?.participantAvatars;
+ return validPhotoValue(map&&Object.hasOwn(map,name)?map[name]:"");
+}
+const photoKey=profile=>"mb.stanza.foto-consentita.v1:"+profile;
+function rememberedPhoto(profile){
+ try{return profile?validPhotoValue(localStorage.getItem(photoKey(profile))):"";}catch(e){return "";}
+}
+function saveRememberedPhoto(profile,photo){
+ if(!profile)return false;
+ try{
+  if(photo)localStorage.setItem(photoKey(profile),photo);
+  else localStorage.removeItem(photoKey(profile));
+  return true;
+ }catch(e){return false;}
+}
+const canUseRoomPhoto=()=>!!creds&&room?.canShareAvatar===true&&sameProfile()&&
+  (creds.role==="host"||(creds.role==="member"&&!!creds.memberName));
+const ownRoomPhoto=()=>avatarFor(creds?.role==="host"?room?.hostProfile:creds?.memberName);
 function paintAvatar(node,src){
  if(!node||node._roomAvatar===src)return;
  node._roomAvatar=src;
@@ -503,18 +527,30 @@ function drawRoster(names){
  for(const [i,name] of names.entries())paintAvatar(list.children[i]?.querySelector(".stanza-avatar"),avatarFor(name));
 }
 function drawPhotoTools(){
- const tools=$("stanzaFotoComandi");
+ const tools=$("stanzaFotoComandi"),memory=$("stanzaFotoMemoria");
  if(!tools)return;
- const allowed=!!creds&&room?.canShareAvatar===true&&sameProfile()&&
-  (creds.role==="host"||!!creds.memberName);
+ const allowed=canUseRoomPhoto();
+ const stored=!!rememberedPhoto(bridge()?.profile());
  tools.hidden=!allowed;
+ if(memory)memory.hidden=allowed||!stored;
  if(!allowed)return;
- const own=creds.role==="host"?room.hostProfile:creds.memberName;
- const has=!!avatarFor(own);
- const add=$("stanzaAggiungiFoto"),remove=$("stanzaTogliFoto");
+ const has=!!ownRoomPhoto();
+ const add=$("stanzaAggiungiFoto"),remove=$("stanzaTogliFoto"),remember=$("stanzaRicordaFoto");
  add.disabled=remove.disabled=!!avatarRun;
  remove.hidden=!has;
+ if(remember){remember.disabled=!!avatarRun;remember.checked=stored||rememberPhotoDraft;}
  text(add,has?"Cambia la mia foto":"Condividi la mia foto");
+}
+function setPhotoPreference(value){
+ const profile=bridge()?.profile();
+ if(!profile||avatarRun||!canUseRoomPhoto()&&value)return;
+ rememberPhotoDraft=!!value;
+ if(!value||ownRoomPhoto()){
+  if(!saveRememberedPhoto(profile,value?ownRoomPhoto():null)){
+   rememberPhotoDraft=false;tell("Non riesco a modificare il ricordo della foto su questo dispositivo.");
+  }
+ }
+ drawPhotoTools();
 }
 async function resizeRoomPhoto(file){
  if(!file?.size||file.size>18*1024*1024)throw Error("Scegli una foto da meno di 18 MB.");
@@ -540,23 +576,85 @@ async function resizeRoomPhoto(file){
   throw Error("Non riesco a preparare questa foto.");
  }finally{URL.revokeObjectURL(url);}
 }
-async function setRoomPhoto(file){
- if(avatarRun||!creds||room?.canShareAvatar!==true||!sameProfile())return;
- const session=roomSessionGeneration,{id,token}=creds;
+async function setRoomPhoto(file,{automatic=false}={}){
+ if(avatarRun||!canUseRoomPhoto())return;
+ const session=roomSessionGeneration,{id,token,profile}=creds;
  const current=()=>session===roomSessionGeneration&&id===creds?.id&&token===creds?.token&&sameProfile();
+ const remember=!automatic&&!!file&&(rememberPhotoDraft||!!rememberedPhoto(profile));
+ if(!file&&!automatic){rememberPhotoDraft=false;saveRememberedPhoto(profile,null);}
  const run={};avatarRun=run;drawPhotoTools();
  try{
-  const photo=file?await resizeRoomPhoto(file):null;
-  if(!current())return;
+  const photo=automatic?rememberedPhoto(profile):(file?await resizeRoomPhoto(file):null);
+  if(!current()||automatic&&(!photo||ownRoomPhoto()))return;
   const payload={action:"avatar",id,token,photo};
   let res;
   try{res=await request(payload);}
   catch(e){if(!current()||!/Room changed/.test(e.message))throw e;res=await request(payload);}
   if(!current())return;
   if(res.room&&Number(res.room.revision)>=Number(room.revision)){room=res.room;draw();}
-  tell(photo?"Foto condivisa solo in questa stanza.":"Foto rimossa dalla stanza.");
- }catch(e){if(current())tell(explainRoomError(e));}
+  if(remember&&(rememberPhotoDraft||rememberedPhoto(profile))){
+   rememberPhotoDraft=false;
+   if(!saveRememberedPhoto(profile,photo)){tell("Foto condivisa qui, ma non salvata su questo dispositivo.");return;}
+  }
+  if(!automatic)tell(photo?(rememberedPhoto(profile)===photo?"Foto condivisa qui e ricordata su questo dispositivo.":"Foto condivisa solo in questa stanza."):"Foto rimossa dalla stanza.");
+ }catch(e){if(current()&&!automatic)tell(explainRoomError(e));}
  finally{if(avatarRun===run){avatarRun=null;drawPhotoTools();}}
+}
+function restoreOwnRoomPhoto(){
+ if($("stanzaRicordaFoto")&&canUseRoomPhoto()&&rememberedPhoto(creds.profile)&&!ownRoomPhoto())void setRoomPhoto(null,{automatic:true});
+}
+function drawCloseRoom(){
+ const button=$("stanzaTermina"),confirm=$("stanzaChiusura");
+ const canClose=!!button&&!!confirm&&creds?.role==="host"&&room?.canCloseRoom===true&&sameProfile();
+ const legacyExit=!!creds&&!canClose;
+ $("stanzaEsci").hidden=!legacyExit;
+ const topExit=$("stanzaEsciTop");if(topExit)topExit.hidden=!legacyExit;
+ if(button){button.hidden=!canClose;button.disabled=!!closingRun;}
+ if(confirm)confirm.hidden=!canClose||!closePrompt;
+ for(const id of ["stanzaAnnullaChiusura","stanzaConfermaChiusura"]){
+  const el=$(id);if(el)el.disabled=!!closingRun;
+ }
+}
+function toggleClosePrompt(opened){
+ if(closingRun)return;
+ if(opened&&!(creds?.role==="host"&&room?.canCloseRoom===true&&sameProfile()))return;
+ closePrompt=opened;drawCloseRoom();
+ $(opened?"stanzaAnnullaChiusura":"stanzaTermina")?.focus();
+}
+function pauseClosedRoomAudio(){
+ const app=bridge();
+ const id=app?.currentId?.();
+ if(!room?.joined||!id?.startsWith("stanza-")||!room.playlist?.some(t=>roomTrack(t)===id))return;
+ suppress();
+ app.setRoomPlaybackIntent?.(false);
+ try{app.audio()?.pause()}catch(e){}
+}
+function finishClosedRoom(message){
+ pauseClosedRoomAudio();
+ resetRoomLocally();
+ roomNotice=message;draw();
+ tell(message);
+}
+async function confirmRoomClosure(){
+ if(!closePrompt||closingRun||creds?.role!=="host"||room?.canCloseRoom!==true||!sameProfile())return;
+ const session=roomSessionGeneration,{id,token}=creds;
+ const current=()=>session===roomSessionGeneration&&id===creds?.id&&token===creds?.token;
+ const run={};closingRun=run;drawCloseRoom();
+ const payload={action:"close-room",id,token};
+ try{
+  let res;
+  try{res=await request(payload);}
+  catch(e){if(!current()||!/Room changed/.test(e.message))throw e;res=await request(payload);}
+  if(current()&&res.closed===true){
+   finishClosedRoom("Hai chiuso la stanza per tutti.");
+   if(!$("stanzaPanel").hidden)$("stanzaCrea")?.focus();
+  }
+ }catch(e){
+  if(current()){
+   if(isClosed(e))finishClosedRoom("Hai chiuso la stanza per tutti.");
+   else tell(explainRoomError(e));
+  }
+ }finally{if(closingRun===run){closingRun=null;drawCloseRoom();}}
 }
 function draw(){
  const panel=$("stanzaPanel");if(!panel)return;
@@ -568,8 +666,7 @@ function draw(){
  const linkTools=$("stanzaLinkTools");if(linkTools)linkTools.hidden=active||!!invitation;
  const clear=$("stanzaAnnullaInvito");if(clear)clear.hidden=active||!invitation;
  $("stanzaCopia").hidden=!active||!inviteUrl;
- $("stanzaEsci").hidden=!active;
- const topExit=$("stanzaEsciTop");if(topExit)topExit.hidden=!active;
+ drawCloseRoom();
  const closeBtn=$("stanzaClose");
  if(closeBtn){
   closeBtn.title=active?"Chiudi il pannello (resti nella stanza)":"Chiudi il pannello";
@@ -595,7 +692,7 @@ function draw(){
    (needsGesture?"tocca Attiva audio una volta sul dispositivo":"sincronizzazione automatica attiva"):
    "Stanza creata, in attesa del secondo partecipante.");
  else if(invitation)status(inviteStatus||"Controlla il profilo attivo, poi premi Entra.");
- else status("La sessione parte solo quando premi Crea.");
+ else status(roomNotice||"La sessione parte solo quando premi Crea.");
  drawSharedQueue();
 }
 function open(){
@@ -607,12 +704,13 @@ function open(){
 }
 function close(){
  if(!$("stanzaPanel"))return;
+ closePrompt=false;
  $("stanzaPanel").hidden=true;bridge()?.syncScroll?.();
  const next=[roomReturnFocus,$("btnAscoltoCondiviso"),$("btnAltro"),$("btnPlay")].find(el=>el?.getClientRects().length);
  next?.focus({preventScroll:true});roomReturnFocus=null;
 }
 function roomKeys(event){
- if(event.key==="Escape"){event.preventDefault();event.stopPropagation();close();return;}
+ if(event.key==="Escape"){event.preventDefault();event.stopPropagation();if(closePrompt)toggleClosePrompt(false);else close();return;}
  if(event.key!=="Tab")return;
  const controls=[...$("stanzaPanel").querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]')]
    .filter(el=>el.getClientRects().length);
@@ -623,18 +721,19 @@ function roomKeys(event){
  }
 }
 async function create(){
- const sessionGeneration=roomSessionGeneration;
+ const sessionGeneration=roomSessionGeneration,profile=bridge()?.profile();
  const songs=available();
  if(!songs.length){tell("Questa libreria non contiene MP3 online da condividere");return;}
  const btn=$("stanzaCrea");btn.disabled=true;
  try{
-  const result=await request({action:"create",profile:bridge().profile(),tracks:songs,...snapshot(songs)});
+  const result=await request({action:"create",profile,tracks:songs,...snapshot(songs)});
   if(sessionGeneration!==roomSessionGeneration)return;
   creds={id:result.id,token:result.hostToken,guestToken:result.guestToken,
-    role:"host",profile:bridge().profile()};
+    role:"host",profile};
+  roomNotice="";
   inviteUrl=location.origin+location.pathname+"#musicbox-room="+result.id+"."+result.guestToken;
   invitation=null;localPlay=true;needsGesture=false;catalog=[];catalogFor="";drawnRevision=-1;save();await refresh();
-  tell("Stanza creata: copia il link e invialo al tuo amico.");
+  if(creds?.id===result.id){restoreOwnRoomPhoto();tell("Stanza creata: copia il link e invialo al tuo amico.");}
  }catch(e){tell("Stanza: "+e.message)}
  finally{btn.disabled=false;draw()}
 }
@@ -674,7 +773,7 @@ async function join(){
   room=result.room;
   clearInvite();localPlay=true;needsGesture=false;catalog=[];catalogFor="";drawnRevision=-1;save();lastRevision=0;
   await refresh();
-  tell("Sei nel gruppo ("+(room?.participants?.length||2)+"/8)! Coda e musica sincronizzate.");
+  if(creds?.id===start.id){restoreOwnRoomPhoto();tell("Sei nel gruppo ("+(room?.participants?.length||2)+"/8)! Coda e musica sincronizzate.");}
  }catch(e){if(isCurrent())inviteStatus=explainRoomError(e);}
  finally{b.disabled=false;draw()}
 }
@@ -798,7 +897,9 @@ async function refresh(){
   if(stillHere()&&!$("stanzaPanel").hidden)draw();
  }catch(e){
   if(!stillHere())return;
-  if(/Room not found or expired|Invitation not authorized/i.test(String(e.message||""))){
+  if(isClosed(e)){
+   finishClosedRoom(creds?.role==="host"?"Hai chiuso la stanza per tutti.":closedNotice);
+  }else if(/Room not found or expired|Invitation not authorized/i.test(String(e.message||""))){
    // Il token personale puo' essere stato revocato dopo l'uscita;
    // non inviare un'altra notifica di leave con quel token.
    resetRoomLocally();
@@ -862,6 +963,7 @@ function control(command,extra){
     pendingPlayback=null;
     bridge()?.setRoomPlaybackIntent?.(Boolean(room?.playing));
    }
+   if(isClosed(e)){finishClosedRoom(closedNotice);return;}
    tell("Sincronizzazione: "+explainRoomError(e));
    await refresh();
   }
@@ -908,11 +1010,13 @@ function interceptTrack(id){
 
 function resetRoomLocally(){
  roomSessionGeneration++;commandChain=Promise.resolve();avatarRun=null;
+ closingRun=null;closePrompt=false;roomNotice="";rememberPhotoDraft=false;
  creds=null;room=null;clearInvite();inviteUrl="";filterKey="";
  localPlay=false;needsGesture=false;lastRevision=0;connection="idle";serverClock=null;
  pendingPlayback=null;playbackSequence++;
  catalog=[];catalogFor="";catalogBusy=false;drawnRevision=-1;
  // A deleted session must never keep an old playlist or activity rendered.
+ $("stanzaScelteLibrerie")?.replaceChildren();
  clearRoomPanels();save();bridge()?.refreshQueue();draw();
 }
 function leave(){
@@ -951,6 +1055,11 @@ function start(){
   $("stanzaCercaBrano")?.addEventListener("input",searchSongs);
   $("stanzaEsci").addEventListener("click",leave);
   $("stanzaEsciTop")?.addEventListener("click",leave);
+  $("stanzaTermina")?.addEventListener("click",()=>toggleClosePrompt(true));
+  $("stanzaAnnullaChiusura")?.addEventListener("click",()=>toggleClosePrompt(false));
+  $("stanzaConfermaChiusura")?.addEventListener("click",confirmRoomClosure);
+  $("stanzaRicordaFoto")?.addEventListener("change",e=>setPhotoPreference(e.target.checked));
+  $("stanzaDimenticaFoto")?.addEventListener("click",()=>setPhotoPreference(false));
   $("stanzaApplicaLibrerie")?.addEventListener("click",()=>setLibraries(false));
   $("stanzaTutteLibrerie")?.addEventListener("click",()=>setLibraries(true));
   $("stanzaAggiungiFoto")?.addEventListener("click",()=>$("stanzaFileFoto")?.click());
