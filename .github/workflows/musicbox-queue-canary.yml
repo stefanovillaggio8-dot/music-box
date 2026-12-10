@@ -1,4 +1,4 @@
-name: Music Box queue zero-traffic diagnostic
+name: Music Box passive queue guarded rollout
 on: workflow_dispatch
 permissions: {}
 concurrency:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Test candidate with no ordinary requests, then restore exact baseline
+      - name: Check zero traffic, then deploy passive candidate with rollback
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
