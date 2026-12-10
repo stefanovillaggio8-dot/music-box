@@ -1,3 +1,5 @@
+import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
+import {cloudOidcProfile,verifyCloudRun} from "./github-cloud-oidc.mjs";
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
@@ -13,6 +15,7 @@ const samePushRegistration=(a,b)=>a.endpoint===b.endpoint&&a.key===b.key&&
   a.generation===b.generation&&a.keys?.p256dh===b.keys?.p256dh&&a.keys?.auth===b.keys?.auth;
 const PROFILE=/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u;
 const BODY_LIMIT=16000, LEASE_MS=180000, RETRIES=5, LIMIT=40;
+const WINDOWS_READY_MS=90_000;
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
 const json=(value,status=200)=>Response.json(value,{status,headers:{
   "cache-control":"no-store","access-control-allow-origin":ORIGIN,
@@ -43,6 +46,35 @@ const planID=/^[0-9a-f]{40}$/;
 const planKey=id=>"plan:"+id;
 const rowKey=(id,n)=>planKey(id)+":p:"+n;
 const resultKey=(id,n)=>planKey(id)+":r:"+n;
+const independentKey=id=>"independent-track:"+id;
+const fenceEnabled=env=>env.NATIVE_PUBLISHER_FENCE_V1==="enabled";
+const legacyProofFixture=()=>false;
+const independentLinksEnabled=(env,profile)=>env.INDEPENDENT_TRACK_LINK_V1==="enabled"&&
+  typeof profile==="string"&&PROFILE.test(profile)&&
+  typeof env.INDEPENDENT_TRACK_PROFILES==="string"&&env.INDEPENDENT_TRACK_PROFILES.split(",").map(x=>x.trim()).includes(profile)&&
+  (fenceEnabled(env)||legacyProofFixture(env))&&typeof env.PUBLISHER_PROOF?.lookupCommitted==="function";
+async function independentAutostartRevision(env,profile,spotifyId,seed){
+  if(env.INDEPENDENT_TRACK_AUTOSTART_V1!=="enabled"||
+     typeof env.INDEPENDENT_TRACK_AUTOSTART_PROFILES!=="string"||
+     env.INDEPENDENT_TRACK_AUTOSTART_PROFILES.trim()!=="Ste"||profile!=="Ste"||!seed)return "";
+  const source=pinnedLicensedSource({...seed,id:spotifyId});
+  if(!source||source.license!=="CC-BY-4.0"||!pinnedLicensedProof(source,{spotifyId})||
+     !/^[a-f0-9]{64}$/.test(source.sha256)||!Number.isSafeInteger(source.bytes)||source.bytes<1)
+    return "";
+  // This is a revision guard, not a new token or replacement for paired auth.
+  const credential=profileTokens(env)[profile];
+  return hash(JSON.stringify(["independent-autostart-v1",profile,await hash(credential),spotifyId,
+    seed,source.url,source.sha256,source.bytes,source.license,source.licenseUrl,source.sourceUrl,source.credit,source.changes]));
+}
+async function fencedRevision(plan,track){
+  if(plan?.independentTrack!==true||plan.origin!=="manual"||plan.state!=="ready")return null;
+  const source=pinnedLicensedSource(track);
+  if(!source||!pinnedLicensedProof(source))return null;
+  return {revision:await hash(JSON.stringify(["native-fence-v1",plan.id,plan.created,plan.total,track.position,
+    track.title,track.artists,track.durationMs,track.album,track.isrc||"",source.provider,source.spotifyId,
+    source.url,source.sha256,source.bytes,source.license,source.licenseUrl,source.sourceUrl,source.credit,source.changes])),
+    attribution:{license:source.license,licenseUrl:source.licenseUrl,sourceUrl:source.sourceUrl,credit:source.credit,changes:source.changes}};
+}
 const RESULT_PAGES_PER_READ=12;
 const short=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 const attributionLicenses=new Map([
@@ -50,9 +82,9 @@ const attributionLicenses=new Map([
   ["CC-BY-3.0","https://creativecommons.org/licenses/by/3.0/"],
   ["CC-BY-4.0","https://creativecommons.org/licenses/by/4.0/"],
 ]);
-function validateAttribution(data){
+function validateAttribution(data,track){
   if(!data||typeof data!=="object"||Array.isArray(data)||!attributionLicenses.has(data.license)||
-     attributionLicenses.get(data.license)!==data.licenseUrl||data.changes!=="Converted to MP3"||
+     attributionLicenses.get(data.license)!==data.licenseUrl||
      typeof data.sourceUrl!=="string"||data.sourceUrl.length>2048||
      typeof data.credit!=="string"||data.credit.length>500||/[\u0000-\u001f\u007f<>]/.test(data.credit))return null;
   const credit=data.credit.trim();
@@ -62,6 +94,13 @@ function validateAttribution(data){
     url=new URL(data.sourceUrl);
     filename=decodeURIComponent(url.pathname.slice("/wiki/File:".length));
   }catch{return null;}
+  const attribution={license:data.license,licenseUrl:data.licenseUrl,sourceUrl:url.href,credit,changes:data.changes};
+  if(pinnedLicensedProof(data,{receipt:true})){
+    const source=pinnedLicensedSource(track);
+    return source&&pinnedLicensedProof(data,{receipt:true,spotifyId:source.spotifyId})?attribution:null;
+  }
+  if(data.changes!=="Converted to MP3")return null;
+  if(officialIncompetechProof(data))return attribution;
   if(url.origin!=="https://commons.wikimedia.org"||url.username||url.password||url.search||url.hash||
      !url.pathname.startsWith("/wiki/File:")||!filename||/[\u0000-\u001f\u007f/\\]/.test(filename)||
      !/\.(?:mp3|wav|flac|ogg|m4a|opus)$/i.test(filename))return null;
@@ -94,6 +133,28 @@ async function readPlanPage(tx,saved,page){
 async function replacePlan(tx,saved,index){
   await tx.put(planKey(saved.id),saved);
   await tx.put("plan-index",index.map(x=>x.id===saved.id?saved:x));
+}
+// Shared by completion and recovery: same idempotency and separate transaction window.
+async function retainBatchReceipt(tx,state,job,plan,position,receipt,now){
+  const page=Math.floor((position-1)/6),offset=(position-1)%6;
+  const previous=await tx.get(resultKey(plan.id,page))||[];
+  const prior=previous[offset];
+  if(prior){
+    if(prior.state===receipt.state&&prior.trackId===receipt.trackId&&
+       (!receipt.attribution||JSON.stringify(prior.attribution)===JSON.stringify(receipt.attribution)))
+      return {data:{ok:true,id:job.id,plan,existing:true}};
+    return {message:"È già stato registrato un esito diverso",status:409};
+  }
+  const results=Array.from({length:Math.min(6,plan.total-page*6)},(_,j)=>j===offset?receipt:previous[j]||null);
+  await tx.put(resultKey(plan.id,page),results);
+  if(plan.independentTrack===true&&receipt.state==="published"){
+    await tx.put(independentKey(plan.id),{trackId:receipt.trackId});
+  }
+  const updated={...plan,[receipt.state]:plan[receipt.state]+1};
+  await replacePlan(tx,updated,(await tx.get("plan-index"))||[]);
+  job.until=now+LEASE_MS;state.runnerAt=now;state.runnerState="busy";
+  await tx.put("v1",state);
+  return {data:{ok:true,id:job.id,plan:updated}};
 }
 const publicPlans=index=>index.map(p=>isLicensedPlan(p)?{...p,follow:p.follow===true}:p);
 async function planRequest(tx,b,now){
@@ -141,15 +202,22 @@ async function planRequest(tx,b,now){
       return {message:"Pagina non valida",status:400};
     const first=b.page*RESULT_PAGES_PER_READ,length=Math.min(RESULT_PAGES_PER_READ,Math.ceil(saved.total/6)-first);
     const results=await Promise.all(Array.from({length},(_,i)=>tx.get(resultKey(saved.id,first+i))));
-    const rows=[];
+    const rows=[],outcomes=[],enhanced=saved.independentTrack===true;
     for(let i=0;i<results.length;i++){
       const start=(first+i)*6;
       for(let j=0;j<Math.min(6,saved.total-start);j++){
-        const receipt=results[i]?.[j];
-        if(receipt?.state==="published")rows.push({position:start+j+1,trackId:receipt.trackId});
+        const position=start+j+1,receipt=results[i]?.[j];
+        if(receipt?.state==="published"){
+          rows.push({position,trackId:receipt.trackId});
+          if(enhanced)outcomes.push({position,state:"published",trackId:receipt.trackId});
+        }else if(enhanced&&receipt?.state==="review"){
+          outcomes.push({position,state:receipt.reason==="source"?"unavailable":"review",detail:short(receipt.detail,150)});
+        }else if(enhanced){
+          outcomes.push({position,state:"pending"});
+        }
       }
     }
-    return {data:{ok:true,rows,next:b.page+1<windows?b.page+1:null}};
+    return {data:{ok:true,rows,...(enhanced?{outcomes,total:saved.total}:{}),next:b.page+1<windows?b.page+1:null}};
   }
   if(b.action==="plan-remove"){
     if(isLicensedPlan(saved)){
@@ -209,7 +277,7 @@ function independentRecapProfile(profiles,profile) {
 }
 const recapProfiles=["Ste","Damiano","Diego","Emanuele","Thomas"];
 function bootLeaseOwner(id,token){return hash(id+":"+token);}
-const runnerActions=new Set(["claim","heartbeat","progress","finish","batch-read","batch-result","publish-grant"]);
+const runnerActions=new Set(["claim","heartbeat","progress","finish","batch-read","batch-result","publish-grant","publisher-recover"]);
 const bootDirectSource=link=>normalizeLink(link,["upload.wikimedia.org"])?.kind==="audio";
 
 // This is called by the separately exported named WorkerEntrypoint, never by HTTP.
@@ -217,13 +285,14 @@ export async function checkPublisherGrant(env,claims){
   try{
     const profiles=profileTokens(env),profile=claims?.sub;
     if(typeof profile!=="string"||!PROFILE.test(profile)||!Object.hasOwn(profiles,profile)||
-      !readBootRunners(env,profiles)||typeof claims.job!=="string"||!planID.test(claims.job))return false;
+      (!readBootRunners(env,profiles)&&!cloudOidcProfile(env,profiles))||typeof claims.job!=="string"||!planID.test(claims.job))return false;
     const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
     const reply=await stub.fetch("https://queue.internal/",{method:"POST",
       body:JSON.stringify({action:"boot-revalidate",id:claims.job,profile,claims})});
     return reply.ok&&(await reply.json())?.valid===true;
   }catch{return false;}
 }
+const cloudRunnerIds=env=>new Set(String(env.LICENSED_CLOUD_BATCH_RUNNERS||"").split(",").map(id=>id.trim()).filter(Boolean));
 export default {async fetch(req,env){
   const origin=req.headers.get("origin");
   if(origin&&origin!==ORIGIN)return error("Origine non autorizzata",403);
@@ -237,13 +306,16 @@ export default {async fetch(req,env){
     return response;
   }
   if(route==="/health"&&req.method==="GET"){
-    let boot=false,recapCredentialIsolation=false;
+    let boot=false,cloudBatch=false,cloudOidc=false,recapCredentialIsolation=false;
     try{
       const profiles=profileTokens(env);
-      boot=!!readBootRunners(env,profiles);
+      const runners=readBootRunners(env,profiles);
+      cloudOidc=!!cloudOidcProfile(env,profiles);
+      boot=!!runners||cloudOidc;
+      cloudBatch=!!runners&&Object.entries(runners).some(([id,entry])=>entry.profiles.length===1&&cloudRunnerIds(env).has(id));
       recapCredentialIsolation=recapProfiles.every(profile=>independentRecapProfile(profiles,profile));
     }catch{}
-    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),recapRhythmEnabled:env.RECAP_RHYTHM_V1==="enabled",recapEventsEnabled:env.RECAP_EVENTS_V1==="enabled",recapCredentialIsolation,...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{})});
+    return json({ok:true,version:1,push:Boolean(await pushConfig(env)),recapRhythmEnabled:env.RECAP_RHYTHM_V1==="enabled",recapEventsEnabled:env.RECAP_EVENTS_V1==="enabled",recapCredentialIsolation,...(boot?{scopedRunnerContract:BOOT_GRANT_CONTRACT}:{}),...(cloudBatch?{licensedCloudBatch:"v1"}:{}),...(cloudOidc?{licensedCloudOidc:"v1"}:{})});
   }
   if(route!=="/v1"||req.method!=="POST")return error("Percorso non disponibile",404);
   let b,profiles;
@@ -267,7 +339,22 @@ export default {async fetch(req,env){
   if(typeof b.action!=="string"||b.action==="boot-revalidate")return error("Percorso non disponibile",404);
   // Never trust a principal supplied by the requester.
   delete b.bootRunner;
-  if(runnerActions.has(b.action)){
+  const requireCloud=b.cloudBatch==="v1";
+  const requireOidc=b.cloudBatch==="oidc-v1";
+  delete b.cloudBatch;
+  delete b.cloudOnly;
+  delete b.cloudOidc;
+
+  if(requireOidc){
+    const configured=cloudOidcProfile(env,profiles);
+    if(!configured||profile!==configured||!runnerActions.has(b.action))return error("Conversione cloud non attiva per questo profilo",403);
+    const principal=await verifyCloudRun(token,{allowScheduled:env.LICENSED_CLOUD_OIDC_SCHEDULE_V1==="enabled"});
+    if(!principal)return error("Identità GitHub del convertitore non verificabile",401);
+    b.cloudOnly=true;
+    b.cloudOidc=true;
+    b.bootRunner={id:"github-licensed-cloud",owner:await hash("gh-licensed-cloud/v1/"+profile+"/"+principal.runId+"/"+principal.attempt),
+      oidc:true,validUntil:principal.until};
+  }else if(runnerActions.has(b.action)){
     const legacy=b.action!=="publish-grant"&&await secretMatch(token,env.RUNNER_TOKEN);
     if(!legacy){
       const runners=readBootRunners(env,profiles);
@@ -277,7 +364,9 @@ export default {async fetch(req,env){
       if(!principal)return error("Accesso non autorizzato",401);
       const [id,entry]=principal;
       b.bootRunner={id,owner:await bootLeaseOwner(id,entry.token)};
+      if(entry.profiles.length===1&&cloudRunnerIds(env).has(id))b.cloudOnly=true;
     }
+    if(requireCloud&&!b.cloudOnly)return error("Convertitore cloud non abilitato per questo profilo",403);
   }else if(!await secretMatch(token,profiles[profile]))return error("Accesso non autorizzato",401);
   if(b.action===EVENTS_ACTION){
     if(env.RECAP_EVENTS_V1!=="enabled")return error("Sincronizzazione Recap completa non attiva",404);
@@ -306,6 +395,17 @@ export default {async fetch(req,env){
     b.subscription={...subscription,key:cfg.publicKey};
   }
   if((b.action==="push-unsubscribe"||b.action==="push-test")&&!pushEndpoint(b.endpoint))return error("Iscrizione push non valida",400);
+  if(b.action==="independent-track-preview"){
+    if(!independentLinksEnabled(env,profile)||!independentRecapProfile(profiles,profile))return error("Collegamento indipendente non attivo",404);
+    const ref=normalizeLink(b.link);
+    const id=ref?.kind==="spotify-track"?ref.url.split("/").pop():"";
+    const seed=pinnedLicensedSeed(id);
+    if(!id)return error("Incolla un link diretto a un brano Spotify.",400);
+    if(!seed)return json({ok:true,preview:{trackId:id,sourceStatus:"unavailable"}});
+    const autoRevision=await independentAutostartRevision(env,profile,id,seed);
+    return json({ok:true,preview:{recording:{...seed,id,position:1},license:"CC BY 4.0",origin:"artist",
+      ...(autoRevision?{autoAllowed:true,autoRevision}:{})}});
+  }
   if(b.action==="spotify-preview"){
     const link=normalizeLink(b.link);
     if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
@@ -329,8 +429,63 @@ export default {async fetch(req,env){
 }};
 export class SyncQueue {
   constructor(ctx,env){this.ctx=ctx;this.env=env;}
+  async recoverPublisher(b){
+    const proof=this.env.PUBLISHER_PROOF;
+    if(typeof proof?.lookupCommitted!=="function")return error("Recupero pubblicazione non attivo",404);
+    if(!planID.test(b.id||"")||!Number.isInteger(b.position)||b.position<1||b.position>2200||
+       typeof b.lease!=="string"||!PROFILE.test(b.profile||"")||
+       (this.ctx.id?.name&&this.ctx.id.name!==b.profile))return error("Richiesta non valida",400);
+    const snapshot=async(tx,now)=>{
+      const state=await tx.get("v1"),job=state?.items.find(i=>i.id===b.id);
+      if(job?.kind!=="manual-batch"||job.batchOrigin||job.state!=="active"||job.until<=now||job.lease!==b.lease||
+         (job.bootRunner?.owner||"")!==(b.bootRunner?.owner||"")||
+         (job.bootRunner?.oidc&&job.bootRunner.validUntil<=now))return null;
+      const plan=await tx.get(planKey(job.planId));
+      if(plan?.id!==b.id||plan.origin!=="manual"||plan.state!=="ready"||b.position>plan.total)return null;
+      const page=Math.floor((b.position-1)/6),offset=(b.position-1)%6;
+      const track=(await tx.get(rowKey(plan.id,page)))?.[offset];
+      const existing=(await tx.get(resultKey(plan.id,page)))?.[offset];
+      if(!track||track.position!==b.position)return null;
+      const fenced=job.nativeFence===true;
+      const approved=fenced?await fencedRevision(plan,track):null;
+      if(fenced&&(!fenceEnabled(this.env)||!approved||!Number.isSafeInteger(job.claimGeneration)||job.claimGeneration<1))return null;
+      if(!fenced&&!legacyProofFixture(this.env))return null;
+      const revision=approved?.revision??await hash(JSON.stringify([plan.id,plan.created,plan.total,track.title,track.artists,track.durationMs,
+        track.album||"",track.isrc||"",track.id||""]));
+      const scope={profile:b.profile,job:b.id,position:b.position,revision};
+      const privateScope=fenced?{...scope,generation:job.claimGeneration,leaseHash:await hash(job.lease)}:scope;
+      return {scope,privateScope,approved,state,job,plan,track,existing};
+    };
+    const observed=(await this.ctx.storage.transaction(async tx=>{
+      const s=await snapshot(tx,Date.now());return s&&!s.existing?{scope:s.scope,privateScope:s.privateScope,approved:s.approved,track:s.track,independent:s.plan.independentTrack}:null;
+    }));
+    if(!observed)return error("Invio non più attivo",409);
+    const {scope,track}=observed;
+    // Never call a remote publisher or read bytes while holding the queue transaction.
+    let evidence;
+    try{evidence=await proof.lookupCommitted(observed.privateScope);}catch{return error("Ricevuta del publisher non verificabile",503);}
+    let receipt;
+    if(evidence?.state==="published"){
+      const matches=Object.entries(scope).every(([key,value])=>evidence[key]===value);
+      const attribution=validateAttribution(observed.approved?.attribution??evidence.attribution,track);
+      if(!matches||!attribution||(observed.independent===true&&!pinnedLicensedProof(attribution,{receipt:true}))||
+         evidence.audioVerified!==true||evidence.catalogVerified!==true||
+         (!observed.approved&&!/^[a-f0-9]{64}$/.test(evidence.sha256||""))||!/^b-track-[1-9]\d{0,9}$/.test(evidence.trackId||""))
+        return error("Ricevuta del publisher non verificabile",503);
+      receipt={state:"published",trackId:evidence.trackId,attribution,detail:"Pubblicazione già verificata. Nessuna seconda conversione."};
+    }else if(!["missing","pending"].includes(evidence?.state))return error("Ricevuta del publisher non verificabile",503);
+    const result=await this.ctx.storage.transaction(async tx=>{
+      const now=Date.now(),s=await snapshot(tx,now);
+      if(!s||s.existing||s.scope.revision!==scope.revision)return {status:409,message:"Invio non più attivo"};
+      if(!receipt)return {data:{ok:true,state:evidence.state}};
+      const saved=await retainBatchReceipt(tx,s.state,s.job,s.plan,b.position,receipt,now);
+      return saved.data?{data:{ok:true,state:"published",result:receipt,...(!observed.approved?{sha256:evidence.sha256}:{})}}:saved;
+    });
+    return result.data?json(result.data):error(result.message,result.status);
+  }
   async fetch(req){
     const b=await req.json(),now=Date.now();
+    if(b.action==="publisher-recover")return this.recoverPublisher(b);
     const cfg=b.action==="finish"||b.action==="push-test"?await pushConfig(this.env):null;
     if(b.action==="push-test")return this.testPush(b.endpoint,cfg,now);
     const result=await this.ctx.storage.transaction(async tx=>{
@@ -352,6 +507,13 @@ export class SyncQueue {
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
       const save=async data=>{await tx.put("v1",state);return {data};};
+      // cloudOnly is set by the authenticated ingress, not by a client payload.
+      const noteWindows=ready=>{
+        if(b.cloudOnly)return;
+        state.windowsPresence={at:now,ready};
+        if(b.bootRunner&&b.nativeFenceVersion===1&&fenceEnabled(this.env))
+          state.nativeWindowsPresence={at:now,ready};
+      };
       const i=items.find(r=>r.id===b.id);
       const makeRoom=()=>{
         if(items.length<LIMIT)return true;
@@ -369,7 +531,11 @@ export class SyncQueue {
         if(!principal||i.kind==="audio"&&!bootDirectSource(i.link)){
           return revalidate?{data:{valid:false}}:{message:"Invio non più attivo",status:409};
         }
-        if(revalidate){
+        if(principal.oidc){
+          if(cloudOidcProfile(this.env,profileTokens(this.env))!==b.profile||
+             !Number.isSafeInteger(principal.validUntil)||principal.validUntil<=now)
+            return revalidate?{data:{valid:false}}:{message:"Identità del convertitore scaduta",status:409};
+        }else if(revalidate){
           const runners=readBootRunners(this.env,profileTokens(this.env));
           const current=runners&&Object.hasOwn(runners,principal.id)?runners[principal.id]:null;
           if(!current?.profiles.includes(b.profile)||await bootLeaseOwner(principal.id,current.token)!==principal.owner)
@@ -382,7 +548,16 @@ export class SyncQueue {
           const receipts=await tx.get(resultKey(i.planId,Math.floor((position-1)/6)));
           positionPending=!receipts?.[(position-1)%6];
         }
-        const context={profile:b.profile,row:i,plan,positionPending};
+        let fence;
+        if(i.nativeFence===true){
+          const track=positionPending?(await tx.get(rowKey(plan.id,Math.floor((position-1)/6))))?.[(position-1)%6]:null;
+          const approved=fenceEnabled(this.env)&&await fencedRevision(plan,track);
+          if(!approved||!Number.isSafeInteger(i.claimGeneration)||i.claimGeneration<1)
+            return revalidate?{data:{valid:false}}:{message:"Fonte non verificata",status:409};
+          fence={revision:approved.revision,generation:i.claimGeneration,leaseHash:await hash(i.lease)};
+        }
+        const context={profile:b.profile,
+          row:principal.oidc?{...i,until:Math.min(i.until,principal.validUntil)}:i,plan,positionPending,fence};
         if(revalidate)return {data:{valid:await isCurrentBootGrant(this.env,b.claims,context,now)}};
         const grant=await issueBootGrant(this.env,b,context,now);
         return grant.ok?{data:grant}:{message:"Autorizzazione di pubblicazione non disponibile",status:grant.status};
@@ -394,7 +569,41 @@ export class SyncQueue {
         if(b.includePlans===true)queue.plans=publicPlans((await tx.get("plan-index"))||[]);
         return {data:queue};
       }
-      if(b.action==="enqueue"){
+      if(b.action==="independent-track-queue"){
+        if(!independentLinksEnabled(this.env,b.profile)||(this.ctx.id?.name&&this.ctx.id.name!==b.profile)||!independentRecapProfile(profileTokens(this.env),b.profile))
+          return {message:"Collegamento indipendente non attivo",status:404};
+        const auto=Object.hasOwn(b,"autoStart")||Object.hasOwn(b,"autoRevision");
+        if(auto&&(b.autoStart!==true||typeof b.autoRevision!=="string"||!/^[a-f0-9]{64}$/.test(b.autoRevision)||Object.hasOwn(b,"rights")))
+          return {message:"Autorizzazione automatica non valida",status:400};
+        if(!auto&&b.rights!==true)return {message:"Conferma i diritti sulla copia audio",status:400};
+        const link=normalizeLink(b.link);
+        const spotifyId=link?.kind==="spotify-track"?link.url.split("/").pop():"";
+        const seed=pinnedLicensedSeed(spotifyId);
+        if(!seed)return {message:"Non c’è una fonte verificata per questo brano indipendente.",status:422};
+        if(auto&&(b.link!==link.url||b.autoRevision!==await independentAutostartRevision(this.env,b.profile,spotifyId,seed)))
+          return {message:"Importazione automatica non autorizzata per questo brano",status:403};
+        const id=(await hash("musicbox-independent-track/v1:"+spotifyId)).slice(0,40);
+        const stored=await tx.get(independentKey(id));
+        if(stored?.trackId)return {data:{ok:true,id,state:"completed",trackId:stored.trackId,existing:true}};
+        const current=items.find(r=>r.id===id);
+        const plan=await tx.get(planKey(id));
+        if(current&&plan?.independentTrack===true&&current.kind==="manual-batch"&&current.planId===id)
+          return {data:{ok:true,id,state:current.state,existing:true}};
+        // A stopped or deleted request with unproven publication is not a new job.
+        // Leave recovery to the existing journal rather than producing a duplicate.
+        if(stored||plan||current)return {message:"Una richiesta precedente per questa registrazione è ancora da verificare.",status:409};
+        const index=(await tx.get("plan-index"))||[];
+        if(index.length>=8||!makeRoom())return {message:"Coda o piani pieni",status:409};
+        const row=cleanManualTrack(seed,1);
+        const ready={id,title:row.title,origin:"manual",state:"ready",total:1,received:1,created:now,published:0,review:0,follow:this.env.INDEPENDENT_TRACK_FOLLOW_V1==="enabled",independentTrack:true};
+        await tx.put(independentKey(id),{status:"waiting"});
+        await tx.put(planKey(id),ready);
+        await tx.put(rowKey(id,0),[row]);
+        await tx.put("plan-index",[ready,...index]);
+        items.push({id,planId:id,kind:"manual-batch",title:row.title,state:"queued",attempts:0,created:now,at:0,
+          ...(fenceEnabled(this.env)?{nativeFence:true}:{})});
+        return save({ok:true,id,state:"queued"});
+      }else if(b.action==="enqueue"){
         let metadata;
         if(b.planId||b.position){
           if(!planID.test(b.planId||"")||!Number.isInteger(b.position)||b.position<1)return {message:"Traccia Spotify non valida",status:400};
@@ -450,44 +659,57 @@ export class SyncQueue {
         const trackId=b.result.trackId;
         if(b.result.state==="published"&&(typeof trackId!=="string"||!/^b-track-[1-9]\d{0,9}$/.test(trackId)))
           return {message:"Identificativo del brano non valido",status:400};
-        const attribution=b.result.attribution===undefined?undefined:validateAttribution(b.result.attribution);
-        if(b.result.attribution!==undefined&&(!attribution||b.result.state!=="published"))
+        const sourceTrack=b.result.attribution===undefined?null:
+          (await tx.get(rowKey(plan.id,Math.floor((b.position-1)/6))))?.[(b.position-1)%6];
+        const attribution=b.result.attribution===undefined?undefined:validateAttribution(b.result.attribution,sourceTrack);
+        if((b.result.attribution!==undefined&&(!attribution||b.result.state!=="published"))||
+           (plan.independentTrack===true&&b.result.state==="published"&&!pinnedLicensedProof(attribution,{receipt:true})))
           return {message:"Attribuzione audio non valida",status:400};
-        const page=Math.floor((b.position-1)/6), offset=(b.position-1)%6;
-        const previous=await tx.get(resultKey(i.planId,page))||[];
         const receipt={state:b.result.state,detail:short(b.result.detail,150),
           ...(b.result.state==="published"?{trackId}:{} ),...(attribution?{attribution}:{}),
           ...(b.result.state==="review"&&b.result.reason==="source"?{reason:"source"}:{})};
-        if(previous[offset]){
-          if(previous[offset].state===receipt.state&&previous[offset].trackId===receipt.trackId&&
-             (!attribution||JSON.stringify(previous[offset].attribution)===JSON.stringify(attribution)))
-            return {data:{ok:true,id:i.id,plan,existing:true}};
-          return {message:"È già stato registrato un esito diverso",status:409};
-        }
-        const results=Array.from({length:Math.min(6,plan.total-page*6)},(_,j)=>j===offset?receipt:previous[j]||null);
-        await tx.put(resultKey(i.planId,page),results);
-        const updated={...plan,[receipt.state]:plan[receipt.state]+1};
-        await replacePlan(tx,updated,(await tx.get("plan-index"))||[]);
-        i.until=now+LEASE_MS;state.runnerAt=now;state.runnerState="busy";
-        return save({ok:true,id:i.id,plan:updated});
+        return retainBatchReceipt(tx,state,i,plan,b.position,receipt,now);
       }else if(b.action==="heartbeat"){
         state.runnerAt=now;
         state.runnerState=b.storage===true?"storage":b.gaming?"gaming":"online";
+        noteWindows(b.storage!==true&&!b.gaming);
       }else if(b.action==="claim"){
-        state.runnerAt=now;state.runnerState="online";
-        for(const row of items.filter(r=>r.state==="active"&&r.until<=now)){
+        noteWindows(true);
+        // A hosted poll cannot mark the Windows service online or mutate a legacy batch.
+        if(!b.cloudOidc){state.runnerAt=now;state.runnerState="online";}
+        const expired=items.filter(r=>r.state==="active"&&r.until<=now&&(!b.cloudOidc||r.nativeFence===true));
+        for(const row of expired){
           row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;delete row.bootRunner;
         }
-        if(items.some(r=>r.state==="active"))return save({ok:true,job:null});
+        const idle=async (more={})=>{
+          const data={ok:true,job:null,...more};
+          return b.cloudOidc&&!expired.length?{data}:save(data);
+        };
+        if(items.some(r=>r.state==="active"&&(!b.cloudOidc||!(r.until<=now))))return idle();
+        const pc=b.cloudOidc?state.nativeWindowsPresence:state.windowsPresence;
+        if(b.cloudOnly&&pc?.ready===true&&Number.isSafeInteger(pc.at)&&pc.at<=now&&now-pc.at<WINDOWS_READY_MS)
+          return idle({deferred:"windows-ready"});
         const row=items.find(r=>r.state==="queued"&&r.at<=now&&
           (r.kind!=="manual-batch"||b.manualBatchVersion===1)&&
+          (!r.nativeFence||(!!b.bootRunner&&b.nativeFenceVersion===1&&fenceEnabled(this.env)&&
+            typeof this.env.PUBLISHER_PROOF?.lookupCommitted==="function"))&&
           (r.batchOrigin!=="spotify-embed"||b.spotifyEmbedBatchVersion===1)&&
+          (!b.cloudOnly||r.kind==="manual-batch"&&!r.batchOrigin)&&
+          (!b.cloudOidc||r.nativeFence===true)&&
           (!b.bootRunner||r.kind==="manual-batch"||r.kind==="audio"&&bootDirectSource(r.link)));
-        if(!row)return save({ok:true,job:null});
+        if(!row)return idle();
         row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";
-        state.runnerState="busy";
+        state.runnerAt=now;state.runnerState="busy";
         if(b.bootRunner)row.bootRunner=b.bootRunner;
-        const {bootRunner,...job}=row;
+        const claimedPlan=row.kind==="manual-batch"&&!row.batchOrigin?await tx.get(planKey(row.planId)):null;
+        if(row.nativeFence===true){
+          if(claimedPlan?.independentTrack!==true||!fenceEnabled(this.env))return {message:"Fonte non verificata",status:409};
+          row.claimGeneration=(row.claimGeneration||0)+1;
+        }
+        const {bootRunner,nativeFence,claimGeneration,...job}=row;
+        if(nativeFence)job.recoverReceiptVersion=2;
+        else if(job.kind==="manual-batch"&&!job.batchOrigin&&legacyProofFixture(this.env)&&typeof this.env.PUBLISHER_PROOF?.lookupCommitted==="function")
+          job.recoverReceiptVersion=1;
         return save({ok:true,job});
       }else{
         if(!i)return {message:"Richiesta non trovata",status:404};
@@ -495,6 +717,7 @@ export class SyncQueue {
           if(!hasLease())return {message:"Invio non più attivo",status:409};
           if(b.action==="progress"){
             i.until=now+LEASE_MS;state.runnerAt=now;state.runnerState="busy";
+            noteWindows(true);
             if(["discovery","download","conversion","publish"].includes(b.phase))i.phase=b.phase;
           }else{
             let review=0;
@@ -510,7 +733,8 @@ export class SyncQueue {
             if(b.paused===true)i.attempts=Math.max(0,i.attempts-1);
             i.at=now+(i.state==="queued"&&b.paused!==true?Math.min(300000,10000*2**(i.attempts-1)):0);
             i.detail=String(b.detail||"").slice(0,150);i.finished=now;delete i.lease;delete i.bootRunner;
-            state.runnerAt=now;state.runnerState=b.paused===true?(b.storage===true?"storage":"gaming"):"online";
+            noteWindows(b.paused!==true);
+            state.runnerAt=now;state.runnerState=b.paused===true?(b.storage===true?"storage":b.cloudOnly&&b.cloudYield===true?"online":"gaming"):"online";
           }
         }else if(b.action==="cancel"){
           if(!["queued","error","paused"].includes(i.state))return {message:"Non puoi annullare un invio in corso o completato",status:409};

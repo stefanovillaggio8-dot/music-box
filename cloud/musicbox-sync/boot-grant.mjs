@@ -79,7 +79,7 @@ export async function issueBootGrant(env,request,context,now=Date.now()) {
   const {job,phase,position,sha256:contentDigest,name,ticketDigest}=values;
   const claims={v:1,iss:ISSUER,aud:AUDIENCE,iat,exp,jti:crypto.randomUUID(),
     sub:context.profile,job,leaseHash:await sha256(request.lease),phase,position,sha256:contentDigest,name,
-    ...(phase==="finish"?{ticketDigest}:{})};
+    ...(phase==="finish"?{ticketDigest}:{}),...(context.fence?{fence:context.fence}:{})};
   const key=await crypto.subtle.importKey("raw",keyBytes,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
   const body=b64url(encoder.encode(JSON.stringify({alg:"HS256",typ:"JWT"})))+"."+
     b64url(encoder.encode(JSON.stringify(claims)));
@@ -95,5 +95,9 @@ export async function isCurrentBootGrant(env,claims,context,now=Date.now()) {
     !Number.isSafeInteger(claims.iat)||!Number.isSafeInteger(claims.exp)||
     claims.iat>Math.floor(now/1000)||claims.exp*1000<=now||claims.exp-claims.iat>MAX_AGE_SECONDS||
     !jobAllows(claims,context,now)||context.row.until<claims.exp*1000)return false;
+  if(context.fence){
+    if(!claims.fence||claims.fence.revision!==context.fence.revision||
+       claims.fence.generation!==context.fence.generation||claims.fence.leaseHash!==context.fence.leaseHash)return false;
+  }else if(claims.fence!==undefined)return false;
   return claims.leaseHash===await sha256(context.row.lease);
 }
