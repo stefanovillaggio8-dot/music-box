@@ -30,6 +30,19 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - name: Verify the exact immutable GitHub identity
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import {OIDC,verifyCloudRun} from './cloud/musicbox-sync/github-cloud-oidc.mjs';
+          import {githubTokenReader} from './cloud/musicbox-sync/github-cloud-runner.mjs';
+          const token=await githubTokenReader(process.env)();
+          const c=JSON.parse(Buffer.from(token.split('.')[1],'base64url'));
+          const checked=!!await verifyCloudRun(token);
+          console.log(JSON.stringify({verified:checked,immutableSubject:c.sub===OIDC.subject,repo:c.repository_id==='1383642474',owner:c.repository_owner_id==='329139919',workflow:c.workflow_ref===OIDC.workflow,externalRunner:c.runner_environment==='github-hosted'}));
+          if(!checked)process.exitCode=1;
+          JS
       - name: Check media tools
         shell: bash
         run: |

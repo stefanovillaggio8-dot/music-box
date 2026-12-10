@@ -48,7 +48,7 @@ const jwk={...await crypto.subtle.exportKey('jwk',keys.publicKey),kid:'only-prod
 const fetchImpl=async u=>{assert.equal(u,OIDC.keys);return new Response(JSON.stringify({keys:[jwk]}));};
 const nowSec=1_800_000_000;
 const ref='refs/heads/main', repo='stefanovillaggio8-dot/music-box', sha='1'.repeat(40);
-const claims={iss:OIDC.issuer,aud:OIDC.audience,repository:repo,repository_id:'1383642474',ref,ref_type:'branch',workflow_ref:OIDC.workflow,workflow_sha:sha,sha,repository_visibility:'public',runner_environment:'github-hosted',environment:OIDC.environment,sub:`repo:${repo}:environment:${OIDC.environment}`,run_id:'932',run_attempt:'1',iat:nowSec-1,nbf:nowSec-1,exp:nowSec+100};
+const claims={iss:OIDC.issuer,aud:OIDC.audience,repository:repo,repository_id:'1383642474',repository_owner:'stefanovillaggio8-dot',repository_owner_id:'329139919',ref,ref_type:'branch',workflow_ref:OIDC.workflow,workflow_sha:sha,sha,repository_visibility:'public',runner_environment:'github-hosted',environment:OIDC.environment,sub:'repo:stefanovillaggio8-dot@329139919/music-box@1383642474:environment:musicbox-licensed-cloud',run_id:'932',run_attempt:'1',iat:nowSec-1,nbf:nowSec-1,exp:nowSec+100};
 const base=s=>Buffer.from(JSON.stringify(s)).toString('base64url');
 async function signed(more){
  const msg=base({alg:'RS256',kid:jwk.kid})+'.'+base({...claims,...more});
@@ -65,3 +65,5 @@ test('a signed schedule token is allowed only with an explicit schedule switch; 
   assert.equal(await verifyCloudRun(await signed(c),{...options,allowScheduled:true}),null);
  }
 });
+
+test('immutable owner, repository and environment must all match',async()=>{const options={now:nowSec,fetchImpl};const token=await signed({event_name:'workflow_dispatch'});assert.equal((await verifyCloudRun(token,options))?.runId,'932');for(const c of [{sub:'repo:stefanovillaggio8-dot/music-box:environment:musicbox-licensed-cloud'},{repository_owner_id:'329139918'},{sub:'repo:stefanovillaggio8-dot@329139919/music-box@1383642474:environment:foreign'}])assert.equal(await verifyCloudRun(await signed({event_name:'workflow_dispatch',...c}),options),null);});

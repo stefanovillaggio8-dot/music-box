@@ -8,7 +8,7 @@ import {uploadedVersion,smoke} from '../cloud/musicbox-sync/deploy-worker.mjs';
 import {recapProductionSmoke} from '../cloud/musicbox-sync/recap-production-smoke.mjs';
 import {BASE,PAGES,WORKER,normalizeDeployment,inspectAtZero,retryVersionCheck} from './musicbox-canary-core.mjs';
 
-const expectedOld='2cd0fc1f-4105-4b3f-ba73-51a027c717b6';
+const expectedOld='3fed6b43-1e27-4b6e-b7de-5787c85497ea';
 const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account,GITHUB_REPOSITORY_ID:repo,GITHUB_REF:ref,RUNNER_TEMP:temp,PUSH_VAPID_PRIVATE_JWK:push}=process.env;
 const fail=code=>Object.assign(new Error(code),{safe:true});
 if(repo!=='1383642474'||ref!=='refs/heads/main'||!/^[a-f0-9]{32}$/i.test(account??'')||!token||!push||!temp)throw fail('missing-scoped-ci');
@@ -100,7 +100,7 @@ function timed(mode,expected,phase,attempt=0){
    await r.body?.cancel().catch(()=>{});
    throw fail(mode+'-edge-version-mismatch');
   }
-  if(raw.route==='/health'&&(raw.boot!==true||raw.push!==true||raw.recap!==true||raw.cloud!==(mode!=='baseline'))){
+  if(raw.route==='/health'&&(raw.boot!==true||raw.push!==true||raw.recap!==true||raw.cloud!==true)){
    await r.body?.cancel().catch(()=>{});
    throw fail(mode+'-health-contract');
   }

@@ -1,8 +1,9 @@
 const issuer="https://token.actions.githubusercontent.com";
-const repo="stefanovillaggio8-dot/music-box", repositoryId="1383642474", ref="refs/heads/main";
+const owner="stefanovillaggio8-dot", ownerId="329139919", repositoryId="1383642474", ref="refs/heads/main";
+const repo=owner+"/music-box";
 export const OIDC=Object.freeze({
   issuer, keys:issuer+"/.well-known/jwks", audience:"musicbox-licensed-cloud-v1",
-  environment:"musicbox-licensed-cloud", workflow:repo+"/.github/workflows/musicbox-licensed-cloud.yml@"+ref
+  environment:"musicbox-licensed-cloud", subject:"repo:"+owner+"@"+ownerId+"/music-box@"+repositoryId+":environment:musicbox-licensed-cloud", workflow:repo+"/.github/workflows/musicbox-licensed-cloud.yml@"+ref
 });
 const githubId=/^[1-9]\d{0,19}$/;
 const sha=/^[a-f0-9]{40}$/;
@@ -65,10 +66,10 @@ export async function verifyCloudRun(token,{now=Math.floor(Date.now()/1000),fetc
     const [header,body,mac]=parts;
     const h=JSON.parse(decoder.decode(bytes(header))),c=JSON.parse(decoder.decode(bytes(body)));
     if(h.alg!=="RS256"||!kidName.test(h.kid||"")||c.iss!==issuer||c.aud!==OIDC.audience||c.repository!==repo||
-       c.repository_id!==repositoryId||c.ref!==ref||c.ref_type!=="branch"||c.workflow_ref!==OIDC.workflow||
+       c.repository_id!==repositoryId||c.repository_owner!==owner||c.repository_owner_id!==ownerId||c.ref!==ref||c.ref_type!=="branch"||c.workflow_ref!==OIDC.workflow||
        !sha.test(c.sha||"")||c.workflow_sha!==c.sha||c.job_workflow_ref&&c.job_workflow_ref!==OIDC.workflow||
        c.repository_visibility!=="public"||c.runner_environment!=="github-hosted"||
-       c.environment!==OIDC.environment||(c.event_name!=="workflow_dispatch"&&!(allowScheduled===true&&c.event_name==="schedule"))||c.sub!==`repo:${repo}:environment:${OIDC.environment}`||
+       c.environment!==OIDC.environment||(c.event_name!=="workflow_dispatch"&&!(allowScheduled===true&&c.event_name==="schedule"))||c.sub!==OIDC.subject||
        !githubId.test(c.run_id||"")||!githubId.test(c.run_attempt||"")||
        ![c.iat,c.nbf,c.exp].every(Number.isSafeInteger)||c.iat>now+10||c.nbf>now+10||
        c.exp<=now||c.exp<=c.iat||c.exp-c.iat>600||c.nbf>c.exp)return null;
