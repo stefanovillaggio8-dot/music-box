@@ -1,0 +1,35 @@
+name: Music Box queue version metadata audit
+on: workflow_dispatch
+permissions: {}
+jobs:
+  compare:
+    if: github.repository_id == '1383642474' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: musicbox-sync
+    steps:
+      - name: Compare allowlisted versions without deploying or reading libraries
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          if(!/^[a-f0-9]{32}$/i.test(process.env.CF_ACCOUNT||"") || !process.env.CF_TOKEN) throw Error("Missing existing audit scope");
+          const base="https://api.cloudflare.com/client/v4/accounts/"+process.env.CF_ACCOUNT+"/workers/scripts/musicbox-sync/versions/";
+          const versions={restored:"53ddc409-f810-41b4-b34c-21ea1a1379a6",candidate:"177261c0-40d8-4b08-a6a8-815d2d4a6830"};
+          const must=["QUEUE","PROFILE_TOKENS","RUNNER_TOKEN","BOOT_GRANT_KEY","BOOT_GRANTS_ENABLED","BOOT_RUNNERS","MUSICBOX_PUSH_ENABLED","PUSH_VAPID_PRIVATE_JWK","PUSH_VAPID_SUBJECT","RECAP_EVENTS_V1","RECAP_RHYTHM_V1","RECAP_PROBE_TOKEN","RECAP_PROBE_UNTIL","PUBLISHER_PROOF","INDEPENDENT_TRACK_LINK_V1","NATIVE_PUBLISHER_FENCE_V1","LICENSED_CLOUD_BATCH_RUNNERS","LICENSED_CLOUD_OIDC_V1","LICENSED_CLOUD_OIDC_SCHEDULE_V1"];
+          for (const [label,id] of Object.entries(versions)) {
+            const res=await fetch(base+id,{method:"GET",headers:{authorization:"Bearer "+process.env.CF_TOKEN},redirect:"error",signal:AbortSignal.timeout(10000),cache:"no-store"});
+            const body=await res.json();
+            if(!res.ok||body.success!==true){console.log(JSON.stringify({label,status:res.status}));process.exitCode=1;continue}
+            const raw=body.result?.resources?.bindings;
+            if(!raw||typeof raw!=="object"){console.log(JSON.stringify({label,status:res.status,metadata:"unavailable"}));process.exitCode=1;continue}
+            const bindings=Array.isArray(raw)?raw:Object.entries(raw).map(([name,value])=>({...value,name}));
+            const map=Object.fromEntries(bindings.filter(def=>must.includes(def?.name)).map(def=>[def.name,/^[a-z0-9_]{1,40}$/.test(def.type||"")?def.type:"attached"]));
+            const explicitGates={};
+            for(const def of bindings) if(["RECAP_EVENTS_V1","RECAP_RHYTHM_V1","BOOT_GRANTS_ENABLED","INDEPENDENT_TRACK_LINK_V1","NATIVE_PUBLISHER_FENCE_V1","LICENSED_CLOUD_BATCH_RUNNERS","LICENSED_CLOUD_OIDC_V1","LICENSED_CLOUD_OIDC_SCHEDULE_V1"].includes(def?.name)){
+              explicitGates[def.name]=["enabled","disabled","true","false",""].includes(def.text)?def.text:"not-public";
+            }
+            console.log(JSON.stringify({label,http:res.status,bindingTypes:map,missing:must.filter(name=>!(name in map)),explicitGates}));
+          }
+          JS
