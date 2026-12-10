@@ -8,7 +8,7 @@ import {uploadedVersion,smoke} from '../cloud/musicbox-sync/deploy-worker.mjs';
 import {recapProductionSmoke} from '../cloud/musicbox-sync/recap-production-smoke.mjs';
 import {BASE,PAGES,WORKER,normalizeDeployment,inspectAtZero,retryVersionCheck} from './musicbox-canary-core.mjs';
 
-const expectedOld='9d137c8e-d406-4555-8916-21defca58c66';
+const expectedOld='22746388-9c92-4d33-8e50-e0b9363d73b2';
 const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account,GITHUB_REPOSITORY_ID:repo,GITHUB_REF:ref,RUNNER_TEMP:temp,PUSH_VAPID_PRIVATE_JWK:push}=process.env;
 const fail=code=>Object.assign(new Error(code),{safe:true});
 if(repo!=='1383642474'||ref!=='refs/heads/main'||!/^[a-f0-9]{32}$/i.test(account??'')||!token||!push||!temp)throw fail('missing-scoped-ci');
@@ -29,8 +29,9 @@ async function prepare(){
  const manifest=join(cwd,'wrangler.toml');
  const config=await readFile(manifest,'utf8');
  for(const key of ['INDEPENDENT_TRACK_LINK_V1','INDEPENDENT_TRACK_AUTOSTART_V1','INDEPENDENT_TRACK_FOLLOW_V1','LICENSED_CLOUD_OIDC_SCHEDULE_V1']){
-  if(!config.includes(key+' = "disabled"'))throw fail('native-features-not-disabled');
+  if(!config.includes(key+' = "enabled"'))throw fail('public-single-track-gate-missing');
  }
+ if(!config.includes('INDEPENDENT_TRACK_AUTOSTART_PROFILES = "Ste"'))throw fail('public-autostart-not-scoped');
  for(const key of ['NATIVE_PUBLISHER_FENCE_V1','LICENSED_CLOUD_OIDC_V1'])if(!config.includes(key+' = "enabled"'))throw fail('missing-scoped-cloud-config');
  if(!config.includes('LICENSED_CLOUD_GITHUB_PROFILE = "Ste"')||!config.includes('INDEPENDENT_TRACK_PROFILES = "Ste"'))throw fail('scope-mismatch');
  if(!config.includes('LICENSED_CLOUD_BATCH_RUNNERS = ""')||config.includes('[version_metadata]'))throw fail('unexpected-passive-config');
@@ -110,13 +111,12 @@ function timed(mode,expected,phase,attempt=0){
 try{
  await prepare();
  const active=()=>retryVersionCheck(()=>smoke(timed('baseline',expectedOld,'smoke'),{requirePush:true,requireRecap:true}),{allowed:['baseline-edge-version-mismatch'],attempts:8});
- const initial=await status();emit({phase:"deployment-baseline",expected:expectedOld,actual:initial.versions});
  await inspectAtZero({expectedOld,status,upload:async()=>{
   wrangler('upload',['versions','upload','--name',WORKER,'--keep-vars','--strict','--secrets-file',secretPath,'--message','Passive queue, 0% diagnostic']);
   return uploadedVersion(await readFile(uploadLog,'utf8'));
  },split:(old,candidate)=>wrangler('split',['versions','deploy',old+'@100%',candidate+'@0%','--name',WORKER,'--message','Queue probe: original at 100%, candidate at 0%','-y']),
  restore:old=>wrangler('restore',['rollback',old,'--name',WORKER,'--message','Rollback passive queue after failed release checks']),
- promote:candidate=>wrangler('promote',['versions','deploy',candidate+'@100%','--name',WORKER,'--message','Connect authenticated cloud runner; intake disabled','-y']),
+ promote:candidate=>wrangler('promote',['versions','deploy',candidate+'@100%','--name',WORKER,'--message','Enable scoped single-track import and cloud scheduling','-y']),
  probeActive:active,
  probeCanary:async candidate=>{
   await retryVersionCheck(async attempt=>{

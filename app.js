@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.828";
+  const APP_VERSION = "6.829";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -10765,6 +10765,7 @@ if (!sceltaCopia) updateProfileButton();
         window.MusicBoxAudioAlign?.cancel?.();
         if($("lyricsPanel")?.hidden===false)closeLyrics();
       }
+      $("pcSpotifyLink")?._mbCancelSpotifyPaste?.();
       profile = name;
       _pcRefreshVisibleQueue();
       _azzeraCasuale(); // The other account has its own saved cycle.
@@ -16116,6 +16117,7 @@ $("fabGuide").addEventListener("click", () => {
     try{$("cloudClose")?.focus({preventScroll:true});}catch(_){}
   }
   function _chiudiCloudSetup(){
+    $("pcSpotifyLink")?._mbCancelSpotifyPaste?.();
     const el=$("cloudPanel");if(el)el.hidden=true;syncNoScroll();
   }
   $("fabCloud").addEventListener("click",_apriCloudSetup);
@@ -19729,6 +19731,7 @@ if (sicura) {
     try{
       await _pcSyncCall(owner,token,"list");
       if(owner!==profile)return;
+      if(LS.get(_pcKey(owner),"")!==token)$("pcSpotifyLink")?._mbCancelSpotifyPaste?.();
       LS.set(_pcKey(owner),token);el.value="";_pcSyncPanelRefresh();
       void _pcPushRefresh();
     }catch(e){if(owner===profile)$("pcSyncActionMessage").textContent="Collegamento non riuscito: "+e.message;}
@@ -20226,12 +20229,23 @@ if (sicura) {
     }catch(e){if(owner===profile)$("pcSpotifyStatus").textContent=e.message;}
   }
   function _pcFindExactSpotifyMatches(owner,id,isrc=""){
-    const normalizeIsrc=value=>typeof value==="string"?value.toUpperCase().replace(/-/g,""):"";
-    const recording=normalizeIsrc(isrc),usableIsrc=/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(recording);
+    const recording=_pcSpotifyNormalizeIsrc(isrc),usableIsrc=/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(recording);
     const readable=_pcSpotifyReadableCatalog(owner);
     const exact=readable.filter(row=>row.spotifyId===id);
-    return [...new Map((exact.length?exact:usableIsrc?readable.filter(row=>normalizeIsrc(row.isrc)===recording):[])
+    return [...new Map((exact.length?exact:usableIsrc?readable.filter(row=>_pcSpotifyNormalizeIsrc(row.isrc)===recording):[])
       .map(row=>[row.id,row])).values()];
+  }
+  const _pcSpotifyNormalizeIsrc=value=>typeof value==="string"?value.toUpperCase().replace(/-/g,""):"";
+  function _pcSpotifyKnownInProfile(owner,id,isrc){
+    if(owner!==profile)return true;
+    const copied=_mieiCopiati(),recording=_pcSpotifyNormalizeIsrc(isrc);
+    const exact=row=>row.spotifyId===id||(/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(recording)&&
+      _pcSpotifyNormalizeIsrc(row.isrc)===recording);
+    const owns=(row,stable)=>(row.profile||DEFAULT_PROFILE)===owner||copied.has(stable);
+    // Deliberately hidden/deleted rows cannot re-enter via an automatic import.
+    // These are suppression checks, never candidates to display or copy.
+    return tracks.some(row=>row?.id&&row.source!=="stanza-condivisa"&&owns(row,row.id)&&exact(row))||
+      BUILTIN.some(row=>row&&owns(row,_idPerCopia(row))&&exact(row));
   }
   function _pcSpotifyReadableCatalog(owner){
     if(owner!==profile)return [];
@@ -20265,7 +20279,7 @@ if (sicura) {
     }
     return true;
   }
-  async function _pcOfferIndependentSpotifyTrack(owner,key,ref,canonical,active,status,result){
+  async function _pcOfferIndependentSpotifyTrack(owner,key,ref,canonical,active,status,result,pasteIntent){
     if(await _pcShowExistingSpotifyTrack(_pcFindExactSpotifyMatches(owner,ref.id),active,status,result))return true;
     if(!key||!active())return false;
     let proof;
@@ -20275,6 +20289,7 @@ if (sicura) {
       throw error; // No alternate write path after auth, quota or network failure.
     }
     if(!active())return true;
+    if(proof?.sourceStatus==="unavailable"&&proof.trackId===ref.id){result._independentSpotifyNoSource=ref.id;return false;}
     const row=proof?.recording;
     if(proof?.origin!=="artist"||proof.license!=="CC BY 4.0"||row?.id!==ref.id||
         typeof row.title!=="string"||!row.title.trim()||!Array.isArray(row.artists)||!row.artists.length||
@@ -20284,10 +20299,13 @@ if (sicura) {
     if(!active())return true;
     const label=document.createElement("strong");
     label.textContent=[row.artists.join(", "),row.title].join(" · ");
-    const importButton=_pcSpotifyButton("Importa il brano",async()=>{
-      const current=()=>active()&&result.contains(importButton);
+    const autoRevision=proof.autoAllowed===true&&typeof proof.autoRevision==="string"&&
+      /^[a-f0-9]{64}$/.test(proof.autoRevision)?proof.autoRevision:"";
+    const lock=owner+"|"+ref.id;
+    const autoActive=()=>!!autoRevision&&pasteIntent?.canonical===canonical&&pasteIntent.current();
+    const enqueue=async auto=>{
+      const current=()=>active()&&result.contains(importButton)&&(!auto||autoActive());
       if(!current()||importButton.disabled)return;
-      const lock=owner+"|"+ref.id;
       if(_pcIndependentSpotifyWrites.has(lock))return;
       _pcIndependentSpotifyWrites.add(lock);importButton.disabled=true;
       status.textContent="Salvataggio nella coda Music Box…";
@@ -20299,9 +20317,22 @@ if (sicura) {
           if(current()){keep=true;importButton.remove();}
           return;
         }
-        const saved=await _pcSyncCall(owner,key,"independent-track-queue",{link:canonical,rights:true});
+        if(!current())return;
+        if(auto){
+          if(_pcSpotifyKnownInProfile(owner,ref.id,row.isrc)){
+            status.textContent="Brano già registrato nel profilo. Nessuna importazione automatica.";
+            return;
+          }
+          if(_pcSpotifyAutoAttempts.has(lock))return;
+          if(_pcSpotifyAutoAttempts.size>=64)_pcSpotifyAutoAttempts.delete(_pcSpotifyAutoAttempts.keys().next().value);
+          _pcSpotifyAutoAttempts.set(lock,false);
+        }
+        const saved=await _pcSyncCall(owner,key,"independent-track-queue",
+          auto?{link:canonical,autoStart:true,autoRevision}:{link:canonical,rights:true},
+          auto?pasteIntent.controller.signal:undefined);
         if(!current())return;
         if(!/^[a-f0-9]{40}$/.test(saved?.id||""))throw Error("La coda non ha confermato la richiesta.");
+        if(auto&&["queued","active","completed"].includes(saved.state))_pcSpotifyAutoAttempts.set(lock,true);
         if(saved.state==="completed"){
           status.textContent="Brano già pubblicato. Music Box verifica il file prima di aggiungerlo.";
         }else if(saved.state==="queued"||saved.state==="active"){
@@ -20314,24 +20345,58 @@ if (sicura) {
         void _pcFollowWake();
       }catch(error){if(current())status.textContent=error.message||"Impossibile confermare la coda.";}
       finally{_pcIndependentSpotifyWrites.delete(lock);if(!keep)importButton.disabled=false;}
-    });
+    };
+    const importButton=_pcSpotifyButton("Importa il brano",()=>enqueue(false));
     result.append(label," · Fonte autorizzata dall’artista (CC BY 4.0). ",importButton);
     status.textContent="Premi «Importa il brano» per usare la fonte autorizzata e sincronizzare sui dispositivi collegati.";
+    if(autoActive()){
+      if(_pcSpotifyAutoAttempts.get(lock)===true){
+        importButton.remove();status.textContent="Richiesta già confermata. Nessun duplicato aggiunto.";
+      }else if(!_pcSpotifyAutoAttempts.has(lock))await enqueue(true);
+    }
     return true;
   }
-  const _pcIndependentSpotifyWrites=new Set();
+  const _pcIndependentSpotifyWrites=new Set(),_pcSpotifyAutoAttempts=new Map();
+  let _pcSpotifyPasteDispatch=null;
   {
     const field=$("pcSpotifyLink"),form=$("pcSpotifyForm"),preview=$("pcSpotifyPreview");
+    const panel=$("cloudPanel"),sync=$("pcSyncPanel");
     let pending=null,running=null;
-    const visible=()=>$("cloudPanel")?.hidden===false&&$("pcSyncPanel")?.open&&!form.hidden&&!document.hidden;
+    const visible=()=>panel?.hidden===false&&sync?.open&&!form.hidden&&!document.hidden;
+    const cancel=()=>{
+      pending=null;
+      running?.controller.abort();
+    };
+    const wasClosed=records=>records.some(r=>r.attributeName==="open"?r.oldValue!==null||!sync.open:
+      r.oldValue===null||r.target.hidden);
+    const observer=typeof MutationObserver==="function"?new MutationObserver(records=>{
+      if(wasClosed(records))cancel();
+    }):null;
+    for(const [element,name] of [[panel,"hidden"],[sync,"open"],[form,"hidden"]]){
+      if(element)observer?.observe(element,{attributes:true,attributeOldValue:true,attributeFilter:[name]});
+    }
     const submit=()=>{
       if(!pending)return;
       const {owner,key,canonical}=pending;
       if(!visible()||!_pcBatchActive(owner,key)||field.value!==canonical){pending=null;return;}
       if(preview.disabled)return;
-      pending=null;running=canonical;
-      form.requestSubmit(preview); // Only the existing read-only Preview submitter.
+      if(observer&&wasClosed(observer.takeRecords())){cancel();return;}
+      pending=null;
+      const controller=new AbortController();
+      const intent={owner,key,canonical,controller,current:()=>{
+        if(observer&&wasClosed(observer.takeRecords()))cancel();
+        return !controller.signal.aborted&&visible()&&_pcBatchActive(owner,key)&&field.value===canonical;
+      }};
+      running=intent;
+      _pcSpotifyPasteDispatch=intent;
+      try{form.requestSubmit(preview);} // Preview must verify before it can request an auto start.
+      finally{if(_pcSpotifyPasteDispatch===intent)_pcSpotifyPasteDispatch=null;}
     };
+    field._mbCancelSpotifyPaste=cancel;
+    document.addEventListener?.("visibilitychange",cancel);
+    globalThis.addEventListener?.("pagehide",cancel);
+    sync?.addEventListener?.("toggle",()=>{if(!sync.open)cancel();});
+    field.addEventListener("input",cancel);
     field._mbResumeSpotifyPastePreview=()=>{if(!preview.disabled){running=null;submit();}};
     field.addEventListener("paste",e=>{
       const owner=profile,key=LS.get(_pcKey(owner),"");
@@ -20344,8 +20409,9 @@ if (sicura) {
       const canonical="https://open.spotify.com/track/"+ref.id;
       const previous=field.value;
       e.preventDefault();field.value=canonical;
-      if(preview.disabled&&running===canonical){pending=null;return;}
+      if(preview.disabled&&running?.canonical===canonical){pending=null;return;}
       if(preview.disabled&&previous===canonical)return;
+      cancel();
       pending={owner,key,canonical};
       submit();
     });
@@ -20369,10 +20435,14 @@ if (sicura) {
   $("pcSpotifyForm").addEventListener("submit",async e=>{
     e.preventDefault();const owner=profile,key=LS.get(_pcKey(owner),""),link=$("pcSpotifyLink").value;
     const authorized=e.submitter?.id==="pcSpotifyAuthorized",button=$(authorized?"pcSpotifyAuthorized":"pcSpotifyPreview");
+    const dispatch=_pcSpotifyPasteDispatch;
+    _pcSpotifyPasteDispatch=null;
+    const pasteIntent=dispatch?.owner===owner&&dispatch.key===key&&e.submitter===button&&!authorized?dispatch:null;
     const status=$("pcSpotifyStatus"),result=$("pcSpotifyPreviewResult");
     if(authorized&&!key||button.disabled)return;
     const revision={};
     result._independentSpotifyRevision=revision;
+    result._independentSpotifyNoSource=null;
     const ref=MusicBoxSpotifyPlan.link(link);
     const active=()=>{
       const entered=MusicBoxSpotifyPlan.link($("pcSpotifyLink").value);
@@ -20383,7 +20453,7 @@ if (sicura) {
       if(!authorized||ref?.kind==="track"){
         if(!ref)throw Error("Incolla un link diretto a un brano o a una playlist Spotify.");
         const canonical="https://open.spotify.com/"+ref.kind+"/"+ref.id;
-        if(ref.kind==="track"&&await _pcOfferIndependentSpotifyTrack(owner,key,ref,canonical,active,status,result))return;
+        if(ref.kind==="track"&&await _pcOfferIndependentSpotifyTrack(owner,key,ref,canonical,active,status,result,pasteIntent))return;
         if(ref.kind==="track"&&!active())return;
         const preview=await _pcReadSpotifyPreview(owner,key,canonical);
         if(ref.kind==="track"?!active():owner!==profile)return;
@@ -20438,7 +20508,9 @@ if (sicura) {
             ?"Per leggere e salvare l’elenco collega il profilo Music Box. Non serve accedere a Spotify."
             :"Per questa playlist è disponibile solo l’anteprima. Puoi importare l’elenco da un file unico."):
           "Spotify mostra titolo e copertina senza login. Durata, album e ISRC non sono disponibili nell’anteprima.";
-        if(ref.kind==="track"&&key)status.textContent+=" Fonte audio da verificare. Nessuna importazione avviata.";
+        if(ref.kind==="track"&&key)status.textContent+=result._independentSpotifyNoSource===ref.id
+          ?" Nessuna fonte audio autorizzata trovata per questo brano."
+          :" Fonte audio da verificare. Nessuna importazione avviata.";
         return;
       }
       const plan=await MusicBoxSpotifyPlan.load(link,_spotifyApi);

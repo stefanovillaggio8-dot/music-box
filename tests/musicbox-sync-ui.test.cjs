@@ -287,7 +287,7 @@ test("Embed import writes ordered metadata and never queues audio; capped result
   const plan={method:"playlist-embed",trackCount:7,complete:true,title:"Playlist",
     tracks:Array.from({length:7},(_,i)=>({position:i+1,title:"Song "+i,artists:["Artist"],durationMs:120000}))};
   const context={$,get profile(){return profile;},_pcKey:o=>o,LS:{get:()=>"key"},document:{createElement:node},
-    _pcReadSpotifyPreview:async()=>plan,_pcSpotifyList:async()=>{},_pcBatchActive:o=>o===profile,
+    _pcSpotifyPasteDispatch:null,_pcReadSpotifyPreview:async()=>plan,_pcSpotifyList:async()=>{},_pcBatchActive:o=>o===profile,
     MusicBoxSpotifyPlan:require("../spotify-plan.js"),MusicBoxOutbox:{digest:async()=>"a".repeat(64)},Blob,
     _pcSpotifyButton:(text,fn)=>Object.assign(node(),{textContent:text,click:fn}),
     _pcSyncCall:async(o,k,action,body)=>{calls.push({o,k,action,body});return {plan:{received:0}};}};
