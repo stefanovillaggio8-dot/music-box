@@ -2281,8 +2281,8 @@
     "a": "Chiello"
    },
    "[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 2,
-    "s": 758,
+    "v": 3,
+    "s": 779,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -5941,8 +5941,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 1,
-    "s": 74,
+    "v": 2,
+    "s": 102,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -11179,8 +11179,8 @@
     "a": "Coez"
    },
    "[\"che dio mi benedica\",\"luchÃÂÃÂ¨\"]": {
-    "v": 6,
-    "s": 1009,
+    "v": 7,
+    "s": 1063,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11635,8 +11635,8 @@
     "a": "LuchÃÂÃÂ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂÃÂ¨\"]": {
-    "v": 2,
-    "s": 191,
+    "v": 3,
+    "s": 249,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -12344,7 +12344,7 @@
    },
    "[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
     "v": 7,
-    "s": 1063,
+    "s": 1100,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂ¨"
    },
@@ -12800,7 +12800,7 @@
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
     "v": 3,
-    "s": 249,
+    "s": 286,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂ¨"
    },
@@ -13459,8 +13459,8 @@
     "a": "TonyPitony"
    },
    "[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
-    "v": 4,
-    "s": 1250,
+    "v": 5,
+    "s": 1299,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -14089,8 +14089,8 @@
     "a": "ivanBÃ¬"
    },
    "m:2026-12|[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
-    "v": 1,
-    "s": 112,
+    "v": 2,
+    "s": 166,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -14624,7 +14624,7 @@
    },
    "[\"tiscatterò una foto\",\"tiziano ferro\"]": {
     "v": 5,
-    "s": 1299,
+    "s": 1364,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
    },
@@ -15254,7 +15254,7 @@
    },
    "m:2026-12|[\"tiscatterò una foto\",\"tiziano ferro\"]": {
     "v": 2,
-    "s": 166,
+    "s": 230,
     "t": "Tiscatterò una foto",
     "a": "Tiziano Ferro"
    },
