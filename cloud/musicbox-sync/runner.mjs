@@ -55,8 +55,13 @@ async function q(profile,action,payload={}){
   },body:JSON.stringify({profile,action,...payload,
     ...(cloud?{cloudBatch:oidc?"oidc-v1":"v1"}:boot&&process.platform==="win32"?{nativeFenceVersion:1}:{})
   }),signal:AbortSignal.timeout(14000),redirect:"error"});
-  const data=await res.json();
-  if(!res.ok||!data?.ok)throw fail("Coda HTTP "+res.status,res.status>=500||res.status===429);
+  let data;
+  try{data=await res.json();}
+  catch(error){
+    if(!(error instanceof SyntaxError))throw error;
+    if(res.ok)throw fail("Ricevuta coda non verificabile",true);
+  }
+  if(!res.ok||!data?.ok)throw fail("Coda HTTP "+res.status,res.status>=500||[408,429].includes(res.status));
   return data;
 }
 const watchGaming=process.platform==="win32"&&config.convertWhileGaming!==true;
@@ -148,6 +153,7 @@ async function downloadAndPublish(profile,job){
   if(cloud&&(job.kind!=="manual-batch"||job.batchOrigin))throw fail("Lotto non indipendente: il convertitore cloud non lo elabora.");
   // Keep the installed service compatible with jobs from the legacy queue.
   const nativeJob=cloud||[1,2].includes(job.recoverReceiptVersion);
+  const fenced=job.recoverReceiptVersion===2;
   const base=path.join(jobsDir,sha(profile).slice(0,16)+"-"+job.id);
   const ctl=new AbortController();
   let paused="", lost=false, checking=false, checkingGame=false, active=true, phase="download";
@@ -184,9 +190,10 @@ async function downloadAndPublish(profile,job){
     // A durable publisher receipt is sufficient to reconcile the queue; the
     // temporary audio is not required again after a crash. If the atomic rename
     // was interrupted we can still recover the complete flushed receipt.
+    const usableReceipt=value=>validReceipt(value)&&(!fenced||value.trackId!=="");
     const oldReceipt=await readJSON(receipt);
-    const pendingReceipt=validReceipt(oldReceipt)?null:await readJSON(receipt+".tmp");
-    if(validReceipt(oldReceipt)||validReceipt(pendingReceipt)){
+    const pendingReceipt=usableReceipt(oldReceipt)?null:await readJSON(receipt+".tmp");
+    if(usableReceipt(oldReceipt)||usableReceipt(pendingReceipt)){
       const delivery=pendingReceipt||oldReceipt;
       if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
       return {delivery,cleanup};
@@ -244,6 +251,10 @@ async function downloadAndPublish(profile,job){
         const res=await fetch(url,{method:"POST",headers:{...headers,"content-type":type},body,
           signal:AbortSignal.any([ctl.signal,AbortSignal.timeout(120000)]),redirect:"error"});
         const reply=await res.json().catch(()=>null);
+        // A fenced finish may have committed even if its response body was lost.
+        if(fenced&&step==="finish"&&res.ok&&
+           (reply?.ok!==true||typeof reply.trackId!=="string"||!/^b-track-[1-9]\d{0,9}$/.test(reply.trackId)))
+          throw fail("Ricevuta del publisher non verificabile",true);
         if(!res.ok||!reply?.ok)throw Object.assign(fail("Pubblicazione HTTP "+res.status,
           reply?.stageExpired||res.status>=500||[408,429].includes(res.status)),{expired:reply?.stageExpired===true});
         return reply;
@@ -377,6 +388,7 @@ async function downloadAndPublish(profile,job){
       }
       await q(profile,"finish",{...payload,ok:true,detail:published+" disponibili · "+review+" da rivedere"+(reused?" · "+reused+" duplicati evitati":"")});
       await Promise.all([reusePath,reusePath+".tmp"].map(f=>unlink(f).catch(()=>{})));
+      reportCloudOutcome(review>0?"review":"published");
       notify(published,review);
     }else{
       const done=await publishTrack(base,job.link,job.title,job.metadata);
@@ -386,17 +398,30 @@ async function downloadAndPublish(profile,job){
     }
   }catch(e){
     if(e?.code==="ENOSPC")paused="storage";
-    if(!paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,ok:false,
-      retry:e.retry===true||e.name==="TimeoutError"||e.name==="TypeError",detail:e.retry!==undefined?e.message:"Errore durante "+phase}).catch(()=>{});
+    if(!paused&&!lost){
+      const retry=e.retry===true||e.name==="TimeoutError"||e.name==="TypeError";
+      const acknowledged=await q(profile,"finish",{id:job.id,lease:job.lease,ok:false,
+        retry,detail:e.retry!==undefined?e.message:"Errore durante "+phase}).catch(()=>null);
+      // The queue may already have exhausted its retry budget. Don't claim a requeue.
+      reportCloudOutcome(acknowledged?(retry?"retry-requested":"failure-recorded"):"settlement-unconfirmed");
+    }else if(lost)reportCloudOutcome("settlement-unconfirmed");
   }finally{
     active=false;
     clearInterval(timer);
     clearInterval(gameTimer);
     clearTimeout(budget);
-    if(paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,paused:true,
-      ...(paused==="storage"?{storage:true,detail:storageMessage}:paused==="cloud"?{cloudYield:true,detail:"Prosegue alla prossima esecuzione cloud."}:{})}).catch(()=>{});
+    if(paused&&!lost){
+      const acknowledged=await q(profile,"finish",{id:job.id,lease:job.lease,paused:true,
+        ...(paused==="storage"?{storage:true,detail:storageMessage}:paused==="cloud"?{cloudYield:true,detail:"Prosegue alla prossima esecuzione cloud."}:{})}).catch(()=>null);
+      reportCloudOutcome(acknowledged?"paused":"settlement-unconfirmed");
+    }
   }
   return paused;
+}
+function reportCloudOutcome(outcome){
+  if(!oidc)return;
+  console.log("Music Box cloud outcome:",outcome);
+  if(outcome==="failure-recorded"||outcome==="settlement-unconfirmed")process.exitCode=1;
 }
 async function readJSON(file){return readFile(file,"utf8").then(JSON.parse).catch(()=>null);}
 function validReceipt(value){
