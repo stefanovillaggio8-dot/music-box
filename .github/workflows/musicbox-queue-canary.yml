@@ -1,0 +1,40 @@
+name: Music Box queue zero-traffic diagnostic
+on: workflow_dispatch
+permissions: {}
+concurrency:
+  group: musicbox-sync-deploy
+  cancel-in-progress: false
+jobs:
+  verify-at-zero:
+    if: github.repository_id == '1383642474' && github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: musicbox-sync
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: |
+            cloud/musicbox-sync
+            tools/musicbox-canary-core.mjs
+            tools/musicbox-queue-canary.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Test candidate with no ordinary requests, then restore exact baseline
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PUSH_VAPID_PRIVATE_JWK: ${{ secrets.PUSH_VAPID_PRIVATE_JWK }}
+        run: node tools/musicbox-queue-canary.mjs
+      - name: Preserve sanitized diagnostic results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: musicbox-zero-percent-report
+          path: ${{ runner.temp }}/musicbox-zero-percent-report.jsonl
+          retention-days: 2
+          if-no-files-found: ignore
