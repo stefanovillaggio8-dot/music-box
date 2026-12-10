@@ -1511,7 +1511,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.829";
+  const APP_VERSION = "6.830";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -20232,10 +20232,36 @@ if (sicura) {
     const recording=_pcSpotifyNormalizeIsrc(isrc),usableIsrc=/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(recording);
     const readable=_pcSpotifyReadableCatalog(owner);
     const exact=readable.filter(row=>row.spotifyId===id);
-    return [...new Map((exact.length?exact:usableIsrc?readable.filter(row=>_pcSpotifyNormalizeIsrc(row.isrc)===recording):[])
-      .map(row=>[row.id,row])).values()];
+    const identified=exact.length?exact:usableIsrc?readable.filter(row=>_pcSpotifyNormalizeIsrc(row.isrc)===recording):[];
+    const aliases=identified.length?null:_pcSpotifyPhysicalAliases(id);
+    const matches=aliases?readable.filter(row=>row.builtin===true&&(row.profile||DEFAULT_PROFILE)===owner&&
+      _pcSpotifyExactAlias(row,row.id,id,aliases)):identified;
+    return [...new Map(matches.map(row=>[row.id,row])).values()];
   }
   const _pcSpotifyNormalizeIsrc=value=>typeof value==="string"?value.toUpperCase().replace(/-/g,""):"";
+  const _pcSpotifyValidId=value=>typeof value==="string"&&/^[A-Za-z0-9]{22}$/.test(value);
+  function _pcSpotifyPhysicalId(file){
+    const number=typeof file==="string"?/^songs\/track-([1-9]\d{0,9})\.mp3$/.exec(file)?.[1]:null;
+    return number?"b-track-"+number:"";
+  }
+  function _pcSpotifyPhysicalAliases(id){
+    const matches=new Set();
+    if(!_pcSpotifyValidId(id))return matches;
+    // Borrow only recording identity for an identical published asset, never access to another library.
+    for(const row of BUILTIN){
+      const stable=_pcSpotifyPhysicalId(row?.file);
+      if(stable&&row.spotifyId===id)matches.add(stable);
+    }
+    if(matches.size)for(const row of BUILTIN){
+      if(_pcSpotifyValidId(row?.spotifyId)&&row.spotifyId!==id)
+        matches.delete(_pcSpotifyPhysicalId(row.file));
+    }
+    return matches;
+  }
+  function _pcSpotifyExactAlias(row,stable,id,aliases){
+    return aliases.has(stable)&&_pcSpotifyPhysicalId(row.file)===stable&&
+      (!_pcSpotifyValidId(row.spotifyId)||row.spotifyId===id);
+  }
   function _pcSpotifyKnownInProfile(owner,id,isrc){
     if(owner!==profile)return true;
     const copied=_mieiCopiati(),recording=_pcSpotifyNormalizeIsrc(isrc);
@@ -20244,8 +20270,13 @@ if (sicura) {
     const owns=(row,stable)=>(row.profile||DEFAULT_PROFILE)===owner||copied.has(stable);
     // Deliberately hidden/deleted rows cannot re-enter via an automatic import.
     // These are suppression checks, never candidates to display or copy.
-    return tracks.some(row=>row?.id&&row.source!=="stanza-condivisa"&&owns(row,row.id)&&exact(row))||
-      BUILTIN.some(row=>row&&owns(row,_idPerCopia(row))&&exact(row));
+    if(tracks.some(row=>row?.id&&row.source!=="stanza-condivisa"&&owns(row,row.id)&&exact(row))||
+       BUILTIN.some(row=>row&&owns(row,_idPerCopia(row))&&exact(row)))return true;
+    const aliases=_pcSpotifyPhysicalAliases(id);
+    return aliases.size>0&&BUILTIN.some(row=>{
+      const stable=_pcSpotifyPhysicalId(row?.file);
+      return stable&&owns(row,stable)&&_pcSpotifyExactAlias(row,stable,id,aliases);
+    });
   }
   function _pcSpotifyReadableCatalog(owner){
     if(owner!==profile)return [];
