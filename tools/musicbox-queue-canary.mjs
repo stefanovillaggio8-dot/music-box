@@ -110,6 +110,7 @@ function timed(mode,expected,phase,attempt=0){
 try{
  await prepare();
  const active=()=>retryVersionCheck(()=>smoke(timed('baseline',expectedOld,'smoke'),{requirePush:true,requireRecap:true}),{allowed:['baseline-edge-version-mismatch'],attempts:8});
+ const initial=await status();emit({phase:"deployment-baseline",expected:expectedOld,actual:initial.versions});
  await inspectAtZero({expectedOld,status,upload:async()=>{
   wrangler('upload',['versions','upload','--name',WORKER,'--keep-vars','--strict','--secrets-file',secretPath,'--message','Passive queue, 0% diagnostic']);
   return uploadedVersion(await readFile(uploadLog,'utf8'));
