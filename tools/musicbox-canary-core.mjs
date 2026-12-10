@@ -71,3 +71,13 @@ export async function inspectAtZero({expectedOld,status,upload,split,restore,pro
   }
  }
 }
+
+export async function retryVersionCheck(probe,{allowed,attempts=16,wait=delay}){
+ if(!Number.isInteger(attempts)||attempts<1||attempts>18)throw safety('unbounded-propagation-check');
+ for(let i=0;i<attempts;i++){
+  try{return await probe(i);}catch(error){
+   if(error?.safe!==true||!allowed.includes(error.message)||i===attempts-1)throw error;
+   await wait(4500);
+  }
+ }
+}

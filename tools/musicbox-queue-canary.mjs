@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {uploadedVersion,smoke} from '../cloud/musicbox-sync/deploy-worker.mjs';
 import {recapProductionSmoke} from '../cloud/musicbox-sync/recap-production-smoke.mjs';
-import {BASE,PAGES,WORKER,normalizeDeployment,inspectAtZero} from './musicbox-canary-core.mjs';
+import {BASE,PAGES,WORKER,normalizeDeployment,inspectAtZero,retryVersionCheck} from './musicbox-canary-core.mjs';
 
 const expectedOld='53ddc409-f810-41b4-b34c-21ea1a1379a6';
 const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account,GITHUB_REPOSITORY_ID:repo,GITHUB_REF:ref,RUNNER_TEMP:temp,PUSH_VAPID_PRIVATE_JWK:push}=process.env;
@@ -45,7 +45,7 @@ async function prepare(){
  await writeFile(entry,edge);
  const file=join(cwd,'worker.mjs');
  let src=await readFile(file,'utf8');
- src=exact(src,'const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN);','command.mbDeploySynthetic=true;\n    const lane=req.headers.get("X-MB-Audit-Phase")==="cutover"?"cutover":"zero";\n    const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN+":"+lane);');
+ src=exact(src,'const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN);','command.mbDeploySynthetic=true;\n    const hop=req.headers.get("X-MB-Audit-Phase")||"";\n    const lane=/^cutover-(?:[0-9]|1[0-7])$/.test(hop)?hop:"zero";\n    const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN+":"+lane);');
  src=exact(src,'    return result.data?json(result.data):error(result.message,result.status);\n  }\n  async testPush',[
   '    const reply=result.data?json(result.data):error(result.message,result.status);',
   '    if(b.mbDeploySynthetic===true&&b.action===EVENTS_ACTION&&this.env.MB_AUDIT_VERSION?.id)',
@@ -76,12 +76,12 @@ async function status(){
  if(b.success!==true)throw fail('deployment-status-response');
  return normalizeDeployment(b.result?.deployments?.[0]);
 }
-function timed(mode,expected,phase){
+function timed(mode,expected,phase,attempt=0){
  return async(url,opt={})=>{
   if(new URL(url).origin!==BASE)throw fail('unexpected-diagnostic-host');
   const headers=new Headers(opt.headers);
   if(expected&&mode==='override')headers.set('Cloudflare-Workers-Version-Overrides',WORKER+'="'+expected+'"');
-  if(mode==='promoted'&&phase==='recap')headers.set('X-MB-Audit-Phase','cutover');
+  if(mode==='promoted'&&phase==='recap')headers.set('X-MB-Audit-Phase','cutover-'+attempt);
   const t=Date.now();
   let r;
   try {r=await fetch(url,{...opt,headers});}
@@ -107,7 +107,7 @@ function timed(mode,expected,phase){
 }
 try{
  await prepare();
- const active=()=>smoke(timed('baseline',null,'smoke'),{requirePush:true,requireRecap:true});
+ const active=()=>retryVersionCheck(()=>smoke(timed('baseline',null,'smoke'),{requirePush:true,requireRecap:true}),{allowed:['baseline-edge-version-mismatch'],attempts:8});
  await inspectAtZero({expectedOld,status,upload:async()=>{
   wrangler('upload',['versions','upload','--name',WORKER,'--keep-vars','--strict','--secrets-file',secretPath,'--message','Passive queue, 0% diagnostic']);
   return uploadedVersion(await readFile(uploadLog,'utf8'));
@@ -124,20 +124,15 @@ try{
   emit({phase:'candidate-recap-result',calls:calls.length,candidateDO:calls.filter(x=>x.object==='candidate').length});
  },
  probeLive:async candidate=>{
-  const limit=Date.now()+240000;
-  for(let n=0;;n++){
-   try{
-    await smoke(timed('promoted',candidate,'smoke'),{requirePush:true,requireRecap:true});
-   }catch(e){if(e.message!=='promoted-edge-version-mismatch'||Date.now()>=limit)throw e;await delay(4000);continue;}
+  await retryVersionCheck(async attempt=>{
+   await smoke(timed('promoted',candidate,'smoke'),{requirePush:true,requireRecap:true});
    const from=timeline.length;
-   await recapProductionSmoke(BASE,PAGES,recapToken,timed('promoted',candidate,'recap'));
+   await recapProductionSmoke(BASE,PAGES,recapToken,timed('promoted',candidate,'recap',attempt));
    const seen=timeline.slice(from).filter(x=>x.phase==='recap');
    const exactDO=seen.length>0&&seen.every(x=>x.object==='candidate');
-   emit({phase:'promoted-recap-result',calls:seen.length,candidateDO:seen.filter(x=>x.object==='candidate').length});
-   if(exactDO)break;
-   if(Date.now()>=limit)throw fail('promoted-durable-object-version-not-confirmed');
-   await delay(6000);
-  }
+   emit({phase:'promoted-recap-result',attempt,calls:seen.length,candidateDO:seen.filter(x=>x.object==='candidate').length});
+   if(!exactDO)throw fail('promoted-durable-object-version-not-confirmed');
+  },{allowed:['promoted-edge-version-mismatch','promoted-durable-object-version-not-confirmed']});
  },
  report:emit});
 }catch(e){
