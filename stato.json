@@ -18908,13 +18908,13 @@
    },
    "[\"tutto questo sei tu\",\"ultimo\"]": {
     "v": 10,
-    "s": 561,
+    "s": 565,
     "t": "Tutto questo sei tu",
     "a": "Ultimo"
    },
    "m:2026-12|[\"tutto questo sei tu\",\"ultimo\"]": {
     "v": 10,
-    "s": 629,
+    "s": 633,
     "t": "Tutto questo sei tu",
     "a": "Ultimo"
    },
@@ -18955,14 +18955,14 @@
     "a": "Bon Iver"
    },
    "[\"22 settembre\",\"ultimo\"]": {
-    "v": 11,
-    "s": 532,
+    "v": 12,
+    "s": 571,
     "t": "22 settembre",
     "a": "Ultimo"
    },
    "m:2026-12|[\"22 settembre\",\"ultimo\"]": {
-    "v": 11,
-    "s": 596,
+    "v": 12,
+    "s": 642,
     "t": "22 settembre",
     "a": "Ultimo"
    },
