@@ -2588,7 +2588,7 @@
    },
    "[\"davide e golia\",\"kid yugi\"]": {
     "v": 8,
-    "s": 1133,
+    "s": 1161,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -5234,7 +5234,7 @@
    },
    "m:2026-12|[\"davide e golia\",\"kid yugi\"]": {
     "v": 5,
-    "s": 565,
+    "s": 593,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -14671,8 +14671,8 @@
     "a": "Coez"
    },
    "[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 6,
-    "s": 1009,
+    "v": 7,
+    "s": 1063,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
@@ -15127,8 +15127,8 @@
     "a": "Luchè"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 2,
-    "s": 191,
+    "v": 3,
+    "s": 249,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
