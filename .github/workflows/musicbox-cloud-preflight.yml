@@ -1,0 +1,73 @@
+name: Music Box hosted readiness
+on:
+  push:
+    branches: ['ci/musicbox-cloud-preflight-20261210']
+    paths: ['.github/workflows/musicbox-cloud-preflight.yml']
+permissions: {}
+concurrency:
+  group: musicbox-cloud-preflight
+  cancel-in-progress: false
+jobs:
+  verify-read-only:
+    if: github.repository_id == '1383642474' && github.event.repository.visibility == 'public' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify the hosted execution and its read-only scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${RUNNER_ENVIRONMENT:?}" = github-hosted
+          test "${GITHUB_REF:?}" = refs/heads/ci/musicbox-cloud-preflight-20261210
+          test -x /usr/bin/ffmpeg && test -x /usr/bin/ffprobe
+          /usr/bin/ffmpeg -version | sed -n '1p'
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const issue=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          assert.equal(issue.protocol,'https:');
+          assert.match(issue.hostname,/^(?:[a-z0-9-]+\.)*actions\.githubusercontent\.com$/);
+          const aud='musicbox-licensed-cloud-preflight-v1';
+          issue.searchParams.set('audience',aud);
+          const options={redirect:'error',signal:AbortSignal.timeout(10000)};
+          const issued=await fetch(issue,{...options,headers:{authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}});
+          assert.equal(issued.status,200);
+          const token=(await issued.json()).value;
+          const [a,b,c]=token.split('.');
+          const header=JSON.parse(Buffer.from(a,'base64url')), payload=JSON.parse(Buffer.from(b,'base64url'));
+          assert.equal(header.alg,'RS256');
+          const keys=await fetch('https://token.actions.githubusercontent.com/.well-known/jwks',options);
+          assert.equal(keys.status,200);
+          const key=(await keys.json()).keys.find(k=>k.kid===header.kid&&k.kty==='RSA');
+          assert.ok(key);
+          const cryptoKey=await crypto.subtle.importKey('jwk',key,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+          assert.equal(await crypto.subtle.verify('RSASSA-PKCS1-v1_5',cryptoKey,Buffer.from(c,'base64url'),Buffer.from(a+'.'+b)),true);
+          assert.equal(payload.iss,'https://token.actions.githubusercontent.com');
+          assert.equal(payload.aud,aud);
+          assert.equal(payload.repository_id,'1383642474');
+          assert.equal(payload.ref,process.env.GITHUB_REF);
+          assert.equal(payload.repository_visibility,'public');
+          assert.equal(payload.runner_environment,'github-hosted');
+          assert.equal(payload.event_name,'push');
+          assert.ok(payload.exp>Date.now()/1000);
+          const sites=[
+            ['https://5293921e-musicbox-dal-telefono.stefanovillaggio8.workers.dev/health',r=>r.scopedRunnerContract==='musicbox-lease-upload-v1'],
+            ['https://musicbox-sync.stefanovillaggio8.workers.dev/health',r=>r.ok===true]
+          ];
+          for(const [url,test] of sites){const r=await fetch(url,options);assert.equal(r.status,200);assert.ok(test(await r.json()));}
+          console.log('Verified signed GitHub-hosted identity and read-only Cloudflare health; no production credential was used.');
+          JS
+          dir=$(mktemp -d "${RUNNER_TEMP}/musicbox-readiness.XXXXXXXX")
+          trap 'rm -rf -- "$dir"' EXIT
+          # Chris Zabriskie - Cylinder Five: creator CC BY 4.0, exact licensed source. No upload or artifact.
+          curl --proto '=https' --fail --silent --show-error --max-time 45 -o "$dir/input.m4a" 'https://audio.chriszabriskie.com/cylinders/cylinders-05.m4a'
+          printf '%s  %s\n' '6bfc484b9c8e60a2b162112086224ce052e97265f77de540d3a5587c9eff54a1' "$dir/input.m4a" | sha256sum --strict --check
+          /usr/bin/ffmpeg -hide_banner -loglevel error -nostdin -i "$dir/input.m4a" -codec:a libmp3lame -b:a 160k "$dir/verified.mp3"
+          /usr/bin/ffmpeg -hide_banner -loglevel error -nostdin -i "$dir/verified.mp3" -f null -
+          duration=$(/usr/bin/ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$dir/verified.mp3")
+          awk -v seconds="$duration" 'BEGIN { if (seconds < 172 || seconds > 175) exit 1 }'
+          echo 'Licensed recording converted and decoded on GitHub-hosted Linux; no catalog write, artifact, or library addition.'
