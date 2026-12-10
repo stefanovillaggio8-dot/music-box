@@ -24,7 +24,12 @@ jobs:
           set -euo pipefail
           test "${RUNNER_ENVIRONMENT:?}" = github-hosted
           test "${GITHUB_REF:?}" = refs/heads/ci/musicbox-cloud-preflight-20261210
-          test -x /usr/bin/ffmpeg && test -x /usr/bin/ffprobe
+          if [[ ! -x /usr/bin/ffmpeg || ! -x /usr/bin/ffprobe ]]; then
+            timeout 125s sudo apt-get -qq update
+            timeout 125s sudo apt-get -qq install --no-install-recommends ffmpeg
+          fi
+          test -x /usr/bin/ffmpeg
+          test -x /usr/bin/ffprobe
           /usr/bin/ffmpeg -version | sed -n '1p'
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
