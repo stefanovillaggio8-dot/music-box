@@ -47,7 +47,7 @@ async function prepare(){
  await writeFile(entry,edge);
  const file=join(cwd,'worker.mjs');
  let src=await readFile(file,'utf8');
- src=exact(src,'const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN);','command.mbDeploySynthetic=true;\n    const hop=req.headers.get("X-MB-Audit-Phase")||"";\n    const lane=/^cutover-(?:[0-9]|1[0-7])$/.test(hop)?hop:"zero";\n    const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN+":"+lane);');
+ src=exact(src,'const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN);','command.mbDeploySynthetic=true;\n    const hop=req.headers.get("X-MB-Audit-Phase")||"";\n    const lane=/^(?:cutover|zero)-(?:[0-9]|1[0-7])$/.test(hop)?hop:"zero";\n    const scope=profile+":"+await hash(env.RECAP_PROBE_TOKEN+":"+lane);');
  src=exact(src,'    return result.data?json(result.data):error(result.message,result.status);\n  }\n  async testPush',[
   '    const reply=result.data?json(result.data):error(result.message,result.status);',
   '    if(b.mbDeploySynthetic===true&&b.action===EVENTS_ACTION&&this.env.MB_AUDIT_VERSION?.id)',
@@ -83,7 +83,7 @@ function timed(mode,expected,phase,attempt=0){
   if(new URL(url).origin!==BASE)throw fail('unexpected-diagnostic-host');
   const headers=new Headers(opt.headers);
   if(expected&&mode==='override')headers.set('Cloudflare-Workers-Version-Overrides',WORKER+'="'+expected+'"');
-  if(mode==='promoted'&&phase==='recap')headers.set('X-MB-Audit-Phase','cutover-'+attempt);
+  if((mode==='promoted'||mode==='override')&&phase==='recap')headers.set('X-MB-Audit-Phase',(mode==='promoted'?'cutover-':'zero-')+attempt);
   const t=Date.now();
   let r;
   try {r=await fetch(url,{...opt,headers});}
@@ -118,12 +118,13 @@ try{
  promote:candidate=>wrangler('promote',['versions','deploy',candidate+'@100%','--name',WORKER,'--message','Connect authenticated cloud runner; intake disabled','-y']),
  probeActive:active,
  probeCanary:async candidate=>{
-  const probe=()=>smoke(timed('override',candidate,'smoke'),{requirePush:true,requireRecap:true});
-  for(let n=0;;n++){try{await probe();break;}catch(e){if(e.message!=='override-edge-version-mismatch'||n>=5)throw e;await delay(2500);}}
-  const from=timeline.length;
-  await recapProductionSmoke(BASE,PAGES,recapToken,timed('override',candidate,'recap'));
-  const calls=timeline.slice(from).filter(x=>x.phase==='recap');
-  emit({phase:'candidate-recap-result',calls:calls.length,candidateDO:calls.filter(x=>x.object==='candidate').length});
+  await retryVersionCheck(async attempt=>{
+   await smoke(timed('override',candidate,'smoke'),{requirePush:true,requireRecap:true});
+   const from=timeline.length;
+   await recapProductionSmoke(BASE,PAGES,recapToken,timed('override',candidate,'recap',attempt));
+   const calls=timeline.slice(from).filter(x=>x.phase==='recap');
+   emit({phase:'candidate-recap-result',attempt,calls:calls.length,candidateDO:calls.filter(x=>x.object==='candidate').length});
+  },{allowed:['override-edge-version-mismatch'],attempts:12});
  },
  probeLive:async candidate=>{
   await retryVersionCheck(async attempt=>{
