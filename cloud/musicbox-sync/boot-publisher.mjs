@@ -12,12 +12,21 @@ export function bootConfig(raw,appDir){
   return {...raw,ffmpeg:path.win32.join(appDir,"ffmpeg.exe"),ffprobe:path.win32.join(appDir,"ffprobe.exe"),
     authorizedHosts:["upload.wikimedia.org"]};
 }
-export async function assertBootAvailability(fetcher=fetch){
+export function cloudBatchConfig(raw){
+  if(process.platform!=="linux"||!raw||typeof raw!=="object"||Array.isArray(raw)||
+     Object.keys(raw).some(key=>!["endpoint","runnerToken","profiles","minFreeBytes"].includes(key))||
+     raw.endpoint!==BOOT_QUEUE||!opaque(raw.runnerToken)||!Array.isArray(raw.profiles)||raw.profiles.length!==1)
+    throw Error("Configurazione cloud del convertitore non consentita");
+  return {...raw,ffmpeg:"/usr/bin/ffmpeg",ffprobe:"/usr/bin/ffprobe",authorizedHosts:["upload.wikimedia.org"]};
+}
+export async function assertBootAvailability(fetcher=fetch,{cloud=false,oidc=false}={}){
   const responses=await Promise.all([BOOT_QUEUE,BOOT_PUBLISHER].map(origin=>fetcher(origin+"/health",{
     redirect:"error",cache:"no-store",signal:AbortSignal.timeout(8000)
   })));
-  for(const response of responses){
-    if(!response.ok||(await response.json()).scopedRunnerContract!==BOOT_CONTRACT)
+  for(const [index,response] of responses.entries()){
+    if(!response.ok)throw Error("Pubblicazione limitata al job non ancora supportata; servizio fermo");
+    const caps=await response.json();
+    if(caps.scopedRunnerContract!==BOOT_CONTRACT || (cloud&&index===0&&(oidc?caps.licensedCloudOidc:caps.licensedCloudBatch)!=="v1"))
       throw Error("Pubblicazione limitata al job non ancora supportata; servizio fermo");
   }
 }

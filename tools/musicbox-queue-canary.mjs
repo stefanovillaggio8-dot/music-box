@@ -8,7 +8,7 @@ import {uploadedVersion,smoke} from '../cloud/musicbox-sync/deploy-worker.mjs';
 import {recapProductionSmoke} from '../cloud/musicbox-sync/recap-production-smoke.mjs';
 import {BASE,PAGES,WORKER,normalizeDeployment,inspectAtZero,retryVersionCheck} from './musicbox-canary-core.mjs';
 
-const expectedOld='53ddc409-f810-41b4-b34c-21ea1a1379a6';
+const expectedOld='2cd0fc1f-4105-4b3f-ba73-51a027c717b6';
 const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account,GITHUB_REPOSITORY_ID:repo,GITHUB_REF:ref,RUNNER_TEMP:temp,PUSH_VAPID_PRIVATE_JWK:push}=process.env;
 const fail=code=>Object.assign(new Error(code),{safe:true});
 if(repo!=='1383642474'||ref!=='refs/heads/main'||!/^[a-f0-9]{32}$/i.test(account??'')||!token||!push||!temp)throw fail('missing-scoped-ci');
@@ -28,9 +28,11 @@ async function prepare(){
  await cp(resolve('cloud/musicbox-sync'),cwd,{recursive:true});
  const manifest=join(cwd,'wrangler.toml');
  const config=await readFile(manifest,'utf8');
- for(const key of ['INDEPENDENT_TRACK_LINK_V1','INDEPENDENT_TRACK_AUTOSTART_V1','INDEPENDENT_TRACK_FOLLOW_V1','NATIVE_PUBLISHER_FENCE_V1','LICENSED_CLOUD_OIDC_V1','LICENSED_CLOUD_OIDC_SCHEDULE_V1']){
+ for(const key of ['INDEPENDENT_TRACK_LINK_V1','INDEPENDENT_TRACK_AUTOSTART_V1','INDEPENDENT_TRACK_FOLLOW_V1','LICENSED_CLOUD_OIDC_SCHEDULE_V1']){
   if(!config.includes(key+' = "disabled"'))throw fail('native-features-not-disabled');
  }
+ for(const key of ['NATIVE_PUBLISHER_FENCE_V1','LICENSED_CLOUD_OIDC_V1'])if(!config.includes(key+' = "enabled"'))throw fail('missing-scoped-cloud-config');
+ if(!config.includes('LICENSED_CLOUD_GITHUB_PROFILE = "Ste"')||!config.includes('INDEPENDENT_TRACK_PROFILES = "Ste"'))throw fail('scope-mismatch');
  if(!config.includes('LICENSED_CLOUD_BATCH_RUNNERS = ""')||config.includes('[version_metadata]'))throw fail('unexpected-passive-config');
  await writeFile(manifest,config+'\n[version_metadata]\nbinding = "MB_AUDIT_VERSION"\n');
  const entry=join(cwd,'worker-entry.mjs');
@@ -98,7 +100,7 @@ function timed(mode,expected,phase,attempt=0){
    await r.body?.cancel().catch(()=>{});
    throw fail(mode+'-edge-version-mismatch');
   }
-  if(raw.route==='/health'&&(raw.boot!==true||raw.push!==true||raw.recap!==true||raw.cloud!==false)){
+  if(raw.route==='/health'&&(raw.boot!==true||raw.push!==true||raw.recap!==true||raw.cloud!==(mode!=='baseline'))){
    await r.body?.cancel().catch(()=>{});
    throw fail(mode+'-health-contract');
   }
@@ -107,13 +109,13 @@ function timed(mode,expected,phase,attempt=0){
 }
 try{
  await prepare();
- const active=()=>retryVersionCheck(()=>smoke(timed('baseline',null,'smoke'),{requirePush:true,requireRecap:true}),{allowed:['baseline-edge-version-mismatch'],attempts:8});
+ const active=()=>retryVersionCheck(()=>smoke(timed('baseline',expectedOld,'smoke'),{requirePush:true,requireRecap:true}),{allowed:['baseline-edge-version-mismatch'],attempts:8});
  await inspectAtZero({expectedOld,status,upload:async()=>{
   wrangler('upload',['versions','upload','--name',WORKER,'--keep-vars','--strict','--secrets-file',secretPath,'--message','Passive queue, 0% diagnostic']);
   return uploadedVersion(await readFile(uploadLog,'utf8'));
  },split:(old,candidate)=>wrangler('split',['versions','deploy',old+'@100%',candidate+'@0%','--name',WORKER,'--message','Queue probe: original at 100%, candidate at 0%','-y']),
  restore:old=>wrangler('restore',['rollback',old,'--name',WORKER,'--message','Rollback passive queue after failed release checks']),
- promote:candidate=>wrangler('promote',['versions','deploy',candidate+'@100%','--name',WORKER,'--message','Passive queue; public imports remain disabled','-y']),
+ promote:candidate=>wrangler('promote',['versions','deploy',candidate+'@100%','--name',WORKER,'--message','Connect authenticated cloud runner; intake disabled','-y']),
  probeActive:active,
  probeCanary:async candidate=>{
   const probe=()=>smoke(timed('override',candidate,'smoke'),{requirePush:true,requireRecap:true});

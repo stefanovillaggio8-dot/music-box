@@ -1,0 +1,48 @@
+name: Music Box single-track cloud pilot
+on:
+  workflow_dispatch:
+  schedule:
+    # Fall back off the top of the hour; GitHub may delay a tick.
+    - cron: '3,13,23,33,43,53 * * * *'
+permissions: {}
+concurrency:
+  group: musicbox-single-track-cloud-pilot
+  cancel-in-progress: false
+jobs:
+  serve-one:
+    if: >-
+      github.repository_id == '1383642474' && github.ref == 'refs/heads/main' &&
+      github.event.repository.private == false && github.event.repository.visibility == 'public' &&
+      vars.MUSICBOX_LICENSED_CLOUD_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'schedule' && vars.MUSICBOX_LICENSED_CLOUD_AUTO_ENABLED == 'true'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: musicbox-licensed-cloud
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          sparse-checkout: cloud/musicbox-sync
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check media tools
+        shell: bash
+        run: |
+          if [[ ! -x /usr/bin/ffmpeg || ! -x /usr/bin/ffprobe ]]; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends ffmpeg
+          fi
+          test -x /usr/bin/ffmpeg && test -x /usr/bin/ffprobe
+      - name: Process one qualified recording
+        shell: bash
+        env:
+          MUSICBOX_CLOUD_PROFILE: ${{ vars.MUSICBOX_CLOUD_PROFILE }}
+        run: |
+          test -n "$MUSICBOX_CLOUD_PROFILE"
+          private=$(mktemp -d "${RUNNER_TEMP}/musicbox-import.XXXXXXXX")
+          node cloud/musicbox-sync/runner.mjs "$private/context.json" --cloud-oidc-once

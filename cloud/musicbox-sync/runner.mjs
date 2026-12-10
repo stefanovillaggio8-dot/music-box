@@ -8,14 +8,21 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { normalizeLink } from "./worker.mjs";
 import { discoverSources } from "./discovery.mjs";
+import { officialIncompetechProof, pinnedLicensedSource, pinnedLicensedProof } from "./licensed-audio-policy.mjs";
+import { assertPublishedBytes } from "./published-readback.mjs";
 
 const exec=promisify(execFile), MAX=25*1024*1024;
 const pub="https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
 const file=process.argv[2];
 if(!file)throw Error("Fornisci il percorso del file di configurazione locale");
-const boot=process.argv[3]==="--windows-service"?await import("./boot-publisher.mjs"):null;
-const raw=JSON.parse((await readFile(file,"utf8")).replace(/^\ufeff/,""));
-const config=boot?boot.bootConfig(raw,path.dirname(fileURLToPath(import.meta.url))):raw;
+const mode=process.argv[3]||"interactive";
+if(!["interactive","--windows-service","--cloud-once","--cloud-oidc-once"].includes(mode))throw Error("Modalità del convertitore non valida");
+const oidc=mode==="--cloud-oidc-once";
+const cloud=mode==="--cloud-once"||oidc;
+const identity=oidc?await import("./github-cloud-runner.mjs"):null;
+const boot=mode!=="interactive"?await import("./boot-publisher.mjs"):null;
+const raw=oidc?null:JSON.parse((await readFile(file,"utf8")).replace(/^\ufeff/,""));
+const config=oidc?identity.runnerConfig(process.env,boot.BOOT_QUEUE):cloud?boot.cloudBatchConfig(raw):boot?boot.bootConfig(raw,path.dirname(fileURLToPath(import.meta.url))):raw;
 const root=path.dirname(path.resolve(file));
 const jobsDir=path.join(root,"jobs");
 const minFreeBytes=config.minFreeBytes??512*1024*1024;
@@ -26,8 +33,9 @@ if(endpoint.protocol!=="https:"||endpoint.username||endpoint.password||endpoint.
    !/^musicbox-sync\.[a-z0-9-]+\.workers\.dev$/.test(endpoint.hostname))throw Error("URL coda non valido");
 if(!Array.isArray(config.profiles)||!config.profiles.length||config.profiles.length>15||
  config.profiles.some(x=>typeof x!=="string"||!/^[\p{L}\p{N} _.-]{1,40}$/u.test(x)))throw Error("Profili non validi");
-if(!config.runnerToken||(!boot&&!config.publishKey))throw Error("Mancano le chiavi del servizio");
-if(boot)await boot.assertBootAvailability();
+if((!oidc&&!config.runnerToken)||(!boot&&!config.publishKey))throw Error("Mancano le chiavi del servizio");
+if(boot)await boot.assertBootAvailability(fetch,{cloud,oidc});
+const runnerToken=oidc?identity.githubTokenReader(process.env):async()=>config.runnerToken;
 await mkdir(jobsDir,{recursive:true});
 try{setPriority(0,10)}catch{}
 const fail=(msg,retry=false)=>Object.assign(Error(msg),{retry});
@@ -43,8 +51,10 @@ async function requireSpace(remaining=0){if(!await hasSpace(remaining))throw dis
 function sha(data){return createHash("sha256").update(data).digest("hex");}
 async function q(profile,action,payload={}){
   const res=await fetch(new URL("/v1",endpoint),{method:"POST",headers:{
-    "content-type":"application/json",authorization:"Bearer "+config.runnerToken
-  },body:JSON.stringify({profile,action,...payload}),signal:AbortSignal.timeout(14000),redirect:"error"});
+    "content-type":"application/json",authorization:"Bearer "+await runnerToken()
+  },body:JSON.stringify({profile,action,...payload,
+    ...(cloud?{cloudBatch:oidc?"oidc-v1":"v1"}:boot&&process.platform==="win32"?{nativeFenceVersion:1}:{})
+  }),signal:AbortSignal.timeout(14000),redirect:"error"});
   const data=await res.json();
   if(!res.ok||!data?.ok)throw fail("Coda HTTP "+res.status,res.status>=500||res.status===429);
   return data;
@@ -76,8 +86,8 @@ async function detectGaming(){
     return stdout.split(/\r?\n/).some(x=>names.includes((/^"([^"]+)"/.exec(x)?.[1]||"").toLowerCase()));
   }catch{return true;} // When game detection is unavailable don't compete for resources.
 }
-async function readAudio(url,signal){
-  if(!normalizeLink(url,config.authorizedHosts||[])||normalizeLink(url,config.authorizedHosts||[]).kind!=="audio")throw fail("Sorgente non approvata");
+async function readAudio(url,signal,proof,allowNative){
+  if(!(allowNative&&pinnedLicensedProof({...proof,url}))&&!(oidc&&officialIncompetechProof({...proof,url}))&&(!normalizeLink(url,config.authorizedHosts||[])||normalizeLink(url,config.authorizedHosts||[]).kind!=="audio"))throw fail("Sorgente non approvata");
   const res=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(60000)]),redirect:"error"});
   if(!res.ok)throw fail("Sorgente HTTP "+res.status,res.status>=500||res.status===429);
   if(!res.body||Number(res.headers.get("content-length"))>MAX)throw fail("File oltre 25 MB");
@@ -101,7 +111,7 @@ async function verifyMp3(file,expectedMs,signal){
   const ff=String(config.ffmpeg||"ffmpeg");
   const probe=config.ffprobe||(path.isAbsolute(ff)?path.join(path.dirname(ff),process.platform==="win32"?"ffprobe.exe":"ffprobe"):"ffprobe");
   let report;
-  const args=["-v","error","-select_streams","a:0","-show_entries","stream=codec_name:format=duration","-of","json"];
+  const args=["-v","error","-select_streams","a:0","-show_entries",oidc?"stream=codec_name,sample_rate,channels,bit_rate:format=duration,bit_rate":"stream=codec_name:format=duration","-of","json"];
   const proof=boot?file+".musicbox-probe.json":"";
   try{
     if(boot){
@@ -124,13 +134,26 @@ async function verifyMp3(file,expectedMs,signal){
     throw fail("Audio mancante, illeggibile o troppo breve");
   if(expectedMs>0&&Math.abs(duration-expectedMs)>Math.max(2000,Math.min(6000,expectedMs*.035)))
     throw fail("Durata diversa da quella attesa. Verifica che il link sia della versione giusta.");
+  if(oidc){
+    const stream=report.streams?.[0],channels=Number(stream?.channels),rate=Number(stream?.sample_rate);
+    const bitrate=Number(stream?.bit_rate||report.format?.bit_rate);
+    if(![1,2].includes(channels)||![32000,44100,48000].includes(rate)||
+       !Number.isFinite(bitrate)||bitrate<(channels===2?64000:48000))
+      throw Object.assign(fail("Qualità audio insufficiente o non verificabile: non pubblicato"),{code:"QUALITY"});
+  }
   return duration;
 }
 async function downloadAndPublish(profile,job){
   if(!/^[a-f0-9]{40}$/.test(job.id))throw fail("Identificativo non valido");
+  if(cloud&&(job.kind!=="manual-batch"||job.batchOrigin))throw fail("Lotto non indipendente: il convertitore cloud non lo elabora.");
+  // Keep the installed service compatible with jobs from the legacy queue.
+  const nativeJob=cloud||[1,2].includes(job.recoverReceiptVersion);
   const base=path.join(jobsDir,sha(profile).slice(0,16)+"-"+job.id);
   const ctl=new AbortController();
   let paused="", lost=false, checking=false, checkingGame=false, active=true, phase="download";
+  const budget=cloud?setTimeout(()=>{
+    if(active&&!ctl.signal.aborted){paused="cloud";ctl.abort();}
+  },210000):null;
   const pauseForGame=async ()=>{
     if(await gaming()&&active&&!ctl.signal.aborted){paused="gaming";ctl.abort();}
   };
@@ -163,40 +186,46 @@ async function downloadAndPublish(profile,job){
     // was interrupted we can still recover the complete flushed receipt.
     const oldReceipt=await readJSON(receipt);
     const pendingReceipt=validReceipt(oldReceipt)?null:await readJSON(receipt+".tmp");
-    if(validReceipt(oldReceipt)||validReceipt(pendingReceipt))return {delivery:pendingReceipt||oldReceipt,cleanup};
+    if(validReceipt(oldReceipt)||validReceipt(pendingReceipt)){
+      const delivery=pendingReceipt||oldReceipt;
+      if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
+      return {delivery,cleanup};
+    }
     await Promise.all([part,source+".tmp",receipt+".tmp",stageFile+".tmp"].map(f=>unlink(f).catch(()=>{})));
     if(!(await stat(audio).catch(()=>null))?.size){
       if(!(await stat(source).catch(()=>null))?.size){
         await requireSpace(2*MAX);
-        const body=await readAudio(link,ctl.signal);
-        if(m.sha1&&createHash("sha1").update(body).digest("hex")!==m.sha1)
+        const body=await readAudio(link,ctl.signal,m,nativeJob);
+        if((m.sha1&&createHash("sha1").update(body).digest("hex")!==m.sha1)||(nativeJob&&m.sha256&&(body.length!==m.bytes||sha(body)!==m.sha256)))
           throw fail("Il file non coincide con la revisione autorizzata.",true);
         if(ctl.signal.aborted)throw fail("Invio sospeso",true);
         await requireSpace(body.length+MAX);
         await writeFile(source+".tmp",body,{flush:true});await rename(source+".tmp",source);
       }
-      if(m.sha1&&createHash("sha1").update(await readFile(source)).digest("hex")!==m.sha1){
+      const original=(m.sha1||nativeJob&&m.sha256)?await readFile(source):null;
+      if((m.sha1&&createHash("sha1").update(original).digest("hex")!==m.sha1)||(nativeJob&&m.sha256&&(original.length!==m.bytes||sha(original)!==m.sha256))){
         await unlink(source).catch(()=>{});
         throw fail("Il file temporaneo non coincide con la fonte autorizzata.",true);
       }
       await requireSpace(MAX);
       await changePhase("conversion");
       const notice=m.licenseUrl?[
-        m.credit?"Attribution: "+m.credit:"", "License: "+m.licenseUrl, "Source: "+m.sourceUrl,"Changes: Converted to MP3"
+        m.credit?"Attribution: "+m.credit:"", "License: "+m.licenseUrl, "Source: "+m.sourceUrl,"Changes: "+(nativeJob&&m.changes||"Converted to MP3")
       ].filter(Boolean).join(" | "):m.sourceUrl?"Fonte autorizzata: "+m.sourceUrl:undefined;
       const labels={title:m.title||title||"",artist:m.artists?.join(", "),album:m.album,ISRC:m.isrc,
         track:m.position&&m.total?m.position+"/"+m.total:undefined,copyright:m.license,
         comment:notice};
       const tags=Object.entries(labels).filter(([,v])=>v).flatMap(([k,v])=>["-metadata",k+"="+v]);
       const common=["-nostdin","-hide_banner","-loglevel","error","-y","-protocol_whitelist","file,pipe",
-        "-format_whitelist","mp3,wav,flac,ogg,mov,aac","-i",source,"-map","0:a:0","-map","0:v?",
-        "-c:v","mjpeg","-threads","1","-id3v2_version","3",...tags];
+        "-format_whitelist","mp3,wav,flac,ogg,mov,aac","-i",source,"-map","0:a:0",
+        ...(nativeJob&&m.licenseUrl?["-vn","-map_metadata","-1"]:["-map","0:v?","-c:v","mjpeg"]),"-threads","1","-id3v2_version","3",...tags];
       try{await verifyMp3(source,0,ctl.signal);await ffmpeg([...common,"-c:a","copy",part],ctl.signal);}
       catch(error){
-        if(ctl.signal.aborted)throw error;
+        if(ctl.signal.aborted||error?.code==="QUALITY")throw error;
         await ffmpeg([...common,"-c:a","libmp3lame","-q:a","2",part],ctl.signal);
       }
       await verifyMp3(part,m.durationMs,ctl.signal);
+      if(oidc)await ffmpeg(["-hide_banner","-nostdin","-loglevel","error","-xerror","-i",part,"-map","0:a:0","-f","null","-"],ctl.signal);
       const n=(await stat(part)).size;if(n<512||n>=MAX)throw fail("MP3 vuoto o troppo grande");
       await rename(part,audio);
     }
@@ -232,6 +261,7 @@ async function downloadAndPublish(profile,job){
       const trackId=/^b-track-[1-9]\d{0,9}$/.test(String(reply.trackId||""))?String(reply.trackId):numeric?"b-track-"+numeric:"";
       const delivery={sha256:sha(data),accepted:Date.now(),trackId};
       await saveJSON(receipt,delivery);
+      if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
       return {delivery,cleanup};
     }finally{
       // Do not unlink receipt.tmp until the queue accepted the outcome. A
@@ -255,7 +285,12 @@ async function downloadAndPublish(profile,job){
           if(++positions>2200||track.position!==page*6+idx+1)throw fail("Posizione di coda non valida");
           const prefix=base+"-"+track.position, lookupFile=prefix+".lookup.json";
           let result=batch.results[idx];
-          const identity=sha(JSON.stringify([track.title,track.artists,track.durationMs,track.album||"",track.isrc||""]));
+          const identity=sha(JSON.stringify([track.title,track.artists,track.durationMs,track.album||"",track.isrc||"",...(nativeJob?[track.id||""]:[])]));
+          // The queue is authoritative after restarting on an empty disk. Seed the
+          // map from its existing receipts so a later repeat never republishes.
+          if(nativeJob&&result?.state==="published"&&/^b-track-[1-9]\d{0,9}$/.test(result.trackId||"")){
+            completed[identity]={position:track.position,result};
+          }
           // Exact repeated metadata in this same profile/batch denotes the same
           // recording after a unique licensed match. Keep both playlist positions,
           // but never send a second MP3 with a different positional ID3 tag.
@@ -265,6 +300,17 @@ async function downloadAndPublish(profile,job){
             await q(profile,"batch-result",{...payload,position:track.position,result});
             reused++;
           }
+          // A replacement worker needs no local file/ticket to reconcile a committed receipt.
+          if(!result&&[1,2].includes(job.recoverReceiptVersion)){
+            ctl.signal.throwIfAborted();
+            const recovered=await q(profile,"publisher-recover",{...payload,position:track.position});
+            if(recovered.state==="published"&&recovered.result?.state==="published"&&
+               /^b-track-[1-9]\d{0,9}$/.test(recovered.result.trackId||"")&&
+               (job.recoverReceiptVersion===2||/^[a-f0-9]{64}$/.test(recovered.sha256||""))){
+              result=recovered.result;
+              completed[identity]={position:track.position,result};
+            }else if(recovered.state!=="missing")throw fail("Pubblicazione precedente in verifica. Nessun nuovo download.",true);
+          }
           if(!result&&(track.unavailable||!Number.isSafeInteger(track.durationMs)||track.durationMs<250)){
             result={state:"review",detail:"Metadati insufficienti: nessun audio scaricato."};
             await q(profile,"batch-result",{...payload,position:track.position,result});
@@ -273,12 +319,13 @@ async function downloadAndPublish(profile,job){
             if(await gaming()){paused="gaming";return;}
             await requireSpace(64*1024); // discovery checkpoint; audio budget tested at the write boundaries
             await changePhase("discovery");
-            let found=await readJSON(lookupFile);
+            const pinned=nativeJob?pinnedLicensedSource(track):null;
+            let found=pinned?{status:"ready",authorized:pinned}:await readJSON(lookupFile);
             if(!found){
               const lookup=await discoverSources({title:track.title,artists:track.artists,durationMs:track.durationMs,album:track.album,isrc:track.isrc,origin:batch.plan.origin},
-                {includeVideoHints:false,signal:ctl.signal});
+                {includeVideoHints:false,includeOfficialCatalog:oidc,signal:ctl.signal});
               ctl.signal.throwIfAborted();
-              if(["unavailable","error","limited","rate-limited","retry"].includes(lookup.commons?.status))
+              if(["unavailable","error","limited","rate-limited","retry"].includes(oidc?lookup.status:lookup.commons?.status))
                 throw fail("Catalogo delle fonti temporaneamente non disponibile",true);
               found={status:lookup.status,authorized:lookup.authorized};
               await requireSpace(64*1024);
@@ -290,15 +337,18 @@ async function downloadAndPublish(profile,job){
               try{
                 const by=/^CC-BY-(3\.0|4\.0)$/.exec(source.license||"");
                 const expected=by?"https://creativecommons.org/licenses/by/"+by[1]+"/":"https://creativecommons.org/publicdomain/zero/1.0/";
-                if(!/^[a-f0-9]{40}$/i.test(source.sha1||"")||
+                const official=oidc&&officialIncompetechProof(source);
+                const curated=!!pinned&&pinnedLicensedProof(source,{spotifyId:pinned.spotifyId});
+                if(!curated&&!official&&(!/^[a-f0-9]{40}$/i.test(source.sha1||"")||
                    (by?source.licenseUrl!==expected||typeof source.credit!=="string"||!source.credit.trim()||
                      source.credit.length>500||/[\u0000-\u001f\u007f<>]/.test(source.credit):source.license!=="CC0-1.0")||
-                   !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#]+$/.test(source.sourceUrl||""))
+                   !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#]+$/.test(source.sourceUrl||"")))
                   throw fail("Licenza, attribuzione o revisione non verificata");
                 const attribution={license:source.license,licenseUrl:expected,sourceUrl:source.sourceUrl,
-                  credit:source.credit||"",changes:"Converted to MP3"};
+                  credit:source.credit||"",changes:curated?source.changes:"Converted to MP3"};
                 finished=await publishTrack(prefix,source.url,track.artists.join(", ")+" - "+track.title,
-                  {...track,total:batch.plan.total,...attribution,sha1:source.sha1.toLowerCase()},track.position);
+                  {...track,total:batch.plan.total,...attribution,isrc:nativeJob?source.isrc||track.isrc:track.isrc,
+                    ...(curated?{provider:source.provider,bytes:source.bytes,sha256:source.sha256}:official?{}:{sha1:source.sha1.toLowerCase()})},track.position);
                 if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
                   detail:"Fonte "+source.license+" · affidabilità "+source.confidence+"/100 · accettato",attribution};
               }catch(e){
@@ -342,8 +392,9 @@ async function downloadAndPublish(profile,job){
     active=false;
     clearInterval(timer);
     clearInterval(gameTimer);
+    clearTimeout(budget);
     if(paused&&!lost)await q(profile,"finish",{id:job.id,lease:job.lease,paused:true,
-      ...(paused==="storage"?{storage:true,detail:storageMessage}:{})}).catch(()=>{});
+      ...(paused==="storage"?{storage:true,detail:storageMessage}:paused==="cloud"?{cloudYield:true,detail:"Prosegue alla prossima esecuzione cloud."}:{})}).catch(()=>{});
   }
   return paused;
 }
@@ -359,8 +410,14 @@ function notify(published,review){
   exec("powershell.exe",["-NoProfile","-NonInteractive","-File",path.join(root,"notify-windows.ps1"),
     "-Published",String(published),"-Review",String(review)],{windowsHide:true,timeout:12000}).catch(()=>{});
 }
+if(cloud){
+  const profile=config.profiles[0];
+  if(!await hasSpace(64*1024))throw Error(storageMessage);
+  const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1});
+  if(job)await downloadAndPublish(profile,job); else if(oidc)console.log("Authenticated cloud runner; no eligible job.");
+}
 let next=0,lastGamingHeartbeat=0;
-while(true){
+while(!cloud){
   let wait=35000;
   try{
     const paused=await gaming()?"gaming":!await hasSpace(64*1024)?"storage":"";
@@ -376,7 +433,7 @@ while(true){
       for(let i=0;i<config.profiles.length;i++){
         const profile=config.profiles[(next+i)%config.profiles.length];
         if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
-        const {job}=await q(profile,"claim",{manualBatchVersion:1,spotifyEmbedBatchVersion:1}).catch(()=>({job:null}));
+        const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1}).catch(()=>({job:null}));
         if(job){next=(next+i+1)%config.profiles.length;if(await downloadAndPublish(profile,job)==="gaming")wait=6000;break;}
       }
     }
