@@ -67,3 +67,12 @@ test('a signed schedule token is allowed only with an explicit schedule switch; 
 });
 
 test('immutable owner, repository and environment must all match',async()=>{const options={now:nowSec,fetchImpl};const token=await signed({event_name:'workflow_dispatch'});assert.equal((await verifyCloudRun(token,options))?.runId,'932');for(const c of [{sub:'repo:stefanovillaggio8-dot/music-box:environment:musicbox-licensed-cloud'},{repository_owner_id:'329139918'},{sub:'repo:stefanovillaggio8-dot@329139919/music-box@1383642474:environment:foreign'}])assert.equal(await verifyCloudRun(await signed({event_name:'workflow_dispatch',...c}),options),null);});
+
+test("Worker-compatible JWKS transport rejects redirects without following them",async()=>{
+ const jwt=await signed({event_name:"workflow_dispatch"});
+ const fixture=async (u,opt)=>{assert.equal(opt.redirect,"manual");return fetchImpl(u);};
+ assert.equal((await verifyCloudRun(jwt,{now:nowSec,fetchImpl:fixture}))?.runId,"932");
+ const redirect=async (u,opt)=>{assert.equal(u,OIDC.keys);assert.equal(opt.redirect,"manual");
+  return new Response(JSON.stringify({keys:[jwk]}),{status:302,headers:{location:"https://not-an-issuer.invalid/"}});};
+ assert.equal(await verifyCloudRun(jwt,{now:nowSec,fetchImpl:redirect}),null);
+});

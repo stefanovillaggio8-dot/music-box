@@ -26,7 +26,7 @@ export function cloudOidcProfile(env,profiles){
   }catch{return "";}
 }
 async function loadKeys(fetchImpl){
-  const res=await fetchImpl(OIDC.keys,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(4500)});
+  const res=await fetchImpl(OIDC.keys,{redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(4500)});
   if(!res.ok||!res.body)throw Error("OIDC key service unavailable");
   const reader=res.body.getReader(), d=new TextDecoder(), max=20000;
   let got=0,out="";
