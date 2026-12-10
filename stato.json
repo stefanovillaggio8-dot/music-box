@@ -8827,8 +8827,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Da Blonde"
    },
    "[\"stella cadente\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 6,
-    "s": 1153,
+    "v": 7,
+    "s": 1221,
     "t": "Stella Cadente",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -9115,8 +9115,8 @@
     "a": "thasup"
    },
    "m:2026-12|[\"stella cadente\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 254,
+    "v": 2,
+    "s": 326,
     "t": "Stella Cadente",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
@@ -9992,7 +9992,7 @@
    },
    "[\"stella cadente\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 7,
-    "s": 1221,
+    "s": 1282,
     "t": "Stella Cadente",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10280,7 +10280,7 @@
    },
    "m:2026-12|[\"stella cadente\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 2,
-    "s": 326,
+    "s": 388,
     "t": "Stella Cadente",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -10927,8 +10927,8 @@
     "a": "thasup"
    },
    "[\"ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
-    "v": 3,
-    "s": 967,
+    "v": 4,
+    "s": 986,
     "t": "Ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu",
     "a": "Rino Gaetano"
    },
@@ -11683,8 +11683,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
-    "v": 2,
-    "s": 240,
+    "v": 3,
+    "s": 265,
     "t": "Ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu",
     "a": "Rino Gaetano"
    },
@@ -12092,7 +12092,7 @@
    },
    "[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
     "v": 4,
-    "s": 986,
+    "s": 1059,
     "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
     "a": "Rino Gaetano"
    },
@@ -12848,7 +12848,7 @@
    },
    "m:2026-12|[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
     "v": 3,
-    "s": 265,
+    "s": 338,
     "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
     "a": "Rino Gaetano"
    },
@@ -13256,7 +13256,7 @@
    },
    "[\"ma il cielo Ã¨ sempre piÃ¹ blu\",\"rino gaetano\"]": {
     "v": 4,
-    "s": 1059,
+    "s": 1082,
     "t": "Ma il cielo Ã¨ sempre piÃ¹ blu",
     "a": "Rino Gaetano"
    },
@@ -13375,8 +13375,8 @@
     "a": "ModÃ "
    },
    "[\"passione maledetta\",\"modÃ \"]": {
-    "v": 7,
-    "s": 1275,
+    "v": 8,
+    "s": 1297,
     "t": "Passione maledetta",
     "a": "ModÃ "
    },
@@ -13999,8 +13999,8 @@
     "a": "LuchÃ¨, Sfera Ebbasta, Simba La Rue"
    },
    "m:2026-12|[\"passione maledetta\",\"modÃ \"]": {
-    "v": 1,
-    "s": 105,
+    "v": 2,
+    "s": 129,
     "t": "Passione maledetta",
     "a": "ModÃ "
    },
@@ -14012,7 +14012,7 @@
    },
    "m:2026-12|[\"ma il cielo Ã¨ sempre piÃ¹ blu\",\"rino gaetano\"]": {
     "v": 3,
-    "s": 338,
+    "s": 361,
     "t": "Ma il cielo Ã¨ sempre piÃ¹ blu",
     "a": "Rino Gaetano"
    },
@@ -14540,7 +14540,7 @@
    },
    "[\"passione maledetta\",\"modà\"]": {
     "v": 8,
-    "s": 1297,
+    "s": 1368,
     "t": "Passione maledetta",
     "a": "Modà"
    },
@@ -15164,7 +15164,7 @@
    },
    "m:2026-12|[\"passione maledetta\",\"modà\"]": {
     "v": 2,
-    "s": 129,
+    "s": 200,
     "t": "Passione maledetta",
     "a": "Modà"
    },
