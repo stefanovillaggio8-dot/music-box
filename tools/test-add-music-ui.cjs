@@ -21,7 +21,23 @@ assert(html.includes("La pubblicazione online riesce solo") || html.includes("La
 assert(html.includes("non significa") && html.includes("MP3"),"Spiegazioni import incomplete");
 assert(app.includes('const prof = $("fabProfiloNome")') && app.includes("prof.textContent = profile"),"Profilo del menu non dinamico");
 assert(app.includes('$("btnAggiungiMusica").addEventListener'),"Azione menu Altro non collegata");
-assert(app.includes('$("fabSpotify").addEventListener') && app.includes('if (b) b.click()'),"Spotify non collegato");
+const spotifyMenuMarker='$("fabSpotify").addEventListener("click", () => {';
+const spotifyGuideMarker='$("fabGuide").addEventListener("click"';
+const spotifyStart=app.indexOf(spotifyMenuMarker), spotifyEnd=app.indexOf(spotifyGuideMarker,spotifyStart);
+assert(spotifyStart>=0 && spotifyEnd>spotifyStart,"Spotify non collegato");
+function openSpotifyMenu(paired){
+  let click, closes=0, cloud=0, legacy=0, focus=0;
+  const form={hidden:true}, panel={open:false};
+  const controls={fabSpotify:{addEventListener(type,fn){assert.equal(type,"click");click=fn;}},
+    pcSpotifyLink:{focus(){focus++;}},pcSpotifyForm:form,pcSyncPanel:panel,cloudPanel:{},
+    btnSpotify:{click(){legacy++;}}};
+  const evaluate=new Function("$","LS","_pcKey","profile","_chiudiFabMenu","_apriCloudSetup",app.slice(spotifyStart,spotifyEnd));
+  evaluate(id=>controls[id],{get:()=>paired?"paired":""},name=>name,"Fixture",()=>closes++,()=>cloud++);
+  click();
+  return {closes,cloud,legacy,focus,hidden:form.hidden,open:panel.open};
+}
+assert.deepEqual(openSpotifyMenu(true),{closes:1,cloud:1,legacy:0,focus:1,hidden:false,open:true});
+assert.deepEqual(openSpotifyMenu(false),{closes:1,cloud:0,legacy:1,focus:0,hidden:true,open:false});
 assert(app.includes('$("fabGuide").addEventListener') && app.includes("_apriAiuto()"),"Guida non collegata");
 assert(css.includes(".fab-sheet-options") && css.includes(".aiuto-guida-grid"),"Stili menu/guida assenti");
 assert(!app.includes('await caches.delete('),"Cancellazione non sicura trovata nel lettore");
