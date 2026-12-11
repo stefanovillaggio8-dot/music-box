@@ -2282,7 +2282,7 @@
    },
    "[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
     "v": 3,
-    "s": 779,
+    "s": 841,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -2671,8 +2671,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"silly cup\",\"thasup\"]": {
-    "v": 4,
-    "s": 579,
+    "v": 5,
+    "s": 597,
     "t": "siLLy cUp",
     "a": "thasup"
    },
@@ -4729,8 +4729,8 @@
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"silly cup\",\"thasup\"]": {
-    "v": 2,
-    "s": 117,
+    "v": 3,
+    "s": 140,
     "t": "siLLy cUp",
     "a": "thasup"
    },
@@ -5942,7 +5942,7 @@
    },
    "m:2026-12|[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
     "v": 2,
-    "s": 102,
+    "s": 164,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -10015,8 +10015,8 @@
     "a": "Coez"
    },
    "[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 6,
-    "s": 1009,
+    "v": 7,
+    "s": 1063,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10471,8 +10471,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 2,
-    "s": 191,
+    "v": 3,
+    "s": 249,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -11180,7 +11180,7 @@
    },
    "[\"che dio mi benedica\",\"luchÃÂÃÂ¨\"]": {
     "v": 7,
-    "s": 1063,
+    "s": 1100,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11636,7 +11636,7 @@
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂÃÂ¨\"]": {
     "v": 3,
-    "s": 249,
+    "s": 286,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -12295,8 +12295,8 @@
     "a": "TonyPitony"
    },
    "[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
-    "v": 4,
-    "s": 1250,
+    "v": 5,
+    "s": 1299,
     "t": "TiscatterÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -12925,8 +12925,8 @@
     "a": "ivanBÃÂ¬"
    },
    "m:2026-12|[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
-    "v": 1,
-    "s": 112,
+    "v": 2,
+    "s": 166,
     "t": "TiscatterÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -13460,7 +13460,7 @@
    },
    "[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
     "v": 5,
-    "s": 1299,
+    "s": 1364,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
@@ -14090,7 +14090,7 @@
    },
    "m:2026-12|[\"tiscatterÃ² una foto\",\"tiziano ferro\"]": {
     "v": 2,
-    "s": 166,
+    "s": 230,
     "t": "TiscatterÃ² una foto",
     "a": "Tiziano Ferro"
    },
