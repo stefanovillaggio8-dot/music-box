@@ -24,3 +24,25 @@ export function pilotReservationOpen(last,pilot,now){
     Number.isSafeInteger(last.tick)&&last.tick%60000===0&&last.tick>=pilot.from&&
     Number.isSafeInteger(last.at)&&last.at>=last.tick&&last.at<=now&&now-last.at<5*60000&&pilot.until-now>=210000;
 }
+
+// Optional add-on for the isolated signed launcher. It never grants access
+// itself or changes the default one-attempt diagnostic pilot.
+export const exactRecoveryEnabled=env=>env?.LICENSED_CLOUD_EXACT_RECOVERY_V1==='enabled';
+const ownerPattern=/^[a-f0-9]{64}$/;
+export const exactRecoveryEpoch=(pilot,row)=>!!pilot&&row?.id===pilot.id&&
+  row?.exactRecovery?.from===pilot.from&&row.exactRecovery.until===pilot.until&&ownerPattern.test(row.exactRecovery.firstOwner||'');
+export const isExactLauncher=principal=>principal?.id==='github-licensed-cloud'&&principal.oidc===true&&
+  principal.launcher===true&&principal.launchAttempt==='1'&&ownerPattern.test(principal.owner||'');
+export const isExactSecondLease=row=>row?.state==='active'&&row.kind==='manual-batch'&&row.id===row.planId&&
+  row.nativeFence===true&&!row.batchOrigin&&row.attempts===2&&row.claimGeneration===2&&
+  row.exactRecovery?.resumed===true&&ownerPattern.test(row.exactRecovery.firstOwner||'')&&
+  isExactLauncher(row.bootRunner)&&row.bootRunner.owner!==row.exactRecovery.firstOwner;
+export function exactClaimGeneration(pilot,row,now,recovery){
+  if(isFreshExactRow(pilot,row,now)&&(!recovery||((row.claimGeneration??0)===0&&row.exactRecovery===undefined)))return 1;
+  if(!recovery||!exactRecoveryEpoch(pilot,row)||row.planId!==row.id||row.kind!=='manual-batch'||
+     row.nativeFence!==true||row.batchOrigin||row.attempts!==1||row.claimGeneration!==1)return 0;
+  if(row.state==='queued'&&row.exactRecovery.retry===true&&Number.isSafeInteger(row.at)&&row.at<=now)return 2;
+  if(row.state==='active'&&Number.isSafeInteger(row.until)&&row.until<=now&&typeof row.lease==='string'&&
+     isExactLauncher(row.bootRunner)&&row.bootRunner.owner===row.exactRecovery.firstOwner)return 2;
+  return 0;
+}

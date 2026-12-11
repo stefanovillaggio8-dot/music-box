@@ -1,6 +1,6 @@
 import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
 import {cloudOidcProfile,verifyCloudRun,isolatedLauncherIdentity} from "./github-cloud-oidc.mjs";
-import {exactPilotEnabled,readExactPilot,isFreshExactRow,pilotReservationKey,pilotReservationOpen} from "./exact-cloud-pilot.mjs";
+import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpen,exactRecoveryEnabled,exactRecoveryEpoch,exactClaimGeneration,isExactLauncher,isExactSecondLease} from "./exact-cloud-pilot.mjs";
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
@@ -522,6 +522,18 @@ export class SyncQueue {
       const pilotMode=exactPilotEnabled(this.env);
       const pilot=(pilotMode&&isolatedLauncherIdentity(this.env)&&cloudOidcProfile(this.env,profileTokens(this.env))===b.profile&&
         (!this.ctx.id?.name||this.ctx.id.name===b.profile))?readExactPilot(this.env,b.profile,now):null;
+      const recovery=!!pilot&&exactRecoveryEnabled(this.env);
+      if(recovery&&b.id===pilot.id&&["retry","batch-retry-source"].includes(b.action))
+        return {message:"Il lavoro ha già una finestra di ripresa riservata",status:409};
+      const settleExpiredSecond=async()=>{
+        const expired=items.filter(row=>isExactSecondLease(row)&&Number.isSafeInteger(row.until)&&row.until<=now);
+        for(const row of expired){
+          row.state="error";row.at=now;row.finished=now;
+          row.detail="Secondo tentativo scaduto; verifica l'eventuale ricevuta prima di riprovare.";
+          delete row.lease;delete row.bootRunner;
+        }
+        if(expired.length)await tx.put("v1",state);
+      };
       if(b.action==="cron-reserve"){
         if(this.env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(this.env)||
            cloudOidcProfile(this.env,profileTokens(this.env))!==b.profile||
@@ -529,23 +541,27 @@ export class SyncQueue {
            !fenceEnabled(this.env)||typeof this.env.PUBLISHER_PROOF?.lookupCommitted!=="function"||
            !Number.isSafeInteger(b.tick)||b.tick%60000!==0||b.tick>now||now-b.tick>5*60000)
           return {data:{ready:false}};
+        await settleExpiredSecond();
         if(items.some(r=>r.state==="active"&&!(r.until<=now))||
            (pilotMode?(!pilot||b.tick<pilot.from||pilot.until-now<210000):windowsRecentlyReady(state.nativeWindowsPresence,now)))
           return {data:{ready:false}};
         for(const row of items){
-          if((pilotMode&&!isFreshExactRow(pilot,row,now))||
+          const generation=pilotMode?exactClaimGeneration(pilot,row,now,recovery):0;
+          if((pilotMode&&!generation)||
              row.nativeFence!==true||row.kind!=="manual-batch"||row.batchOrigin||
              !((row.state==="queued"&&row.at<=now)||(row.state==="active"&&row.until<=now&&row.attempts<RETRIES)))continue;
           const plan=await tx.get(planKey(row.planId));
           if(plan?.id!==row.planId||plan.origin!=="manual"||plan.state!=="ready"||plan.independentTrack!==true)continue;
           if(pilotMode&&plan.total!==1)continue;
-          // Keep the reservation in one bounded slot per profile, not a series
-          // of per-job records. While active, a crash cannot wake it twice.
+          // Keep one reservation slot per profile. A second tick must follow
+          // the first reserved generation, never a repeated dispatch.
           const slot=pilotMode?pilotReservationKey:"v1:cloud-cron:last";
           const last=await tx.get(slot);
-          if(pilotMode?(last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
+          if(pilotMode?(generation===2?(!last||last.id!==pilot.id||last.from!==pilot.from||last.until!==pilot.until||
+               last.generation!==1||last.tick>=b.tick):last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
             return {data:{ready:false}};
-          await tx.put(slot,{tick:b.tick,at:now,...(pilotMode?{id:pilot.id,from:pilot.from,until:pilot.until}:{})});
+          await tx.put(slot,{tick:b.tick,at:now,...(pilotMode?{id:pilot.id,from:pilot.from,until:pilot.until}:{}),
+            ...(recovery?{generation}:{})});
           return {data:{ready:true}};
         }
         return {data:{ready:false}};
@@ -608,7 +624,7 @@ export class SyncQueue {
       }
       if(b.action==="list"){
         const queue={ok:true,runner:now-state.runnerAt>90000?"offline":state.runnerState,
-          items:items.map(({lease,link,bootRunner,...r})=>r)};
+          items:items.map(({lease,link,bootRunner,exactRecovery,...r})=>r)};
         // The same authorized profile/transaction supplies both read-only views.
         if(b.includePlans===true)queue.plans=publicPlans((await tx.get("plan-index"))||[]);
         return {data:queue};
@@ -720,14 +736,17 @@ export class SyncQueue {
       }else if(b.action==="claim"){
         const isolated=b.cloudOidc===true&&b.bootRunner?.launcher===true;
         const pilotClaim=pilotMode&&isolated;
-        if(pilotClaim&&(!pilot||b.bootRunner?.launchAttempt!=="1"||!pilotReservationOpen(
-           await tx.get(pilotReservationKey),pilot,now))){
+        await settleExpiredSecond();
+        const reservation=pilotClaim?await tx.get(pilotReservationKey):null;
+        if(pilotClaim&&(!pilot||b.bootRunner?.launchAttempt!=="1"||!pilotReservationOpen(reservation,pilot,now)||
+           (recovery&&(!isExactLauncher(b.bootRunner)||![1,2].includes(reservation.generation))))){
           return {data:{ok:true,job:null}};
         }
         noteWindows(true);
         // A hosted poll cannot mark the Windows service online or mutate a legacy batch.
         if(!b.cloudOidc){state.runnerAt=now;state.runnerState="online";}
-        const expired=pilotClaim?[]:items.filter(r=>r.state==="active"&&r.until<=now&&(!b.cloudOidc||r.nativeFence===true));
+        const expired=pilotClaim?[]:items.filter(r=>r.state==="active"&&r.until<=now&&(!b.cloudOidc||r.nativeFence===true)&&
+          !(recovery&&r.id===pilot.id));
         for(const row of expired){
           row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;delete row.bootRunner;
         }
@@ -735,11 +754,14 @@ export class SyncQueue {
           const data={ok:true,job:null,...more};
           return b.cloudOidc&&!expired.length?{data}:save(data);
         };
-        if(items.some(r=>r.state==="active"&&(!b.cloudOidc||!(r.until<=now))))return idle();
+        if(items.some(r=>r.state==="active"&&(!b.cloudOidc||!(r.until<=now))&&
+           !(recovery&&r.id===pilot.id&&Number.isSafeInteger(r.until)&&r.until<=now)))return idle();
         const pc=b.cloudOidc?state.nativeWindowsPresence:state.windowsPresence;
         if(b.cloudOnly&&!pilotClaim&&windowsRecentlyReady(pc,now))
           return idle({deferred:"windows-ready"});
-        const row=items.find(r=>(pilotClaim?isFreshExactRow(pilot,r,now):r.id!==pilot?.id)&&r.state==="queued"&&r.at<=now&&
+        const generation=recovery?reservation?.generation:1;
+        const row=items.find(r=>(pilotClaim?exactClaimGeneration(pilot,r,now,recovery)===generation&&
+          (generation!==2||r.exactRecovery.firstOwner!==b.bootRunner.owner):r.id!==pilot?.id&&r.state==="queued"&&r.at<=now)&&
           (r.kind!=="manual-batch"||b.manualBatchVersion===1)&&
           (!r.nativeFence||(!!b.bootRunner&&b.nativeFenceVersion===1&&fenceEnabled(this.env)&&
             typeof this.env.PUBLISHER_PROOF?.lookupCommitted==="function"))&&
@@ -748,6 +770,8 @@ export class SyncQueue {
           (!b.cloudOidc||r.nativeFence===true)&&
           (!b.bootRunner||r.kind==="manual-batch"||r.kind==="audio"&&bootDirectSource(r.link)));
         if(!row)return idle();
+        if(pilotClaim&&recovery&&generation===1)row.exactRecovery={from:pilot.from,until:pilot.until,firstOwner:b.bootRunner.owner};
+        else if(pilotClaim&&recovery&&generation===2)row.exactRecovery.resumed=true;
         row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";
         state.runnerAt=now;state.runnerState="busy";
         if(b.bootRunner)row.bootRunner=b.bootRunner;
@@ -758,7 +782,7 @@ export class SyncQueue {
             return {message:"Fonte non verificata",status:409};
           row.claimGeneration=(row.claimGeneration||0)+1;
         }
-        const {bootRunner,nativeFence,claimGeneration,...job}=row;
+        const {bootRunner,nativeFence,claimGeneration,exactRecovery,...job}=row;
         if(nativeFence)job.recoverReceiptVersion=2;
         else if(job.kind==="manual-batch"&&!job.batchOrigin&&legacyProofFixture(this.env)&&typeof this.env.PUBLISHER_PROOF?.lookupCommitted==="function")
           job.recoverReceiptVersion=1;
@@ -779,10 +803,15 @@ export class SyncQueue {
                 return {message:"Il lotto contiene ancora tracce senza esito",status:409};
               review=plan.review;
             }
-            i.state=b.ok===true?"completed":b.paused===true?"queued":b.retry===true&&i.attempts<RETRIES?"queued":"error";
+            const scopedRetry=isExactSecondLease(i)||(recovery&&exactRecoveryEpoch(pilot,i)&&isExactLauncher(i.bootRunner));
+            const firstRetry=scopedRetry&&i.attempts===1&&i.claimGeneration===1&&
+              i.bootRunner.owner===i.exactRecovery.firstOwner&&b.ok===false&&b.retry===true&&b.paused!==true;
+            if(firstRetry)i.exactRecovery.retry=true;
+            i.state=scopedRetry?(b.ok===true?"completed":firstRetry?"queued":"error"):
+              b.ok===true?"completed":b.paused===true?"queued":b.retry===true&&i.attempts<RETRIES?"queued":"error";
             if(i.state==="completed")pushKind=i.kind==="manual-batch"?(review>0?"action":"ready"):"completed";
             if(i.state==="error")pushKind="action";
-            if(b.paused===true)i.attempts=Math.max(0,i.attempts-1);
+            if(b.paused===true&&!scopedRetry)i.attempts=Math.max(0,i.attempts-1);
             i.at=now+(i.state==="queued"&&b.paused!==true?Math.min(300000,10000*2**(i.attempts-1)):0);
             i.detail=String(b.detail||"").slice(0,150);i.finished=now;delete i.lease;delete i.bootRunner;
             noteWindows(b.paused!==true);
