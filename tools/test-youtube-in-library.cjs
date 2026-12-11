@@ -69,5 +69,14 @@ assert(/if \(t\.url && !t\.youtubeId && !t\.preview && !rowState\.cached &&[\s\S
        'Only uncached playable non-YouTube audio may offer an offline download');
 assert(src.includes('if(!t.youtubeId) {'));
 assert(!page.includes('id="btnMieiVideoYT"'));
-assert(/<script src="app\.js\?v=\d+(?:&amp;words=\d+)?"><\/script>/.test(page),"App script must be versioned");
+const appScripts=[...page.matchAll(/<script src="(app\.js\?[^"]+)"><\/script>/g)];
+assert.equal(appScripts.length,1,"Exactly one versioned app script is required");
+const appUrl=new URL(appScripts[0][1].replace(/&amp;/g,"&"),"https://musicbox.invalid/");
+const release=JSON.parse(fs.readFileSync("versione.json","utf8")).versione;
+assert.match(release,/^\d+\.\d+$/);
+assert.equal(appUrl.searchParams.get("v"),release.replace(".",""),"App script does not use the published version");
+for(const [key,value] of appUrl.searchParams){
+  assert(["v","words","room"].includes(key)&&/^\d+$/.test(value)&&appUrl.searchParams.getAll(key).length===1,
+         "Unexpected app script cache parameter");
+}
 console.log("OK: YouTube appears in the actual library, instantly and after reload; profile isolation, dedupe, playback routing, no fake MP3/offline.");
