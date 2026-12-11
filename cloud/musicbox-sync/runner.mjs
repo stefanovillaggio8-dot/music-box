@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { normalizeLink } from "./worker.mjs";
-import { discoverSources } from "./discovery.mjs";
+import { commonsRecordingContradicts, discoverSources } from "./discovery.mjs";
 import { officialIncompetechProof, pinnedLicensedSource, pinnedLicensedProof } from "./licensed-audio-policy.mjs";
 import { assertPublishedBytes } from "./published-readback.mjs";
 
@@ -183,7 +183,7 @@ async function downloadAndPublish(profile,job){
     checkingGame=true;
     try{await pauseForGame();}finally{checkingGame=false;}
   },4000):null;
-  async function publishTrack(prefix,link,title,m={},position=0){
+  async function publishTrack(prefix,link,title,m={},position=0,receiptOnly=false){
     const audio=prefix+".mp3",part=prefix+".partial.mp3",source=prefix+".source",receipt=prefix+".receipt.json",stageFile=prefix+".ticket.json";
     const cleanup=()=>Promise.all([audio,source,receipt,receipt+".tmp",stageFile].map(f=>unlink(f).catch(()=>{})));
     try{
@@ -198,6 +198,10 @@ async function downloadAndPublish(profile,job){
       if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
       return {delivery,cleanup};
     }
+    // A cached source that predates recording checks may belong to a
+    // different version. Don't start or resume its upload; only an already
+    // accepted durable receipt may be reconciled.
+    if(receiptOnly)throw fail("Il file indica una versione diversa da quella richiesta.");
     await Promise.all([part,source+".tmp",receipt+".tmp",stageFile+".tmp"].map(f=>unlink(f).catch(()=>{})));
     if(!(await stat(audio).catch(()=>null))?.size){
       if(!(await stat(source).catch(()=>null))?.size){
@@ -355,11 +359,12 @@ async function downloadAndPublish(profile,job){
                      source.credit.length>500||/[\u0000-\u001f\u007f<>]/.test(source.credit):source.license!=="CC0-1.0")||
                    !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#]+$/.test(source.sourceUrl||"")))
                   throw fail("Licenza, attribuzione o revisione non verificata");
+                const receiptOnly=!curated&&!official&&commonsRecordingContradicts(track,source);
                 const attribution={license:source.license,licenseUrl:expected,sourceUrl:source.sourceUrl,
                   credit:source.credit||"",changes:curated?source.changes:"Converted to MP3"};
                 finished=await publishTrack(prefix,source.url,track.artists.join(", ")+" - "+track.title,
                   {...track,total:batch.plan.total,...attribution,isrc:nativeJob?source.isrc||track.isrc:track.isrc,
-                    ...(curated?{provider:source.provider,bytes:source.bytes,sha256:source.sha256}:official?{}:{sha1:source.sha1.toLowerCase()})},track.position);
+                    ...(curated?{provider:source.provider,bytes:source.bytes,sha256:source.sha256}:official?{}:{sha1:source.sha1.toLowerCase()})},track.position,receiptOnly);
                 if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
                   detail:"Fonte "+source.license+" · affidabilità "+source.confidence+"/100 · accettato",attribution};
               }catch(e){

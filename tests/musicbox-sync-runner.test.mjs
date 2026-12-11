@@ -1,6 +1,7 @@
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile, rm, readFile, readdir, rename, unlink } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile, rm, readFile, readdir, rename, unlink } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import path from "node:path";
 import { tmpdir } from "node:os";
@@ -301,3 +302,64 @@ test("runner aborts its in-flight download on game launch and resumes claims aft
     if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith("mb-runner-check-"))await rm(dir,{recursive:true,force:true});
   }
 });
+
+
+for(const accepted of [false,true]){
+  test('legacy discovery cache with derivative source '+(accepted?'only reconciles its durable receipt':'never starts a fresh upload'),async()=>{
+    const dir=await mkdtemp(path.join(tmpdir(),'mb-runner-check-'));
+    const runner=fileURLToPath(new URL('../cloud/musicbox-sync/runner.mjs',import.meta.url));
+    const settings=path.join(dir,'config.json'),preload=path.join(dir,'network.mjs');
+    const done=path.join(dir,'done.json'),profile='Fixture',id='a'.repeat(40);
+    const jobs=path.join(dir,'jobs'),prefix=path.join(jobs,createHash('sha256').update(profile).digest('hex').slice(0,16)+'-'+id+'-1');
+    let child;
+    try{
+      await mkdir(jobs);
+      await writeFile(prefix+'.lookup.json',JSON.stringify({status:'ready',authorized:{
+        license:'CC0-1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',credit:'',
+        sourceUrl:'https://commons.wikimedia.org/wiki/File:Aria_Blu.ogg',
+        url:'https://upload.wikimedia.org/wikipedia/commons/c/c2/Aria_Blu_(reaction_video).ogg',
+        sha1:'c'.repeat(40),confidence:100
+      }}));
+      await writeFile(prefix+'.mp3','old partial work with unknown provenance');
+      // A flushed local receipt was already accepted by the existing publisher.
+      if(accepted)await writeFile(prefix+'.receipt.json.tmp',JSON.stringify({sha256:'f'.repeat(64),accepted:42,trackId:'b-track-42'}));
+      await writeFile(settings,JSON.stringify({endpoint:'https://musicbox-sync.test.workers.dev',profiles:[profile],
+        runnerToken:'fixture',publishKey:'fixture',authorizedHosts:['upload.wikimedia.org'],convertWhileGaming:true,minFreeBytes:64*1024*1024}));
+      await writeFile(preload,`
+        import fs from "node:fs";
+        let once=false,result,nonQueue=[];
+        globalThis.fetch=async (href,o={})=>{
+          const url=new URL(href);
+          if(url.hostname!=="musicbox-sync.test.workers.dev"){
+            nonQueue.push(url.hostname);return Response.json({ok:false},{status:403});
+          }
+          const v=JSON.parse(o.body);
+          if(v.action==="claim"){const job=once?null:{id:${JSON.stringify(id)},lease:"fixture",kind:"manual-batch"};once=true;return Response.json({ok:true,job});}
+          if(v.action==="batch-read")return Response.json({ok:true,plan:{origin:"manual",total:1},
+            tracks:[{position:1,title:"Aria Blu",artists:["Giulia"],durationMs:210000}],results:[null],next:null});
+          if(v.action==="batch-result")result=v.result;
+          if(v.action==="finish")fs.writeFileSync(${JSON.stringify(done)},JSON.stringify({ok:v.ok,result,nonQueue}));
+          return Response.json({ok:true});
+        };
+      `);
+      child=spawn(process.execPath,['--import',pathToFileURL(preload).href,runner,settings],{windowsHide:true,stdio:'ignore'});
+      let outcome;
+      for(let i=0;i<80;i++){
+        const raw=await readFile(done,'utf8').catch(()=>null);
+        if(raw){outcome=JSON.parse(raw);break;}
+        if(child.exitCode!==null)break;
+        await sleep(100);
+      }
+      assert(outcome,'job did not settle');
+      assert.deepEqual(outcome.nonQueue,[]);
+      assert.equal(outcome.ok,true);
+      assert.equal(outcome.result.state,accepted?'published':'review');
+      if(accepted)assert.equal(outcome.result.trackId,'b-track-42');
+      else assert.match(outcome.result.detail,/versione diversa/);
+    }finally{
+      if(child?.exitCode===null)await new Promise(r=>{child.once('close',r);child.kill();});
+      if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith('mb-runner-check-'))
+        await rm(dir,{recursive:true,force:true});
+    }
+  });
+}

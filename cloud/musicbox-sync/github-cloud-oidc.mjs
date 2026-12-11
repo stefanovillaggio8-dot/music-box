@@ -97,6 +97,6 @@ export async function verifyCloudRun(token,{now=Math.floor(Date.now()/1000),fetc
     const key=(await trustedKeys(fetchImpl)).get(h.kid);
     if(!key||!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,bytes(mac),new TextEncoder().encode(header+"."+body)))
       return null;
-    return {runId:c.run_id,attempt:c.run_attempt,until:c.exp*1000};
+    return {runId:c.run_id,attempt:c.run_attempt,until:c.exp*1000,launcher:!!isolated};
   }catch{return null;}
 }

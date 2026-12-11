@@ -33,6 +33,7 @@ const qualifiedVersions = [
   'remix','remaster\\w*','re recorded','re recording','rerecorded','rehearsal','demo','alternate take','alt take','take \\d+',
   'karaoke','instrumental','acapella','a cappella','cover','tribute','sped up','speed up','slowed','nightcore',
   'acoustic','unplugged','radio edit','extended','clean version','explicit version','mono mix','stereo mix',
+  'reaction(?: video)?','tutorial','lesson','parody','ringtone','8d(?: audio)?','reverb',
 ].map(mark=>({word:new RegExp('(?:^| )'+mark+'(?: |$)','u'),suffix:new RegExp('(?:^| )'+mark+'$','u')}));
 
 // A source filename can contradict ObjectName even if ObjectName matches
@@ -50,10 +51,15 @@ function filenameContradicts(sourceUrl,title,artists){
   catch{return false;}
   const tail=norm(filename), groups=markedVersionSegments(filename);
   const expected=norm(title), titleVersions=markedVersionSegments(title), credits=artists.map(norm);
-  if(tail===expected)return false;
+  if(tail===expected||credits.some(credit=>tail===credit+' '+expected))return false;
   return qualifiedVersions.some(({word,suffix})=>!titleVersions.some(g=>word.test(g))&&
       (groups.some(g=>word.test(g)&&!credits.includes(g))||
        (!word.test(expected)&&!credits.some(a=>word.test(a))&&suffix.test(tail))));
+}
+// Check the public file page and the actual media path independently.
+export function commonsRecordingContradicts(track,{sourceUrl,url}){
+  return filenameContradicts(sourceUrl,track.title,track.artists)||
+    (Boolean(url)&&filenameContradicts(url,track.title,track.artists));
 }
 function youtubeTitleInfo(raw,track){
   let title=raw, artistPrefix=false;
@@ -134,7 +140,7 @@ function rank(track, result) {
     artistChannel || yt?.artistPrefix;
   const contributors = result.provider==='commons' ? artistAligned : track.artists.slice(1).every(a=>has(artistText+' '+norm(result.title),norm(a)));
   const variantAligned=VARIANTS.every(rx=>rx.test(expected)===rx.test(cleaned))&&
-    (result.provider!=='commons'||!filenameContradicts(result.sourceUrl,track.title,track.artists));
+    (result.provider!=='commons'||!commonsRecordingContradicts(track,result));
   const suppliedId=normalizedId(track.isrc), candidateId=normalizedId(result.isrc);
   const idAgreement=suppliedId&&candidateId?(suppliedId===candidateId?'exact':'conflict'):'unknown';
   const expectedAlbum=norm(track.album), candidateAlbum=norm(result.album);
@@ -237,8 +243,8 @@ const commonsMetadataFields = ['ObjectName','Artist','Album','ISRC','Restriction
   'NonFree','License','LicenseShortName','AttributionRequired','LicenseUrl','Attribution','Credit',
   'CopyrightNotice','LicenseNotice','Disclaimer','Modified'].join('|');
 
-async function commons(track, options) {
-  const words = [safeQuery(recordingCore(track.title,track.artists)),safeQuery(track.artists[0])].filter(Boolean).join(' ');
+async function commonsQuery(track,words,options) {
+  options.signal.throwIfAborted();
   const result = await json(WIKI,{action:'query',generator:'search',gsrnamespace:6,
     gsrsearch:words+' filetype:audio',gsrlimit:12,prop:'imageinfo|videoinfo',viprop:'dimensions',
     iiprop:'url|extmetadata|mime|sha1',iiextmetadatafilter:commonsMetadataFields,
@@ -275,6 +281,23 @@ async function commons(track, options) {
     authorized:!ambiguous&&first?{url:first.url,license:first.license,sourceUrl:first.sourceUrl,
       confidence:first.confidence,title:first.title,artist:first.artist,durationMs:first.durationMs,
       sha1:first.sha1,licenseUrl:first.licenseUrl,credit:first.credit}:null};
+}
+
+async function commons(track,options) {
+  const title=safeQuery(recordingCore(track.title,track.artists)), artist=safeQuery(track.artists[0]);
+  const timeout=AbortSignal.timeout(12000);
+  const signal=options.signal?AbortSignal.any([options.signal,timeout]):timeout;
+  const scoped={...options,signal};
+  const primary=await commonsQuery(track,[title,artist].filter(Boolean).join(' '),scoped);
+  signal.throwIfAborted();
+  // One alternate phrasing can recover the exact recording from a different
+  // result window. Never shop for a different rights claim for a plausible
+  // primary match, and never retry a blocked or rate-limited provider here.
+  if(primary.status!=='no-authorized-source'||primary.candidates.some(x=>x.plausible)||!title||!artist)
+    return primary;
+  const alternate=await commonsQuery(track,'"'+artist+'" "'+title+'"',scoped);
+  signal.throwIfAborted();
+  return alternate.candidates.length?alternate:primary;
 }
 
 async function youtube(track,options) {

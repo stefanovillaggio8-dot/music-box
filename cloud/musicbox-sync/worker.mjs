@@ -1,5 +1,6 @@
 import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
 import {cloudOidcProfile,verifyCloudRun,isolatedLauncherIdentity} from "./github-cloud-oidc.mjs";
+import {exactPilotEnabled,readExactPilot,isFreshExactRow,pilotReservationKey,pilotReservationOpen} from "./exact-cloud-pilot.mjs";
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
@@ -365,7 +366,7 @@ export default {async fetch(req,env){
     b.cloudOnly=true;
     b.cloudOidc=true;
     b.bootRunner={id:"github-licensed-cloud",owner:await hash("gh-licensed-cloud/v1/"+profile+"/"+principal.runId+"/"+principal.attempt),
-      oidc:true,validUntil:principal.until};
+      oidc:true,validUntil:principal.until,launcher:principal.launcher===true,launchAttempt:principal.attempt};
   }else if(runnerActions.has(b.action)){
     const legacy=b.action!=="publish-grant"&&await secretMatch(token,env.RUNNER_TOKEN);
     if(!legacy){
@@ -518,6 +519,9 @@ export class SyncQueue {
       if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now);
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
+      const pilotMode=exactPilotEnabled(this.env);
+      const pilot=(pilotMode&&isolatedLauncherIdentity(this.env)&&cloudOidcProfile(this.env,profileTokens(this.env))===b.profile&&
+        (!this.ctx.id?.name||this.ctx.id.name===b.profile))?readExactPilot(this.env,b.profile,now):null;
       if(b.action==="cron-reserve"){
         if(this.env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(this.env)||
            cloudOidcProfile(this.env,profileTokens(this.env))!==b.profile||
@@ -526,15 +530,22 @@ export class SyncQueue {
            !Number.isSafeInteger(b.tick)||b.tick%60000!==0||b.tick>now||now-b.tick>5*60000)
           return {data:{ready:false}};
         if(items.some(r=>r.state==="active"&&!(r.until<=now))||
-           windowsRecentlyReady(state.nativeWindowsPresence,now))return {data:{ready:false}};
+           (pilotMode?(!pilot||b.tick<pilot.from||pilot.until-now<210000):windowsRecentlyReady(state.nativeWindowsPresence,now)))
+          return {data:{ready:false}};
         for(const row of items){
-          if(row.nativeFence!==true||row.kind!=="manual-batch"||row.batchOrigin||
+          if((pilotMode&&!isFreshExactRow(pilot,row,now))||
+             row.nativeFence!==true||row.kind!=="manual-batch"||row.batchOrigin||
              !((row.state==="queued"&&row.at<=now)||(row.state==="active"&&row.until<=now&&row.attempts<RETRIES)))continue;
           const plan=await tx.get(planKey(row.planId));
           if(plan?.id!==row.planId||plan.origin!=="manual"||plan.state!=="ready"||plan.independentTrack!==true)continue;
-          const last=await tx.get("v1:cloud-cron:last");
-          if(last&&(last.tick>=b.tick||now-last.at<8*60000))return {data:{ready:false}};
-          await tx.put("v1:cloud-cron:last",{tick:b.tick,at:now});
+          if(pilotMode&&plan.total!==1)continue;
+          // Keep the reservation in one bounded slot per profile, not a series
+          // of per-job records. While active, a crash cannot wake it twice.
+          const slot=pilotMode?pilotReservationKey:"v1:cloud-cron:last";
+          const last=await tx.get(slot);
+          if(pilotMode?(last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
+            return {data:{ready:false}};
+          await tx.put(slot,{tick:b.tick,at:now,...(pilotMode?{id:pilot.id,from:pilot.from,until:pilot.until}:{})});
           return {data:{ready:true}};
         }
         return {data:{ready:false}};
@@ -707,10 +718,16 @@ export class SyncQueue {
         state.runnerState=b.storage===true?"storage":b.gaming?"gaming":"online";
         noteWindows(b.storage!==true&&!b.gaming);
       }else if(b.action==="claim"){
+        const isolated=b.cloudOidc===true&&b.bootRunner?.launcher===true;
+        const pilotClaim=pilotMode&&isolated;
+        if(pilotClaim&&(!pilot||b.bootRunner?.launchAttempt!=="1"||!pilotReservationOpen(
+           await tx.get(pilotReservationKey),pilot,now))){
+          return {data:{ok:true,job:null}};
+        }
         noteWindows(true);
         // A hosted poll cannot mark the Windows service online or mutate a legacy batch.
         if(!b.cloudOidc){state.runnerAt=now;state.runnerState="online";}
-        const expired=items.filter(r=>r.state==="active"&&r.until<=now&&(!b.cloudOidc||r.nativeFence===true));
+        const expired=pilotClaim?[]:items.filter(r=>r.state==="active"&&r.until<=now&&(!b.cloudOidc||r.nativeFence===true));
         for(const row of expired){
           row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;delete row.bootRunner;
         }
@@ -720,9 +737,9 @@ export class SyncQueue {
         };
         if(items.some(r=>r.state==="active"&&(!b.cloudOidc||!(r.until<=now))))return idle();
         const pc=b.cloudOidc?state.nativeWindowsPresence:state.windowsPresence;
-        if(b.cloudOnly&&windowsRecentlyReady(pc,now))
+        if(b.cloudOnly&&!pilotClaim&&windowsRecentlyReady(pc,now))
           return idle({deferred:"windows-ready"});
-        const row=items.find(r=>r.state==="queued"&&r.at<=now&&
+        const row=items.find(r=>(pilotClaim?isFreshExactRow(pilot,r,now):r.id!==pilot?.id)&&r.state==="queued"&&r.at<=now&&
           (r.kind!=="manual-batch"||b.manualBatchVersion===1)&&
           (!r.nativeFence||(!!b.bootRunner&&b.nativeFenceVersion===1&&fenceEnabled(this.env)&&
             typeof this.env.PUBLISHER_PROOF?.lookupCommitted==="function"))&&
@@ -736,7 +753,9 @@ export class SyncQueue {
         if(b.bootRunner)row.bootRunner=b.bootRunner;
         const claimedPlan=row.kind==="manual-batch"&&!row.batchOrigin?await tx.get(planKey(row.planId)):null;
         if(row.nativeFence===true){
-          if(claimedPlan?.independentTrack!==true||!fenceEnabled(this.env))return {message:"Fonte non verificata",status:409};
+          if(claimedPlan?.independentTrack!==true||!fenceEnabled(this.env)||(pilotClaim&&(claimedPlan.id!==row.id||
+             claimedPlan.origin!=="manual"||claimedPlan.state!=="ready"||claimedPlan.total!==1)))
+            return {message:"Fonte non verificata",status:409};
           row.claimGeneration=(row.claimGeneration||0)+1;
         }
         const {bootRunner,nativeFence,claimGeneration,...job}=row;

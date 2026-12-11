@@ -316,6 +316,92 @@ test("licensed batch discovery does not wait on irrelevant YouTube metadata",asy
     const result=await discoverSources(row,{youtubeKey:"test-key",includeVideoHints:false,fetchImpl:scripted({calls,pages})});
     assert.equal(result.youtube.status,"skipped");
     assert.equal(result.status,pages.length?"ready":"no-authorized-source");
-    assert.deepEqual(calls.map(x=>x.url.hostname),["commons.wikimedia.org"]);
+    assert.deepEqual(calls.map(x=>x.url.hostname),Array(pages.length?1:2).fill("commons.wikimedia.org"));
   }
+});
+
+
+test('alternate artist-first Commons search recovers one exact proof after irrelevant primary results',async()=>{
+  const queries=[];
+  const answer=await discoverSources(row,{includeVideoHints:false,youtubeKey:'unused-fixture-secret',
+    fetchImpl:async url=>{
+      assert.equal(url.origin,'https://commons.wikimedia.org');
+      assert.equal(url.searchParams.get('gsrlimit'),'12');
+      const query=url.searchParams.get('gsrsearch');
+      queries.push(query);
+      if(query==='Aria Blu Giulia filetype:audio')return data({query:{pages:[page({meta:cc0({Artist:'Not Giulia'})})]}});
+      if(query==='"Giulia" "Aria Blu" filetype:audio')return data({query:{pages:[page()]}});
+      throw Error('Unexpected query');
+    }});
+  assert.equal(answer.status,'ready');
+  assert.match(answer.authorized.url,/\/Aria_Blu\.ogg$/);
+  assert.equal(answer.authorized.sha1,'c'.repeat(40));
+  assert.deepEqual(queries,['Aria Blu Giulia filetype:audio','"Giulia" "Aria Blu" filetype:audio']);
+});
+
+test('second Commons query never bypasses a plausible primary result with missing rights',async()=>{
+  const calls=[];
+  const prohibited=page({meta:cc0({Restrictions:'non-free'})});
+  const answer=await discoverSources(row,{includeVideoHints:false,fetchImpl:async url=>{
+    calls.push(url.searchParams.get('gsrsearch'));
+    return data({query:{pages:[calls.length===1?prohibited:page()]}});
+  }});
+  assert.equal(answer.status,'no-authorized-source');
+  assert.equal(answer.authorized,null);
+  assert.deepEqual(calls,['Aria Blu Giulia filetype:audio']);
+});
+
+test('alternate Commons results preserve ambiguity between two exact licensed but different digests',async()=>{
+  const calls=[];
+  const answer=await discoverSources(row,{includeVideoHints:false,fetchImpl:async url=>{
+    calls.push(url.searchParams.get('gsrsearch'));
+    return data({query:{pages:calls.length===1?[]:[page(),page({sha1:'d'.repeat(40)})]}});
+  }});
+  assert.equal(answer.status,'ambiguous');
+  assert.equal(answer.authorized,null);
+  assert.equal(calls.length,2);
+});
+
+test('catalog limits preserve transient state and stop after at most two Commons calls',async()=>{
+  for(const firstLimit of [true,false]){
+    let calls=0;
+    const answer=await discoverSources(row,{includeVideoHints:false,fetchImpl:async()=>{
+      calls++;
+      if(!firstLimit&&calls===1)return data({query:{pages:[]}});
+      return data({error:{code:'ratelimited'}},429);
+    }});
+    assert.equal(answer.status,'limited');
+    assert.equal(answer.authorized,null);
+    assert.equal(calls,firstLimit?1:2);
+  }
+});
+
+test('an aborted lease cannot send the alternate query',async()=>{
+  const ctl=new AbortController();
+  const stopped=new Error('lease released');
+  let calls=0;
+  await assert.rejects(discoverSources(row,{includeVideoHints:false,signal:ctl.signal,fetchImpl:async()=>{
+    calls++;
+    ctl.abort(stopped);
+    return data({query:{pages:[]}});
+  }}),{message:'lease released'});
+  assert.equal(calls,1);
+});
+
+test('marked edits in the file name override matching Commons object name',async()=>{
+  for(const file of ['Aria_Blu_(reaction_video).ogg','Aria_Blu_(tutorial).ogg','Aria_Blu_(parody).ogg',
+    'Aria_Blu_-_8D_Audio.ogg','Aria_Blu_Reverb.ogg','Aria_Blu_(ringtone).ogg']){
+    const answer=await discoverSources(row,{includeVideoHints:false,fetchImpl:scripted({pages:[page({slug:file})]})});
+    assert.equal(answer.authorized,null,file);
+  }
+  const exact=await discoverSources({...row,title:'The Tutorial'},{includeVideoHints:false,
+    fetchImpl:scripted({pages:[page({slug:'Giulia_-_The_Tutorial.ogg',meta:cc0({ObjectName:'The Tutorial'})})]})});
+  assert.equal(exact.status,'ready');
+});
+
+test('an audio-file derivative label is decisive even if the linked page name is unqualified',async()=>{
+  const edited=page();
+  edited.imageinfo[0].url='https://upload.wikimedia.org/wikipedia/commons/c/c2/Aria_Blu_(8D_audio).ogg';
+  const answer=await discoverSources(row,{includeVideoHints:false,fetchImpl:scripted({pages:[edited]})});
+  assert.equal(answer.authorized,null);
 });
