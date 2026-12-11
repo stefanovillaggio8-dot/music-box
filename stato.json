@@ -1899,7 +1899,7 @@
    },
    "[\"tutti\",\"calcutta\"]": {
     "v": 11,
-    "s": 1344,
+    "s": 1349,
     "t": "Tutti",
     "a": "Calcutta"
    },
@@ -2397,7 +2397,7 @@
    },
    "[\"we fell in love in october\",\"girl in red\"]": {
     "v": 11,
-    "s": 1200,
+    "s": 1225,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -4851,7 +4851,7 @@
    },
    "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
     "v": 6,
-    "s": 561,
+    "s": 586,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -10862,8 +10862,8 @@
     "a": "MÃÂÃÂ¥neskin"
    },
    "[\"labirinto\",\"luchÃÂÃÂ¨\"]": {
-    "v": 6,
-    "s": 1024,
+    "v": 7,
+    "s": 1086,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11756,8 +11756,8 @@
     "a": "GuÃÂÃÂ¨"
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂÃÂ¨\"]": {
-    "v": 3,
-    "s": 243,
+    "v": 4,
+    "s": 310,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -12027,7 +12027,7 @@
    },
    "[\"labirinto\",\"luchÃÂ¨\"]": {
     "v": 7,
-    "s": 1086,
+    "s": 1111,
     "t": "Labirinto",
     "a": "LuchÃÂ¨"
    },
@@ -12921,7 +12921,7 @@
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂ¨\"]": {
     "v": 4,
-    "s": 310,
+    "s": 335,
     "t": "Labirinto",
     "a": "LuchÃÂ¨"
    },
@@ -14306,8 +14306,8 @@
     "a": "Andrea Bocelli"
    },
    "[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 4,
-    "s": 741,
+    "v": 5,
+    "s": 776,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
@@ -15014,8 +15014,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 1,
-    "s": 113,
+    "v": 2,
+    "s": 152,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
