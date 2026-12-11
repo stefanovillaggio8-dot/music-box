@@ -18985,8 +18985,8 @@
     "a": "Ultimo"
    },
    "[\"il bambino che contava le stelle\",\"ultimo\"]": {
-    "v": 13,
-    "s": 568,
+    "v": 14,
+    "s": 596,
     "t": "Il bambino che contava le stelle",
     "a": "Ultimo"
    },
@@ -19015,8 +19015,8 @@
     "a": "Ultimo"
    },
    "m:2026-12|[\"il bambino che contava le stelle\",\"ultimo\"]": {
-    "v": 13,
-    "s": 645,
+    "v": 14,
+    "s": 679,
     "t": "Il bambino che contava le stelle",
     "a": "Ultimo"
    },
@@ -19219,14 +19219,14 @@
     "a": ""
    },
    "[\"la stella piÃ¹ fragile dell'universo\",\"ultimo\"]": {
-    "v": 9,
-    "s": 501,
+    "v": 10,
+    "s": 542,
     "t": "La stella piÃ¹ fragile dell'universo",
     "a": "Ultimo"
    },
    "m:2026-12|[\"la stella piÃ¹ fragile dell'universo\",\"ultimo\"]": {
-    "v": 9,
-    "s": 557,
+    "v": 10,
+    "s": 600,
     "t": "La stella piÃ¹ fragile dell'universo",
     "a": "Ultimo"
    },
@@ -19244,13 +19244,13 @@
    },
    "[\"la stella più fragile dell'universo\",\"ultimo\"]": {
     "v": 10,
-    "s": 542,
+    "s": 579,
     "t": "La stella più fragile dell'universo",
     "a": "Ultimo"
    },
    "m:2026-12|[\"la stella più fragile dell'universo\",\"ultimo\"]": {
     "v": 10,
-    "s": 600,
+    "s": 637,
     "t": "La stella più fragile dell'universo",
     "a": "Ultimo"
    },
