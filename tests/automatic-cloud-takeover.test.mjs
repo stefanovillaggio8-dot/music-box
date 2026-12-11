@@ -76,3 +76,18 @@ test("Worker-compatible JWKS transport rejects redirects without following them"
   return new Response(JSON.stringify({keys:[jwk]}),{status:302,headers:{location:"https://not-an-issuer.invalid/"}});};
  assert.equal(await verifyCloudRun(jwt,{now:nowSec,fetchImpl:redirect}),null);
 });
+test('the isolated identity is pinned to the live app bot, repository and workflow revision',async()=>{
+ const sha='4d5fcca157977e97f676b3e1768cf0a68542fd0c';
+ const options={now:nowSec,fetchImpl,launcher:{repositoryId:'1491972263',actorId:'367614668',workflowSha:sha}};
+ const c={event_name:'workflow_dispatch',repository:'stefanovillaggio8-dot/musicbox-cloud-launcher',repository_id:'1491972263',
+  actor_id:'367614668',workflow_ref:'stefanovillaggio8-dot/musicbox-cloud-launcher/.github/workflows/convert-one.yml@refs/heads/main',
+  sub:'repo:stefanovillaggio8-dot@329139919/musicbox-cloud-launcher@1491972263:environment:musicbox-licensed-cloud',
+  sha,workflow_sha:sha};
+ assert.equal((await verifyCloudRun(await signed(c),options))?.runId,'932');
+ assert.equal(await verifyCloudRun(await signed(c),{now:nowSec,fetchImpl}),null);
+ for(const more of [{actor_id:'329139919'},{repository_owner_id:'2'},{repository_id:'1383642474'},
+  {workflow_sha:'3'.repeat(40),sha:'3'.repeat(40)},{event_name:'schedule'},{ref:'refs/heads/not-main'},
+  {repository_visibility:'private'},{environment:'musicbox-sync'},{job_workflow_ref:OIDC.workflow}]){
+  assert.equal(await verifyCloudRun(await signed({...c,...more}),options),null);
+ }
+});

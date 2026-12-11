@@ -1,5 +1,5 @@
 import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
-import {cloudOidcProfile,verifyCloudRun} from "./github-cloud-oidc.mjs";
+import {cloudOidcProfile,verifyCloudRun,isolatedLauncherIdentity} from "./github-cloud-oidc.mjs";
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
@@ -16,6 +16,7 @@ const samePushRegistration=(a,b)=>a.endpoint===b.endpoint&&a.key===b.key&&
 const PROFILE=/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u;
 const BODY_LIMIT=16000, LEASE_MS=180000, RETRIES=5, LIMIT=40;
 const WINDOWS_READY_MS=90_000;
+const windowsRecentlyReady=(pc,now)=>pc?.ready===true&&Number.isSafeInteger(pc.at)&&pc.at<=now&&now-pc.at<WINDOWS_READY_MS;
 const ORIGIN="https://stefanovillaggio8-dot.github.io";
 const json=(value,status=200)=>Response.json(value,{status,headers:{
   "cache-control":"no-store","access-control-allow-origin":ORIGIN,
@@ -293,6 +294,17 @@ export async function checkPublisherGrant(env,claims){
   }catch{return false;}
 }
 const cloudRunnerIds=env=>new Set(String(env.LICENSED_CLOUD_BATCH_RUNNERS||"").split(",").map(id=>id.trim()).filter(Boolean));
+// Only the internal Service Binding may request a wake for the configured native queue.
+export async function queueReady(env,tick){
+  if(env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(env))return {ready:false};
+  const profile=cloudOidcProfile(env,profileTokens(env));
+  if(!profile||!fenceEnabled(env)||typeof env.PUBLISHER_PROOF?.lookupCommitted!=="function")return {ready:false};
+  const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+  const reply=await stub.fetch("https://queue.internal/",{method:"POST",
+    body:JSON.stringify({action:"cron-reserve",profile,tick})});
+  if(!reply.ok)throw Error("Music Box scheduling gate unavailable");
+  return {ready:(await reply.json())?.ready===true};
+}
 export default {async fetch(req,env){
   const origin=req.headers.get("origin");
   if(origin&&origin!==ORIGIN)return error("Origine non autorizzata",403);
@@ -336,7 +348,7 @@ export default {async fetch(req,env){
     return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify(command)});
   }
   if(typeof profile!=="string"||!PROFILE.test(profile)||!Object.hasOwn(profiles,profile))return error("Accesso non autorizzato",401);
-  if(typeof b.action!=="string"||b.action==="boot-revalidate")return error("Percorso non disponibile",404);
+  if(typeof b.action!=="string"||["boot-revalidate","cron-reserve"].includes(b.action))return error("Percorso non disponibile",404);
   // Never trust a principal supplied by the requester.
   delete b.bootRunner;
   const requireCloud=b.cloudBatch==="v1";
@@ -348,7 +360,7 @@ export default {async fetch(req,env){
   if(requireOidc){
     const configured=cloudOidcProfile(env,profiles);
     if(!configured||profile!==configured||!runnerActions.has(b.action))return error("Conversione cloud non attiva per questo profilo",403);
-    const principal=await verifyCloudRun(token,{allowScheduled:env.LICENSED_CLOUD_OIDC_SCHEDULE_V1==="enabled"});
+    const principal=await verifyCloudRun(token,{allowScheduled:env.LICENSED_CLOUD_OIDC_SCHEDULE_V1==="enabled",launcher:isolatedLauncherIdentity(env)});
     if(!principal)return error("Identità GitHub del convertitore non verificabile",401);
     b.cloudOnly=true;
     b.cloudOidc=true;
@@ -506,6 +518,27 @@ export class SyncQueue {
       if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now);
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
+      if(b.action==="cron-reserve"){
+        if(this.env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(this.env)||
+           cloudOidcProfile(this.env,profileTokens(this.env))!==b.profile||
+           (this.ctx.id?.name&&this.ctx.id.name!==b.profile)||
+           !fenceEnabled(this.env)||typeof this.env.PUBLISHER_PROOF?.lookupCommitted!=="function"||
+           !Number.isSafeInteger(b.tick)||b.tick%60000!==0||b.tick>now||now-b.tick>5*60000)
+          return {data:{ready:false}};
+        if(items.some(r=>r.state==="active"&&!(r.until<=now))||
+           windowsRecentlyReady(state.nativeWindowsPresence,now))return {data:{ready:false}};
+        for(const row of items){
+          if(row.nativeFence!==true||row.kind!=="manual-batch"||row.batchOrigin||
+             !((row.state==="queued"&&row.at<=now)||(row.state==="active"&&row.until<=now&&row.attempts<RETRIES)))continue;
+          const plan=await tx.get(planKey(row.planId));
+          if(plan?.id!==row.planId||plan.origin!=="manual"||plan.state!=="ready"||plan.independentTrack!==true)continue;
+          const last=await tx.get("v1:cloud-cron:last");
+          if(last&&(last.tick>=b.tick||now-last.at<8*60000))return {data:{ready:false}};
+          await tx.put("v1:cloud-cron:last",{tick:b.tick,at:now});
+          return {data:{ready:true}};
+        }
+        return {data:{ready:false}};
+      }
       const save=async data=>{await tx.put("v1",state);return {data};};
       // cloudOnly is set by the authenticated ingress, not by a client payload.
       const noteWindows=ready=>{
@@ -687,7 +720,7 @@ export class SyncQueue {
         };
         if(items.some(r=>r.state==="active"&&(!b.cloudOidc||!(r.until<=now))))return idle();
         const pc=b.cloudOidc?state.nativeWindowsPresence:state.windowsPresence;
-        if(b.cloudOnly&&pc?.ready===true&&Number.isSafeInteger(pc.at)&&pc.at<=now&&now-pc.at<WINDOWS_READY_MS)
+        if(b.cloudOnly&&windowsRecentlyReady(pc,now))
           return idle({deferred:"windows-ready"});
         const row=items.find(r=>r.state==="queued"&&r.at<=now&&
           (r.kind!=="manual-batch"||b.manualBatchVersion===1)&&

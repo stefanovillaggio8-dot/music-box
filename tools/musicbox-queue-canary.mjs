@@ -8,7 +8,7 @@ import {uploadedVersion,smoke} from '../cloud/musicbox-sync/deploy-worker.mjs';
 import {recapProductionSmoke} from '../cloud/musicbox-sync/recap-production-smoke.mjs';
 import {BASE,PAGES,WORKER,normalizeDeployment,inspectAtZero,retryVersionCheck} from './musicbox-canary-core.mjs';
 
-const expectedOld='22746388-9c92-4d33-8e50-e0b9363d73b2';
+const expectedOld='6858b398-c4a2-48a6-86bf-dd0c37230cf7';
 const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account,GITHUB_REPOSITORY_ID:repo,GITHUB_REF:ref,RUNNER_TEMP:temp,PUSH_VAPID_PRIVATE_JWK:push}=process.env;
 const fail=code=>Object.assign(new Error(code),{safe:true});
 if(repo!=='1383642474'||ref!=='refs/heads/main'||!/^[a-f0-9]{32}$/i.test(account??'')||!token||!push||!temp)throw fail('missing-scoped-ci');
@@ -28,6 +28,9 @@ async function prepare(){
  await cp(resolve('cloud/musicbox-sync'),cwd,{recursive:true});
  const manifest=join(cwd,'wrangler.toml');
  const config=await readFile(manifest,'utf8');
+ for(const flag of ['LICENSED_CLOUD_CRON_GATE_V1','LICENSED_CLOUD_CRON_LAUNCHER_V1']){
+  if(!config.includes(flag+' = "disabled"'))throw fail('cron-not-passive');
+ }
  for(const key of ['INDEPENDENT_TRACK_LINK_V1','INDEPENDENT_TRACK_AUTOSTART_V1','INDEPENDENT_TRACK_FOLLOW_V1','LICENSED_CLOUD_OIDC_SCHEDULE_V1']){
   if(!config.includes(key+' = "enabled"'))throw fail('public-single-track-gate-missing');
  }
@@ -42,6 +45,7 @@ async function prepare(){
   '  const reply=await worker.fetch(req,env,ctx);',
   '  const headers=new Headers(reply.headers);',
   '  if(env.MB_AUDIT_VERSION?.id)headers.set("X-MB-Audit-Edge",env.MB_AUDIT_VERSION.id);',
+  '  if(new URL(req.url).pathname==="/health")headers.set("X-MB-Cron-Gate",env.LICENSED_CLOUD_CRON_GATE_V1==="disabled"&&env.LICENSED_CLOUD_CRON_LAUNCHER_V1==="disabled"?"passive":"unexpected");',
   '  return new Response(reply.body,{status:reply.status,headers});',
   '}};'
  ].join('\n'));
@@ -92,6 +96,7 @@ function timed(mode,expected,phase,attempt=0){
   const edge=r.headers.get('x-mb-audit-edge'),object=r.headers.get('x-mb-audit-do');
   const raw={phase,mode,route:new URL(url).pathname,status:r.status,edge:edge===expected&&!!expected?'candidate':edge?'other':'unmarked',object:object===expected&&!!expected?'candidate':object?'other':'unmarked',ms:Date.now()-t};
   if(raw.route==='/health'){
+   raw.cronGate=r.headers.get('x-mb-cron-gate');
    try{const h=await r.clone().json();raw.boot=h.scopedRunnerContract==='musicbox-lease-upload-v1';raw.push=h.push===true;raw.recap=h.recapEventsEnabled===true&&h.recapCredentialIsolation===true;raw.cloud=!!(h.licensedCloudOidc||h.licensedCloudBatch);}catch{}
   } else if(phase==='recap') {
    try{const b=JSON.parse(opt.body);raw.op=b.operation==='delete'?'cleanup':'sync';}catch{}
@@ -101,6 +106,7 @@ function timed(mode,expected,phase,attempt=0){
    await r.body?.cancel().catch(()=>{});
    throw fail(mode+'-edge-version-mismatch');
   }
+  if(raw.route==='/health'&&mode!=='baseline'&&raw.cronGate!=='passive')throw fail('cron-passive-health-mismatch');
   if(raw.route==='/health'&&(raw.boot!==true||raw.push!==true||raw.recap!==true||raw.cloud!==true)){
    await r.body?.cancel().catch(()=>{});
    throw fail(mode+'-health-contract');
@@ -116,7 +122,7 @@ try{
   return uploadedVersion(await readFile(uploadLog,'utf8'));
  },split:(old,candidate)=>wrangler('split',['versions','deploy',old+'@100%',candidate+'@0%','--name',WORKER,'--message','Queue probe: original at 100%, candidate at 0%','-y']),
  restore:old=>wrangler('restore',['rollback',old,'--name',WORKER,'--message','Rollback passive queue after failed release checks']),
- promote:candidate=>wrangler('promote',['versions','deploy',candidate+'@100%','--name',WORKER,'--message','Enable scoped single-track import and cloud scheduling','-y']),
+ promote:candidate=>wrangler('promote',['versions','deploy',candidate+'@100%','--name',WORKER,'--message','Passive Cron entrypoint; launcher remains disabled','-y']),
  probeActive:active,
  probeCanary:async candidate=>{
   await retryVersionCheck(async attempt=>{

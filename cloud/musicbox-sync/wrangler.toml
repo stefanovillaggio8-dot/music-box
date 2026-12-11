@@ -14,6 +14,9 @@ LICENSED_CLOUD_OIDC_V1 = "enabled"
 LICENSED_CLOUD_GITHUB_PROFILE = "Ste"
 INDEPENDENT_TRACK_PROFILES = "Ste"
 LICENSED_CLOUD_OIDC_SCHEDULE_V1 = "enabled"
+# Phase 1: the named Cron binding exists but cannot wake or authorize a launcher.
+LICENSED_CLOUD_CRON_GATE_V1 = "disabled"
+LICENSED_CLOUD_CRON_LAUNCHER_V1 = "disabled"
 RECAP_RHYTHM_V1 = "enabled"
 RECAP_EVENTS_V1 = "enabled"
 

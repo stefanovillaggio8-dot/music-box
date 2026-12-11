@@ -9,6 +9,18 @@ const githubId=/^[1-9]\d{0,19}$/;
 const sha=/^[a-f0-9]{40}$/;
 const profileName=/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,39}$/u;
 const kidName=/^[A-Za-z0-9_.-]{1,90}$/;
+const launcherRepo=owner+"/musicbox-cloud-launcher";
+const launcherWorkflow=launcherRepo+"/.github/workflows/convert-one.yml@"+ref;
+export function isolatedLauncherIdentity(env){
+  if(env?.LICENSED_CLOUD_CRON_LAUNCHER_V1!=="enabled"||env?.LICENSED_CLOUD_CRON_GATE_V1!=="enabled")return undefined;
+  const cfg={repositoryId:env.LICENSED_CLOUD_CRON_REPO_ID,actorId:env.LICENSED_CLOUD_CRON_ACTOR_ID,
+    workflowSha:env.LICENSED_CLOUD_CRON_WORKFLOW_SHA};
+  return validLauncher(cfg)?cfg:undefined;
+}
+function validLauncher(cfg){
+  return cfg&&githubId.test(cfg.repositoryId||"")&&!["1383642474","1408830062"].includes(cfg.repositoryId)&&
+    githubId.test(cfg.actorId||"")&&cfg.actorId!==ownerId&&sha.test(cfg.workflowSha||"");
+}
 const decoder=new TextDecoder("utf-8",{fatal:true});
 let cached=null;
 function bytes(s){
@@ -58,21 +70,30 @@ async function trustedKeys(fetchImpl){
   entry.promise=loadKeys(fetchImpl).catch(e=>{if(cached===entry)cached=null;throw e;});
   cached=entry;return entry.promise;
 }
-export async function verifyCloudRun(token,{now=Math.floor(Date.now()/1000),fetchImpl=fetch,allowScheduled=false}={}){
+export async function verifyCloudRun(token,{now=Math.floor(Date.now()/1000),fetchImpl=fetch,allowScheduled=false,launcher}={}){
   try{
     if(typeof token!=="string"||token.length>9000)return null;
     const parts=token.split(".");
     if(parts.length!==3)return null;
     const [header,body,mac]=parts;
     const h=JSON.parse(decoder.decode(bytes(header))),c=JSON.parse(decoder.decode(bytes(body)));
-    if(h.alg!=="RS256"||!kidName.test(h.kid||"")||c.iss!==issuer||c.aud!==OIDC.audience||c.repository!==repo||
-       c.repository_id!==repositoryId||c.repository_owner!==owner||c.repository_owner_id!==ownerId||c.ref!==ref||c.ref_type!=="branch"||c.workflow_ref!==OIDC.workflow||
-       !sha.test(c.sha||"")||c.workflow_sha!==c.sha||c.job_workflow_ref&&c.job_workflow_ref!==OIDC.workflow||
+    if(h.alg!=="RS256"||!kidName.test(h.kid||"")||c.iss!==issuer||c.aud!==OIDC.audience||
+       c.repository_owner!==owner||c.repository_owner_id!==ownerId||c.ref!==ref||c.ref_type!=="branch"||
+       !sha.test(c.sha||"")||c.workflow_sha!==c.sha||
        c.repository_visibility!=="public"||c.runner_environment!=="github-hosted"||
-       c.environment!==OIDC.environment||(c.event_name!=="workflow_dispatch"&&!(allowScheduled===true&&c.event_name==="schedule"))||c.sub!==OIDC.subject||
+       c.environment!==OIDC.environment||
        !githubId.test(c.run_id||"")||!githubId.test(c.run_attempt||"")||
        ![c.iat,c.nbf,c.exp].every(Number.isSafeInteger)||c.iat>now+10||c.nbf>now+10||
        c.exp<=now||c.exp<=c.iat||c.exp-c.iat>600||c.nbf>c.exp)return null;
+    const original=c.repository===repo&&c.repository_id===repositoryId&&c.workflow_ref===OIDC.workflow&&
+       (!c.job_workflow_ref||c.job_workflow_ref===OIDC.workflow)&&c.sub===OIDC.subject&&
+       (c.event_name==="workflow_dispatch"||(allowScheduled===true&&c.event_name==="schedule"));
+    const isolated=validLauncher(launcher)&&c.repository===launcherRepo&&c.repository_id===launcher.repositoryId&&
+       c.actor_id===launcher.actorId&&c.workflow_ref===launcherWorkflow&&
+       (!c.job_workflow_ref||c.job_workflow_ref===launcherWorkflow)&&c.workflow_sha===launcher.workflowSha&&
+       c.event_name==="workflow_dispatch"&&
+       c.sub==="repo:"+owner+"@"+ownerId+"/musicbox-cloud-launcher@"+launcher.repositoryId+":environment:"+OIDC.environment;
+    if(!original&&!isolated)return null;
     const key=(await trustedKeys(fetchImpl)).get(h.kid);
     if(!key||!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,bytes(mac),new TextEncoder().encode(header+"."+body)))
       return null;
