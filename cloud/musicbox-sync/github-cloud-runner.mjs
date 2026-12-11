@@ -4,7 +4,10 @@ export function runnerConfig(env,bootQueue){
  const profile=env?.MUSICBOX_CLOUD_PROFILE;
  if(!name.test(profile||"")||env.GITHUB_ACTIONS!=="true"||env.GITHUB_REF!=="refs/heads/main"||
     env.GITHUB_REPOSITORY!=="stefanovillaggio8-dot/music-box")throw Error("Esecuzione cloud fuori dalla configurazione approvata");
- return {endpoint:bootQueue,profiles:[profile],authorizedHosts:["upload.wikimedia.org"],ffmpeg:"/usr/bin/ffmpeg",ffprobe:"/usr/bin/ffprobe"};
+ const candidate=env.MUSICBOX_YOUTUBE_METADATA_API_KEY;
+ const youtubeDataApiKey=typeof candidate==="string"&&/^AIza[A-Za-z0-9_-]{35}$/.test(candidate)?candidate:null;
+ return {endpoint:bootQueue,profiles:[profile],authorizedHosts:["upload.wikimedia.org"],ffmpeg:"/usr/bin/ffmpeg",ffprobe:"/usr/bin/ffprobe",
+   ...(youtubeDataApiKey?{youtubeDataApiKey}:{})};
 }
 export function githubTokenReader(env,fetchImpl=fetch){
  let u;

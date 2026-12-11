@@ -405,3 +405,76 @@ test('an audio-file derivative label is decisive even if the linked page name is
   const answer=await discoverSources(row,{includeVideoHints:false,fetchImpl:scripted({pages:[edited]})});
   assert.equal(answer.authorized,null);
 });
+
+test('review-only identification can search another phrasing after the leading result page is rejected',async()=>{
+  let searches=[];
+  const wrong=vid('aaaaaaaaaaa','Aria Blu (Live)','Giulia - Topic');
+  const match=vid('bbbbbbbbbbb','Aria Blu','Giulia - Topic');
+  const r=await discoverSources(row,{youtubeKey:'test',reviewVideoOnly:true,videoFallback:true,fetchImpl:async url=>{
+    if(url.hostname==='commons.wikimedia.org')return data({query:{pages:[]}});
+    if(url.pathname.endsWith('/search')){
+      searches.push(url.searchParams.get('q'));
+      return data({items:[{id:{videoId:searches.length===1?wrong.id:match.id}}]});
+    }
+    assert.ok(url.pathname.endsWith('/videos'));
+    return data({items:[searches.length===1?wrong:match]});
+  }});
+  assert.equal(searches.length,2);
+  assert.notEqual(searches[0],searches[1]);
+  assert.match(searches[1],/^Giulia Aria Blu/i);
+  assert.equal(r.youtube.status,'matched');
+  assert.equal(r.youtube.candidates[0].sourceUrl,'https://www.youtube.com/watch?v=bbbbbbbbbbb');
+  assert.equal(r.authorized,null);
+  assert.ok(r.youtube.candidates.every(x=>x.url===undefined && x.license===undefined));
+});
+
+test('review-only video identification spends no quota for licensed audio or on a denied fallback',async()=>{
+  for(const pages of [[page()],[]]){
+    const calls=[];
+    const r=await discoverSources(row,{youtubeKey:'test',reviewVideoOnly:true,videoFallback:true,fetchImpl:scripted({calls,pages,youtubeStatus:403})});
+    assert.equal(calls.filter(x=>x.url.hostname==='youtube.googleapis.com').length,pages.length?0:1);
+    assert.equal(r.youtube.status,pages.length?'skipped':'limited');
+    assert.equal(Boolean(r.authorized),Boolean(pages.length));
+  }
+});
+
+const creatorTrack={...row,title:'Carefree',artists:['Kevin MacLeod'],isrc:'USUAN1400037',durationMs:205000};
+const creatorRow={title:'Carefree',isrc:'USUAN1400037',filename:'Carefree.mp3',length:'00:03:25'};
+
+test('creator inventory adds a candidate but never authorizes audio without pinned bytes',async()=>{
+  let calls=[];
+  const r=await discoverSources(creatorTrack,{includeOfficialCatalog:true,includeVideoHints:false,fetchImpl:async (url, opts)=>{
+    calls.push(url.href);
+    assert.equal(opts.redirect,'error');
+    if(url.hostname==='commons.wikimedia.org')return data({query:{pages:[]}});
+    assert.equal(url.href,'https://incompetech.com/music/royalty-free/pieces.json');
+    assert.equal(opts.headers['X-Goog-Api-Key'],undefined);
+    return data([creatorRow]);
+  }});
+  assert.ok(calls.some(u=>u.includes('pieces.json')));
+  assert.equal(r.catalogue.status,'candidate');
+  assert.equal(r.catalogue.candidates[0].isrc,creatorTrack.isrc);
+  assert.equal(r.catalogue.candidates[0].url,undefined);
+  assert.equal(r.authorized,null);
+});
+
+test('creator lookup refuses other artists, unsafe filenames, and conflicting IDs',async()=>{
+  let requests=0;
+  let creatorItem=creatorRow;
+  const fetchImpl=async url=>{
+    if(url.hostname==='commons.wikimedia.org')return data({query:{pages:[]}});
+    requests++;
+    return data(Array.isArray(creatorItem)?creatorItem:[creatorItem]);
+  };
+  const options={includeOfficialCatalog:true,includeVideoHints:false,fetchImpl};
+  const no=await discoverSources({...creatorTrack,artists:['Geolier']},options);
+  assert.equal(no.catalogue.status,'skipped');
+  assert.equal(requests,0);
+  for(const bad of [{...creatorRow,filename:'../Carefree.mp3'},{...creatorRow,isrc:'USUAN1400040'},[creatorRow,creatorRow]]){
+    creatorItem=bad;
+    const r=await discoverSources(creatorTrack,options);
+    assert.notEqual(r.catalogue.status,'candidate');
+    assert.equal(r.authorized,null);
+  }
+  assert.equal(requests,3);
+});

@@ -103,3 +103,21 @@ per year; each contact ages out older cloud rows (no perpetual timer). Existing
 annual Recap archives are never overwritten or populated with cloud aggregates; the current-year cloud story is a separate overlay. The calendar is local to the
 recording device (no timezone or location is transferred). Previous-year
 archives are point-in-time snapshots; this is not a retroactive history sync.
+
+### Optional identification clues, not audio sources
+
+A YouTube Data API credential already approved for metadata can be provided as
+`youtubeDataApiKey` in the interactive runner's private configuration, or as
+`MUSICBOX_YOUTUBE_METADATA_API_KEY` in a hosted runner's private environment.
+The latter is off when no dedicated key is configured; do not extend the audio
+host allowlist or add public workflow values. The runner only requests hints on
+independent rows without an authorized audio source, with one optional alternate
+search on a rejected first page and no alternate after provider denial. Only
+the fact a video hint matched can reach the review status; video IDs, provider
+metadata, and credentials are not published or persisted by the runner.
+
+The hosted path can also consult Kevin MacLeod's published Incompetech inventory
+for its own artist and matching recording metadata. This is a review candidate
+only. A catalogue title, length, ISRC, or CC notice by itself does not pin the
+bytes Music Box would publish. Existing curated audio proofs, the Wikimedia
+audio allowlist, and the publication fencing/rollback flow are unchanged.

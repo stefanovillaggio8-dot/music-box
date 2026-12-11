@@ -300,14 +300,10 @@ async function commons(track,options) {
   return alternate.candidates.length?alternate:primary;
 }
 
-async function youtube(track,options) {
-  const key=options.youtubeKey?.trim();
-  if (!key) return {status:'not-configured',candidates:[]};
-  const headers={'X-Goog-Api-Key':key};
-  const query=[safeQuery(recordingCore(track.title,track.artists)),...track.artists.slice(0,3).map(safeQuery),'official audio'].join(' ');
+async function youtubeQuery(track,query,headers,options) {
   const search=await json(YT+'search',{part:'id',type:'video',q:query,maxResults:10,
     fields:'items(id(videoId))'},options,headers);
-  const ids=[...new Set((search.items??[]).map(x=>x.id?.videoId).filter(x=>typeof x==='string'&&VIDEO_ID.test(x)))];
+  const ids=[...new Set((search.items??[]).map(x=>x.id?.videoId).filter(x=>typeof x==='string'&&VIDEO_ID.test(x)))].slice(0,10);
   if (!ids.length) return {status:'no-match',candidates:[]};
   const videos=await json(YT+'videos',{part:'snippet,contentDetails,status',id:ids.join(','),
     fields:'items(id,snippet(title,channelTitle,liveBroadcastContent),contentDetails(duration),status(privacyStatus))'},
@@ -325,6 +321,77 @@ async function youtube(track,options) {
   return {status,candidates};
 }
 
+async function youtube(track,options) {
+  const key=options.youtubeKey?.trim();
+  if (!key) return {status:'not-configured',candidates:[]};
+  const headers={'X-Goog-Api-Key':key};
+  const title=safeQuery(recordingCore(track.title,track.artists)), artists=track.artists.slice(0,3).map(safeQuery);
+  if(!title||!artists[0])return {status:'no-match',candidates:[]};
+  const query=[title,...artists,'official audio'].join(' ');
+  const fallback=[artists[0],title,...artists.slice(1)].join(' ');
+  const first=await youtubeQuery(track,query,headers,options);
+  // One alternate phrasing may surface the next good result; never retry a
+  // denied/rate-limited request or turn an ambiguity into a winner this way.
+  if(!options.videoFallback||first.status!=='no-match'||first.candidates.some(x=>x.plausible)||query===fallback)return first;
+  const second=await youtubeQuery(track,fallback,headers,options);
+  return second.candidates.length?second:first;
+}
+
+const creatorCatalogue='https://incompetech.com/music/royalty-free/pieces.json';
+const creatorCatalogueBytes=2*1024*1024;
+async function catalogueJson(options){
+  const timeout=AbortSignal.timeout(16000);
+  const signal=options.signal?AbortSignal.any([options.signal,timeout]):timeout;
+  const res=await (options.fetchImpl??fetch)(new URL(creatorCatalogue),{signal,redirect:'error',headers:{accept:'application/json'}});
+  if(!res.ok){
+    const err=new Error('Creator catalogue HTTP '+res.status);
+    err.httpStatus=res.status;
+    throw err;
+  }
+  if(!res.body||Number(res.headers.get('content-length'))>creatorCatalogueBytes)throw Error('Creator catalogue too large');
+  const reader=res.body.getReader(), chunks=[];
+  let size=0;
+  try{
+    while(true){
+      signal.throwIfAborted();
+      const {value,done}=await reader.read();
+      if(done)break;
+      size+=value.length;
+      if(size>creatorCatalogueBytes){await reader.cancel();throw Error('Creator catalogue too large');}
+      chunks.push(value);
+    }
+    const rows=JSON.parse(await new Blob(chunks).text());
+    if(!Array.isArray(rows)||rows.length>5000)throw Error('Invalid creator catalogue');
+    return rows;
+  }finally{reader.releaseLock();}
+}
+async function lookupCreatorCatalogue(track,options){
+  if(track.artists.length!==1||norm(track.artists[0])!=='kevin macleod')
+    return {status:'skipped',candidates:[]};
+  const isrc=normalizedId(track.isrc), title=recordingTitle(track.title,track.artists);
+  if(track.isrc&&!isrc)return {status:'no-match',candidates:[]};
+  const catalogue=await catalogueJson(options), candidates=[];
+  for(const entry of catalogue){
+    const ownTitle=plainCredit(entry?.title,180), ownId=normalizedId(entry?.isrc);
+    if(!ownTitle||!ownId||recordingTitle(ownTitle,track.artists)!==title||(isrc&&ownId!==isrc)||
+       typeof entry.filename!=='string'||entry.filename.length>200||
+       !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _.,!()'&+-]*\.mp3$/u.test(entry.filename))continue;
+    const time=/^(\d{2}):([0-5]\d):([0-5]\d)$/.exec(entry.length??'');
+    if(!time)continue;
+    const durationMs=(Number(time[1])*3600+Number(time[2])*60+Number(time[3]))*1000;
+    if(Math.abs(durationMs-track.durationMs)>2000)continue;
+    const page=new URL('https://incompetech.com/music/royalty-free/index.html');
+    page.searchParams.set('Search','Search');
+    page.searchParams.set('isrc',ownId);
+    // A public inventory is not an immutable audio proof. Never construct or
+    // return a downloadable media URL here, or make these rows eligible
+    // for the converter's authorized-source path.
+    candidates.push({title:ownTitle,artist:'Kevin MacLeod',isrc:ownId,durationMs,sourceUrl:page.href});
+    if(candidates.length>1)return {status:'ambiguous',candidates:[]};
+  }
+  return {status:candidates.length?'candidate':'no-match',candidates};
+}
+
 async function safely(provider, track, options) {
   try {return await provider(track,options);}
   catch(error) {
@@ -337,8 +404,20 @@ export async function discoverSources(track, options={}) {
   if (!usableTrack(track)) return {status:'unsupported-origin',authorized:null,
     youtube:{status:'skipped',candidates:[]},commons:{status:'skipped',candidates:[]}};
   options.signal?.throwIfAborted();
-  const videoLookup=(options.includeVideoHints===false||track.origin==="spotify-embed")?Promise.resolve({status:"skipped",candidates:[]}):safely(youtube,track,options);
-  const [video,open]=await Promise.all([videoLookup,safely(commons,track,options)]);
+  const videoLookup=()=>options.includeVideoHints===false||track.origin==="spotify-embed"
+    ?Promise.resolve({status:"skipped",candidates:[]}):safely(youtube,track,options);
+  const audioLookup=safely(commons,track,options);
+  const [video,open]=await Promise.all([
+    options.reviewVideoOnly
+      ? audioLookup.then(audio=>audio.status==='no-authorized-source'
+        ?videoLookup():{status:'skipped',candidates:[]})
+      : videoLookup(),
+    audioLookup
+  ]);
   const {authorized=null,...licensed}=open;
-  return {status:open.status,authorized,youtube:video,commons:licensed};
+  const catalogue=options.includeOfficialCatalog&&!authorized&&open.status==='no-authorized-source'
+    ?await safely(lookupCreatorCatalogue,track,options)
+    :{status:'skipped',candidates:[]};
+  return {status:open.status,authorized,youtube:video,commons:licensed,
+    ...(options.includeOfficialCatalog?{catalogue}:{})};
 }

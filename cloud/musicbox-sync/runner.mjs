@@ -337,12 +337,16 @@ async function downloadAndPublish(profile,job){
             const pinned=nativeJob?pinnedLicensedSource(track):null;
             let found=pinned?{status:"ready",authorized:pinned}:await readJSON(lookupFile);
             if(!found){
+              const youtubeKey=typeof config.youtubeDataApiKey==="string"&&/^AIza[A-Za-z0-9_-]{35}$/.test(config.youtubeDataApiKey)
+                ?config.youtubeDataApiKey:undefined;
               const lookup=await discoverSources({title:track.title,artists:track.artists,durationMs:track.durationMs,album:track.album,isrc:track.isrc,origin:batch.plan.origin},
-                {includeVideoHints:false,includeOfficialCatalog:oidc,signal:ctl.signal});
+                {includeVideoHints:Boolean(youtubeKey),youtubeKey,reviewVideoOnly:true,videoFallback:true,
+                  includeOfficialCatalog:oidc,signal:ctl.signal});
               ctl.signal.throwIfAborted();
               if(["unavailable","error","limited","rate-limited","retry"].includes(oidc?lookup.status:lookup.commons?.status))
                 throw fail("Catalogo delle fonti temporaneamente non disponibile",true);
-              found={status:lookup.status,authorized:lookup.authorized};
+              found={status:lookup.status,authorized:lookup.authorized,
+                videoHint:lookup.youtube.status==="matched",catalogueHint:lookup.catalogue?.status==="candidate"};
               await requireSpace(64*1024);
               await saveJSON(lookupFile,found);
             }
@@ -381,6 +385,8 @@ async function downloadAndPublish(profile,job){
             }else{
               result={state:"review",reason:"source",detail:found.status==="ambiguous"?
                 "Più corrispondenze autorizzate: serve una verifica.":
+                found.catalogueHint===true?"Scheda dell’autore trovata; il file esatto non è verificato per la pubblicazione.":
+                found.videoHint===true?"Video corrispondente trovato; nessun file audio verificato per la pubblicazione.":
                 "Nessuna registrazione corrispondente con permesso di pubblicazione."};
               await q(profile,"batch-result",{...payload,position:track.position,result});
             }

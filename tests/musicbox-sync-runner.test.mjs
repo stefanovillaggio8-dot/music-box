@@ -363,3 +363,69 @@ for(const accepted of [false,true]){
     }
   });
 }
+
+test('video identification in the actual runner never fetches media or publishes without a licensed file',async()=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'mb-runner-check-'));
+  const runner=fileURLToPath(new URL('../cloud/musicbox-sync/runner.mjs',import.meta.url));
+  const settings=path.join(dir,'config.json'),preload=path.join(dir,'network.mjs');
+  const done=path.join(dir,'done.json'),profile='Fixture',id='d'.repeat(40);
+  let child;
+  try{
+    await writeFile(settings,JSON.stringify({endpoint:'https://musicbox-sync.test.workers.dev',profiles:[profile],
+      runnerToken:'fixture',publishKey:'fixture',authorizedHosts:['upload.wikimedia.org'],convertWhileGaming:true,
+      minFreeBytes:64*1024*1024,youtubeDataApiKey:'AIza'+'V'.repeat(35)}));
+    await writeFile(preload,`
+      import fs from "node:fs";
+      import assert from "node:assert/strict";
+      const nonQueue=[];
+      let once=false,result;
+      globalThis.fetch=async (href,o={})=>{
+        const url=new URL(href);
+        if(url.hostname==="commons.wikimedia.org"){
+          nonQueue.push(url.hostname);
+          assert.equal(o.headers?.["X-Goog-Api-Key"],undefined);
+          return Response.json({query:{pages:[]}});
+        }
+        if(url.hostname==="youtube.googleapis.com"){
+          assert.equal(o.headers["X-Goog-Api-Key"],"AIza"+"V".repeat(35));
+          assert.equal(o.redirect,"error");
+          assert.equal(url.searchParams.has("key"),false);
+          nonQueue.push(url.pathname);
+          if(url.pathname.endsWith("/search"))return Response.json({items:[{id:{videoId:"aaaaaaaaaaa"}}]});
+          return Response.json({items:[{id:"aaaaaaaaaaa",snippet:{title:"Aria Blu",
+            channelTitle:"Giulia - Topic",liveBroadcastContent:"none"},
+            status:{privacyStatus:"public"},contentDetails:{duration:"PT3M30S"}}]});
+        }
+        if(url.hostname!=="musicbox-sync.test.workers.dev"){
+          nonQueue.push("unexpected-media-or-publisher");
+          throw Error("No media or publisher request is allowed by this fixture");
+        }
+        const v=JSON.parse(o.body);
+        assert.equal(v.profile,${JSON.stringify(profile)});
+        if(v.action==="claim"){const job=once?null:{id:${JSON.stringify(id)},lease:"fixture",kind:"manual-batch"};once=true;return Response.json({ok:true,job});}
+        if(v.action==="batch-read")return Response.json({ok:true,plan:{origin:"manual",total:1},
+          tracks:[{position:1,title:"Aria Blu",artists:["Giulia"],durationMs:210000}],results:[null],next:null});
+        if(v.action==="batch-result")result=v.result;
+        if(v.action==="finish")fs.writeFileSync(${JSON.stringify(done)},JSON.stringify({ok:v.ok,result,nonQueue}));
+        return Response.json({ok:true});
+      };
+    `);
+    child=spawn(process.execPath,['--import',pathToFileURL(preload).href,runner,settings],{windowsHide:true,stdio:'ignore'});
+    let outcome;
+    for(let i=0;i<80;i++){
+      const raw=await readFile(done,'utf8').catch(()=>null);
+      if(raw){outcome=JSON.parse(raw);break;}
+      if(child.exitCode!==null)break;
+      await sleep(100);
+    }
+    assert(outcome,'job did not settle');
+    assert.deepEqual(outcome.nonQueue,['commons.wikimedia.org','commons.wikimedia.org','/youtube/v3/search','/youtube/v3/videos']);
+    assert.equal(outcome.ok,true);
+    assert.deepEqual(outcome.result,{state:'review',reason:'source',detail:'Video corrispondente trovato; nessun file audio verificato per la pubblicazione.'});
+    assert.doesNotMatch(JSON.stringify(outcome.result),/youtube|AIza|aaaaaaaaaaa/i);
+  }finally{
+    if(child?.exitCode===null)await new Promise(r=>{child.once('close',r);child.kill();});
+    if(path.dirname(path.resolve(dir))===path.resolve(tmpdir())&&path.basename(dir).startsWith('mb-runner-check-'))
+      await rm(dir,{recursive:true,force:true});
+  }
+});
