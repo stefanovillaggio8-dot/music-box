@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6830";
+const CACHE = "spotifynonavraiimieisoldi-v6831";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -45,7 +45,7 @@ async function profileForEvent(event) {
 const CORE = [
   "./",
   "./index.html",
-  "./style.css?v=6830&lyrics=22",
+  "./style.css?v=6831&lyrics=22",
   "./stanza-ui.css?v=3",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6819&words=14",
@@ -55,10 +55,10 @@ const CORE = [
   "./offline-storage-audit.js?v=10",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6830",
-  "./playlist-file.js?v=6830",
-  "./upload-outbox.js?v=6830",
-  "./app.js?v=6830&words=23&room=4",
+  "./spotify-plan.js?v=6831",
+  "./playlist-file.js?v=6831",
+  "./upload-outbox.js?v=6831",
+  "./app.js?v=6831&words=23&room=4",
   "./stanza.js?v=6570&room=8",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -69,7 +69,7 @@ const CORE = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6830&dj=64", // Refresh the actual URL used by the PWA on worker install
+  "./mix-intelligente.js?v=6831&dj=64", // Refresh the actual URL used by the PWA on worker install
   "./mix-monitor-bridge.js?v=4",
   "./smart-mix-lab/index.html",
   "./smart-mix-lab/app.js",
@@ -80,7 +80,7 @@ const CORE = [
   "./immersive-textures.webp?v=1",
   "./immersive-kid-yugi.webp?v=3",
   "./immersive-ste.webp?v=2",
-  "./immersive.js?v=6830&words=41",
+  "./immersive.js?v=6831&words=41",
   "./manifest.json",
   "./lyrics.json",
   /* File minuscolo col numero di versione e di brani: serve al controllo
@@ -106,7 +106,7 @@ const CORE = [
 // A versioned CSS or JS URL was otherwise unavailable after a cold restart.
 const OFFLINE_SHELL = [
   "./index.html",
-  "./style.css?v=6830&lyrics=22",
+  "./style.css?v=6831&lyrics=22",
   "./stanza-ui.css?v=3",
   "./fuoco.js?v=6570",
   "./word-karaoke.js?v=6819&words=14",
@@ -116,10 +116,10 @@ const OFFLINE_SHELL = [
   "./offline-storage-audit.js?v=10",
   "./native-mp3-metadata.js?v=1",
   "./native-mp3-metadata.json?v=1",
-  "./spotify-plan.js?v=6830",
-  "./playlist-file.js?v=6830",
-  "./upload-outbox.js?v=6830",
-  "./app.js?v=6830&words=23&room=4",
+  "./spotify-plan.js?v=6831",
+  "./playlist-file.js?v=6831",
+  "./upload-outbox.js?v=6831",
+  "./app.js?v=6831&words=23&room=4",
   "./stanza.js?v=6570&room=8",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -130,12 +130,12 @@ const OFFLINE_SHELL = [
   "./audio-stretch-worker.js?v=4",
   "./audio-stretch-core.mjs?v=4",
   "./vendor/soundtouchjs/soundtouch.mjs",
-  "./mix-intelligente.js?v=6830&dj=64",
+  "./mix-intelligente.js?v=6831&dj=64",
   "./mix-monitor-bridge.js?v=4",
   "./immersive-scenes.js?v=2",
   "./immersive-animation.js?v=15",
   "./immersive-textures.webp?v=1",
-  "./immersive.js?v=6830&words=41"
+  "./immersive.js?v=6831&words=41"
 ];
 const SONGS = [
   "https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/songs/track-1.mp3",
@@ -1959,7 +1959,7 @@ self.addEventListener("fetch", (event) => {
 // Web Push is opt-in. The payload cannot select navigation or expose library data.
 const syncPushBodies = Object.freeze({
   test: "Notifica di prova ricevuta su questo dispositivo.",
-  ready: "Una playlist è pronta. Apri Music Box per vederla.",
+  ready: "Elaborazione conclusa. Apri Music Box per verificare i brani e aggiornare la playlist.",
   completed: "Una conversione è completata.",
   action: "Controlla la cronologia: c’è un elemento che richiede attenzione."
 });
