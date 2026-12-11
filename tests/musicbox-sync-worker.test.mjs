@@ -32,28 +32,26 @@ test("Spotify normalization is metadata only and untrusted audio is rejected",()
 });
 test("Spotify preview requires the profile key and validates provider before fetching",async()=>{
   const link="https://open.spotify.com/playlist/76psMBJ2hckeIVMvENeXez";
-  assert.equal((await call("spotify-preview","Ste","r".repeat(48),{link}))[0],401);
-  assert.equal((await call("spotify-preview","Damiano","s".repeat(48),{link}))[0],401);
-  assert.equal((await call("spotify-preview","Ste","s".repeat(48),{link:"https://open.spotify.com.bad.test/playlist/76psMBJ2hckeIVMvENeXez"}))[0],400);
   const fetch=globalThis.fetch;
   try{
     const calls=[];
     globalThis.fetch=async (url,init)=>{
-      const target=new URL(url);calls.push(target);
-      assert.equal(init.redirect,"manual");
-      assert(!init.headers.authorization);
-      if(target.pathname.includes("/embed/playlist/"))return new Response("",{status:404});
-      return Response.json({title:"Anteprima",provider_name:"Spotify",html:"<iframe>not to be returned</iframe>"});
+      calls.push({url,redirect:init.redirect,credentials:init.credentials,authorization:new Headers(init.headers).get("authorization")});
+      return Response.json({title:"Anteprima",provider_name:"Spotify",html:"<iframe>not to be returned</iframe>",
+        total:20,tracks:[{title:"Unverified"}]});
     };
+    assert.equal((await call("spotify-preview","Ste","r".repeat(48),{link}))[0],401);
+    assert.equal((await call("spotify-preview","Damiano","s".repeat(48),{link}))[0],401);
+    assert.equal((await call("spotify-preview","Ste","s".repeat(48),{link:"https://open.spotify.com.bad.test/playlist/76psMBJ2hckeIVMvENeXez"}))[0],400);
+    assert.deepEqual(calls,[]);
     const [status,data]=await call("spotify-preview","Ste","s".repeat(48),{link:link+"?si=discard"});
     assert.equal(status,200);
-    assert.equal(calls.length,2);
-    assert.equal(calls[0].href,link.replace("/playlist/","/embed/playlist/"));
-    assert.equal(calls[1].origin+calls[1].pathname,"https://open.spotify.com/oembed");
-    assert.equal(calls[1].searchParams.get("url"),link);
+    assert.deepEqual(calls,[{url:"https://open.spotify.com/oembed?url="+encodeURIComponent(link),
+      redirect:"manual",credentials:"omit",authorization:null}]);
     assert.equal(data.preview.title,"Anteprima");
     assert.equal(data.preview.complete,false);
     assert.equal(data.preview.total,null);
+    assert.deepEqual(data.preview.tracks,[]);
     assert.equal(data.preview.html,undefined);
     assert.equal(queues.has("Ste"),false);
   }finally{globalThis.fetch=fetch;}

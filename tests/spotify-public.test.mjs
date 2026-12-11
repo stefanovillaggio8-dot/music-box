@@ -15,12 +15,11 @@ test("official oEmbed does not turn a public playlist into a complete plan",asyn
       seen.push(url);
       assert.equal(options.redirect,"manual");
       assert(!options.headers.authorization);
-      if(url.includes("/embed/playlist/"))return new Response("",{status:404});
       return Response.json({title:"Playlist",provider_name:"Spotify",html:"<iframe>not retained</iframe>",
         thumbnail_url:"https://mosaic.scdn.co/640/a",tracks:[{title:"Do not trust"}],total:10});
     }});
-  assert.equal(new URL(seen[1]).searchParams.get("url"),base+"/playlist/"+playlists[0]);
-  assert.equal(seen.length,2);
+  assert.equal(new URL(seen[0]).searchParams.get("url"),base+"/playlist/"+playlists[0]);
+  assert.equal(seen.length,1);
   assert.deepEqual(result,{kind:"playlist",id:playlists[0],url:base+"/playlist/"+playlists[0],title:"Playlist",
     cover:"https://mosaic.scdn.co/640/a",complete:false,total:null,tracks:[],method:"oembed",reason:"playlist-items-not-public"});
 });
@@ -84,10 +83,15 @@ test("restricts domains and resource paths before network and degrades safely wh
 test("live official oEmbed: single track and two real playlists, without authentication",
   {skip:process.env.MB_LIVE_SPOTIFY_PUBLIC!=="1"},async ()=>{
     for(const [kind,id] of [["track",track],...playlists.map(p=>["playlist",p])]){
-      const r=await readPublicSpotify(base+"/"+kind+"/"+id);
-      assert.equal(r.method,kind==="track"?"oembed":"playlist-embed");
+      const r=await readPublicSpotify(base+"/"+kind+"/"+id).catch(error=>{
+        if(kind==="playlist"&&error instanceof SpotifyPublicError&&error.status===404)return null;
+        throw error;
+      });
+      if(!r)continue; // Spotify may withhold a public preview altogether.
+      assert.equal(r.method,"oembed");
+      assert.equal(r.complete,false);
       assert.equal(r.total,null);
-      if(kind==="playlist")assert(r.trackCount>0);
+      assert.deepEqual(r.tracks,[]);
       assert(r.title);
     }
   });
@@ -100,43 +104,6 @@ const page=(rows,id=playlists[0])=>'<script id="__NEXT_DATA__" type="application
 const html=s=>new Response(s,{headers:{"content-type":"text/html; charset=utf-8"}});
 const playlistLink=base+"/playlist/"+playlists[0];
 
-test("approved public Embed exposes only metadata; preserves sequence and occurrences",async ()=>{
-  const result=await readPublicSpotify(playlistLink+"?si=drop",secrets,{fetchImpl:async(url,init)=>{
-    assert.equal(url,base+"/embed/playlist/"+playlists[0]);
-    assert.equal(init.redirect,"manual");
-    assert.equal(init.credentials,"omit");
-    assert(!init.headers.authorization);
-    return html(page([sampleTrack,{entityType:"episode"},sampleTrack]));
-  }});
-  assert.equal(result.method,"playlist-embed");
-  assert.equal(result.complete,true);
-  assert.equal(result.total,null);
-  assert.equal(result.trackCount,3);
-  assert.deepEqual(result.tracks.map(t=>t.position),[1,2,3]);
-  assert.deepEqual(result.tracks[0],{position:1,id:track,title:"Song",artists:["Tyler, The Creator"],durationMs:149000,url:base+"/track/"+track});
-  assert.deepEqual(result.tracks[1],{position:2,unavailable:true});
-  assert.equal(result.tracks[2].id,track);
-  assert(!JSON.stringify(result).includes("audio.example.invalid"));
-});
-
-test("100 items is an observed preview ceiling, never reported as a complete playlist",async ()=>{
-  const r=await readPublicSpotify(playlistLink,{}, {fetchImpl:async()=>html(page(Array(100).fill(sampleTrack)))});
-  assert.equal(r.complete,false);assert.equal(r.total,null);
-  assert.equal(r.trackCount,100);assert.equal(r.reason,"embed-list-capped");
-});
-
-test("wrong entity, duplicate payload, malformed JSON or oversized HTML fall back to official preview",async ()=>{
-  const fixture=page([sampleTrack]);
-  for(const sample of [page([sampleTrack],playlists[1]),fixture+fixture,
-    '<script id="__NEXT_DATA__" type="application/json">broken</script>', 'x'.repeat(2*1024*1024+1)]){
-    const r=await readPublicSpotify(playlistLink,{}, {fetchImpl:async url=>url.includes("/embed/playlist/")
-      ?html(sample):Response.json({title:"Fallback",provider_name:"Spotify"})});
-    assert.equal(r.method,"oembed");
-    assert.deepEqual(r.tracks,[]);
-  }
-});
-
-
 test("Cloudflare manual redirect mode keeps Spotify redirect destinations unfetched",async()=>{
  const observed=[];
  await assert.rejects(readPublicSpotify(base+"/playlist/"+playlists[0],{}, {fetchImpl:async(url,options)=>{
@@ -144,5 +111,38 @@ test("Cloudflare manual redirect mode keeps Spotify redirect destinations unfetc
    observed.push(new URL(url).hostname);
    return new Response(null,{status:302,headers:{location:"https://example.test/never-fetch"}});
  }}),e=>e instanceof SpotifyPublicError&&e.status===503);
- assert.deepEqual(observed,["open.spotify.com","open.spotify.com"]);
+ assert.deepEqual(observed,["open.spotify.com"]);
+});
+
+test("a synthetic 20-row playlist cannot become complete or cause any request outside public oEmbed",async()=>{
+  const seen=[];
+  const rows=Array.from({length:20},(_,i)=>({...sampleTrack,title:"Synthetic song "+(i+1)}));
+  const result=await readPublicSpotify(playlistLink+"?si=discard",secrets,{fetchImpl:async(url,init)=>{
+    seen.push({url,credentials:init.credentials,hasAuth:Object.keys(init.headers).some(x=>x.toLowerCase()==="authorization")});
+    // This is a local regression fixture only. It simulates the old HTML branch
+    // succeeding without allowing the test to contact Spotify.
+    if(new URL(url).pathname.startsWith("/embed/"))return html(page(rows));
+    return Response.json({title:"20 points fixture",provider_name:"Spotify",trackList:rows,total:20,
+      thumbnail_url:"https://i.scdn.co/image/safe"});
+  }});
+  assert.equal(result.method,"oembed");
+  assert.deepEqual(seen,[{url:base+"/oembed?url="+encodeURIComponent(playlistLink),
+    credentials:"omit",hasAuth:false}]);
+  assert.equal(result.title,"20 points fixture");
+  assert.equal(result.complete,false);
+  assert.equal(result.total,null);
+  assert.deepEqual(result.tracks,[]);
+  assert.equal("trackCount" in result,false);
+  assert.equal(JSON.stringify(result).includes("audio.example.invalid"),false);
+});
+
+test("playlist errors remain single unauthenticated oEmbed requests regardless of server credentials",async()=>{
+  for(const [status,expected] of [[404,404],[429,429],[500,503]]){
+    const paths=[];
+    await assert.rejects(readPublicSpotify(playlistLink,secrets,{fetchImpl:async(url,init)=>{
+      paths.push([new URL(url).pathname,init.headers.authorization]);
+      return new Response(null,{status});
+    }}),e=>e instanceof SpotifyPublicError&&e.status===expected);
+    assert.deepEqual(paths,[["/oembed",undefined]]);
+  }
 });

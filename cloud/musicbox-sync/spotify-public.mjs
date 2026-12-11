@@ -83,64 +83,9 @@ async function serverToken(env,auth,fetchImpl){
 }
 
 
-const EMBED_CAP=100;
-const EMBED_MAX_BYTES=2*1024*1024;
-
-async function embedPlaylist(item,fetchImpl){
-  // Read only the public playlist page. Never forward cookies, client headers,
-  // authentication, or the preloaded audio URLs.
-  const response=await fetchImpl(BASE+"/embed/playlist/"+item.id,{
-    redirect:SPOTIFY_REDIRECT_MODE,credentials:"omit",signal:AbortSignal.timeout(6000),
-    headers:{accept:"text/html"}
-  });
-  if(!response.ok||!/^text\/html\b/i.test(response.headers.get("content-type")||"")||
-    Number(response.headers.get("content-length"))>EMBED_MAX_BYTES||!response.body)return null;
-  const reader=response.body.getReader(),decoder=new TextDecoder();
-  let html="",bytes=0;
-  try{
-    while(true){
-      const {done,value}=await reader.read();
-      if(done)break;
-      bytes+=value.byteLength;
-      if(bytes>EMBED_MAX_BYTES){await reader.cancel();return null;}
-      html+=decoder.decode(value,{stream:true});
-    }
-    html+=decoder.decode();
-  }finally{reader.releaseLock();}
-  const scripts=html.matchAll(/<script\b(?=[^>]*\sid=["']__NEXT_DATA__["'])(?=[^>]*\stype=["']application\/json["'])[^>]*>([\s\S]*?)<\/script\s*>/gi);
-  const match=scripts.next();
-  if(match.done||!scripts.next().done)return null;
-  const doc=JSON.parse(match.value[1]);
-  const e=doc?.props?.pageProps?.state?.data?.entity;
-  if(e?.type!=="playlist"||e.uri!=="spotify:playlist:"+item.id||!Array.isArray(e.trackList))return null;
-  const title=trim(e.title||e.name,160);
-  if(!title||!e.trackList.length)return null;
-  const cover=coverURL(e.coverArt?.sources?.[0]?.url);
-  const tracks=e.trackList.slice(0,EMBED_CAP).map((t,index)=>{
-    const position=index+1,id=/^spotify:track:([A-Za-z0-9]{22})$/.exec(t?.uri||"")?.[1];
-    const title=trim(t?.title,180),artist=trim(t?.subtitle,80);
-    if(!id||t?.entityType!=="track"||!title||!artist||typeof t.isPlayable!=="boolean"||
-      !Number.isSafeInteger(t.duration)||t.duration<250||t.duration>86400000)return {position,unavailable:true};
-    // An artist field is already formatted display text. Splitting on commas
-    // would corrupt artist names such as "Tyler, The Creator".
-    return {position,id,title,artists:[artist],durationMs:t.duration,url:BASE+"/track/"+id,
-      ...(t.isPlayable?{}:{unavailable:true})};
-  });
-  // Spotify's Embed has no reliable total or supported continuation here.
-  const capped=e.trackList.length>=EMBED_CAP;
-  return {...item,title,cover,complete:!capped,total:null,trackCount:tracks.length,
-    tracks,method:"playlist-embed",reason:capped?"embed-list-capped":null};
-}
-
-/** Public playlist metadata or official oEmbed fallback; never returns audio. */
+/** Public oEmbed previews and optional official track details; never returns audio. */
 export async function readPublicSpotify(ref,env={},options={}){
   const item=normalize(ref),fetchImpl=options.fetchImpl||fetch;
-  if(item.kind==="playlist"){
-    try{
-      const data=await embedPlaylist(item,fetchImpl);
-      if(data)return data;
-    }catch{/* Preserve the official preview and file route on network/schema changes. */}
-  }
   const auth=item.kind==="track"?credentials(env):null;
   let authFailed=false;
   if(auth){
@@ -163,7 +108,8 @@ export async function readPublicSpotify(ref,env={},options={}){
   }
   const endpoint=new URL(BASE+"/oembed");
   endpoint.searchParams.set("url",item.url);
-  const data=await request(fetchImpl,endpoint.href);
+  // oEmbed exposes a title and optional thumbnail, not an authorized playlist inventory.
+  const data=await request(fetchImpl,endpoint.href,{credentials:"omit"});
   const title=trim(data?.title,180),cover=coverURL(data?.thumbnail_url);
   if(!ID.test(item.id)||!title||data?.provider_name!=="Spotify")
     throw new SpotifyPublicError("Risposta di Spotify non riconosciuta.",502);
