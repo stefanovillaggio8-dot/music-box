@@ -8,7 +8,7 @@ import {uploadedVersion,smoke} from '../cloud/musicbox-sync/deploy-worker.mjs';
 import {recapProductionSmoke} from '../cloud/musicbox-sync/recap-production-smoke.mjs';
 import {BASE,PAGES,WORKER,normalizeDeployment,inspectAtZero,retryVersionCheck} from './musicbox-canary-core.mjs';
 
-const expectedOld='ddfd908b-3303-435b-bd98-22dc85a4aa44';
+const expectedOld='d79237dd-18d3-4f37-a470-a0bf1c0bb481';
 const {CLOUDFLARE_API_TOKEN:token,CLOUDFLARE_ACCOUNT_ID:account,GITHUB_REPOSITORY_ID:repo,GITHUB_REF:ref,RUNNER_TEMP:temp,PUSH_VAPID_PRIVATE_JWK:push}=process.env;
 const fail=code=>Object.assign(new Error(code),{safe:true});
 if(repo!=='1383642474'||ref!=='refs/heads/main'||!/^[a-f0-9]{32}$/i.test(account??'')||!token||!push||!temp)throw fail('missing-scoped-ci');
