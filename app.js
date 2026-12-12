@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.832";
+  const APP_VERSION = "6.833";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -19926,14 +19926,14 @@ if (sicura) {
     return {slots,added};
   }
   async function _pcRebuildPlaylist(owner,key,plan,button,signal){
-    const lock=owner+"|"+plan.id,playlistId=_pcPlaylistId(plan.id),quiet=!button;
+    const lock=owner+"|"+plan.id,playlistId=_pcPlaylistId(plan.id),quiet=!button,libraryOnly=plan.independentTrack===true;
     const active=()=>_pcBatchActive(owner,key)&&(!signal||!signal.aborted&&!document.hidden&&navigator.onLine!==false);
     if(!active()||button?.disabled)return;
     if(_pcPlaylistSync.has(lock)){
       if(signal)throw Error("Verifica playlist già in corso.");
       return;
     }
-    if(quiet&&!plan.follow&&!playlists.some(p=>p.id===playlistId))return;
+    if(quiet&&!plan.follow&&(libraryOnly||!playlists.some(p=>p.id===playlistId)))return;
     _pcPlaylistSync.add(lock);
     const status=$("pcBatchStatus"),rows=[];
     const report=msg=>{if(!quiet)status.textContent=msg;};
@@ -19942,8 +19942,8 @@ if (sicura) {
     try{
       const existingBefore=playlists.find(p=>p.id===playlistId);
       const state=LS.get(historyKey,null);
-      if(quiet&&!existingBefore&&state?.positions?.length)return;
-      const already=new Map(existingBefore&&state?.positions?state.positions:[]);
+      if(!libraryOnly&&quiet&&!existingBefore&&state?.positions?.length)return;
+      const already=new Map((libraryOnly||existingBefore)&&state?.positions?state.positions:[]);
       for(let page=0;page!==null;){
         if(!active())return;
         const data=await _pcSyncCall(owner,key,"plan-results",{id:plan.id,page},signal);
@@ -19956,12 +19956,14 @@ if (sicura) {
       }
       rows.sort((a,b)=>a.position-b.position);
       if(!active())return;
-      if(!rows.length){report("Nessun file ancora accettato. La playlist può partire appena ne arriva uno.");return;}
+      if(!rows.length){report(libraryOnly?"Nessun file ancora accettato.":"Nessun file ancora accettato. La playlist può partire appena ne arriva uno.");return;}
       // A receipt can predate the next published app catalog. On a fresh
       // launch, recover previously verified rows not loaded in this profile.
       const currentIds=new Set(tracks.filter(t=>(t.profile||DEFAULT_PROFILE)===owner).map(t=>t.id));
-      const needsVerification=row=>already.get(row.position)!==row.id||
-        (!currentIds.has(row.id)&&!_branoEliminato(row.id,owner));
+      const needsVerification=row=>{
+        const removed=_branoEliminato(row.id,owner);
+        return (!libraryOnly||!removed)&&(already.get(row.position)!==row.id||(!currentIds.has(row.id)&&!removed));
+      };
       if(quiet&&!rows.some(needsVerification))return;
       report("Verifico i file disponibili…");
       const catalog=await _cloudReadPublishedCatalog();
@@ -19989,6 +19991,15 @@ if (sicura) {
       if(!active())return;
       const liveIds=new Set(tracks.filter(x=>(x.profile||DEFAULT_PROFILE)===owner).map(x=>x.id));
       const ready=rows.filter(({position,id})=>already.get(position)===id||playable.has(id)&&liveIds.has(id));
+      if(libraryOnly){
+        // The job uses a one-position plan for its receipt, not a playlist.
+        for(const row of ready)if(liveIds.has(row.id))already.set(row.position,row.id);
+        if(already.size)LS.set(historyKey,{positions:[...already],count:plan.published||0,verified:already.size});
+        const inLibrary=ready.some(row=>liveIds.has(row.id));
+        report(inLibrary?"Brano disponibile in Libreria.":"Il brano non è ancora riproducibile in Libreria.");
+        if(newRows.length&&inLibrary)toast(plan.title+" · aggiunto in Libreria",5000);
+        return;
+      }
       let existing=playlists.find(p=>p.id===playlistId);
       if(existingBefore&&!existing)return; // deleted while checking; never recreate it in the background
       if(!ready.length){report("Nessun brano è ancora riproducibile in questo profilo.");return;}
@@ -20134,8 +20145,8 @@ if (sicura) {
       if(seq!==_pcSpotifyReq||!_pcBatchActive(owner,key))return;
       for(const row of data.plans){
         const li=document.createElement("li"),name=document.createElement("span");
-        const embed=row.origin==="spotify-embed",manual=row.origin==="manual"||embed,file=row.origin==="spotify-export";
-        name.textContent=row.title+" · "+(manual?"Ricerca autorizzata":file?"File (solo informazioni)":"Spotify (informazioni)")+
+        const embed=row.origin==="spotify-embed",manual=row.origin==="manual"||embed,file=row.origin==="spotify-export",single=row.independentTrack===true;
+        name.textContent=row.title+" · "+(single?"Brano singolo":manual?"Ricerca autorizzata":file?"File (solo informazioni)":"Spotify (informazioni)")+
           " · "+row.received+"/"+row.total+" voci";
         li.append(name);
         if(row.received)li.append(_pcSpotifyButton("Apri elenco",()=>void _pcSpotifyPage(owner,key,row,0)));
@@ -20187,8 +20198,8 @@ if (sicura) {
         }
         if(manual&&row.state==="ready"&&row.published>0){
           const exists=playlists.some(p=>p.id===_pcPlaylistId(row.id));
-          li.append(_pcSpotifyButton(exists?"Aggiorna playlist":"Crea con i brani disponibili",e=>void _pcRebuildPlaylist(owner,key,row,e.currentTarget)));
-          if(exists){
+          li.append(_pcSpotifyButton(single?"Verifica in Libreria":exists?"Aggiorna playlist":"Crea con i brani disponibili",e=>_pcRebuildPlaylist(owner,key,row,e.currentTarget)));
+          if(exists&&!single){
             const state=LS.get(_pcPlaylistHistory(owner,row.id),null);
             if((state?.verified||0)<row.published)void _pcRebuildPlaylist(owner,key,row,null);
           }
