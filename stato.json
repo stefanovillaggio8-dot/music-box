@@ -1308,7 +1308,7 @@
    },
    "[\"tristano e isotta\",\"kid yugi\"]": {
     "v": 14,
-    "s": 1508,
+    "s": 1530,
     "t": "Tristano e Isotta",
     "a": "Kid Yugi"
    },
@@ -2909,8 +2909,8 @@
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
    "[\"addio xx\",\"nayt\"]": {
-    "v": 6,
-    "s": 772,
+    "v": 7,
+    "s": 828,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -4824,7 +4824,7 @@
    },
    "m:2026-12|[\"tristano e isotta\",\"kid yugi\"]": {
     "v": 4,
-    "s": 434,
+    "s": 456,
     "t": "Tristano e Isotta",
     "a": "Kid Yugi"
    },
@@ -4895,8 +4895,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "m:2026-12|[\"addio xx\",\"nayt\"]": {
-    "v": 2,
-    "s": 208,
+    "v": 3,
+    "s": 267,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -9540,7 +9540,7 @@
    },
    "[\"con te partirÃÂÃÂÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 14,
-    "s": 1347,
+    "s": 1351,
     "t": "Con Te PartirÃÂÃÂÃÂÃÂ²",
     "a": "Andrea Bocelli"
    },
@@ -10703,8 +10703,8 @@
     "a": "MOSTRO"
    },
    "[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
-    "v": 14,
-    "s": 1351,
+    "v": 15,
+    "s": 1388,
     "t": "Con Te PartirÃÂÃÂ²",
     "a": "Andrea Bocelli"
    },
@@ -11069,8 +11069,8 @@
     "a": "ModÃÂÃÂ "
    },
    "[\"tutti il resto ÃÂÃÂ¨ noi\",\"nayt, 3d\"]": {
-    "v": 3,
-    "s": 1000,
+    "v": 4,
+    "s": 1037,
     "t": "Tutti il resto ÃÂÃÂ¨ noi",
     "a": "nayt, 3D"
    },
@@ -11681,8 +11681,8 @@
     "a": "ModÃÂÃÂ "
    },
    "m:2026-12|[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
-    "v": 5,
-    "s": 591,
+    "v": 6,
+    "s": 638,
     "t": "Con Te PartirÃÂÃÂ²",
     "a": "Andrea Bocelli"
    },
@@ -11795,8 +11795,8 @@
     "a": "LuchÃÂÃÂ¨"
    },
    "m:2026-12|[\"tutti il resto ÃÂÃÂ¨ noi\",\"nayt, 3d\"]": {
-    "v": 3,
-    "s": 248,
+    "v": 4,
+    "s": 290,
     "t": "Tutti il resto ÃÂÃÂ¨ noi",
     "a": "nayt, 3D"
    },
@@ -12234,7 +12234,7 @@
    },
    "[\"tutti il resto ÃÂ¨ noi\",\"nayt, 3d\"]": {
     "v": 4,
-    "s": 1037,
+    "s": 1063,
     "t": "Tutti il resto ÃÂ¨ noi",
     "a": "nayt, 3D"
    },
@@ -12449,8 +12449,8 @@
     "a": "ModÃÂ "
    },
    "[\"scale\",\"night skinny, luchÃÂ¨\"]": {
-    "v": 7,
-    "s": 768,
+    "v": 8,
+    "s": 820,
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂ¨"
    },
@@ -12689,8 +12689,8 @@
     "a": "ModÃÂ "
    },
    "m:2026-12|[\"scale\",\"night skinny, luchÃÂ¨\"]": {
-    "v": 5,
-    "s": 354,
+    "v": 6,
+    "s": 411,
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂ¨"
    },
@@ -12960,7 +12960,7 @@
    },
    "m:2026-12|[\"tutti il resto ÃÂ¨ noi\",\"nayt, 3d\"]": {
     "v": 4,
-    "s": 290,
+    "s": 316,
     "t": "Tutti il resto ÃÂ¨ noi",
     "a": "nayt, 3D"
    },
@@ -13614,7 +13614,7 @@
    },
    "[\"scale\",\"night skinny, luchÃ¨\"]": {
     "v": 8,
-    "s": 820,
+    "s": 827,
     "t": "Scale",
     "a": "Night Skinny, LuchÃ¨"
    },
@@ -13854,7 +13854,7 @@
    },
    "m:2026-12|[\"scale\",\"night skinny, luchÃ¨\"]": {
     "v": 6,
-    "s": 411,
+    "s": 418,
     "t": "Scale",
     "a": "Night Skinny, LuchÃ¨"
    },
