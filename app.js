@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.833";
+  const APP_VERSION = "6.834";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -19961,8 +19961,8 @@ if (sicura) {
       // launch, recover previously verified rows not loaded in this profile.
       const currentIds=new Set(tracks.filter(t=>(t.profile||DEFAULT_PROFILE)===owner).map(t=>t.id));
       const needsVerification=row=>{
-        const removed=_branoEliminato(row.id,owner);
-        return (!libraryOnly||!removed)&&(already.get(row.position)!==row.id||(!currentIds.has(row.id)&&!removed));
+        if(libraryOnly&&_branoEliminato(row.id,owner))return false;
+        return already.get(row.position)!==row.id||(!currentIds.has(row.id)&&!_branoEliminato(row.id,owner));
       };
       if(quiet&&!rows.some(needsVerification))return;
       report("Verifico i file disponibili…");
