@@ -1359,6 +1359,7 @@
     { title: "Prova servizio Music Box 432 Hz", file: "songs/track-1407.mp3", artist: "William Boles", profile: "Ste" },
     { title: "Monkeys Spinning Monkeys", file: "songs/track-1408.mp3", artist: "Kevin MacLeod", profile: "Ste" },
     { title: "June 2023 - Instrumental", file: "songs/track-1409.mp3", artist: "Kontext", profile: "Ste" },
+    { title: "Morning Blue", file: "songs/track-1410.mp3", artist: "Josh Woodward", profile: "Ste" },
 ];
 
   const PALETTE = [
