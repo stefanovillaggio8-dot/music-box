@@ -5032,6 +5032,18 @@ color:var(--txt);font-size:13px;font-weight:850;cursor:pointer}
 #pcSyncHint{margin-top:.35rem}
 #pcSyncState{color:var(--txt)}
 #pcSyncPanel .cloud-btn{min-height:44px}
+/* Keep Spotify forms and result text inside the conversion sheet on phones. */
+@media(max-width:550px){
+  #pcSyncPanel{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+  #pcSyncPanel > *{min-inline-size:0}
+  #pcSpotifyForm{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem}
+  #pcSyncPanel :is(input:not([type="checkbox"]),select,.cloud-btn){min-inline-size:0;max-inline-size:100%}
+  #pcSpotifyLink{inline-size:100%;font-size:16px}
+  #pcSpotifyPreviewResult > *{min-inline-size:0;max-inline-size:100%}
+  #pcSpotifyPlans > li{flex-wrap:wrap}
+  #pcSpotifyPlans > li > span{flex-basis:100%;min-inline-size:0}
+  #pcSpotifyTracks > ol{padding-inline-start:1.35rem}
+}
 #pcSyncPanel .sync-tools{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.35rem}
 #pcSyncPanel .sync-tools > button{flex:1 1 9rem}
 #pcSyncActionMessage:empty,#pcSyncCheckResult:empty{display:none}
