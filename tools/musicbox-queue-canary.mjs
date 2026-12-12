@@ -5,8 +5,8 @@ import {cp,mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {uploadedVersion} from '../cloud/musicbox-sync/deploy-worker.mjs';
 import {BASE,WORKER,normalizeDeployment,inspectAtZero,retryVersionCheck} from './musicbox-canary-core.mjs';
-const expectedOld='de7fe586-ffeb-4f58-8f11-dceb081e6af9';
-const releaseTag='exact-oidc-recovery-off';
+const expectedOld='ecbbbced-ce68-4854-b1b7-11a1d7e90bab';
+const releaseTag='kontext-recovery-off';
 const c=process.env;
 const fail=code=>Object.assign(new Error(code),{safe:true});
 if(c.GITHUB_REPOSITORY_ID!=='1383642474'||c.GITHUB_REPOSITORY!=='stefanovillaggio8-dot/music-box'||
