@@ -1,6 +1,6 @@
 import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
 import {cloudOidcProfile,verifyCloudRun,isolatedLauncherIdentity} from "./github-cloud-oidc.mjs";
-import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpen,exactRecoveryEnabled,exactRecoveryEpoch,exactClaimGeneration,isExactLauncher,isExactSecondLease} from "./exact-cloud-pilot.mjs";
+import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpen,originalExactReservation,exactRecoveryEnabled,exactRecoveryEpoch,exactClaimGeneration,isExactLauncher,isExactSecondLease} from "./exact-cloud-pilot.mjs";
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
@@ -557,8 +557,7 @@ export class SyncQueue {
           // the first reserved generation, never a repeated dispatch.
           const slot=pilotMode?pilotReservationKey:"v1:cloud-cron:last";
           const last=await tx.get(slot);
-          if(pilotMode?(generation===2?(!last||last.id!==pilot.id||last.from!==pilot.from||last.until!==pilot.until||
-               last.generation!==1||last.tick>=b.tick):last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
+          if(pilotMode?(generation===2?!originalExactReservation(pilot,last,b.tick):last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
             return {data:{ready:false}};
           await tx.put(slot,{tick:b.tick,at:now,...(pilotMode?{id:pilot.id,from:pilot.from,until:pilot.until}:{}),
             ...(recovery?{generation}:{})});

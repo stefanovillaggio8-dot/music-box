@@ -86,3 +86,39 @@ test('even after closure a resumed lease may settle but never becomes a third au
  f.advance(180001);assert.equal((await f.claim('a'.repeat(64),'windows')).job,null);
  assert.equal(f.db.get('v1').items[0].state,'error');assert.equal(f.db.get('v1').items[0].attempts,2);
 });
+
+test('opening a new recovery window resumes only the original signed retry and never re-enqueues it',async t=>{
+  const f=make(t); assert.deepEqual(await f.tick(),{ready:true});
+  const first=(await f.claim()).job;
+  assert.equal(first.id,id);
+  assert.equal((await f.finish(firstOwner,first,{ok:false,retry:true})).http,200);
+  const old=JSON.parse(f.env.LICENSED_CLOUD_EXACT_PILOT);
+  f.advance(27*60000);
+  const from=old.until+1,until=from+28*60000;
+  f.env.LICENSED_CLOUD_EXACT_PILOT=JSON.stringify({profile,id,from,until,previousFrom:old.from,previousUntil:old.until});
+  assert.equal((await f.claim('a'.repeat(64),'windows')).job,null);
+  assert.equal((await f.claim(nextOwner,'original')).job,null);
+  assert.deepEqual(await f.tick(),{ready:true});
+  assert.deepEqual(await f.tick(),{ready:false});
+  assert.equal((await f.claim(firstOwner)).job,null);
+  const second=(await f.claim(nextOwner)).job;
+  assert.equal(second.id,first.id);assert.equal(second.attempts,2);assert.notEqual(second.lease,first.lease);
+  assert.equal(second.recoverReceiptVersion,2);
+  assert.equal(f.db.get('v1').items.length,2);
+  await f.finish(nextOwner,second,{ok:false,retry:true});
+  f.advance(60000);
+  assert.deepEqual(await f.tick(),{ready:false});
+  assert.equal((await f.claim('3'.repeat(64))).job,null);
+});
+test('resume cannot promote a fresh row or a wrong original window',async t=>{
+  const f=make(t);const old=JSON.parse(f.env.LICENSED_CLOUD_EXACT_PILOT);
+  f.advance(27*60000);
+  const from=old.until+1,until=from+28*60000;
+  const cfg={profile,id,from,until,previousFrom:old.from,previousUntil:old.until};
+  f.env.LICENSED_CLOUD_EXACT_PILOT=JSON.stringify(cfg);
+  assert.deepEqual(await f.tick(),{ready:false});
+  const state=f.db.get('v1');Object.assign(state.items[0],{attempts:1,claimGeneration:1,exactRecovery:{from:old.from-1,until:old.until,firstOwner,retry:true}});f.db.set('v1',state);
+  f.db.set('v1:cloud-cron:exact',{id,from:old.from,until:old.until,tick:old.from,at:old.from,generation:1});
+  assert.deepEqual(await f.tick(),{ready:false});
+  assert.equal((await f.claim(nextOwner)).job,null);
+});

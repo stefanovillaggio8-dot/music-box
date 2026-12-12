@@ -9,9 +9,16 @@ export function readExactPilot(env,profile,now){
     const raw=env.LICENSED_CLOUD_EXACT_PILOT;
     if(typeof raw!=="string"||raw.length>300)return null;
     const c=JSON.parse(raw);
-    if(!c||Object.keys(c).sort().join(",")!=="from,id,profile,until"||c.profile!==profile||
+    if(!c)return null;
+    const keys=Object.keys(c).sort().join(",");
+    const renewal=keys==="from,id,previousFrom,previousUntil,profile,until";
+    if((!renewal&&keys!=="from,id,profile,until")||c.profile!==profile||
        typeof c.id!=="string"||!idPattern.test(c.id)||!Number.isSafeInteger(c.from)||!Number.isSafeInteger(c.until)||
        c.from<0||now<c.from||now>=c.until||c.until-c.from>30*60000)return null;
+    if(renewal&&(!exactRecoveryEnabled(env)||!Number.isSafeInteger(c.previousFrom)||
+       !Number.isSafeInteger(c.previousUntil)||c.previousFrom<0||c.previousUntil<=c.previousFrom||
+       c.previousUntil>c.from||c.previousUntil-c.previousFrom>30*60000||
+       c.from-c.previousUntil>24*60*60000))return null;
     return c;
   }catch{return null;}
 }
@@ -29,8 +36,12 @@ export function pilotReservationOpen(last,pilot,now){
 // itself or changes the default one-attempt diagnostic pilot.
 export const exactRecoveryEnabled=env=>env?.LICENSED_CLOUD_EXACT_RECOVERY_V1==='enabled';
 const ownerPattern=/^[a-f0-9]{64}$/;
+const priorEpoch=(pilot,record)=>!!pilot&&!!record&&
+  record.from===(pilot.previousFrom??pilot.from)&&record.until===(pilot.previousUntil??pilot.until);
+export const originalExactReservation=(pilot,last,tick)=>!!last&&!!pilot&&last.id===pilot.id&&
+  priorEpoch(pilot,last)&&last.generation===1&&Number.isSafeInteger(last.tick)&&last.tick<tick;
 export const exactRecoveryEpoch=(pilot,row)=>!!pilot&&row?.id===pilot.id&&
-  row?.exactRecovery?.from===pilot.from&&row.exactRecovery.until===pilot.until&&ownerPattern.test(row.exactRecovery.firstOwner||'');
+  priorEpoch(pilot,row.exactRecovery)&&ownerPattern.test(row.exactRecovery.firstOwner||'');
 export const isExactLauncher=principal=>principal?.id==='github-licensed-cloud'&&principal.oidc===true&&
   principal.launcher===true&&principal.launchAttempt==='1'&&ownerPattern.test(principal.owner||'');
 export const isExactSecondLease=row=>row?.state==='active'&&row.kind==='manual-batch'&&row.id===row.planId&&
@@ -38,11 +49,11 @@ export const isExactSecondLease=row=>row?.state==='active'&&row.kind==='manual-b
   row.exactRecovery?.resumed===true&&ownerPattern.test(row.exactRecovery.firstOwner||'')&&
   isExactLauncher(row.bootRunner)&&row.bootRunner.owner!==row.exactRecovery.firstOwner;
 export function exactClaimGeneration(pilot,row,now,recovery){
-  if(isFreshExactRow(pilot,row,now)&&(!recovery||((row.claimGeneration??0)===0&&row.exactRecovery===undefined)))return 1;
+  if(pilot?.previousFrom===undefined&&isFreshExactRow(pilot,row,now)&&(!recovery||((row.claimGeneration??0)===0&&row.exactRecovery===undefined)))return 1;
   if(!recovery||!exactRecoveryEpoch(pilot,row)||row.planId!==row.id||row.kind!=='manual-batch'||
      row.nativeFence!==true||row.batchOrigin||row.attempts!==1||row.claimGeneration!==1)return 0;
   if(row.state==='queued'&&row.exactRecovery.retry===true&&Number.isSafeInteger(row.at)&&row.at<=now)return 2;
-  if(row.state==='active'&&Number.isSafeInteger(row.until)&&row.until<=now&&typeof row.lease==='string'&&
+  if(pilot.previousFrom===undefined&&row.state==='active'&&Number.isSafeInteger(row.until)&&row.until<=now&&typeof row.lease==='string'&&
      isExactLauncher(row.bootRunner)&&row.bootRunner.owner===row.exactRecovery.firstOwner)return 2;
   return 0;
 }
