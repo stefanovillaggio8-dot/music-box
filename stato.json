@@ -4014,7 +4014,7 @@
    },
    "[\"le tasche piene di sassi\",\"jovanotti\"]": {
     "v": 7,
-    "s": 922,
+    "s": 964,
     "t": "Le Tasche Piene Di Sassi",
     "a": "Jovanotti"
    },
@@ -5442,7 +5442,7 @@
    },
    "m:2026-12|[\"le tasche piene di sassi\",\"jovanotti\"]": {
     "v": 3,
-    "s": 266,
+    "s": 307,
     "t": "Le Tasche Piene Di Sassi",
     "a": "Jovanotti"
    },
@@ -8770,6 +8770,18 @@
     "t": "Non ÃÂÃÂÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
+   "[\"ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
+    "v": 4,
+    "s": 1082,
+    "t": "Ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu",
+    "a": "Rino Gaetano"
+   },
+   "m:2026-12|[\"ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
+    "v": 3,
+    "s": 361,
+    "t": "Ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu",
+    "a": "Rino Gaetano"
+   },
    "[\"morirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² da re\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 9,
     "s": 886,
@@ -9940,6 +9952,18 @@
     "t": "Ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu",
     "a": "Rino Gaetano"
    },
+   "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
+    "v": 7,
+    "s": 1116,
+    "t": "Ti amo ma non posso dirlo",
+    "a": "ModÃÂÃÂ , Bianca Atzei"
+   },
+   "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
+    "v": 5,
+    "s": 398,
+    "t": "Ti amo ma non posso dirlo",
+    "a": "ModÃÂÃÂ , Bianca Atzei"
+   },
    "[\"morirÃÂÃÂÃÂÃÂ² da re\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 9,
     "s": 886,
@@ -10209,12 +10233,6 @@
     "s": 340,
     "t": "mi @mio ÃÂÃÂÃÂÃÂ¨ f@ke",
     "a": "thasup"
-   },
-   "[\"ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
-    "v": 4,
-    "s": 1082,
-    "t": "Ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu",
-    "a": "Rino Gaetano"
    },
    "m:2026-11|[\"ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
     "v": 2,
@@ -10846,12 +10864,6 @@
     "t": "Esistere (piÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
-   "m:2026-12|[\"ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
-    "v": 3,
-    "s": 361,
-    "t": "Ma il cielo ÃÂÃÂÃÂÃÂ¨ sempre piÃÂÃÂÃÂÃÂ¹ blu",
-    "a": "Rino Gaetano"
-   },
    "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂÃÂÃÂ , bianca atzei\"]": {
     "v": 5,
     "s": 398,
@@ -11415,12 +11427,6 @@
     "s": 910,
     "t": "CORALINE",
     "a": "MÃÂÃÂ¥neskin"
-   },
-   "[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
-    "v": 7,
-    "s": 1116,
-    "t": "Ti amo ma non posso dirlo",
-    "a": "ModÃÂÃÂ , Bianca Atzei"
    },
    "m:2026-11|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
     "v": 2,
@@ -12027,12 +12033,6 @@
     "s": 269,
     "t": "Esistere (piÃÂÃÂ¹ di me)",
     "a": "nayt"
-   },
-   "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂÃÂ , bianca atzei\"]": {
-    "v": 5,
-    "s": 398,
-    "t": "Ti amo ma non posso dirlo",
-    "a": "ModÃÂÃÂ , Bianca Atzei"
    },
    "m:2026-12|[\"mi @mio ÃÂÃÂ¨ f@ke\",\"thasup\"]": {
     "v": 3,
@@ -13467,6 +13467,18 @@
     "s": 105,
     "t": "Ti amo ma non posso dirlo",
     "a": "Modà, Bianca Atzei"
+   },
+   "[\"se si potesse non morire\",\"modà\"]": {
+    "v": 1,
+    "s": 38,
+    "t": "Se si potesse non morire",
+    "a": "Modà"
+   },
+   "m:2026-12|[\"se si potesse non morire\",\"modà\"]": {
+    "v": 1,
+    "s": 44,
+    "t": "Se si potesse non morire",
+    "a": "Modà"
    }
   },
   "Diego": {
