@@ -1,0 +1,15 @@
+# Music Box: rapporto del collaudo playlist del 13 dicembre 2026
+
+**Risultato registrato: 184 test totali, 182 superati, 0 falliti, 2 saltati.** La suite non è stata rieseguita per redigere questo rapporto. Riepilogo tratto dall’uscita del processo Node.js (exit 0; durata 3.005,68 ms) del collaudo precedente. Il log integrale non è disponibile in questa sessione: qui sono conservati il riepilogo osservato e i riferimenti per la verifica e la riproduzione, non una trascrizione di tutti i test.
+
+## Codice e comandi di riferimento
+
+- [Commit collaudato](https://github.com/stefanovillaggio8-dot/music-box/commit/97a6063b2681ef920a635a71fbc0fc89edcdca23), albero Git `7c96a547e8e9be2aadc45cb05a468fff572f4afd`; base main `b33c6ffbf74ca08852ad53691d6f11699ee8dda8`. L’allineamento successivo del ramo e questo rapporto non cambiano il risultato registrato per quell’albero.
+- Node.js `v24.24.0`. Eseguito il comando `node --test` della sezione `verify` di [Music Box Sync](https://github.com/stefanovillaggio8-dot/music-box/blob/97a6063b2681ef920a635a71fbc0fc89edcdca23/.github/workflows/musicbox-sync.yml), aggiungendo `tests/spotify-exact-catalog-alias.test.mjs`, `tests/spotify-verified-metadata.test.mjs`, `tests/spotify-verified-reuse.test.mjs` e `tests/musicbox-playlist-progress-ui.test.cjs`. I test live opzionali oEmbed e Commons non erano abilitati.
+- Due prove separate, non sommate ai 182: [Worker con Miniflare/workerd e SQLite locale](https://github.com/stefanovillaggio8-dot/music-box/blob/97a6063b2681ef920a635a71fbc0fc89edcdca23/tests/spotify-verified-workerd-smoke.mjs) (ripartenza, 112 posizioni, 19 pagine, una indisponibile, 111 occorrenze della stessa registrazione, isolamento dei profili); [interfaccia effettiva in Chromium con viewport iPhone](https://github.com/stefanovillaggio8-dot/music-box/blob/97a6063b2681ef920a635a71fbc0fc89edcdca23/tests/spotify-verified-browser-smoke.mjs) (incolla senza clic aggiuntivi, una sola richiesta, riapertura, 112/112 e nessuna richiesta audio). Lettore simulato, nessuna scrittura in produzione, nessun dispositivo fisico collaudato.
+
+## Prove precedenti con dati reali
+
+- [Conteggio QA di Barbamusica](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49141911823) e [due letture indipendenti](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49142708198): lettura della pagina pubblica in QA, non un permesso per la produzione né prova di revisione immutabile.
+- [Coda con metadati reali](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49147551410): Worker reale preso dal repository, archivio simulato, 112 posizioni e ripresa controllata. [Verifica precedente di interfaccia e Worker](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49158160065): lettore e archivio di test. Non fanno parte dei 182.
+- Nessuna delle prove attesta conversione audio, creazione e sincronizzazione di Barbamusica in produzione o un collaudo a PC fisicamente spento.
