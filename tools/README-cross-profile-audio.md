@@ -55,6 +55,21 @@ library, and a missing path in this tree is not by itself a playback verdict.
 It never evaluates app code, sends a network request or prints track names or
 paths. Only regular MP3 blob paths under songs/ are counted.
 
+When the app has the explicit static alternate route to its own main
+repository, add a second, pinned, untruncated Git tree:
+
+```text
+node tools/audit-git-audio.mjs <media-tree.json> <app.js> --app-tree <app-tree.json>
+```
+
+This mode matches the recognized route in the app source without running it,
+counts each catalogue row against its designated repository, and emits only
+aggregate numbers and snapshot IDs. It does not use a same-name path in the
+wrong repository as a fallback. An unfamiliar route or a truncated snapshot
+fails closed. Duplicate groups are kept separate across repositories, even
+when object IDs happen to be equal. Neither a Git object identity nor an
+HTTP response establishes a recipient grant or licenses an audio copy.
+
 - **Repeated path bytes:** how many extra bytes full copies at each distinct URL
   would add, before compression. Several profiles sharing the same URL do not
   add distinct path bytes.

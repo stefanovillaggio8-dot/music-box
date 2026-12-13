@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { auditGitAudio, readBuiltinAudio } from '../tools/audit-git-audio.mjs';
+import { auditGitAudio, auditRoutedBuiltinAudio, readBuiltinAudio } from '../tools/audit-git-audio.mjs';
 
 const oid = ch => ch.repeat(40);
 const gitEntry = (path, sha, size) => ({path, type:'blob', mode:'100644', sha:oid(sha), size});
@@ -49,4 +49,50 @@ test('rejects truncated trees, duplicate paths, conflicting metadata, and Git sy
   assert.throws(() => auditGitAudio({tree:snapshots([a,a]),catalog}), /Invalid MP3/);
   assert.throws(() => auditGitAudio({tree:snapshots([a,b]),catalog}), /contradictory/);
   assert.throws(() => auditGitAudio({tree:snapshots([{...a,mode:'120000'}]),catalog}), /Invalid MP3/);
+});
+
+const routedSource = String.raw`
+const BUILTIN = [
+  { title: "Test audio 1", file: "songs/youtube-case-one.mp3" },
+  { title: "Test audio 1 (same asset, different profile)", file: "songs/youtube-case-one.mp3", profile: "Diego" },
+  { title: "Test audio 2", file: "songs/media-a.mp3", profile: "Diego" },
+  { title: "Test audio 3", file: "songs/media-b.mp3", profile: "Ste" },
+  { title: "Test audio 4", file: "songs/missing-at-runtime.mp3", profile: "Ste" },
+];
+const PROFILI = [{ nome: "Ste" }];
+function _doveStaIlBrano(file) {
+  const nome = String(file || "");
+  if(/^songs\/youtube-(?:case-one|case-two)\.mp3$/.test(nome))
+    return "https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box/main/"+nome;
+  return BRANI_ONLINE + nome;
+}
+`;
+
+test('routed static audit fixes false missing counts without mixing separate repositories or disclosing rows', () => {
+  const mediaTree = snapshots([
+    gitEntry('songs/media-a.mp3','b',24),
+    gitEntry('songs/media-b.mp3','b',24),
+    gitEntry('songs/youtube-case-one.mp3','c',48)
+  ]);
+  const appTree = {...snapshots([
+    gitEntry('songs/youtube-case-one.mp3','b',24),
+    gitEntry('songs/missing-at-runtime.mp3','d',65)
+  ]),sha:oid('e')};
+  const result = auditRoutedBuiltinAudio({mediaTree,appTree,source:routedSource});
+  assert.deepEqual(result.catalog,{references:5,found:4,unresolved:1});
+  assert.deepEqual(result.bySource.appRepository,{tree:oid('e'),references:2,found:2,unresolved:0});
+  assert.deepEqual(result.bySource.mediaRepository,{tree:oid('a'),references:3,found:2,unresolved:1});
+  assert.deepEqual(result.crossProfile,{groups:2,samePathGroups:1,multiplePathGroups:1,aliasPathBytes:24});
+  assert.equal(result.additionalGitBlobPayloadSavings,0);
+  assert.equal(result.reuseGrantsVerified,0);
+  const out=JSON.stringify(result);
+  for(const disallowed of ["Ste","Diego","songs/","case-one","Test audio",oid('b')]) assert.ok(!out.includes(disallowed),disallowed);
+});
+
+test('routed static audit refuses an unrecognized app mapping or incomplete tree', () => {
+  const valid=snapshots([gitEntry('songs/media-a.mp3','b',24)]);
+  assert.throws(()=>auditRoutedBuiltinAudio({mediaTree:valid,appTree:valid,
+    source:routedSource.replace('music-box/main/','music-box/other/')}),/route not recognized/);
+  assert.throws(()=>auditRoutedBuiltinAudio({mediaTree:valid,appTree:{...valid,truncated:true},
+    source:routedSource}),/untruncated/);
 });

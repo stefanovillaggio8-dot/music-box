@@ -49,10 +49,14 @@ function totals(groups) {
     repeatedPathBytes: pathBytes - objectBytes};
 }
 
-export function auditGitAudio({tree, catalog}) {
+function validateGitTree(tree) {
   if (!tree || tree.truncated !== false || !oid.test(tree.sha ?? '') || !Array.isArray(tree.tree)) {
     throw new Error('An untruncated Git tree API snapshot is required');
   }
+}
+
+export function auditGitAudio({tree, catalog}) {
+  validateGitTree(tree);
   const blobs = new Map(), paths = new Map();
   for (const entry of tree.tree) {
     if (!entry || !mp3.test(entry.path ?? '')) continue;
@@ -85,13 +89,57 @@ export function auditGitAudio({tree, catalog}) {
     additionalGitBlobPayloadSavings:0, measurement:'Uncompressed object payload, not packed disk bytes or client cache usage.'};
 }
 
+function readMainRepositoryAudioPaths(source) {
+  // Recognize only the static dispatch rule in the actual player. Do not execute
+  // application JavaScript or infer a fallback from finding a same-named blob.
+  const body = /function _doveStaIlBrano\(file\) \{([\s\S]*?)\n[ \t]*\}/.exec(source)?.[1];
+  const routes = [...(body ?? '').matchAll(/^[ \t]*if\(\/\^songs\\\/youtube-\(\?:([A-Za-z0-9_-]+(?:\|[A-Za-z0-9_-]+)*)\)\\\.mp3\$\/\.test\(nome\)\)[ \t]*\r?\n[ \t]*return "https:\/\/raw\.githubusercontent\.com\/stefanovillaggio8-dot\/music-box\/main\/"\+nome;[ \t]*$/gm)];
+  if (routes.length !== 1) throw new Error('Main repository audio route not recognized');
+  return new Set(routes[0][1].split('|').map(name => 'songs/youtube-' + name + '.mp3'));
+}
+
+export function auditRoutedBuiltinAudio({mediaTree, appTree, source}) {
+  const routed = readMainRepositoryAudioPaths(source);
+  const catalog = readBuiltinAudio(source);
+  const bySource = {};
+  const crossProfile = {groups:0, samePathGroups:0, multiplePathGroups:0, aliasPathBytes:0};
+  let found = 0;
+  for (const [label,tree,appHosted] of [
+    ['mediaRepository',mediaTree,false], ['appRepository',appTree,true]
+  ]) {
+    const rows = catalog.filter(row => routed.has(row.file) === appHosted);
+    validateGitTree(tree);
+    let count = 0;
+    if (rows.length) {
+      // Separately scoped Git repositories can contain the same object ID. Do
+      // not conflate access or existing physical objects across repositories.
+      const audit = auditGitAudio({tree,catalog:rows});
+      count = Object.values(audit.byProfile).reduce((sum,value) => sum + value.available, 0);
+      crossProfile.groups += audit.crossProfile.groups;
+      crossProfile.samePathGroups += audit.crossProfile.groups - audit.crossProfile.groupsWithDistinctCatalogPaths;
+      crossProfile.multiplePathGroups += audit.crossProfile.groupsWithDistinctCatalogPaths;
+      crossProfile.aliasPathBytes += audit.crossProfile.repeatedPathBytes;
+    }
+    bySource[label] = {tree:tree.sha,references:rows.length,found:count,unresolved:rows.length-count};
+    found += count;
+  }
+  return {readOnly:true, catalog:{references:catalog.length,found,unresolved:catalog.length-found}, bySource, crossProfile,
+    additionalGitBlobPayloadSavings:0, reuseGrantsVerified:0,
+    measurement:'Static configured routes compared to Git tree metadata; no network playback or rights verification.'};
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [treePath,sourcePath,...rest] = process.argv.slice(2);
   try {
-    if (!treePath || !sourcePath || rest.length) throw new Error('Usage: node tools/audit-git-audio.mjs <media-tree.json> <app.js>');
-    const tree = JSON.parse((await readFile(treePath, 'utf8')).replace(/^\uFEFF/, ''));
-    const catalog = readBuiltinAudio(await readFile(sourcePath, 'utf8'));
-    console.log(JSON.stringify(auditGitAudio({tree,catalog}), null, 2));
+    const routed = rest.length === 2 && rest[0] === '--app-tree';
+    if (!treePath || !sourcePath || (rest.length && !routed)) {
+      throw new Error('Usage: node tools/audit-git-audio.mjs <media-tree.json> <app.js> [--app-tree <app-tree.json>]');
+    }
+    const parseTree = async file => JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
+    const tree = await parseTree(treePath), source = await readFile(sourcePath, 'utf8');
+    const report = routed ? auditRoutedBuiltinAudio({mediaTree:tree,appTree:await parseTree(rest[1]),source}) :
+      auditGitAudio({tree,catalog:readBuiltinAudio(source)});
+    console.log(JSON.stringify(report, null, 2));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 2;
