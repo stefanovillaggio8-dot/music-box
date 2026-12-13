@@ -1296,7 +1296,7 @@
    },
    "[\"wonderwall\",\"oasis\"]": {
     "v": 5,
-    "s": 1141,
+    "s": 1210,
     "t": "Wonderwall",
     "a": "Oasis"
    },
@@ -5634,7 +5634,7 @@
    },
    "m:2026-12|[\"wonderwall\",\"oasis\"]": {
     "v": 3,
-    "s": 305,
+    "s": 374,
     "t": "Wonderwall",
     "a": "Oasis"
    },
@@ -7660,6 +7660,18 @@
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ , Bianca Atzei"
    },
+   "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
+    "v": 6,
+    "s": 1149,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
+   "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
+    "v": 3,
+    "s": 400,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
    "[\"morirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ² da re\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 9,
     "s": 886,
@@ -8926,12 +8938,6 @@
     "t": "Quel sorriso in volto",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 6,
-    "s": 1149,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
    "m:2026-11|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 3,
     "s": 765,
@@ -9662,12 +9668,6 @@
     "v": 5,
     "s": 628,
     "t": "Come un pittore",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 400,
-    "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"con te partirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ²\",\"andrea bocelli\"]": {
@@ -13491,6 +13491,18 @@
     "s": 104,
     "t": "Se si potesse non morire",
     "a": "Modà"
+   },
+   "[\"tiscatterò una foto\",\"tiziano ferro\"]": {
+    "v": 1,
+    "s": 14,
+    "t": "Tiscatterò una foto",
+    "a": "Tiziano Ferro"
+   },
+   "m:2026-12|[\"tiscatterò una foto\",\"tiziano ferro\"]": {
+    "v": 1,
+    "s": 17,
+    "t": "Tiscatterò una foto",
+    "a": "Tiziano Ferro"
    }
   },
   "Diego": {
