@@ -10876,6 +10876,18 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃÂ "
    },
+   "[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
+    "v": 3,
+    "s": 524,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂ¥neskin"
+   },
+   "m:2026-12|[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂ¥neskin"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -12030,15 +12042,27 @@
    },
    "[\"zitti e buoni\",\"mÃ¥neskin\"]": {
     "v": 1,
-    "s": 83,
+    "s": 84,
     "t": "ZITTI E BUONI",
     "a": "MÃ¥neskin"
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃ¥neskin\"]": {
     "v": 1,
-    "s": 87,
+    "s": 89,
     "t": "ZITTI E BUONI",
     "a": "MÃ¥neskin"
+   },
+   "[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
+    "v": 1,
+    "s": 76,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃ©"
+   },
+   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
+    "v": 1,
+    "s": 80,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃ©"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
@@ -12218,12 +12242,6 @@
     "v": 2,
     "s": 120,
     "t": "Torna a casa",
-    "a": "MÃÂ¥neskin"
-   },
-   "[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
-    "v": 3,
-    "s": 524,
-    "t": "ZITTI E BUONI",
     "a": "MÃÂ¥neskin"
    },
    "m:2026-11|[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
@@ -13206,15 +13224,27 @@
    },
    "[\"bocca di rosa\",\"fabrizio de andré\"]": {
     "v": 1,
-    "s": 76,
+    "s": 101,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andré\"]": {
     "v": 1,
-    "s": 80,
+    "s": 105,
     "t": "Bocca di rosa",
     "a": "Fabrizio De André"
+   },
+   "[\"ti amo\",\"luchè\"]": {
+    "v": 1,
+    "s": 42,
+    "t": "Ti Amo",
+    "a": "Luchè"
+   },
+   "m:2026-12|[\"ti amo\",\"luchè\"]": {
+    "v": 1,
+    "s": 47,
+    "t": "Ti Amo",
+    "a": "Luchè"
    }
   },
   "Diego": {
