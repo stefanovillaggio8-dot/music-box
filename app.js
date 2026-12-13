@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.836";
+  const APP_VERSION = "6.837";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -10769,6 +10769,7 @@ if (!sceltaCopia) updateProfileButton();
         if($("lyricsPanel")?.hidden===false)closeLyrics();
       }
       $("pcSpotifyLink")?._mbCancelSpotifyPaste?.();
+      _pcStopSavedSpotifyReuseCheck();
       profile = name;
       _pcRefreshVisibleQueue();
       _azzeraCasuale(); // The other account has its own saved cycle.
@@ -16121,6 +16122,7 @@ $("fabGuide").addEventListener("click", () => {
   }
   function _chiudiCloudSetup(){
     $("pcSpotifyLink")?._mbCancelSpotifyPaste?.();
+    _pcStopSavedSpotifyReuseCheck();
     const el=$("cloudPanel");if(el)el.hidden=true;syncNoScroll();
   }
   $("fabCloud").addEventListener("click",_apriCloudSetup);
@@ -20210,7 +20212,8 @@ if (sicura) {
         li.append(_pcSpotifyButton("Rimuovi",async()=>{
           if(owner!==profile)return;
           if(!await askConfirm("Rimuovere l’elenco «"+row.title+"»?","I file audio e la libreria non verranno toccati.","Rimuovi elenco"))return;
-          if(owner!==profile)return;
+          if(owner!==profile||!_pcBatchActive(owner,key))return;
+          if($("pcSpotifyStatus")._mbSavedReuseCheck?.planId===row.id)_pcStopSavedSpotifyReuseCheck();
           try{await _pcSyncCall(owner,key,"plan-remove",{id:row.id});void _pcSpotifyList();}
           catch(e){$("pcSpotifyStatus").textContent=e.message;}
         }));
@@ -20224,49 +20227,67 @@ if (sicura) {
       plan.state==="ready"&&typeof plan.title==="string"&&plan.title.trim()&&
       Number.isInteger(plan.total)&&plan.total>=1&&plan.total<=2200&&plan.received===plan.total;
   }
+  let _pcSavedSpotifyReuseSeq=0;
+  function _pcStopSavedSpotifyReuseCheck(){
+    _pcSavedSpotifyReuseSeq++;
+    const status=$("pcSpotifyStatus");
+    if(status?._mbSavedReuseCheck){
+      status._mbSavedReuseCheck=null;
+      status.textContent="";
+    }
+  }
   async function _pcReuseSavedSpotifyPlaylist(owner,key,plan,button){
-    const active=()=>_pcBatchActive(owner,key)&&profile===owner;
-    if(button.disabled||!active()||!_pcCanReuseSavedSpotifyPlaylist(plan))return;
+    if(button.disabled||!_pcBatchActive(owner,key)||profile!==owner||!_pcCanReuseSavedSpotifyPlaylist(plan))return;
+    const seq=++_pcSavedSpotifyReuseSeq;
+    const active=()=>seq===_pcSavedSpotifyReuseSeq&&_pcBatchActive(owner,key)&&profile===owner;
     const id="pl-pc2-reuse-"+plan.id, status=$("pcSpotifyStatus");
     const fresh=()=>LS.get("mb.state",{})||{};
     const current=s=>Array.isArray(s[owner]?.playlists)?s[owner].playlists:playlists;
     const already=()=>current(fresh()).find(p=>p.id===id);
     const localNotice=p=>"Playlist «"+p.name+"» già presente su questo dispositivo.";
     const present=already();
+    status._mbSavedReuseCheck={planId:plan.id};
     if(present){status.textContent=localNotice(present);return;}
     button.disabled=true;
-    const selected=[], checkedFiles=new Map(), recordings=new Map();
-    const noRow=position=>"Voce "+position+": registrazione non disponibile con certezza in questo profilo. Nessuna playlist parziale creata.";
+    const selected=[], missing=[], checkedFiles=new Map(), recordings=new Map();
+    const label=row=>{
+      const title=typeof row?.title==="string"?row.title.trim().slice(0,200):"";
+      const names=Array.isArray(row?.artists)?row.artists.slice(0,8).filter(a=>typeof a==="string")
+        .map(a=>a.trim().slice(0,100)).filter(Boolean).join(", "):"";
+      return (title||"Titolo non disponibile")+(names?" · "+names:"");
+    };
+    const planChanged=()=>Error("L’elenco salvato è cambiato o è incompleto. Nessuna playlist creata.");
     try{
       for(let page=0, count=Math.ceil(plan.total/6);page<count;page++){
         if(!active())return;
-        status.textContent="Controllo dei file già presenti: "+selected.length+"/"+plan.total+" voci.";
+        status.textContent="Controllo dei file già presenti: "+(selected.length+missing.length)+"/"+plan.total+" voci.";
         const result=await _pcSyncCall(owner,key,"plan-read",{id:plan.id,page});
         if(!active())return;
         const actual=result.plan;
         if(!_pcCanReuseSavedSpotifyPlaylist(actual)||actual.link!==plan.link||actual.title!==plan.title||
           actual.total!==plan.total||actual.id!==plan.id||actual.created!==plan.created||
           (actual.origin??"spotify")!==(plan.origin??"spotify")||result.next!==(page+1<count?page+1:null)||
-          !Array.isArray(result.tracks)||result.tracks.length!==Math.min(6,plan.total-page*6))
-          throw Error("L’elenco salvato è cambiato o è incompleto. Nessuna playlist creata.");
-        const batch=await Promise.all(result.tracks.map(async (row,i)=>{
-          const position=page*6+i+1;
-          if(row?.position!==position||row.unavailable||!_pcSpotifyValidId(row.id))return null;
+          !Array.isArray(result.tracks)||result.tracks.length!==Math.min(6,plan.total-page*6)||
+          result.tracks.some((row,i)=>row?.position!==page*6+i+1))
+          throw planChanged();
+        const batch=await Promise.all(result.tracks.map(async row=>{
+          const {position}=row, name=label(row);
+          const without=reason=>({position,name,reason});
+          if(row.unavailable||!_pcSpotifyValidId(row.id))return without("voce non disponibile nell’elenco");
           const recording=row.id+"|"+(row.isrc||"");
           if(!recordings.has(recording)){
             const matches=_pcFindExactSpotifyMatches(owner,row.id,row.isrc);
             recordings.set(recording,matches.length===1?matches[0]:null);
           }
           const match=recordings.get(recording);
-          if(!match?.file)return null;
+          if(!match?.file)return without("nessuna corrispondenza certa nella libreria");
           const file=match.id+"|"+match.file;
           if(!checkedFiles.has(file))checkedFiles.set(file,_cloudAudioAvailable(match));
-          return await checkedFiles.get(file)?{position,spotifyId:row.id,isrc:row.isrc,id:match.id,file:match.file}:null;
+          return await checkedFiles.get(file)?{position,name,spotifyId:row.id,isrc:row.isrc,id:match.id,file:match.file}:
+            without("file audio non verificabile");
         }));
         if(!active())return;
-        const missing=batch.indexOf(null);
-        if(missing>=0)throw Error(noRow(page*6+missing+1));
-        selected.push(...batch);
+        for(const row of batch)(row.reason?missing:selected).push(row);
       }
       if(!active())return;
       // Do not trust the earlier lookup if the paired profile or its readable files changed while checking.
@@ -20275,7 +20296,23 @@ if (sicura) {
         const recording=row.spotifyId+"|"+(row.isrc||"");
         if(!currentMatches.has(recording))currentMatches.set(recording,_pcFindExactSpotifyMatches(owner,row.spotifyId,row.isrc));
         const latest=currentMatches.get(recording);
-        if(latest.length!==1||latest[0].id!==row.id||latest[0].file!==row.file)throw Error(noRow(row.position));
+        if(latest.length!==1||latest[0].id!==row.id||latest[0].file!==row.file)
+          missing.push({position:row.position,name:row.name,reason:"disponibilità cambiata durante il controllo"});
+      }
+      if(missing.length){
+        status.textContent=(plan.total-missing.length)+"/"+plan.total+" voci disponibili, "+missing.length+
+          (missing.length===1?" mancante.":" mancanti.")+" Nessuna playlist parziale creata.";
+        const details=document.createElement("details"), summary=document.createElement("summary"), list=document.createElement("ul");
+        details.open=missing.length<=8;
+        summary.textContent="Voci mancanti o da verificare";
+        for(const row of missing.sort((a,b)=>a.position-b.position)){
+          const item=document.createElement("li");
+          item.textContent="Voce "+row.position+": "+row.name+" ("+row.reason+")";
+          list.append(item);
+        }
+        details.append(summary,list);
+        status.append(details);
+        return;
       }
       const state=fresh(), base=state[owner]&&typeof state[owner]==="object"?state[owner]:{};
       const playlistList=current(state);

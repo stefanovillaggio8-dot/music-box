@@ -7,29 +7,40 @@ const code=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const id="a".repeat(40), sourceLink="https://open.spotify.com/playlist/"+"A".repeat(22), track="1YegteVYwNgUU3s702praI";
 const saved={id,link:sourceLink,origin:"spotify-embed",total:3,received:3,state:"ready",created:1,title:"Playlist di prova"};
 const entry={id:"b-track-1409",file:"songs/track-1409.mp3",spotifyId:track,profile:"Ste"};
+const moreTrack="2eTGVZQNS8JTFJbJBeuicV", offTrack="5RTePJhUghQZNhUF9MsI5a";
 const rows=()=>[{position:1,id:track},{position:2,id:track},{position:3,id:track}];
 const slice=(a,b)=>{const first=code.indexOf(a);return first<0?"":code.slice(first,code.indexOf(b,first+1));};
 function setup(input={}){
   const fresh={Ste:{favs:["keep"],playlists:[{id:"pl-old",name:"Playlist di prova",tracks:["old"]}]},Other:{playlists:[{id:"other"}]}};
   let savedState=structuredClone(fresh), writes=0, checks=0, lookups=0, messages=[];
   let active=true;
+  const pages=[], content=[];
+  const node=type=>({type,children:[],textContent:"",append(...children){this.children.push(...children);}});
+  const status={set textContent(v){messages.push(v);content.length=0;},append(el){content.push(el);}};
   const c={profile:"Ste",playlists:[],_statoInMemoria:null,_pcBatchActive:()=>active,LS:{
     get:()=>structuredClone(savedState),set:(_,value)=>{writes++;if(input.rejectWrite)return false;savedState=structuredClone(value);return true;}
   },_pcSpotifyValidId:id=>typeof id==="string"&&/^[A-Za-z0-9]{22}$/.test(id),
-    _pcFindExactSpotifyMatches:(_,id)=>{lookups++;return id!==track?[]:input.ambiguous?[entry,{...entry,id:"conflict"}]:[entry];},
-    _cloudAudioAvailable:async()=>{checks++;if(input.switchProfile)active=false;return !input.noAudio;},
+    _pcFindExactSpotifyMatches:(_,id)=>{lookups++;return id===offTrack?[{...entry,id:'b-track-42',file:'songs/track-42.mp3'}]:id!==track?[]:input.ambiguous?[entry,{...entry,id:"conflict"}]:[entry];},
+    _cloudAudioAvailable:async match=>{checks++;if(input.switchProfile)active=false;return !input.noAudio&&match.id!=='b-track-42';},
     _pcSyncCall:async(_owner,_key,action,args)=>{
       assert.equal(action,"plan-read");
-      assert.deepEqual(JSON.parse(JSON.stringify(args)),{id,page:0});
+      assert.equal(args.id,id);
+      pages.push(args.page);
+      await input.pause?.(args.page);
+      if(input.pages) {
+        const next=args.page<input.pages.length-1?args.page+1:null;
+        return {plan:{...saved,...input.plan,...input.changed},tracks:input.pages[args.page],next};
+      }
+      assert.equal(args.page,0);
       return {plan:{...saved,...input.changed},tracks:input.rows??rows(),next:null};
     },
     _aggiornaBadgePlaylist(){},_disegnaLinguettePlaylist(){},render(){},toast(){},
-    $:()=>({set textContent(v){messages.push(v);}})
+    $:()=>status,document:{createElement:node}
   };
   vm.runInNewContext(slice("  function _pcCanReuseSavedSpotifyPlaylist(","  async function _pcSpotifyPage(")
-    +"\nthis.reuse=typeof _pcReuseSavedSpotifyPlaylist==='function'&&_pcReuseSavedSpotifyPlaylist;",c);
-  return {run:plan=>c.reuse("Ste","paired-test",plan??saved,{disabled:false}),
-    read:()=>({data:savedState,writes,checks,lookups,messages})};
+    +"\nthis.reuse=_pcReuseSavedSpotifyPlaylist;this.stop=_pcStopSavedSpotifyReuseCheck;",c);
+  return {run:plan=>c.reuse("Ste","paired-test",plan??saved,{disabled:false}), stop:()=>c.stop(),
+    read:()=>({data:savedState,writes,checks,lookups,messages,pages,content})};
 }
 test("a complete saved Spotify plan creates an additive local playlist with intentional repeats and never copies audio",async()=>{
   const h=setup();
@@ -51,4 +62,44 @@ test("gap, unavailable or ambiguous recording, changed plan, unreadable file and
   const h=setup({rejectWrite:true});await h.run();
   assert.equal(h.read().data.Ste.playlists.length,1);
   assert.match(h.read().messages.join(" "),/salvare/);
+});
+
+test("lists all missing positions across pages, keeps repeats and makes no writes",async()=>{
+  const plan={...saved,total:8,received:8};
+  const h=setup({plan,pages:[
+    [{position:1,id:track},{position:2,id:moreTrack,title:"Non trovato <img>",artists:["Artista"]},
+     {position:3,id:track},{position:4,id:offTrack,title:"File fuori linea",artists:["Esempio"]},
+     {position:5,id:track},{position:6,id:track}],
+    [{position:7,unavailable:true},{position:8,id:moreTrack,title:"Non trovato <img>",artists:["Artista"]}],
+  ]});
+  await h.run(plan);
+  const r=h.read();
+  assert.deepEqual(r.pages,[0,1]);
+  assert.equal(r.writes,0);
+  assert.equal(r.checks,2,"repeats check the same file only once");
+  assert.match(r.messages.at(-1),/4\/8 voci disponibili.*4 mancanti.*Nessuna playlist/i);
+  assert.equal(r.content[0].type,"details");
+  const list=r.content[0].children.find(el=>el.type==="ul");
+  assert.deepEqual(list.children.map(el=>el.textContent),[
+    "Voce 2: Non trovato <img> · Artista (nessuna corrispondenza certa nella libreria)",
+    "Voce 4: File fuori linea · Esempio (file audio non verificabile)",
+    "Voce 7: Titolo non disponibile (voce non disponibile nell’elenco)",
+    "Voce 8: Non trovato <img> · Artista (nessuna corrispondenza certa nella libreria)",
+  ]);
+});
+
+test("a stopped in-flight reuse check cannot save or show stale results",async()=>{
+  let begin,release;
+  const started=new Promise(resolve=>{begin=resolve;});
+  const waiting=new Promise(resolve=>{release=resolve;});
+  const h=setup({pause:()=>{begin();return waiting;}});
+  const run=h.run();
+  await started;
+  h.stop();
+  release();
+  await run;
+  const r=h.read();
+  assert.equal(r.writes,0);
+  assert.equal(r.messages.at(-1),"");
+  assert.deepEqual(r.content,[]);
 });
