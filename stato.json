@@ -1619,8 +1619,8 @@
     "a": "nayt"
    },
    "[\"kid yugi x nuts - lil peep\",\"ferro di checov\"]": {
-    "v": 7,
-    "s": 1056,
+    "v": 8,
+    "s": 1100,
     "t": "Kid Yugi x Nuts - Lil Peep",
     "a": "Ferro di checov"
    },
@@ -2412,7 +2412,7 @@
    },
    "[\"paraguai\",\"nayt, canova\"]": {
     "v": 9,
-    "s": 690,
+    "s": 725,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
@@ -4631,8 +4631,8 @@
     "a": "paky"
    },
    "m:2026-12|[\"kid yugi x nuts - lil peep\",\"ferro di checov\"]": {
-    "v": 4,
-    "s": 324,
+    "v": 5,
+    "s": 372,
     "t": "Kid Yugi x Nuts - Lil Peep",
     "a": "Ferro di checov"
    },
@@ -4686,7 +4686,7 @@
    },
    "m:2026-12|[\"paraguai\",\"nayt, canova\"]": {
     "v": 3,
-    "s": 166,
+    "s": 201,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
@@ -7432,6 +7432,18 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
+    "v": 3,
+    "s": 524,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
+   },
+   "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -8586,9 +8598,21 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 1,
-    "s": 87,
+    "s": 89,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
+   },
+   "[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂÃÂÃÂ©\"]": {
+    "v": 5,
+    "s": 356,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
+   },
+   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂÃÂÃÂ©\"]": {
+    "v": 2,
+    "s": 120,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
@@ -8762,12 +8786,6 @@
     "v": 2,
     "s": 120,
     "t": "Torna a casa",
-    "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
-   },
-   "[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 3,
-    "s": 524,
-    "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
    "m:2026-11|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
@@ -9760,6 +9778,18 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
+   "[\"ti amo\",\"luchÃÂÃÂ¨\"]": {
+    "v": 4,
+    "s": 988,
+    "t": "Ti Amo",
+    "a": "LuchÃÂÃÂ¨"
+   },
+   "m:2026-12|[\"ti amo\",\"luchÃÂÃÂ¨\"]": {
+    "v": 2,
+    "s": 317,
+    "t": "Ti Amo",
+    "a": "LuchÃÂÃÂ¨"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -10474,12 +10504,6 @@
     "t": "Il PiÃÂÃÂÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
-   "[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂÃÂÃÂ©\"]": {
-    "v": 5,
-    "s": 356,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
-   },
    "m:2026-11|[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂÃÂÃÂ©\"]": {
     "v": 3,
     "s": 241,
@@ -10647,12 +10671,6 @@
     "s": 280,
     "t": "Quelli come me",
     "a": "ModÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂÃÂÃÂ©\"]": {
-    "v": 2,
-    "s": 120,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
    "m:2026-12|[\"non abbiamo etÃÂÃÂÃÂÃÂ \",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 2,
@@ -11163,12 +11181,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO ÃÂ¢ÃÂÃÂ (con Franco 126, Kid Yugi, Izi)",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "[\"ti amo\",\"luchÃÂÃÂ¨\"]": {
-    "v": 4,
-    "s": 988,
-    "t": "Ti Amo",
-    "a": "LuchÃÂÃÂ¨"
    },
    "m:2026-11|[\"ti amo\",\"luchÃÂÃÂ¨\"]": {
     "v": 2,
@@ -11841,12 +11853,6 @@
     "s": 313,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"ti amo\",\"luchÃÂÃÂ¨\"]": {
-    "v": 2,
-    "s": 317,
-    "t": "Ti Amo",
-    "a": "LuchÃÂÃÂ¨"
    },
    "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂ \"]": {
     "v": 1,
