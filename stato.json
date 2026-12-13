@@ -2591,8 +2591,8 @@
     "a": "Jovanotti"
    },
    "[\"davide e golia\",\"kid yugi\"]": {
-    "v": 9,
-    "s": 1250,
+    "v": 10,
+    "s": 1272,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -3684,7 +3684,7 @@
    },
    "[\"verdi nei viola\",\"lazza\"]": {
     "v": 9,
-    "s": 1030,
+    "s": 1092,
     "t": "verdi nei viola",
     "a": "lazza"
    },
@@ -5148,7 +5148,7 @@
    },
    "m:2026-12|[\"verdi nei viola\",\"lazza\"]": {
     "v": 6,
-    "s": 421,
+    "s": 482,
     "t": "verdi nei viola",
     "a": "lazza"
    },
@@ -5237,8 +5237,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"davide e golia\",\"kid yugi\"]": {
-    "v": 6,
-    "s": 688,
+    "v": 7,
+    "s": 712,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -12563,8 +12563,8 @@
     "a": "Fabrizio De AndrÃÂ©"
    },
    "[\"non ti dimentico\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 784,
+    "v": 6,
+    "s": 814,
     "t": "Non ti dimentico",
     "a": "ModÃÂ "
    },
@@ -13001,8 +13001,8 @@
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"non ti dimentico\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 273,
+    "v": 4,
+    "s": 307,
     "t": "Non ti dimentico",
     "a": "ModÃÂ "
    },
@@ -13728,7 +13728,7 @@
    },
    "[\"non ti dimentico\",\"modÃ \"]": {
     "v": 6,
-    "s": 814,
+    "s": 869,
     "t": "Non ti dimentico",
     "a": "ModÃ "
    },
@@ -14166,7 +14166,7 @@
    },
    "m:2026-12|[\"non ti dimentico\",\"modÃ \"]": {
     "v": 4,
-    "s": 307,
+    "s": 362,
     "t": "Non ti dimentico",
     "a": "ModÃ "
    },
