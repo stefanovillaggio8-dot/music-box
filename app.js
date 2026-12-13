@@ -18577,6 +18577,7 @@ $("btnProfile").addEventListener("click", openProfile);
   function creaPlaylist() {
     const nome = _chiediNome("Come si chiama la playlist?");
     if (!nome) return null;
+      if(_pcPrivateReuseIdentity(_playlistCercata(nome))){toast("C’è già una playlist privata con questo nome.");return null;}
       const pl = _playlistConNome(nome, "");
       _aggiornaBadgePlaylist();
       _salvaPlaylistCondivise();
@@ -18602,6 +18603,7 @@ $("btnProfile").addEventListener("click", openProfile);
         : "\n\nNon hai ancora playlist: scrivi il nome e la creo.");
     const nome = _chiediNome(testo);
     if (!nome) return;
+    if(_pcPrivateReuseIdentity(_playlistCercata(nome))){toast("Apri la playlist privata per modificarne le posizioni.");return;}
     const pl = _playlistConNome(nome, trackId);
       _aggiornaBadgePlaylist();
       _salvaPlaylistCondivise();
@@ -18613,6 +18615,7 @@ $("btnProfile").addEventListener("click", openProfile);
   function togliDaPlaylist(trackId, nomePlaylist) {
     const pl = _playlistCercata(nomePlaylist);
     if (!pl || !pl.tracks) return;
+    if(_pcPrivateReuseIdentity(pl)){toast("Apri la playlist privata per rimuovere una posizione.");return;}
     const cEra = pl.tracks.includes(trackId);
     pl.tracks = pl.tracks.filter((id) => id !== trackId);
       saveCurrentState();
@@ -18705,6 +18708,7 @@ function _aggiornaBadgePlaylist() {
     if (_playlistAperta) {
       const pl = _playlistCercata(_playlistAperta);
       if (titolo) titolo.textContent = pl ? pl.name : "Playlist";
+      if(_pcPrivateReuseIdentity(pl)&&_pcPrivateReuseShowEditor(lista,pl,profile))return;
       if (!pl || !(pl.tracks || []).length) {
         const li = document.createElement("li");
         li.className = "playlist-avviso";
@@ -20087,12 +20091,26 @@ if (sicura) {
       const plans=planSnapshot.plans;
       if(!active())return;
       let failure=null;
+      const seenPrivate=new Set();
       for(const row of plans||[]){
         if(!active())return;
         if(planSnapshot.reuseSync===true&&_pcCanReuseSavedSpotifyPlaylist(row)){
           try{
-            await _pcSendReuseIntent(owner,key,row,signal);
-            if(row.reuseRequested===true)await _pcReuseSavedSpotifyPlaylist(owner,key,row,null,{remote:true,signal});
+            if(!row.reuseDeleted)await _pcSendReuseIntent(owner,key,row,signal);
+            if(planSnapshot.reuseEditing===true&&(row.reuseRequested===true||row.reuseDeleted===true)){
+              const localId=_pcReusePlaylistPrefix+row.id;
+              const local=playlists.find(p=>p.id===localId);
+              const cached=LS.get(_pcPrivateReuseCache(owner,row.id,row.created),null),journal=LS.get(_pcPrivateReuseJournal(owner,row.id,row.created),[]);
+              const ignored=[true,row.created].includes(LS.get(_pcReuseIgnoredKey(owner,row.id),null));
+              const needs=!cached||cached.revision!==(row.reuseRevision??0)||(journal.length>0&&!journal[0]?.conflict)||
+                (!ignored&&!cached.deleted&&(local?.pcReuseRevision!==cached.revision||local?.pcReuseCreated!==row.created));
+              seenPrivate.add(row.id+":"+row.created);
+              if(needs){
+                const snapshot=await _pcPrivateReuseRead(owner,key,row,signal);
+                if(snapshot.deleted)_pcPrivateReuseRemoveSnapshot(owner,key,snapshot,signal);
+                else await _pcReuseSavedSpotifyPlaylist(owner,key,row,null,{remote:true,signal,snapshot});
+              }
+            }else if(row.reuseRequested===true)await _pcReuseSavedSpotifyPlaylist(owner,key,row,null,{remote:true,signal});
           }catch(error){failure??=error;}
         }
         if(!active())return;
@@ -20106,6 +20124,18 @@ if (sicura) {
         }
         try{await _pcRebuildPlaylist(owner,key,row,null,signal);}
         catch(error){failure??=error;}
+      }
+      if(planSnapshot.reuseEditing===true){
+        // A tombstone is keyed separately from its source plan and remains readable after that plan is removed.
+        for(const local of playlists.filter(_pcPrivateReuseIdentity)){
+          if(!active())return;
+          const id=_pcPrivateReuseSourceId(local),created=local.pcReuseCreated;
+          if(seenPrivate.has(id+":"+created))continue;
+          try{
+            const snapshot=await _pcPrivateReuseRead(owner,key,{id,created},signal);
+            if(snapshot.deleted)_pcPrivateReuseRemoveSnapshot(owner,key,snapshot,signal);
+          }catch(error){if(error?.status!==404)failure??=error;}
+        }
       }
       if(!active())return;
       if(failure)_pcFollowSchedule(run,failure);
@@ -20158,7 +20188,7 @@ if (sicura) {
         }
         li.append(name);
         if(row.received)li.append(_pcSpotifyButton("Apri elenco",()=>void _pcSpotifyPage(owner,key,row,0)));
-        if(_pcCanReuseSavedSpotifyPlaylist(row))
+        if(_pcCanReuseSavedSpotifyPlaylist(row)&&!row.reuseDeleted)
           li.append(_pcSpotifyButton("Crea da brani già in libreria",e=>_pcReuseSavedSpotifyPlaylist(
             owner,key,row,e.currentTarget,{syncEnabled:data.reuseSync===true})));
         if(row.state!=="ready"&&row.origin!=="spotify-verified")li.append(_pcSpotifyButton((manual&&!embed)||file?"Riprendi da file":"Riprendi lettura",()=>{
@@ -20227,7 +20257,8 @@ if (sicura) {
     }catch(_){}
   }
   function _pcCanReuseSavedSpotifyPlaylist(plan){
-    return !!plan&&!plan.independentTrack&&["spotify","spotify-embed"].includes(plan.origin??"spotify")&&
+    return !!plan&&!plan.independentTrack&&["spotify","spotify-embed","spotify-verified"].includes(plan.origin??"spotify")&&
+      (plan.origin!=="spotify-verified"||!!plan.source&&!!plan.snapshotId)&&
       /^[a-f0-9]{40}$/.test(plan.id||"")&&/^https:\/\/open\.spotify\.com\/playlist\/[A-Za-z0-9]{22}$/.test(plan.link||"")&&
       plan.state==="ready"&&typeof plan.title==="string"&&plan.title.trim()&&
       Number.isInteger(plan.total)&&plan.total>=1&&plan.total<=2200&&plan.received===plan.total;
@@ -20250,7 +20281,183 @@ if (sicura) {
     _pcReuseSending.set(pending,sending);
     try{return await sending;}finally{if(_pcReuseSending.get(pending)===sending)_pcReuseSending.delete(pending);}
   }
-  async function _pcReuseSavedSpotifyPlaylist(owner,key,plan,button,{remote=false,syncEnabled=false,signal}={}){
+  const _pcPrivateReuseFetches=new Map();
+  const _pcPrivateReuseCache=(owner,id,created)=>"mb.privateReuseState."+encodeURIComponent(owner)+"."+id+"."+created;
+  const _pcPrivateReuseJournal=(owner,id,created)=>"mb.privateReuseJournal."+encodeURIComponent(owner)+"."+id+"."+created;
+  const _pcPrivateReuseIdentity=pl=>typeof pl?.id==="string"&&pl.id.startsWith(_pcReusePlaylistPrefix)&&
+    Number.isSafeInteger(pl.pcReuseCreated)&&Number.isSafeInteger(pl.pcReuseRevision);
+  const _pcPrivateReuseSourceId=pl=>pl.id.slice(_pcReusePlaylistPrefix.length);
+  const _pcPrivateReuseOccurrence=/^(?:p[1-9]\d{0,3}|r[a-f0-9]{32})$/;
+  const _pcPrivateReuseCover=/^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]+$/;
+  function _pcPrivateReuseChecked(doc,id,created,total=2200){
+    if(doc?.id!==id||doc.created!==created||!Number.isSafeInteger(doc.revision)||doc.revision<0||
+       typeof doc.deleted!=="boolean")throw Error("Stato di sincronizzazione playlist non valido.");
+    if(doc.deleted)return doc;
+    if(typeof doc.name!=="string"||!doc.name.trim()||doc.name.length>160||!Array.isArray(doc.order)||
+       doc.order.length>2200||new Set(doc.order.map(x=>x?.[0])).size!==doc.order.length||
+       doc.order.some(x=>!Array.isArray(x)||x.length!==2||!_pcPrivateReuseOccurrence.test(x[0])||
+         !Number.isSafeInteger(x[1])||x[1]<1||x[1]>total)||
+       doc.cover&&(!_pcPrivateReuseCover.test(doc.cover)||doc.cover!==doc.originalCover))
+      throw Error("Occorrenze o copertina della playlist non verificabili.");
+    return doc;
+  }
+  function _pcPrivateReusePreview(snapshot,entries){
+    let view={...snapshot,order:[...snapshot.order]};
+    for(const entry of entries){
+      if(entry.conflict)break;
+      const op=entry.command, i=view.order.findIndex(x=>x[0]===op.occurrence);
+      if(op.type==="delete")return {...view,deleted:true};
+      if(op.type==="rename"){view.name=op.name;continue;}
+      if(op.type==="cover"){view.cover=op.mode==="original"?snapshot.originalCover:"";continue;}
+      if(op.type==="remove"){if(i>=0)view.order.splice(i,1);continue;}
+      if(i<0||op.before!==null&&!view.order.some(x=>x[0]===op.before))continue;
+      const item=op.type==="move"?view.order.splice(i,1)[0]:["r"+entry.opId,view.order[i][1]];
+      const before=op.before===null?view.order.length:view.order.findIndex(x=>x[0]===op.before);
+      if(before>=0)view.order.splice(before,0,item);
+    }
+    return view;
+  }
+  function _pcPrivateReuseCanRebase(entry,latest){
+    if(latest.deleted)return false;
+    const c=entry.command,i=latest.order.findIndex(x=>x[0]===c.occurrence);
+    if(c.type==="rename")return latest.name===c.from||latest.name===c.name;
+    if(c.type==="remove")return true;
+    if(c.type==="repeat")return i>=0&&(c.before===null||latest.order.some(x=>x[0]===c.before));
+    if(c.type==="move")return i>=0&&(latest.order[i+1]?.[0]??null)===entry.fromBefore&&
+      (c.before===null||latest.order.some(x=>x[0]===c.before));
+    return false; // Deletion and artwork changes require a fresh decision after conflict.
+  }
+  async function _pcPrivateReuseEdit(owner,pl,command,discard=false){
+    const key=LS.get(_pcKey(owner),""),id=_pcPrivateReuseSourceId(pl),created=pl.pcReuseCreated;
+    const journal=_pcPrivateReuseJournal(owner,id,created),cache=_pcPrivateReuseCache(owner,id,created);
+    if(!key||!_pcBatchActive(owner,key)||!navigator.locks?.request)return;
+    try{
+      await navigator.locks.request(journal,()=>{
+        if(!_pcBatchActive(owner,key))return;
+        const snapshot=LS.get(cache,null),entries=LS.get(journal,[]);
+        if(!snapshot||snapshot.deleted)return;
+        if(discard){
+          if(entries[0]?.conflict&&!LS.set(journal,entries.slice(1)))throw Error("Impossibile rimuovere la modifica in conflitto.");
+          return;
+        }
+        if(entries.some(entry=>entry.conflict))throw Error("Risolvi prima la modifica in conflitto.");
+        if(entries.length>=24)throw Error("Hai 24 modifiche in attesa. Collegati per sincronizzarle.");
+        const view=_pcPrivateReusePreview(snapshot,entries);
+        if(view.deleted)return;
+        const index=view.order.findIndex(x=>x[0]===command.occurrence),fromBefore=index>=0?view.order[index+1]?.[0]??null:null;
+        const op={opId:crypto.randomUUID().replace(/-/g,""),revision:snapshot.revision+entries.length,command,fromBefore};
+        if(!LS.set(journal,[...entries,op]))throw Error("Spazio locale insufficiente: modifica non registrata.");
+      });
+      if(!_pcBatchActive(owner,key))return;
+      renderPlaylist();
+      if(navigator.onLine!==false)void _pcFollowWake();
+    }catch(error){if(_pcBatchActive(owner,key))toast(error.message||"Modifica non registrata.");}
+  }
+  async function _pcPrivateReuseRead(owner,key,record,signal){
+    const id=record.id,created=record.created,cache=_pcPrivateReuseCache(owner,id,created),journal=_pcPrivateReuseJournal(owner,id,created);
+    const settled=async()=>{
+      const active=()=>_pcBatchActive(owner,key)&&!signal?.aborted;
+      const store=doc=>{
+        if(!active())return doc;
+        const prior=LS.get(cache,null);
+        if(!prior||prior.revision<=doc.revision)LS.set(cache,doc);
+        return doc;
+      };
+      let current=store(_pcPrivateReuseChecked((await _pcSyncCall(owner,key,"plan-reuse-state",{id,created},signal)).snapshot,id,created,record.total));
+      let entries=LS.get(journal,[]);
+      if(!active()||!entries.length||entries[0]?.conflict||!navigator.locks?.request)return current;
+      for(let attempts=0;attempts<24&&entries.length&&!entries[0].conflict&&active();attempts++){
+        const entry=entries[0],args={id,created,revision:entry.revision,opId:entry.opId,command:entry.command};
+        let answer=await _pcSyncCall(owner,key,"plan-reuse-edit",args,signal);
+        if(!active())return current;
+        current=store(_pcPrivateReuseChecked(answer.snapshot,id,created,record.total));
+        if(answer.conflict&&!answer.reason&&_pcPrivateReuseCanRebase(entry,current)){
+          answer=await _pcSyncCall(owner,key,"plan-reuse-edit",{...args,revision:current.revision},signal);
+          if(!active())return current;
+          current=store(_pcPrivateReuseChecked(answer.snapshot,id,created,record.total));
+        }
+        if(answer.applied!==true&&answer.existing!==true){
+          if(!LS.set(journal,[{...entry,conflict:true},...entries.slice(1)]))throw Error("Impossibile registrare il conflitto della playlist.");
+          break;
+        }
+        entries=entries.slice(1);
+        if(!LS.set(journal,entries))throw Error("Sincronizzato, ma il confermato sarà ricontrollato.");
+      }
+      return current;
+    };
+    if(_pcPrivateReuseFetches.has(cache))return _pcPrivateReuseFetches.get(cache);
+    const promise=navigator.locks?.request?navigator.locks.request(journal,settled):settled();
+    _pcPrivateReuseFetches.set(cache,promise);
+    try{return await promise;}finally{if(_pcPrivateReuseFetches.get(cache)===promise)_pcPrivateReuseFetches.delete(cache);}
+  }
+  function _pcPrivateReuseShowEditor(container,pl,owner){
+    const id=_pcPrivateReuseSourceId(pl),created=pl.pcReuseCreated;
+    const snapshot=LS.get(_pcPrivateReuseCache(owner,id,created),null),entries=LS.get(_pcPrivateReuseJournal(owner,id,created),[]);
+    if(!snapshot||snapshot.deleted)return false;
+    const view=_pcPrivateReusePreview(snapshot,entries),key=LS.get(_pcKey(owner),"");
+    const enabled=()=>!!key&&_pcBatchActive(owner,key)&&!!navigator.locks?.request&&!entries[0]?.conflict&&!view.deleted;
+    const line=document.createElement("li");line.className="playlist-avviso";
+    const text=document.createElement("span");
+    text.textContent=entries[0]?.conflict?"Modifica in conflitto con un altro dispositivo. Nessuna modifica remota è stata sovrascritta.":
+      entries.length?entries.length+" modifiche in attesa.":"Playlist privata sincronizzata sui dispositivi associati.";
+    line.append(text);
+    if(entries[0]?.conflict)line.append(_pcSpotifyButton("Scarta modifica in conflitto",()=>void _pcPrivateReuseEdit(owner,pl,null,true)));
+    const back=_pcSpotifyButton("Tutte le playlist",()=>{_playlistAperta="";renderPlaylist();});
+    line.append(back);
+    const play=_pcSpotifyButton("Ascolta",()=>_suonaPlaylist(pl));
+    play.disabled=!pl.tracks?.length;line.append(play);
+    container.append(line);
+    if(view.cover&&_pcPrivateReuseCover.test(view.cover)){
+      const cover=document.createElement("img");cover.src=view.cover;cover.alt="Copertina originale";cover.width=72;cover.height=72;
+      cover.loading="lazy";cover.referrerPolicy="no-referrer";line.append(cover);
+    }
+    const change=(label,fn)=>{const b=_pcSpotifyButton(label,fn);b.disabled=!enabled();return b;};
+    const renameForm=document.createElement("form"),name=document.createElement("input"),rename=document.createElement("button");
+    name.value=view.name;name.maxLength=160;name.required=true;name.setAttribute("aria-label","Nome playlist");
+    rename.type="submit";rename.textContent="Rinomina";rename.disabled=!enabled();
+    renameForm.append(name,rename);
+    renameForm.addEventListener("submit",event=>{
+      event.preventDefault();
+      const value=name.value.trim();
+      if(enabled()&&value&&value!==view.name&&!/[\u0000-\u001f\u007f]/.test(value))
+        void _pcPrivateReuseEdit(owner,pl,{type:"rename",from:view.name,name:value});
+    });
+    line.append(renameForm);
+    if(snapshot.originalCover)line.append(change(view.cover?"Togli copertina originale":"Ripristina copertina originale",()=>{
+      void _pcPrivateReuseEdit(owner,pl,{type:"cover",mode:view.cover?"none":"original"});
+    }));
+    line.append(change("Elimina da tutti i dispositivi",async()=>{
+      if(await askConfirm("Eliminare la playlist da tutti i dispositivi?","I brani e le altre playlist restano intatti. La rimozione avverrà alla sincronizzazione.","Elimina dappertutto")&&enabled())
+        void _pcPrivateReuseEdit(owner,pl,{type:"delete"});
+    }));
+    const byPosition=new Map();
+    const localOrder=Array.isArray(pl.pcReuseOrder)?pl.pcReuseOrder:[];
+    for(let i=0;i<localOrder.length;i++)byPosition.set(localOrder[i][1],pl.tracks?.[i]);
+    for(let i=0;i<view.order.length;i++){
+      const [occurrence,position]=view.order[i],title=tracks.find(t=>t.id===byPosition.get(position))?.title;
+      const row=document.createElement("li"),label=document.createElement("span");
+      row.className="playlist-voce";label.textContent=(i+1)+". "+(title||"Posizione originale "+position);row.append(label);
+      if(i>0)row.append(change("Sposta su",()=>void _pcPrivateReuseEdit(owner,pl,{type:"move",occurrence,before:view.order[i-1][0]})));
+      if(i<view.order.length-1)row.append(change("Sposta giù",()=>void _pcPrivateReuseEdit(owner,pl,{type:"move",occurrence,before:view.order[i+2]?.[0]??null})));
+      row.append(change("Ripeti in fondo",()=>void _pcPrivateReuseEdit(owner,pl,{type:"repeat",occurrence,before:null})),
+        change("Rimuovi posizione",()=>void _pcPrivateReuseEdit(owner,pl,{type:"remove",occurrence})));
+      container.append(row);
+    }
+    return true;
+  }
+  function _pcPrivateReuseRemoveSnapshot(owner,key,snapshot,signal){
+    if(!_pcBatchActive(owner,key)||signal?.aborted||!snapshot.deleted)return;
+    const localId=_pcReusePlaylistPrefix+snapshot.id,state=LS.get("mb.state",{})||{};
+    const base=state[owner],local=base?.playlists?.find(p=>p.id===localId);
+    if(!_pcPrivateReuseIdentity(local)||local.pcReuseCreated!==snapshot.created)return;
+    const next=base.playlists.filter(p=>p.id!==localId),nextState={...state,[owner]:{...base,playlists:next}};
+    if(!LS.set("mb.state",nextState))throw Error("Impossibile salvare la rimozione sincronizzata.");
+    _statoInMemoria=nextState;playlists=next;
+    if(_playlistAperta===local.name)_playlistAperta="";
+    if(_playlistAttiva===local.name)_cambiaContestoPlaylist("");
+    _aggiornaBadgePlaylist();_disegnaLinguettePlaylist();render();if(!$("playlistPanel").hidden)renderPlaylist();
+  }
+  async function _pcReuseSavedSpotifyPlaylist(owner,key,plan,button,{remote=false,syncEnabled=false,signal,snapshot=null}={}){
     const active=()=>_pcBatchActive(owner,key)&&!signal?.aborted;
     if(button?.disabled||!active()||!_pcCanReuseSavedSpotifyPlaylist(plan))return;
     const id=_pcReusePlaylistPrefix+plan.id, status=$("pcSpotifyStatus"),ignored=_pcReuseIgnoredKey(owner,plan.id);
@@ -20260,28 +20467,35 @@ if (sicura) {
     const current=s=>Array.isArray(s[owner]?.playlists)?s[owner].playlists:playlists;
     const localNotice=p=>"Playlist «"+p.name+"» già presente su questo dispositivo.";
     const present=current(fresh()).find(p=>p.id===id);
-    if(present&&(remote||!syncEnabled||plan.reuseRequested===true)){
+    if(present&&(!snapshot&&(remote||!syncEnabled||plan.reuseRequested===true)||
+         snapshot&&present.pcReuseCreated===plan.created&&present.pcReuseRevision>=snapshot.revision)){
       if(!remote)status.textContent=localNotice(present);
       return;
     }
+    const wanted=snapshot?new Set(snapshot.order.map(x=>x[1])):null;
     if(button)button.disabled=true;
     const selected=[], checkedFiles=new Map(), recordings=new Map();
     const noRow=position=>"Voce "+position+": registrazione non disponibile con certezza in questo profilo. Nessuna playlist parziale creata.";
     try{
       for(let page=0, count=Math.ceil(plan.total/6);page<count;page++){
         if(!active())return;
+        if(wanted&&!Array.from({length:Math.min(6,plan.total-page*6)},(_,i)=>page*6+i+1).some(n=>wanted.has(n)))continue;
         if(!remote)status.textContent="Controllo dei file già presenti: "+selected.length+"/"+plan.total+" voci.";
         const result=await _pcSyncCall(owner,key,"plan-read",{id:plan.id,page},signal);
         if(!active())return;
         const actual=result.plan;
         if(!_pcCanReuseSavedSpotifyPlaylist(actual)||actual.link!==plan.link||actual.title!==plan.title||
           actual.total!==plan.total||actual.id!==plan.id||actual.created!==plan.created||
-          (actual.origin??"spotify")!==(plan.origin??"spotify")||result.next!==(page+1<count?page+1:null)||
+          (actual.origin??"spotify")!==(plan.origin??"spotify")||
+          plan.origin==="spotify-verified"&&(actual.snapshotId!==plan.snapshotId||actual.source!==plan.source||actual.cover!==plan.cover)||
+          result.next!==(page+1<count?page+1:null)||
           !Array.isArray(result.tracks)||result.tracks.length!==Math.min(6,plan.total-page*6))
           throw Error("L’elenco salvato è cambiato o è incompleto. Nessuna playlist creata.");
         const batch=await Promise.all(result.tracks.map(async (row,i)=>{
           const position=page*6+i+1;
-          if(row?.position!==position||row.unavailable||!_pcSpotifyValidId(row.id))return null;
+          if(row?.position!==position)return null;
+          if(wanted&&!wanted.has(position))return {unused:true};
+          if(row.unavailable||!_pcSpotifyValidId(row.id))return null;
           const recording=row.id+"|"+(row.isrc||"");
           if(!recordings.has(recording)){
             const matches=_pcFindExactSpotifyMatches(owner,row.id,row.isrc);
@@ -20296,7 +20510,7 @@ if (sicura) {
         if(!active())return;
         const missing=batch.indexOf(null);
         if(missing>=0)throw Error(noRow(page*6+missing+1));
-        selected.push(...batch);
+        selected.push(...batch.filter(row=>!row.unused));
       }
       if(!active())return;
       // Do not trust the earlier lookup if the paired profile or its readable files changed while checking.
@@ -20309,17 +20523,31 @@ if (sicura) {
       }
       const state=fresh(), base=state[owner]&&typeof state[owner]==="object"?state[owner]:{};
       const playlistList=current(state),prior=playlistList.find(p=>p.id===id);
-      const title=plan.title.trim(), names=new Set(playlistList.map(p=>String(p.name||"").trim().toLowerCase()));
+      const title=(snapshot?.name??plan.title).trim();
+      const names=new Set(playlistList.filter(p=>p.id!==id).map(p=>String(p.name||"").trim().toLowerCase()));
       let name=title;
       for(let n=2;names.has(name.toLowerCase());n++)name=title+" ("+n+")";
-      if(!prior){
+      if(!prior||snapshot){
         if(remote&&removedHere())return;
-        // An additive snapshot; preserve repeated IDs, and never write the legacy public collection.
-        const next=[...playlistList,{id,name,tracks:selected.map(row=>row.id),...(syncEnabled||remote?{pcReuseCreated:plan.created}:{})}];
+        if(snapshot&&prior&&prior.pcReuseCreated!==plan.created)return; // Never replace a different saved generation.
+        const byPosition=new Map(selected.map(row=>[row.position,row.id]));
+        const ids=snapshot?snapshot.order.map(x=>byPosition.get(x[1])):selected.map(row=>row.id);
+        if(ids.some(x=>!x))throw Error("Non tutte le posizioni della playlist sono disponibili.");
+        // A changed legacy copy can contain private local edits. Do not silently adopt or overwrite it.
+        if(snapshot&&prior&&!_pcPrivateReuseIdentity(prior)&&
+           (snapshot.revision!==0||prior.tracks?.length!==ids.length||ids.some((trackId,i)=>trackId!==prior.tracks[i])))return;
+        const entry={...prior,id,name,tracks:ids,...(syncEnabled||remote?{pcReuseCreated:plan.created}:{}),
+          ...(snapshot?{pcReuseRevision:snapshot.revision,pcReuseOrder:snapshot.order}:{} )};
+        const next=prior?playlistList.map(p=>p.id===id?entry:p):[...playlistList,entry];
         const nextState={...state,[owner]:{...base,playlists:next}};
         if(!LS.set("mb.state",nextState))throw Error("Non posso salvare la playlist su questo dispositivo.");
         _statoInMemoria=nextState;playlists=next;
+        if(prior?.name&&prior.name!==name){
+          if(_playlistAperta===prior.name)_playlistAperta=name;
+          if(_playlistAttiva===prior.name)_cambiaContestoPlaylist(name);
+        }
         _aggiornaBadgePlaylist();_disegnaLinguettePlaylist();render();
+        if(snapshot&&!$("playlistPanel").hidden)renderPlaylist();
       }
       if(remote)return;
       LS.remove(ignored);
@@ -22668,6 +22896,7 @@ async function _selezionaAggiungiPlaylist() {
   const nome = _chiediNome(testo);
   if (!nome) return;
   /* La prima crea la playlist, le altre ci finiscono dentro. */
+  if(_pcPrivateReuseIdentity(_playlistCercata(nome))){toast("Apri la playlist privata per modificarne le posizioni.");return;}
   let pl = _playlistConNome(nome, ids[0]);
   for (let i = 1; i < ids.length; i++) {
     if (pl && Array.isArray(pl.tracks) && pl.tracks.indexOf(ids[i]) < 0) pl.tracks.push(ids[i]);
@@ -22698,6 +22927,7 @@ async function _selezionaSoloInPlaylist() {
   /* Cerco (o creo) la playlist, ma NON ci metto dentro niente ancora:
      prima chiedo e poi, se va bene, ci metto le canzoni. Prima le scrivevo
      subito, e se poi annullavi la conferma erano lo' lo stesso. */
+  if(_pcPrivateReuseIdentity(_playlistCercata(nome))){toast("La playlist privata non modifica la libreria.");return;}
   const pl = _playlistConNome(nome, "");
   /* Ste: "se faccio 'togli dalla libreria' e me la sposta in una playlist
      dove c'e' gia' quella canzone, quella canzone viene scartata ma viene

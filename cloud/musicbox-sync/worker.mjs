@@ -5,6 +5,7 @@ import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
 import {metadataEnabled,playlistMetadataRequest,playlistMetadataAlarm,removePlaylistMetadataJob,VERIFIED_PLAYLIST_ORIGIN} from "./playlist-metadata-jobs.mjs";
+import {reuseRecordKey,initialReuseRecord,publicReuseRecord,editReuseRecord} from "./playlist-reuse-edits.mjs";
 
 import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
 
@@ -163,18 +164,40 @@ const privateReuseAvailable=(env,profile,scopedProfile)=>{
   if(env?.PRIVATE_PLAYLIST_REUSE_V1!=="enabled"||!scopedProfile||scopedProfile!==profile)return false;
   try{return independentRecapProfile(profileTokens(env),profile);}catch{return false;}
 };
-const publicPlans=(index,reuseSync=false)=>index.map(({reuseRequested,...p})=>({
-  ...p,...(isLicensedPlan(p)?{follow:p.follow===true}:{}),...(reuseSync&&reuseRequested===true?{reuseRequested:true}:{})
+const reusablePlan=p=>!p?.independentTrack&&["spotify","spotify-embed",VERIFIED_PLAYLIST_ORIGIN].includes(p?.origin??"spotify")&&
+  normalizeLink(p?.link)?.kind==="spotify-playlist"&&normalizeLink(p.link).url===p.link&&
+  (p.origin!==VERIFIED_PLAYLIST_ORIGIN||!!p.source&&!!p.snapshotId)&&p.state==="ready"&&
+  Number.isSafeInteger(p.total)&&p.total>=1&&p.total<=2200&&p.received===p.total;
+const publicPlans=(index,reuseSync=false,reuseEditing=false)=>index.map(({reuseRequested,reuseRevision,reuseDeleted,...p})=>({
+  ...p,...(isLicensedPlan(p)?{follow:p.follow===true}:{}),
+  ...(reuseSync&&reuseRequested===true&&!reuseDeleted?{reuseRequested:true}:{}),
+  ...(reuseEditing&&reuseRequested===true?{reuseRevision:reuseRevision??0,...(reuseDeleted?{reuseDeleted:true}:{})}:{})
 }));
-async function planRequest(tx,b,now,fromMetadataAlarm=false,reuseSync=false){
+async function planRequest(tx,b,now,fromMetadataAlarm=false,reuseSync=false,reuseEditing=false){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
   if(b.action==="plan-list")
-    return {data:{ok:true,plans:publicPlans(index,reuseSync),...(reuseSync?{reuseSync:true}:{})}};
+    return {data:{ok:true,plans:publicPlans(index,reuseSync,reuseEditing),...(reuseSync?{reuseSync:true}:{}),...(reuseEditing?{reuseEditing:true}:{})}};
   if(b.action==="plan-reuse"&&!reuseSync)
     return {message:"Sincronizzazione playlist privata non attiva",status:404};
+  if(["plan-reuse-state","plan-reuse-edit"].includes(b.action)&&!reuseEditing)
+    return {message:"Modifica playlist privata non attiva",status:404};
   if(!valid)return {message:"Piano non valido",status:400};
   let saved=await tx.get(planKey(b.id));
+  if(["plan-reuse-state","plan-reuse-edit"].includes(b.action)){
+    if(!Number.isSafeInteger(b.created)||b.created<1)return {message:"Generazione non valida",status:400};
+    const key=reuseRecordKey(b.id,b.created),old=await tx.get(key);
+    if(!old&&(saved?.created!==b.created||saved.reuseRequested!==true||!reusablePlan(saved)))
+      return {message:"Playlist privata non trovata",status:404};
+    const previous=old||initialReuseRecord(saved,VERIFIED_PLAYLIST_ORIGIN);
+    if(b.action==="plan-reuse-state")return {data:{ok:true,snapshot:publicReuseRecord(previous)}};
+    const result=editReuseRecord(previous,b);
+    if(!result.record)return result;
+    await tx.put(key,result.record);
+    if(saved?.created===b.created)await replacePlan(tx,{...saved,reuseRevision:result.record.revision,
+      ...(result.record.deleted?{reuseDeleted:true}:{})},index);
+    return {data:result.data};
+  }
   if(b.action==="plan-create"){
     const origin=b.origin??"spotify",manual=origin==="manual",embed=origin==="spotify-embed",spotifyExport=origin==="spotify-export";
     const verified=origin===VERIFIED_PLAYLIST_ORIGIN;
@@ -200,11 +223,8 @@ async function planRequest(tx,b,now,fromMetadataAlarm=false,reuseSync=false){
   }
   if(!saved)return {message:"Piano non trovato",status:404};
   if(b.action==="plan-reuse"){
-    const link=normalizeLink(saved.link);
-    if(saved.independentTrack||!["spotify","spotify-embed"].includes(saved.origin??"spotify")||
-       link?.kind!=="spotify-playlist"||link.url!==saved.link||saved.state!=="ready"||
-       !Number.isSafeInteger(saved.total)||saved.total<1||saved.total>2200||saved.received!==saved.total)
-      return {message:"Serve un elenco Spotify completo salvato",status:409};
+    if(!reusablePlan(saved))return {message:"Serve un elenco Spotify completo salvato",status:409};
+    if(saved.reuseDeleted)return {message:"La playlist è stata eliminata",status:409};
     if(!Number.isSafeInteger(b.created)||b.created!==saved.created)
       return {message:"L’elenco salvato è cambiato; riaprilo prima di sincronizzarlo",status:409};
     // Store only the intent. No submitted file path, audio ID, profile grant, or publisher call.
@@ -246,6 +266,8 @@ async function planRequest(tx,b,now,fromMetadataAlarm=false,reuseSync=false){
     return {data:{ok:true,rows,...(enhanced?{outcomes,total:saved.total}:{}),next:b.page+1<windows?b.page+1:null}};
   }
   if(b.action==="plan-remove"){
+    if(saved.reuseRequested===true&&!saved.reuseDeleted&&(reuseEditing||Number.isSafeInteger(saved.reuseRevision)))
+      return {message:"Prima elimina la playlist sincronizzata, poi puoi rimuovere l’elenco sorgente",status:409};
     if(saved.origin===VERIFIED_PLAYLIST_ORIGIN)await removePlaylistMetadataJob(tx,saved.id,now);
     if(isLicensedPlan(saved)){
       const state=await tx.get("v1"), job=state?.items.find(i=>i.kind==="manual-batch"&&i.planId===b.id);
@@ -562,9 +584,10 @@ export class SyncQueue {
         return {data:{ok:true}};
       }
       let pushKind="";
-      const reuseSync=(b.action==="list"&&b.includePlans===true||["plan-list","plan-reuse"].includes(b.action))&&
+      const reuseSync=(b.action==="list"&&b.includePlans===true||["plan-list","plan-reuse","plan-reuse-state","plan-reuse-edit","plan-remove"].includes(b.action))&&
         privateReuseAvailable(this.env,b.profile,this.ctx.id?.name);
-      if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now,false,reuseSync);
+      const reuseEditing=reuseSync&&this.env.PRIVATE_PLAYLIST_REUSE_EDITS_V1==="enabled";
+      if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now,false,reuseSync,reuseEditing);
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
       const pilotMode=exactPilotEnabled(this.env);
@@ -674,8 +697,9 @@ export class SyncQueue {
           items:items.map(({lease,link,bootRunner,exactRecovery,...r})=>r)};
         // The same authorized profile/transaction supplies both read-only views.
         if(b.includePlans===true){
-          queue.plans=publicPlans((await tx.get("plan-index"))||[],reuseSync);
+          queue.plans=publicPlans((await tx.get("plan-index"))||[],reuseSync,reuseEditing);
           if(reuseSync)queue.reuseSync=true;
+          if(reuseEditing)queue.reuseEditing=true;
         }
         return {data:queue};
       }
