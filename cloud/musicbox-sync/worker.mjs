@@ -4,6 +4,7 @@ import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpe
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
+import {metadataEnabled,playlistMetadataRequest,playlistMetadataAlarm} from "./playlist-metadata-jobs.mjs";
 
 import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
 
@@ -419,10 +420,20 @@ export default {async fetch(req,env){
     return json({ok:true,preview:{recording:{...seed,id,position:1},license:"CC BY 4.0",origin:"artist",
       ...(autoRevision?{autoAllowed:true,autoRevision}:{})}});
   }
+  if(["playlist-metadata-request","playlist-metadata-status"].includes(b.action)){
+    if(!metadataEnabled(env,profile))return error("Importazione metadati non attiva",404);
+    if(!independentRecapProfile(profiles,profile))return error("Credenziali indipendenti richieste",403);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify({action:b.action,profile,link:b.link,id:b.id})});
+  }
   if(b.action==="spotify-preview"){
     const link=normalizeLink(b.link);
     if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
-    try{return json({ok:true,preview:await readPublicSpotify(link.url,env)});}
+    try{
+      const preview=await readPublicSpotify(link.url,env);
+      return json({ok:true,preview:{...preview,...(link.kind==="spotify-playlist"&&metadataEnabled(env,profile)&&
+        independentRecapProfile(profiles,profile)?{playlistMetadataAuto:true}:{})}});
+    }
     catch(e){
       if(e instanceof SpotifyPublicError&&[400,404,429,502,503,504].includes(e.status))return error(e.message,e.status);
       return error("Anteprima Spotify momentaneamente non disponibile",502);
@@ -496,8 +507,16 @@ export class SyncQueue {
     });
     return result.data?json(result.data):error(result.message,result.status);
   }
+  async alarm(){
+    return playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash});
+  }
   async fetch(req){
     const b=await req.json(),now=Date.now();
+    if(["playlist-metadata-request","playlist-metadata-status"].includes(b.action)){
+      if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
+      const r=await playlistMetadataRequest({storage:this.ctx.storage,env:this.env,body:b,normalizeLink});
+      return r.data?json(r.data):error(r.message,r.status);
+    }
     if(b.action==="publisher-recover")return this.recoverPublisher(b);
     const cfg=b.action==="finish"||b.action==="push-test"?await pushConfig(this.env):null;
     if(b.action==="push-test")return this.testPush(b.endpoint,cfg,now);
