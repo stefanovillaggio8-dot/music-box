@@ -2592,7 +2592,7 @@
    },
    "[\"davide e golia\",\"kid yugi\"]": {
     "v": 10,
-    "s": 1272,
+    "s": 1345,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -5238,7 +5238,7 @@
    },
    "m:2026-12|[\"davide e golia\",\"kid yugi\"]": {
     "v": 7,
-    "s": 712,
+    "s": 786,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -11399,8 +11399,8 @@
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
    "[\"non ti dimentico\",\"modÃÂÃÂ \"]": {
-    "v": 5,
-    "s": 784,
+    "v": 6,
+    "s": 814,
     "t": "Non ti dimentico",
     "a": "ModÃÂÃÂ "
    },
@@ -11837,8 +11837,8 @@
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"non ti dimentico\",\"modÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 273,
+    "v": 4,
+    "s": 307,
     "t": "Non ti dimentico",
     "a": "ModÃÂÃÂ "
    },
@@ -12564,7 +12564,7 @@
    },
    "[\"non ti dimentico\",\"modÃÂ \"]": {
     "v": 6,
-    "s": 814,
+    "s": 869,
     "t": "Non ti dimentico",
     "a": "ModÃÂ "
    },
@@ -13002,7 +13002,7 @@
    },
    "m:2026-12|[\"non ti dimentico\",\"modÃÂ \"]": {
     "v": 4,
-    "s": 307,
+    "s": 362,
     "t": "Non ti dimentico",
     "a": "ModÃÂ "
    },
