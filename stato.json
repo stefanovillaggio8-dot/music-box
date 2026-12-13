@@ -2400,7 +2400,7 @@
    },
    "[\"we fell in love in october\",\"girl in red\"]": {
     "v": 12,
-    "s": 1269,
+    "s": 1298,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -4854,7 +4854,7 @@
    },
    "m:2026-12|[\"we fell in love in october\",\"girl in red\"]": {
     "v": 7,
-    "s": 637,
+    "s": 666,
     "t": "we fell in love in october",
     "a": "girl in red"
    },
@@ -14573,8 +14573,8 @@
     "a": "nayt, 3D"
    },
    "[\"torna da me\",\"luchè\"]": {
-    "v": 4,
-    "s": 776,
+    "v": 5,
+    "s": 836,
     "t": "Torna Da Me",
     "a": "Luchè"
    },
@@ -15293,8 +15293,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"torna da me\",\"luchè\"]": {
-    "v": 2,
-    "s": 184,
+    "v": 3,
+    "s": 249,
     "t": "Torna Da Me",
     "a": "Luchè"
    },
