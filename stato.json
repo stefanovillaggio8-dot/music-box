@@ -2411,8 +2411,8 @@
     "a": "girl in red"
    },
    "[\"paraguai\",\"nayt, canova\"]": {
-    "v": 8,
-    "s": 670,
+    "v": 9,
+    "s": 690,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
@@ -2910,7 +2910,7 @@
    },
    "[\"addio xx\",\"nayt\"]": {
     "v": 8,
-    "s": 857,
+    "s": 906,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -4685,8 +4685,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"paraguai\",\"nayt, canova\"]": {
-    "v": 2,
-    "s": 139,
+    "v": 3,
+    "s": 166,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
@@ -4896,7 +4896,7 @@
    },
    "m:2026-12|[\"addio xx\",\"nayt\"]": {
     "v": 4,
-    "s": 301,
+    "s": 350,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -8578,6 +8578,18 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
+   "[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
+    "v": 3,
+    "s": 524,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
+   },
+   "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -9732,9 +9744,21 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 1,
-    "s": 87,
+    "s": 89,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂ¥neskin"
+   },
+   "[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂ©\"]": {
+    "v": 5,
+    "s": 356,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂÃÂ©"
+   },
+   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂ©\"]": {
+    "v": 2,
+    "s": 120,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂÃÂ©"
    },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
@@ -9914,12 +9938,6 @@
     "v": 2,
     "s": 120,
     "t": "Torna a casa",
-    "a": "MÃÂÃÂÃÂÃÂ¥neskin"
-   },
-   "[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 3,
-    "s": 524,
-    "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
    "m:2026-11|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
@@ -10912,6 +10930,18 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂ©"
    },
+   "[\"ti amo\",\"luchÃÂ¨\"]": {
+    "v": 4,
+    "s": 988,
+    "t": "Ti Amo",
+    "a": "LuchÃÂ¨"
+   },
+   "m:2026-12|[\"ti amo\",\"luchÃÂ¨\"]": {
+    "v": 2,
+    "s": 317,
+    "t": "Ti Amo",
+    "a": "LuchÃÂ¨"
+   },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -11626,12 +11656,6 @@
     "t": "Il PiÃÂÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
-   "[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 5,
-    "s": 356,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂÃÂ©"
-   },
    "m:2026-11|[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂ©\"]": {
     "v": 3,
     "s": 241,
@@ -11799,12 +11823,6 @@
     "s": 280,
     "t": "Quelli come me",
     "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 2,
-    "s": 120,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂÃÂ©"
    },
    "m:2026-12|[\"non abbiamo etÃÂÃÂ \",\"luchÃÂÃÂ¨\"]": {
     "v": 2,
@@ -12084,13 +12102,13 @@
    },
    "[\"ti amo\",\"luchÃ¨\"]": {
     "v": 1,
-    "s": 42,
+    "s": 107,
     "t": "Ti Amo",
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"ti amo\",\"luchÃ¨\"]": {
     "v": 1,
-    "s": 47,
+    "s": 113,
     "t": "Ti Amo",
     "a": "LuchÃ¨"
    },
@@ -12315,12 +12333,6 @@
     "s": 792,
     "t": "TUTTO FUORI CONTROLLO Ã¢ÂÂ (con Franco 126, Kid Yugi, Izi)",
     "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "[\"ti amo\",\"luchÃÂ¨\"]": {
-    "v": 4,
-    "s": 988,
-    "t": "Ti Amo",
-    "a": "LuchÃÂ¨"
    },
    "m:2026-11|[\"ti amo\",\"luchÃÂ¨\"]": {
     "v": 2,
@@ -12993,12 +13005,6 @@
     "s": 313,
     "t": "Come un pittore",
     "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"ti amo\",\"luchÃÂ¨\"]": {
-    "v": 2,
-    "s": 317,
-    "t": "Ti Amo",
-    "a": "LuchÃÂ¨"
    },
    "m:2026-12|[\"se si potesse non morire\",\"modÃÂ \"]": {
     "v": 1,
