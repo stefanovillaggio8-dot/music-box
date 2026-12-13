@@ -2148,7 +2148,7 @@
    },
    "[\"so solo che la vita\",\"jovanotti\"]": {
     "v": 12,
-    "s": 1859,
+    "s": 1917,
     "t": "So solo che la vita",
     "a": "Jovanotti"
    },
@@ -3695,8 +3695,8 @@
     "a": "lazza"
    },
    "[\"ily\",\"thasup, coez\"]": {
-    "v": 13,
-    "s": 1362,
+    "v": 14,
+    "s": 1389,
     "t": "ily",
     "a": "thasup, Coez"
    },
@@ -5447,8 +5447,8 @@
     "a": "Jovanotti"
    },
    "m:2026-12|[\"ily\",\"thasup, coez\"]": {
-    "v": 10,
-    "s": 748,
+    "v": 11,
+    "s": 782,
     "t": "ily",
     "a": "thasup, Coez"
    },
@@ -5628,7 +5628,7 @@
    },
    "m:2026-12|[\"so solo che la vita\",\"jovanotti\"]": {
     "v": 6,
-    "s": 748,
+    "s": 806,
     "t": "So solo che la vita",
     "a": "Jovanotti"
    },
