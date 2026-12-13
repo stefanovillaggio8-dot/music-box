@@ -3240,7 +3240,7 @@
    },
    "[\"lulu - acoustic version\",\"nayt, 3d\"]": {
     "v": 8,
-    "s": 1098,
+    "s": 1156,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -3917,8 +3917,8 @@
     "a": "Katy Perry"
    },
    "[\"sono ok\",\"xcarme\"]": {
-    "v": 12,
-    "s": 790,
+    "v": 13,
+    "s": 819,
     "t": "Sono Ok",
     "a": "XCarme"
    },
@@ -4607,8 +4607,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"sono ok\",\"xcarme\"]": {
-    "v": 7,
-    "s": 452,
+    "v": 8,
+    "s": 484,
     "t": "Sono Ok",
     "a": "XCarme"
    },
@@ -4692,7 +4692,7 @@
    },
    "m:2026-12|[\"lulu - acoustic version\",\"nayt, 3d\"]": {
     "v": 5,
-    "s": 444,
+    "s": 502,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -11081,8 +11081,8 @@
     "a": "nayt, 3D"
    },
    "[\"torna da me\",\"luchÃÂÃÂ¨\"]": {
-    "v": 4,
-    "s": 776,
+    "v": 5,
+    "s": 836,
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -11801,8 +11801,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"torna da me\",\"luchÃÂÃÂ¨\"]": {
-    "v": 2,
-    "s": 184,
+    "v": 3,
+    "s": 249,
     "t": "Torna Da Me",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -12246,7 +12246,7 @@
    },
    "[\"torna da me\",\"luchÃÂ¨\"]": {
     "v": 5,
-    "s": 836,
+    "s": 873,
     "t": "Torna Da Me",
     "a": "LuchÃÂ¨"
    },
@@ -12966,7 +12966,7 @@
    },
    "m:2026-12|[\"torna da me\",\"luchÃÂ¨\"]": {
     "v": 3,
-    "s": 249,
+    "s": 286,
     "t": "Torna Da Me",
     "a": "LuchÃÂ¨"
    },
