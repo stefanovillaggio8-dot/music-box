@@ -2603,8 +2603,8 @@
     "a": "Kid Yugi"
    },
    "[\"occhi mei\",\"thasup, mara sattei\"]": {
-    "v": 8,
-    "s": 702,
+    "v": 9,
+    "s": 760,
     "t": "OCCHI MEI",
     "a": "thasup, Mara Sattei"
    },
@@ -4188,7 +4188,7 @@
    },
    "[\"s!r!\",\"thasup\"]": {
     "v": 10,
-    "s": 964,
+    "s": 977,
     "t": "s!r!",
     "a": "thasup"
    },
@@ -5034,7 +5034,7 @@
    },
    "m:2026-12|[\"s!r!\",\"thasup\"]": {
     "v": 4,
-    "s": 375,
+    "s": 389,
     "t": "s!r!",
     "a": "thasup"
    },
@@ -5285,8 +5285,8 @@
     "a": "massimo pericolo"
    },
    "m:2026-12|[\"occhi mei\",\"thasup, mara sattei\"]": {
-    "v": 2,
-    "s": 195,
+    "v": 3,
+    "s": 258,
     "t": "OCCHI MEI",
     "a": "thasup, Mara Sattei"
    },
