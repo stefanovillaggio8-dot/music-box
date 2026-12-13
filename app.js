@@ -19105,6 +19105,8 @@ if (sicura) {
   setInterval(()=>{if(!document.hidden)_kickPhoneUploads();},15000);
   const _pcSyncBase="https://musicbox-sync.stefanovillaggio8.workers.dev";
   const _pcKey=owner=>"mb.pcSync.v1."+encodeURIComponent(owner);
+  const _pcMetadataKey=owner=>"mb.pcPlaylistMetadata.v1."+encodeURIComponent(owner);
+  const _pcMetadataBusy=new Set();
   let _pcSpotifyReq=0,_pcSelection=null,_pcBatchOwner=null;
   let _pcQueueRead=null,_pcQueueView=null;
   let _pcExportFilePlan=null,_pcExportRead=0;
@@ -19678,6 +19680,7 @@ if (sicura) {
     // Start the optional combined read before the plain queue render joins it.
     if(includePlans)void _pcSpotifyList({shareQueue:true});
     void _pcSyncRefresh();
+    void _pcRefreshPlaylistMetadata();
   }
   $("pcSyncPanel").addEventListener("toggle",()=>{
     if($("pcSyncPanel").open&&!$("cloudPanel").hidden)_pcSyncPanelRefresh();
@@ -20148,9 +20151,19 @@ if (sicura) {
         const embed=row.origin==="spotify-embed",manual=row.origin==="manual"||embed,file=row.origin==="spotify-export",single=row.independentTrack===true;
         name.textContent=row.title+" · "+(single?"Brano singolo":manual?"Ricerca autorizzata":file?"File (solo informazioni)":"Spotify (informazioni)")+
           " · "+row.received+"/"+row.total+" voci";
+        if(row.origin==="spotify-verified"&&/^https:\/\/open\.spotify\.com\/playlist\/[A-Za-z0-9]{22}$/.test(row.link||"")){
+          const link=document.createElement("a");
+          link.href=row.link;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Apri su Spotify";
+          if(/^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]+$/.test(row.cover||"")){
+            const image=document.createElement("img");
+            image.src=row.cover;image.alt="";image.width=36;image.height=36;image.loading="lazy";
+            link.prepend(image);
+          }
+          li.append(link," · ");
+        }
         li.append(name);
         if(row.received)li.append(_pcSpotifyButton("Apri elenco",()=>void _pcSpotifyPage(owner,key,row,0)));
-        if(row.state!=="ready")li.append(_pcSpotifyButton((manual&&!embed)||file?"Riprendi da file":"Riprendi lettura",()=>{
+        if(row.state!=="ready"&&row.origin!=="spotify-verified")li.append(_pcSpotifyButton((manual&&!embed)||file?"Riprendi da file":"Riprendi lettura",()=>{
           if(!_pcBatchActive(owner,key))return;
           if((manual&&!embed)||file){$(file?"pcExportFile":"pcBatchFile").focus();
             $(file?"pcExportStatus":"pcBatchStatus").textContent="Seleziona di nuovo lo stesso file per riprendere.";return;}
@@ -20219,7 +20232,11 @@ if (sicura) {
     const seq=++_pcSpotifyReq,container=$("pcSpotifyTracks");
     try{
       const data=await _pcSyncCall(owner,key,"plan-read",{id:plan.id,page});
-      if(seq!==_pcSpotifyReq||!_pcBatchActive(owner,key))return;
+      const active=()=>seq===_pcSpotifyReq&&_pcBatchActive(owner,key);
+      if(!active())return;
+      const verified=plan.origin==="spotify-verified";
+      const dispositions=verified?await _pcReconcileVerifiedPlaylistRows(owner,data.tracks,active):null;
+      if(!active()||(verified&&!dispositions))return;
       container.replaceChildren();
       const duplicateFiles=new Set(),list=document.createElement("ol");list.start=page*6+1;
       for(const [index,row] of data.tracks.entries()){
@@ -20263,6 +20280,19 @@ if (sicura) {
               const link=document.createElement("a");link.textContent=text;link.href=href;link.target="_blank";
               link.rel="noopener noreferrer";li.append(" ",link);
             }
+          }
+          list.append(li);continue;
+        }
+        if(verified){
+          const statuses={existing:"già disponibile nel profilo",suppressed:"escluso nel profilo",
+            ambiguous:"più copie possibili, da verificare","missing-file":"file non verificato","source-needed":"serve una fonte audio autorizzata"};
+          const status=document.createElement("span");
+          status.textContent=" · "+(statuses[dispositions[index].state]||"da verificare");
+          li.append(label,status);
+          if(_pcSpotifyValidId(row.id)){
+            const original=document.createElement("a");original.textContent=" Apri su Spotify";
+            original.href="https://open.spotify.com/track/"+row.id;original.target="_blank";
+            original.rel="noopener noreferrer";li.append(original);
           }
           list.append(li);continue;
         }
@@ -20349,6 +20379,27 @@ if (sicura) {
       ((row.profile||DEFAULT_PROFILE)===owner||copied.has(row.id))&&
       !hidden.has(row.id)&&!_soloInPlaylist.has(_chiaveSoloInPlaylist(row.id))&&
       !(owner===DEFAULT_PROFILE&&_soloInPlaylist.has(row.id))&&!_branoEliminato(row.id,owner));
+  }
+  // Reconcile one verified metadata page using only what the paired profile can already read.
+  // An exact catalog match and a reachable file do not confer redistribution rights.
+  async function _pcReconcileVerifiedPlaylistRows(owner,rows,active){
+    if(!active()||!Array.isArray(rows)||rows.length>6)return null;
+    const checks=new Map();
+    const results=await Promise.all(rows.map(async row=>{
+      const position=row.position;
+      if(row.unavailable===true)return {position,state:"unavailable"};
+      const matches=_pcFindExactSpotifyMatches(owner,row.id,row.isrc);
+      if(matches.length>1)return {position,state:"ambiguous"};
+      if(!matches.length)return {position,state:_pcSpotifyKnownInProfile(owner,row.id,row.isrc)?"suppressed":"source-needed"};
+      const match=matches[0];
+      if(!checks.has(match.id))checks.set(match.id,_cloudAudioAvailable(match));
+      const available=await checks.get(match.id);
+      if(!active())return null;
+      const current=_pcFindExactSpotifyMatches(owner,row.id,row.isrc);
+      if(current.length!==1||current[0].id!==match.id||current[0].file!==match.file)return {position,state:"suppressed"};
+      return available?{position,state:"existing",trackId:match.id}:{position,state:"missing-file"};
+    }));
+    return active()&&results.every(Boolean)?results:null;
   }
   async function _pcShowExistingSpotifyTrack(rows,active,status,result){
     if(!rows.length)return false;
@@ -20500,8 +20551,8 @@ if (sicura) {
       try{text=e.clipboardData?.getData("text/plain");}catch(_){return;}
       if(typeof text!=="string"||text.length>2048)return;
       const ref=MusicBoxSpotifyPlan.link(text);
-      if(ref?.kind!=="track")return;
-      const canonical="https://open.spotify.com/track/"+ref.id;
+      if(!ref||!["track","playlist"].includes(ref.kind))return;
+      const canonical="https://open.spotify.com/"+ref.kind+"/"+ref.id;
       const previous=field.value;
       e.preventDefault();field.value=canonical;
       if(preview.disabled&&running?.canonical===canonical){pending=null;return;}
@@ -20510,6 +20561,64 @@ if (sicura) {
       pending={owner,key,canonical};
       submit();
     });
+  }
+  function _pcMetadataJob(job,id){
+    if(!job||job.id!==id||job.metadataOnly!==true||job.audioPublished!==false||
+      !["pending","reading","ready","error"].includes(job.state)||!Number.isInteger(job.received)||job.received<0||
+      (job.total!==null&&(!Number.isInteger(job.total)||job.total<1||job.total>2200||job.received>job.total))||
+      (job.state==="ready"&&(!/^[a-f0-9]{40}$/.test(job.planId||"")||job.received!==job.total||job.total===null)))
+      throw Error("Stato dell’elenco Spotify non verificabile.");
+    return job;
+  }
+  function _pcMetadataStatus(job){
+    if(job.state==="ready")return "Elenco Spotify salvato: "+job.received+"/"+job.total+" voci. Audio non ancora acquisito.";
+    if(job.state==="error")return "Lettura dell’elenco non completata. Nessun audio aggiunto.";
+    if(job.received)return "Salvataggio metadati: "+job.received+"/"+job.total+". Puoi chiudere l’app.";
+    return job.state==="reading"?"Lettura dell’elenco in corso nel cloud.":"Richiesta salvata nel cloud. Puoi chiudere l’app.";
+  }
+  async function _pcRequestPlaylistMetadata(owner,key,ref,canonical,pasteIntent,active,status){
+    if(!pasteIntent?.current()||!active())return false;
+    // Keep only the public playlist identity locally, not the pairing secret.
+    LS.set(_pcMetadataKey(owner),ref.id);
+    const response=await _pcSyncCall(owner,key,"playlist-metadata-request",{link:canonical},pasteIntent.controller.signal);
+    const job=_pcMetadataJob(response.job,ref.id);
+    if(active()){
+      status.textContent=_pcMetadataStatus(job);
+      if(job.state==="ready"){
+        LS.set(_pcMetadataKey(owner),"");
+        await _pcSpotifyList();
+      }
+    }
+    return true;
+  }
+  async function _pcRefreshPlaylistMetadata(){
+    const owner=profile,key=LS.get(_pcKey(owner),""),id=LS.get(_pcMetadataKey(owner),"");
+    if(!key||!/^[A-Za-z0-9]{22}$/.test(id)||_pcMetadataBusy.has(owner)||document.hidden||
+       navigator.onLine===false||$("cloudPanel").hidden||!$("pcSyncPanel").open)return;
+    const visible=()=>{
+      const entered=MusicBoxSpotifyPlan.link($("pcSpotifyLink").value);
+      return _pcBatchActive(owner,key)&&LS.get(_pcMetadataKey(owner),"")===id&&
+        !document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open&&
+        !$("pcSpotifyPreview").disabled&&!$("pcSpotifyAuthorized").disabled&&
+        (!entered||(entered.kind==="playlist"&&entered.id===id));
+    };
+    if(!visible())return;
+    _pcMetadataBusy.add(owner);
+    try{
+      const response=await _pcSyncCall(owner,key,"playlist-metadata-status",{id});
+      const job=_pcMetadataJob(response.job,id);
+      if(!visible())return;
+      $("pcSpotifyStatus").textContent=_pcMetadataStatus(job);
+      if(job.state==="ready"||job.state==="error"){
+        LS.set(_pcMetadataKey(owner),"");
+        if(job.state==="ready")await _pcSpotifyList();
+      }
+    }catch(error){
+      if(visible()&&error.status===404){
+        LS.set(_pcMetadataKey(owner),"");
+        $("pcSpotifyStatus").textContent="Richiesta metadati non trovata o servizio non attivo.";
+      }
+    }finally{_pcMetadataBusy.delete(owner);}
   }
   async function _pcReadSpotifyPreview(owner,key,canonical){
     if(key){
@@ -20562,6 +20671,8 @@ if (sicura) {
           cover.alt="";cover.loading="lazy";result.append(cover);
         }
         result.append(label," · ",a);if(details)result.append(details);
+        if(ref.kind==="playlist"&&key&&preview.playlistMetadataAuto===true&&pasteIntent?.current()&&active()&&
+          await _pcRequestPlaylistMetadata(owner,key,ref,canonical,pasteIntent,active,status))return;
         const embed=ref.kind==="playlist"&&preview.method==="playlist-embed";
         if(embed&&preview.complete===true&&key&&Array.isArray(preview.tracks)&&preview.tracks.length){
           const tracks=preview.tracks, total=tracks.length;
