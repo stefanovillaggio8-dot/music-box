@@ -4,6 +4,7 @@ import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpe
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
+import {metadataEnabled,playlistMetadataRequest,playlistMetadataAlarm,removePlaylistMetadataJob,VERIFIED_PLAYLIST_ORIGIN} from "./playlist-metadata-jobs.mjs";
 
 import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
 
@@ -158,20 +159,30 @@ async function retainBatchReceipt(tx,state,job,plan,position,receipt,now){
   await tx.put("v1",state);
   return {data:{ok:true,id:job.id,plan:updated}};
 }
-const publicPlans=index=>index.map(p=>isLicensedPlan(p)?{...p,follow:p.follow===true}:p);
-async function planRequest(tx,b,now){
+const privateReuseAvailable=(env,profile,scopedProfile)=>{
+  if(env?.PRIVATE_PLAYLIST_REUSE_V1!=="enabled"||!scopedProfile||scopedProfile!==profile)return false;
+  try{return independentRecapProfile(profileTokens(env),profile);}catch{return false;}
+};
+const publicPlans=(index,reuseSync=false)=>index.map(({reuseRequested,...p})=>({
+  ...p,...(isLicensedPlan(p)?{follow:p.follow===true}:{}),...(reuseSync&&reuseRequested===true?{reuseRequested:true}:{})
+}));
+async function planRequest(tx,b,now,fromMetadataAlarm=false,reuseSync=false){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
   if(b.action==="plan-list")
-    return {data:{ok:true,plans:publicPlans(index)}};
+    return {data:{ok:true,plans:publicPlans(index,reuseSync),...(reuseSync?{reuseSync:true}:{})}};
+  if(b.action==="plan-reuse"&&!reuseSync)
+    return {message:"Sincronizzazione playlist privata non attiva",status:404};
   if(!valid)return {message:"Piano non valido",status:400};
   let saved=await tx.get(planKey(b.id));
   if(b.action==="plan-create"){
     const origin=b.origin??"spotify",manual=origin==="manual",embed=origin==="spotify-embed",spotifyExport=origin==="spotify-export";
+    const verified=origin===VERIFIED_PLAYLIST_ORIGIN;
+    if(verified&&!fromMetadataAlarm)return {message:"Origine riservata al lettore verificato",status:400};
     const ref=b.link==null?null:normalizeLink(b.link);
-    const badLink=manual?b.link!=null:spotifyExport?b.link!=null&&ref?.kind!=="spotify-playlist":embed?ref?.kind!=="spotify-playlist":!ref?.kind.startsWith("spotify");
-    if(!["manual","spotify","spotify-export","spotify-embed"].includes(origin)||badLink||
-      !Number.isInteger(b.total)||b.total<(manual||embed?1:0)||b.total>(embed?99:2200))
+    const badLink=manual?b.link!=null:spotifyExport?b.link!=null&&ref?.kind!=="spotify-playlist":(embed||verified)?ref?.kind!=="spotify-playlist":!ref?.kind.startsWith("spotify");
+    if(!["manual","spotify","spotify-export","spotify-embed",VERIFIED_PLAYLIST_ORIGIN].includes(origin)||badLink||
+      !Number.isInteger(b.total)||b.total<(manual||embed||verified?1:0)||b.total>(embed?99:2200))
       return {message:"Metadati del piano non validi",status:400};
     if(saved){
       if((saved.origin??"spotify")!==origin||saved.total!==b.total||saved.link!==ref?.url)
@@ -181,12 +192,25 @@ async function planRequest(tx,b,now){
     if(index.length>=8)return {message:"Hai già otto piani. Rimuovine uno.",status:409};
     saved={id:b.id,title:short(b.title,160)||(manual?"Playlist indipendente":spotifyExport?"Export Spotify":"Spotify"),
       ...(manual||embed?{origin,published:0,review:0,follow:false,...(embed?{link:ref.url}:{})}:spotifyExport?{origin,...(ref?{link:ref.url}:{})}:{link:ref.url}),
+      ...(verified?{origin,cover:b.cover,source:b.source,snapshotId:b.snapshotId}:{}),
       total:b.total,created:now,received:0,state:b.total?"receiving":"ready"};
     await tx.put(planKey(b.id),saved);
     await tx.put("plan-index",[saved,...index]);
     return {data:{ok:true,plan:saved}};
   }
   if(!saved)return {message:"Piano non trovato",status:404};
+  if(b.action==="plan-reuse"){
+    const link=normalizeLink(saved.link);
+    if(saved.independentTrack||!["spotify","spotify-embed"].includes(saved.origin??"spotify")||
+       link?.kind!=="spotify-playlist"||link.url!==saved.link||saved.state!=="ready"||
+       !Number.isSafeInteger(saved.total)||saved.total<1||saved.total>2200||saved.received!==saved.total)
+      return {message:"Serve un elenco Spotify completo salvato",status:409};
+    if(!Number.isSafeInteger(b.created)||b.created!==saved.created)
+      return {message:"L’elenco salvato è cambiato; riaprilo prima di sincronizzarlo",status:409};
+    // Store only the intent. No submitted file path, audio ID, profile grant, or publisher call.
+    if(saved.reuseRequested!==true)await replacePlan(tx,{...saved,reuseRequested:true},index);
+    return {data:{ok:true,reuseRequested:true}};
+  }
   if(b.action==="plan-follow"){
     if(typeof b.enabled!=="boolean")return {message:"Indica se seguire gli aggiornamenti",status:400};
     if(!isLicensedPlan(saved)||saved.state!=="ready")
@@ -222,6 +246,7 @@ async function planRequest(tx,b,now){
     return {data:{ok:true,rows,...(enhanced?{outcomes,total:saved.total}:{}),next:b.page+1<windows?b.page+1:null}};
   }
   if(b.action==="plan-remove"){
+    if(saved.origin===VERIFIED_PLAYLIST_ORIGIN)await removePlaylistMetadataJob(tx,saved.id,now);
     if(isLicensedPlan(saved)){
       const state=await tx.get("v1"), job=state?.items.find(i=>i.kind==="manual-batch"&&i.planId===b.id);
       if(job&&!["cancelled","completed","error"].includes(job.state))return {message:"Annulla prima il lotto",status:409};
@@ -239,6 +264,8 @@ async function planRequest(tx,b,now){
   }
   if(b.action==="plan-read")return readPlanPage(tx,saved,b.page);
   if(b.action==="plan-write"){
+    if(saved.origin===VERIFIED_PLAYLIST_ORIGIN&&!fromMetadataAlarm)
+      return {message:"Elenco verificato in sola lettura",status:403};
     if(!Number.isInteger(b.page)||b.page<0||b.page>=Math.ceil(saved.total/6)||
       !Array.isArray(b.tracks)||b.tracks.length!==Math.min(6,saved.total-b.page*6))
       return {message:"Pagina non valida",status:400};
@@ -419,10 +446,21 @@ export default {async fetch(req,env){
     return json({ok:true,preview:{recording:{...seed,id,position:1},license:"CC BY 4.0",origin:"artist",
       ...(autoRevision?{autoAllowed:true,autoRevision}:{})}});
   }
+  if(["playlist-metadata-request","playlist-metadata-status"].includes(b.action)){
+    if(!metadataEnabled(env,profile))return error("Importazione metadati non attiva",404);
+    if(!independentRecapProfile(profiles,profile))return error("Credenziali indipendenti richieste",403);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify({action:b.action,profile,link:b.link,id:b.id})});
+  }
   if(b.action==="spotify-preview"){
     const link=normalizeLink(b.link);
     if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
-    try{return json({ok:true,preview:await readPublicSpotify(link.url,env)});}
+    if(link.kind==="spotify-playlist"&&metadataEnabled(env,profile)&&independentRecapProfile(profiles,profile))
+      return json({ok:true,preview:{kind:"playlist",url:link.url,title:"Playlist Spotify",cover:"",
+        complete:false,total:null,tracks:[],method:"verified-queue",playlistMetadataAuto:true}});
+    try{
+      return json({ok:true,preview:await readPublicSpotify(link.url,env)});
+    }
     catch(e){
       if(e instanceof SpotifyPublicError&&[400,404,429,502,503,504].includes(e.status))return error(e.message,e.status);
       return error("Anteprima Spotify momentaneamente non disponibile",502);
@@ -496,8 +534,16 @@ export class SyncQueue {
     });
     return result.data?json(result.data):error(result.message,result.status);
   }
+  async alarm(){
+    return playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash});
+  }
   async fetch(req){
     const b=await req.json(),now=Date.now();
+    if(["playlist-metadata-request","playlist-metadata-status"].includes(b.action)){
+      if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
+      const r=await playlistMetadataRequest({storage:this.ctx.storage,env:this.env,body:b,normalizeLink});
+      return r.data?json(r.data):error(r.message,r.status);
+    }
     if(b.action==="publisher-recover")return this.recoverPublisher(b);
     const cfg=b.action==="finish"||b.action==="push-test"?await pushConfig(this.env):null;
     if(b.action==="push-test")return this.testPush(b.endpoint,cfg,now);
@@ -516,7 +562,9 @@ export class SyncQueue {
         return {data:{ok:true}};
       }
       let pushKind="";
-      if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now);
+      const reuseSync=(b.action==="list"&&b.includePlans===true||["plan-list","plan-reuse"].includes(b.action))&&
+        privateReuseAvailable(this.env,b.profile,this.ctx.id?.name);
+      if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now,false,reuseSync);
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
       const pilotMode=exactPilotEnabled(this.env);
@@ -625,7 +673,10 @@ export class SyncQueue {
         const queue={ok:true,runner:now-state.runnerAt>90000?"offline":state.runnerState,
           items:items.map(({lease,link,bootRunner,exactRecovery,...r})=>r)};
         // The same authorized profile/transaction supplies both read-only views.
-        if(b.includePlans===true)queue.plans=publicPlans((await tx.get("plan-index"))||[]);
+        if(b.includePlans===true){
+          queue.plans=publicPlans((await tx.get("plan-index"))||[],reuseSync);
+          if(reuseSync)queue.reuseSync=true;
+        }
         return {data:queue};
       }
       if(b.action==="independent-track-queue"){

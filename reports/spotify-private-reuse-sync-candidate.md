@@ -1,0 +1,15 @@
+# Sincronizzazione privata del riuso da elenchi salvati: prova isolata
+
+Candidato basato sulla 6.836 (`e6b9e0f9be415850811b95875da75c3d374d43c8`). Non è una pubblicazione: non cambia il Worker live, i 1.282 elementi del catalogo, i cinque profili, le librerie, i MP3 o le altre playlist.
+
+- Non usare `/playlist`: il GET storico è pubblico, il POST sostituisce la condivisione globale e il vecchio merge per nome elimina le ripetizioni. Il candidato riusa invece `/v1` e la partizione Durable Object del profilo associato.
+- Quando il flag server `PRIVATE_PLAYLIST_REUSE_V1` è attivo **e** il profilo ha credenziali indipendenti, **Crea da brani già in libreria** segnala al Worker solo l'ID del piano completo e la sua generazione. Nessun file, URL audio o abilitazione fra profili viene trasmesso. Se un salvataggio perde la risposta, lo stesso intento viene ritentato senza duplicazioni.
+- L'altro dispositivo usa il controllo delle playlist già esistente, senza nuovo timer. Ricostruisce la playlist privata solo se ogni posizione corrisponde a un file leggibile nel profilo e non sostituisce eventuali playlist già presenti. L'ordine e le occorrenze duplicate rimangono inalterati. La rimozione della copia locale non cancella le copie sugli altri dispositivi e non si propaga alla condivisione storica.
+
+## Prove e limiti
+
+Il test `tests/spotify-private-reuse-sync-browser.mjs` usa l'app reale in due contesti Chromium distinti, la versione locale del Worker reale nel runtime Workerd con Durable Objects SQLite e un elenco **di prova** con tre posizioni. Su uno dei due contesti ha decodificato e riprodotto due **MP3 reali già pubblicati con licenza** (Kontext, **June 2023 - Instrumental**, e Josh Woodward, **Morning Blue**) contando anche il passaggio dalla ripetizione intenzionale al secondo file. Il test copre l'interruzione dopo il commit prima della conferma, il rifiuto di una generazione obsoleta, l'isolamento tra profili, l'interruttore disattivato, la credenziale condivisa che disattiva la funzione, e zero scritture verso i servizi di produzione. Non usa Spotify. Non è stato eseguito su un iPhone fisico o con lo spegnimento del PC e non attiva la sincronizzazione delle modifiche o delle cancellazioni in entrambe le direzioni.
+
+Riproduzione in ambiente isolato: `MB_TEST_AUDIO_DIR` indica la directory con i due file con licenza già verificati, rinominati `kontext-licensed.mp3` e `morning-blue-licensed.mp3`; `CHROMIUM_PATH` indica Chromium, `MB_MINIFLARE_DIR` il modulo locale Miniflare 5.20261208.1. Comando: `node tests/spotify-private-reuse-sync-browser.mjs`. Senza Miniflare il test usa solo il contratto del Worker con uno storage simulato, segnalato nell'output.
+
+Non aggiunge copertine non autorizzate: gli elenchi legacy di riferimento non contengono la copertina della playlist. Il lettore autorizzato per Barbamusica, i nuovi file audio, il riuso fra profili e il collaudo di produzione restano separati. Prima di attivare il flag servono il confronto con l'esatto Worker operativo (non ridistribuire una baseline pubblica al suo posto), un collaudo cloud isolato del profilo iniziale e verifica reale su iPhone e PC.

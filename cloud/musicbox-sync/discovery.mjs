@@ -400,6 +400,43 @@ async function safely(provider, track, options) {
   }
 }
 
+// Commons sometimes puts the recording ID into both the title and filename.
+// A label alone is not rights or recording proof. Use it only to recover a
+// missed match corroborated by the independent creator catalogue. The audio
+// and licence still come from Commons, with the original file's checksum.
+function creatorTaggedCommons(track,commons,catalogue) {
+  const isrc=normalizedId(track.isrc), creator=catalogue.candidates?.[0];
+  if(!isrc||catalogue.status!=='candidate'||catalogue.candidates.length!==1||creator.isrc!==isrc)
+    return null;
+  const title=recordingTitle(creator.title,track.artists);
+  const label=/^(.*\S)\s+\(ISRC ([A-Z]{2}[A-Z0-9]{3}[0-9]{7})\)$/u;
+  const taggedTitle=text=>{
+    const found=label.exec(text);
+    return found?.[2]===isrc&&recordingTitle(found[1],track.artists)===title ? found[1] : '';
+  };
+  const mp3Basename=href=>{
+    try {
+      return decodeURIComponent(new URL(href).pathname.split('/').at(-1)).replace(/^File:/u,'')
+        .replace(/_/g,' ').replace(/\.mp3$/iu,'');
+    }catch{return '';}
+  };
+  const matches=[];
+  for(const entry of commons.candidates){
+    const checkedTitle=taggedTitle(entry.title);
+    if(!entry.license||!entry.sha1||!checkedTitle||entry.isrc&&entry.isrc!==isrc||
+       !/\.mp3$/iu.test(entry.url??'')||!/\.mp3$/iu.test(entry.sourceUrl??'')||
+       !taggedTitle(mp3Basename(entry.url))||!taggedTitle(mp3Basename(entry.sourceUrl)))continue;
+    const candidate=rank(track,{...entry,title:checkedTitle,isrc});
+    if(candidate.plausible&&candidate.confidence>=94)matches.push(candidate);
+  }
+  if(!matches.length)return null;
+  const [first]=matches;
+  if(matches.some(candidate=>candidate.sha1!==first.sha1))return {status:'ambiguous',authorized:null};
+  return {status:'ready',authorized:{url:first.url,license:first.license,sourceUrl:first.sourceUrl,
+    confidence:first.confidence,title:first.title,artist:first.artist,durationMs:first.durationMs,
+    sha1:first.sha1,licenseUrl:first.licenseUrl,credit:first.credit,isrc}};
+}
+
 export async function discoverSources(track, options={}) {
   if (!usableTrack(track)) return {status:'unsupported-origin',authorized:null,
     youtube:{status:'skipped',candidates:[]},commons:{status:'skipped',candidates:[]}};
@@ -418,6 +455,8 @@ export async function discoverSources(track, options={}) {
   const catalogue=options.includeOfficialCatalog&&!authorized&&open.status==='no-authorized-source'
     ?await safely(lookupCreatorCatalogue,track,options)
     :{status:'skipped',candidates:[]};
-  return {status:open.status,authorized,youtube:video,commons:licensed,
-    ...(options.includeOfficialCatalog?{catalogue}:{})};
+  const corroborated=open.status==='no-authorized-source'&&!open.candidates.some(entry=>entry.plausible)
+    ?creatorTaggedCommons(track,open,catalogue):null;
+  return {status:corroborated?.status??open.status,authorized:corroborated?corroborated.authorized:authorized,
+    youtube:video,commons:licensed,...(options.includeOfficialCatalog?{catalogue}:{})};
 }

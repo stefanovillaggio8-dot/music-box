@@ -478,3 +478,43 @@ test('creator lookup refuses other artists, unsafe filenames, and conflicting ID
   }
   assert.equal(requests,3);
 });
+
+test('creator-corroborated Commons ISRC labels can identify a licensed original without widening other matches',async()=>{
+  const slug='Carefree_(ISRC_USUAN1400037).mp3';
+  const src=page({slug,duration:205.139,meta:cc0({ObjectName:'Carefree (ISRC USUAN1400037)',Artist:'Kevin MacLeod',
+    License:'cc-by-3.0',LicenseShortName:'CC BY 3.0',AttributionRequired:'true',LicenseUrl:'https://creativecommons.org/licenses/by/3.0/'})});
+  const run=(track=creatorTrack,pages=[src],creatorRows=[creatorRow],includeOfficialCatalog=true)=>discoverSources(track,
+    {includeOfficialCatalog,includeVideoHints:false,fetchImpl:async url=>{
+      if(url.hostname==='commons.wikimedia.org')return data({query:{pages}});
+      assert.equal(url.href,'https://incompetech.com/music/royalty-free/pieces.json');
+      return data(creatorRows);
+    }});
+  const exact=await run();
+  assert.equal(exact.status,'ready');
+  assert.equal(exact.authorized.url,'https://upload.wikimedia.org/wikipedia/commons/c/c2/'+slug);
+  assert.equal(exact.authorized.isrc,'USUAN1400037');
+  assert.equal(exact.authorized.sha1,'c'.repeat(40));
+  assert.equal(exact.authorized.license,'CC-BY-3.0');
+  assert.equal(exact.authorized.credit,'Kevin MacLeod');
+  const pathConflict=structuredClone(src);
+  pathConflict.imageinfo[0].url=pathConflict.imageinfo[0].url.replace('1400037','1400038');
+  const taggedEdit=structuredClone(src);
+  taggedEdit.imageinfo[0].extmetadata.ObjectName.value='Carefree (Live) (ISRC USUAN1400037)';
+  const wrongRight=structuredClone(src);
+  wrongRight.imageinfo[0].extmetadata.Restrictions={value:'personality'};
+  const otherBytes=structuredClone(src);
+  otherBytes.imageinfo[0].sha1='d'.repeat(40);
+  for(const candidate of [await run({...creatorTrack,isrc:''}),await run(creatorTrack,[pathConflict]),
+    await run(creatorTrack,[taggedEdit]),await run(creatorTrack,[wrongRight]),
+    await run(creatorTrack,[src],[]),await run(creatorTrack,[src],[creatorRow],false)]){
+    assert.equal(candidate.authorized,null);
+  }
+  const both=await run(creatorTrack,[src,otherBytes]);
+  assert.equal(both.status,'ambiguous');
+  assert.equal(both.authorized,null);
+  const old=page({slug:'Kevin_MacLeod_-_Carefree.ogg',duration:205,
+    meta:cc0({ObjectName:'Kevin MacLeod - Carefree',Artist:'Kevin MacLeod'})});
+  assert.equal((await run(creatorTrack,[old,src])).authorized.url,'https://upload.wikimedia.org/wikipedia/commons/c/c2/Kevin_MacLeod_-_Carefree.ogg');
+  old.imageinfo[0].extmetadata.Restrictions={value:'personality'};
+  assert.equal((await run(creatorTrack,[old,src])).authorized,null);
+});

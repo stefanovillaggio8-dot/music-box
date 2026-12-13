@@ -1,0 +1,21 @@
+# Music Box: verifiche sul flusso di importazione cloud, 13 dicembre 2026
+
+Questo rapporto integra, senza sostituirlo, il [rapporto dei 182 controlli](spotify-playlist-qa-2026-12-13.md). Questa integrazione è un candidato isolato: nessuna nuova versione di produzione, coda reale, playlist di utenti, libreria o credenziale è stata modificata.
+
+## Lettore di playlist
+
+Il [log QA del campione](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49140226225/job/151163184658) registra 1.360 posizioni reali su 1.360, senza posizioni mancanti o in conflitto e senza una revisione a monte verificata. La playlist prioritaria è stata letta per 112 posizioni in due prove QA; sono prove di metadati, non di pubblicazione audio. Le letture del Web Player non sono state ripetute o integrate.
+
+Il servizio interno `PLAYLIST_METADATA_PROVIDER.getVerifiedPlaylist({id,link})` deve ricevere il link canonico, risolvere tutte le occorrenze, inclusi duplicati e voci indisponibili, e attestare la reale revisione della sorgente. Al momento il servizio non è configurato. La [documentazione di Get Playlist Items](https://developer.spotify.com/business/documentation/web-api/reference/get-playlists-items) permette pagine da 100 voci ma indica il permesso utente `playlist-read-private`. La [correzione di dicembre](https://developer.spotify.com/business/documentation/web-api/references/changes/december-2026) riguarda proprietà/collaborazione, non un diritto di accesso del solo backend. Accesso, trasferimento, conservazione e copertine sono distinti; si applicano [Developer Policy](https://developer.spotify.com/policy) e [Developer Terms](https://developer.spotify.com/terms). Nel candidato le copertine delle singole registrazioni richiedono un’autorizzazione propria e l’app distingue una copia già salvata da una nuova lettura. Il limite operativo del candidato è 2.200 posizioni per piano.
+
+## Audio e riuso
+
+L’audit in sola lettura ha verificato il [catalogo 6.836](https://github.com/stefanovillaggio8-dot/music-box/blob/e6b9e0f9be415850811b95875da75c3d374d43c8/versione.json) e il [commit del repository MP3](https://github.com/stefanovillaggio8-dot/music-box-brani/tree/3d85db3cb7834d40f1e0e5422601861939a7976b): 1.282 voci statiche, cinque profili nell’app, 83 gruppi di blob con riferimenti in più profili. La coincidenza dei byte non autorizza il riuso tra profili. Sette righe dell’app non sono risolte dal singolo albero MP3 verificato; questo non significa che siano impossibili da riprodurre. Non sono state cancellate voci o copie.
+
+I due MP3 già pubblicati con licenza, `track-1409.mp3` e `track-1410.mp3`, coincidono con i rispettivi blob Git e sono stati decodificati integralmente. Per `track-1410.mp3` (Morning Blue), tutti i 9.452 frame MP3 coincidono con il file dell’autore; i file interi differiscono per i tag. Il digest pubblico SHA-256 del file Music Box è `b8a13bba740f606cf237540a91ec5802e8ca50ad5201da57672d48d050e0b0ce`. Il [run storico del convertitore cloud](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/48932192633) registra la pubblicazione. Non sostituisce un consenso tra profili o la ricevuta autorevole per automatizzare la condivisione.
+
+La [ricerca di sorgenti audio autorizzate](musicbox-licensed-discovery-isrc-2026-12-13.md) è stata verificata con sorgenti reali. Il convertitore esistente non è stato sostituito: la sua configurazione pubblica resta limitata all’elaborazione di singoli brani Ste con una sorgente già autorizzata. Non è stato attivato per gli elenchi Spotify.
+
+## Sincronizzazione privata del riuso
+
+Il candidato riusa la sincronizzazione privata già associata al profilo. La coda conserva la richiesta per l’elenco, non copia gli MP3 e non usa l’endpoint globale delle playlist. La prova in due browser verifica la ricostruzione sul secondo dispositivo simulato, l’ordine, il duplicato intenzionale, la ripresa dopo una risposta interrotta e la riproduzione dei due MP3 reali. L’elenco sorgente è una fixture, non una nuova lettura Spotify. Non è una prova su un iPhone fisico, uno spegnimento del PC o una sincronizzazione di tutte le modifiche della playlist. Le funzioni incomplete rimangono disattivate.
