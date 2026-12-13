@@ -2801,8 +2801,8 @@
     "a": "Kid Yugi, Artie 5ive"
    },
    "[\"faccio un casino\",\"coez\"]": {
-    "v": 10,
-    "s": 1556,
+    "v": 11,
+    "s": 1628,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -5339,8 +5339,8 @@
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"faccio un casino\",\"coez\"]": {
-    "v": 8,
-    "s": 610,
+    "v": 9,
+    "s": 685,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -11308,6 +11308,18 @@
     "t": "mi @mio ÃÂ¨ f@ke",
     "a": "thasup"
    },
+   "[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
+    "v": 4,
+    "s": 632,
+    "t": "Sono giÃÂ  solo",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 276,
+    "t": "Sono giÃÂ  solo",
+    "a": "ModÃÂ "
+   },
    "[\"morirÃÂÃÂ² da re\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 9,
     "s": 886,
@@ -12474,13 +12486,13 @@
    },
    "[\"sono giÃ  solo\",\"modÃ \"]": {
     "v": 1,
-    "s": 11,
+    "s": 85,
     "t": "Sono giÃ  solo",
     "a": "ModÃ "
    },
    "m:2026-12|[\"sono giÃ  solo\",\"modÃ \"]": {
     "v": 1,
-    "s": 13,
+    "s": 86,
     "t": "Sono giÃ  solo",
     "a": "ModÃ "
    },
@@ -12770,12 +12782,6 @@
     "v": 1,
     "s": 63,
     "t": "Cuore e vento (feat. Tazenda)",
-    "a": "ModÃÂ "
-   },
-   "[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 632,
-    "t": "Sono giÃÂ  solo",
     "a": "ModÃÂ "
    },
    "m:2026-11|[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
@@ -13264,12 +13270,6 @@
     "t": "Non Abbiamo EtÃÂ ",
     "a": "LuchÃÂ¨"
    },
-   "m:2026-12|[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 276,
-    "t": "Sono giÃÂ  solo",
-    "a": "ModÃÂ "
-   },
    "m:2026-12|[\"come un pittore\",\"modÃÂ \"]": {
     "v": 4,
     "s": 523,
@@ -13650,13 +13650,13 @@
    },
    "[\"sono già solo\",\"modà\"]": {
     "v": 1,
-    "s": 85,
+    "s": 93,
     "t": "Sono già solo",
     "a": "Modà"
    },
    "m:2026-12|[\"sono già solo\",\"modà\"]": {
     "v": 1,
-    "s": 86,
+    "s": 94,
     "t": "Sono già solo",
     "a": "Modà"
    }
