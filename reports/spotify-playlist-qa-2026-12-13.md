@@ -10,6 +10,6 @@
 
 ## Prove precedenti con dati reali
 
-- [Conteggio QA di Barbamusica](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49141911823) e [due letture indipendenti](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49142708198): lettura della pagina pubblica in QA, non un permesso per la produzione né prova di revisione immutabile.
+- [Conteggio QA della playlist bersaglio](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49141911823) e [due letture indipendenti](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49142708198): lettura della pagina pubblica in QA, non un permesso per la produzione né prova di revisione immutabile.
 - [Coda con metadati reali](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49147551410): Worker reale preso dal repository, archivio simulato, 112 posizioni e ripresa controllata. [Verifica precedente di interfaccia e Worker](https://github.com/stefanovillaggio8-dot/musicbox-cloud-launcher/actions/runs/49158160065): lettore e archivio di test. Non fanno parte dei 182.
-- Nessuna delle prove attesta conversione audio, creazione e sincronizzazione di Barbamusica in produzione o un collaudo a PC fisicamente spento.
+- Nessuna delle prove attesta conversione audio, creazione e sincronizzazione della playlist bersaglio in produzione o un collaudo a PC fisicamente spento.
