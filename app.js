@@ -1358,8 +1358,8 @@
     { title: "Comma", file: "songs/track-1406.mp3", artist: "PierreLa", profile: "Ste" },
     { title: "Prova servizio Music Box 432 Hz", file: "songs/track-1407.mp3", artist: "William Boles", profile: "Ste" },
     { title: "Monkeys Spinning Monkeys", file: "songs/track-1408.mp3", artist: "Kevin MacLeod", profile: "Ste" },
-    { title: "June 2023 - Instrumental", file: "songs/track-1409.mp3", artist: "Kontext", profile: "Ste", spotifyId: "1YegteVYwNgUU3s702praI" },
-    { title: "Morning Blue", file: "songs/track-1410.mp3", artist: "Josh Woodward", profile: "Ste", spotifyId: "2eTGVZQNS8JTFJbJBeuicV" },
+    { title: "June 2023 - Instrumental", file: "songs/track-1409.mp3", artist: "Kontext", profile: "Ste" },
+    { title: "Morning Blue", file: "songs/track-1410.mp3", artist: "Josh Woodward", profile: "Ste" },
 ];
 
   const PALETTE = [
@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.835";
+  const APP_VERSION = "6.836";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -20389,9 +20389,16 @@ if (sicura) {
     const number=typeof file==="string"?/^songs\/track-([1-9]\d{0,9})\.mp3$/.exec(file)?.[1]:null;
     return number?"b-track-"+number:"";
   }
+  // These creator-licensed exact recordings already have validated Music Box files.
+  // Identity-only aliases: do not classify their separate artwork as Spotify-provided.
+  const _pcSpotifyLicensedAliases=Object.freeze({
+    "1YegteVYwNgUU3s702praI":"b-track-1409",
+    "2eTGVZQNS8JTFJbJBeuicV":"b-track-1410"
+  });
   function _pcSpotifyPhysicalAliases(id){
     const matches=new Set();
     if(!_pcSpotifyValidId(id))return matches;
+    if(Object.hasOwn(_pcSpotifyLicensedAliases,id))matches.add(_pcSpotifyLicensedAliases[id]);
     // Borrow only recording identity for an identical published asset, never access to another library.
     for(const row of BUILTIN){
       const stable=_pcSpotifyPhysicalId(row?.file);
