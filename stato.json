@@ -1493,8 +1493,8 @@
     "a": "Calcutta"
    },
    "[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
-    "v": 6,
-    "s": 1113,
+    "v": 7,
+    "s": 1156,
     "t": "Se Piovesse Il Tuo Nome - con Calcutta",
     "a": "Elisa, Calcutta"
    },
@@ -4320,7 +4320,7 @@
    },
    "[\"ruggine\",\"mace, chiello, coez\"]": {
     "v": 7,
-    "s": 824,
+    "s": 865,
     "t": "RUGGINE",
     "a": "MACE, chiello, Coez"
    },
@@ -4950,7 +4950,7 @@
    },
    "m:2026-12|[\"ruggine\",\"mace, chiello, coez\"]": {
     "v": 4,
-    "s": 397,
+    "s": 439,
     "t": "RUGGINE",
     "a": "MACE, chiello, Coez"
    },
@@ -5267,8 +5267,8 @@
     "a": "Gemitaiz, nayt"
    },
    "m:2026-12|[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
-    "v": 4,
-    "s": 340,
+    "v": 5,
+    "s": 386,
     "t": "Se Piovesse Il Tuo Nome - con Calcutta",
     "a": "Elisa, Calcutta"
    },
@@ -9466,6 +9466,12 @@
     "t": "ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ sempre bello",
     "a": "Coez"
    },
+   "[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
+    "v": 12,
+    "s": 1141,
+    "t": "Con Te PartirÃÂÃÂ²",
+    "a": "Andrea Bocelli"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -10647,12 +10653,6 @@
     "s": 0,
     "t": "LA CITTÃÂÃÂ",
     "a": "MOSTRO"
-   },
-   "[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
-    "v": 12,
-    "s": 1141,
-    "t": "Con Te PartirÃÂÃÂ²",
-    "a": "Andrea Bocelli"
    },
    "m:2026-10|[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 1,
