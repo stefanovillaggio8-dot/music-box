@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.837";
+  const APP_VERSION = "6.838";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -20227,18 +20227,72 @@ if (sicura) {
       plan.state==="ready"&&typeof plan.title==="string"&&plan.title.trim()&&
       Number.isInteger(plan.total)&&plan.total>=1&&plan.total<=2200&&plan.received===plan.total;
   }
-  let _pcSavedSpotifyReuseSeq=0;
+  let _pcSavedSpotifyReuseSeq=0,_pcSavedReuseProofController=null;
   function _pcStopSavedSpotifyReuseCheck(){
     _pcSavedSpotifyReuseSeq++;
+    _pcSavedReuseProofController?.abort();
     const status=$("pcSpotifyStatus");
     if(status?._mbSavedReuseCheck){
       status._mbSavedReuseCheck=null;
       status.textContent="";
     }
   }
+  // An exact Spotify ID can be attached to a truncated or different MP3.
+  // Read only a compact index of public decoded durations, then verify the
+  // current Git blob if (and only if) the measurement is materially different.
+  function _pcReuseDurationGuard(signal){
+    const sha=/^[a-f0-9]{40}$/;
+    let proof,tree;
+    const json=async url=>{
+      const controller=new AbortController(),cancel=()=>controller.abort();
+      if(signal.aborted)return null;
+      signal.addEventListener("abort",cancel,{once:true});
+      const timer=setTimeout(cancel,6000);
+      try{
+        const res=await fetch(url,{signal:controller.signal,credentials:"omit",redirect:"error",cache:"no-cache",
+          referrerPolicy:"no-referrer",headers:{accept:"application/json"}});
+        return res.ok?await res.json():null;
+      }catch{return null;}
+      finally{clearTimeout(timer);signal.removeEventListener("abort",cancel);}
+    };
+    const seconds=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+    return async (match,expected)=>{
+      const number=match?.builtin===true?/^songs\/track-([1-9]\d{0,9})\.mp3$/.exec(match.file||"")?.[1]:null;
+      if(!number||match.source==="cloud-audio"||!Number.isSafeInteger(expected)||expected<250||expected>86400000)return "";
+      // Do not apply a public MP3's proof to the home server, local or enhanced copy.
+      const published="https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/"+match.file;
+      const chosen=_urlDelBrano(match);
+      if(chosen!==published&&!(match.file==="songs/track-245.mp3"&&chosen===published+"?audio-normalizzato=20261102-lufs14"))return "";
+      if(!proof)proof=json("spotify-reuse-audio-proof.json?v="+encodeURIComponent(APP_VERSION));
+      const data=await proof,files=data?.version===1&&data.files;
+      if(signal.aborted)return "";
+      if(!files||typeof files!=="object"||Array.isArray(files))return "verifica della durata non disponibile; riprova";
+      if(!Object.hasOwn(files,number))return ""; // newer or unmeasured asset; do not claim independent verification
+      const row=files[number];
+      if(!Array.isArray(row)||row.length!==2||!sha.test(row[0])||!Number.isSafeInteger(row[1])||
+         row[1]<250||row[1]>86400000)return "versione del file da verificare";
+      if(Math.abs(row[1]-expected)<20000)return "";
+      if(!tree)tree=json("https://api.github.com/repos/stefanovillaggio8-dot/music-box-brani/git/trees/main?recursive=1")
+        .then(value=>{
+          if(value?.truncated!==false||!Array.isArray(value.tree)||value.tree.length>12000)return null;
+          const blobs=new Map();
+          for(const asset of value.tree){
+            if(asset?.type!=="blob"||!/^songs\/track-[1-9]\d{0,9}\.mp3$/.test(asset.path||"")||!sha.test(asset.sha||""))continue;
+            if(blobs.has(asset.path))return null;
+            blobs.set(asset.path,asset.sha);
+          }
+          return blobs;
+        });
+      const current=await tree;
+      return current?.get(match.file)===row[0]?
+        "copia pubblicata "+seconds(row[1])+", elenco "+seconds(expected)+": durata diversa":
+        "versione del file da verificare";
+    };
+  }
   async function _pcReuseSavedSpotifyPlaylist(owner,key,plan,button){
     if(button.disabled||!_pcBatchActive(owner,key)||profile!==owner||!_pcCanReuseSavedSpotifyPlaylist(plan))return;
     const seq=++_pcSavedSpotifyReuseSeq;
+    _pcSavedReuseProofController?.abort();
     const active=()=>seq===_pcSavedSpotifyReuseSeq&&_pcBatchActive(owner,key)&&profile===owner;
     const id="pl-pc2-reuse-"+plan.id, status=$("pcSpotifyStatus");
     const fresh=()=>LS.get("mb.state",{})||{};
@@ -20249,6 +20303,9 @@ if (sicura) {
     status._mbSavedReuseCheck={planId:plan.id};
     if(present){status.textContent=localNotice(present);return;}
     button.disabled=true;
+    const proofController=new AbortController();
+    _pcSavedReuseProofController=proofController;
+    const checkDuration=_pcReuseDurationGuard(proofController.signal);
     const selected=[], missing=[], checkedFiles=new Map(), recordings=new Map();
     const label=row=>{
       const title=typeof row?.title==="string"?row.title.trim().slice(0,200):"";
@@ -20283,8 +20340,10 @@ if (sicura) {
           if(!match?.file)return without("nessuna corrispondenza certa nella libreria");
           const file=match.id+"|"+match.file;
           if(!checkedFiles.has(file))checkedFiles.set(file,_cloudAudioAvailable(match));
-          return await checkedFiles.get(file)?{position,name,spotifyId:row.id,isrc:row.isrc,id:match.id,file:match.file}:
-            without("file audio non verificabile");
+          if(!await checkedFiles.get(file))return without("file audio non verificabile");
+          if(!active())return without("controllo interrotto");
+          const durationIssue=await checkDuration(match,row.durationMs);
+          return durationIssue?without(durationIssue):{position,name,spotifyId:row.id,isrc:row.isrc,id:match.id,file:match.file};
         }));
         if(!active())return;
         for(const row of batch)(row.reason?missing:selected).push(row);
@@ -20331,7 +20390,11 @@ if (sicura) {
       status.textContent="Playlist «"+name+"» creata su questo dispositivo: "+selected.length+"/"+plan.total+" voci. Nessun file copiato.";
       toast("Playlist creata dai brani in libreria.",5000);
     }catch(error){if(active())status.textContent=error.message||"Nessuna playlist creata.";}
-    finally{button.disabled=false;}
+    finally{
+      proofController.abort();
+      if(_pcSavedReuseProofController===proofController)_pcSavedReuseProofController=null;
+      button.disabled=false;
+    }
   }
   async function _pcSpotifyPage(owner,key,plan,page){
     const seq=++_pcSpotifyReq,container=$("pcSpotifyTracks");
