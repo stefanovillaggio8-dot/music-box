@@ -2909,8 +2909,8 @@
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
    "[\"addio xx\",\"nayt\"]": {
-    "v": 7,
-    "s": 845,
+    "v": 8,
+    "s": 857,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -4895,8 +4895,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "m:2026-12|[\"addio xx\",\"nayt\"]": {
-    "v": 3,
-    "s": 285,
+    "v": 4,
+    "s": 301,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -9724,6 +9724,18 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃÂÃÂ "
    },
+   "[\"zitti e buoni\",\"mÃÂÃÂ¥neskin\"]": {
+    "v": 3,
+    "s": 524,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂÃÂ¥neskin"
+   },
+   "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂ¥neskin\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂÃÂ¥neskin"
+   },
    "[\"ventanni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 5,
     "s": 856,
@@ -10884,9 +10896,21 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
     "v": 1,
-    "s": 87,
+    "s": 89,
     "t": "ZITTI E BUONI",
     "a": "MÃÂ¥neskin"
+   },
+   "[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 5,
+    "s": 356,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 2,
+    "s": 120,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂ©"
    },
    "[\"ventanni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 5,
@@ -11066,12 +11090,6 @@
     "v": 2,
     "s": 120,
     "t": "Torna a casa",
-    "a": "MÃÂÃÂ¥neskin"
-   },
-   "[\"zitti e buoni\",\"mÃÂÃÂ¥neskin\"]": {
-    "v": 3,
-    "s": 524,
-    "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂ¥neskin"
    },
    "m:2026-11|[\"zitti e buoni\",\"mÃÂÃÂ¥neskin\"]": {
@@ -12054,15 +12072,27 @@
    },
    "[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
     "v": 1,
-    "s": 76,
+    "s": 101,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
     "v": 1,
-    "s": 80,
+    "s": 105,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
+   },
+   "[\"ti amo\",\"luchÃ¨\"]": {
+    "v": 1,
+    "s": 42,
+    "t": "Ti Amo",
+    "a": "LuchÃ¨"
+   },
+   "m:2026-12|[\"ti amo\",\"luchÃ¨\"]": {
+    "v": 1,
+    "s": 47,
+    "t": "Ti Amo",
+    "a": "LuchÃ¨"
    },
    "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 5,
@@ -12778,12 +12808,6 @@
     "t": "Il PiÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
-   "[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 5,
-    "s": 356,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
    "m:2026-11|[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
     "v": 3,
     "s": 241,
@@ -12951,12 +12975,6 @@
     "s": 280,
     "t": "Quelli come me",
     "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 2,
-    "s": 120,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂ©"
    },
    "m:2026-12|[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
     "v": 2,
@@ -13236,13 +13254,13 @@
    },
    "[\"ti amo\",\"luchè\"]": {
     "v": 1,
-    "s": 42,
+    "s": 107,
     "t": "Ti Amo",
     "a": "Luchè"
    },
    "m:2026-12|[\"ti amo\",\"luchè\"]": {
     "v": 1,
-    "s": 47,
+    "s": 113,
     "t": "Ti Amo",
     "a": "Luchè"
    }
