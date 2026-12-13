@@ -90,3 +90,11 @@ test("only artwork already authorized by the trusted metadata result can be rest
   assert.equal(editReuseRecord(cleared.record,{opId:"2".repeat(32),revision:1,command:{type:"cover",mode:"original"}}).data.snapshot.cover,cover);
   assert.equal(editReuseRecord(cleared.record,{opId:"3".repeat(32),revision:1,command:{type:"cover",mode:"original",url:"https://cdn.example.com/image"}}).status,400);
 });
+
+test("a tombstone retains only the deletion receipt, not prior names, order or artwork",async()=>{
+  const {initialReuseRecord,editReuseRecord}=await import("../cloud/musicbox-sync/playlist-reuse-edits.mjs");
+  const initial=initialReuseRecord({id,created:1,title:"Initial",total:3},"spotify-verified");
+  const renamed=editReuseRecord(initial,{opId:"1".repeat(32),revision:0,command:{type:"rename",from:"Initial",name:"Private title"}});
+  const result=editReuseRecord(renamed.record,{opId:"2".repeat(32),revision:1,command:{type:"delete"}});
+  assert.deepEqual(result.record,{id,created:1,revision:2,deleted:true,receipts:[["2".repeat(32),'{"type":"delete"}']]});
+});

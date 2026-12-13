@@ -53,7 +53,8 @@ export function editReuseRecord(row,req){
   if(row.deleted)return {message:"La playlist è stata eliminata",status:409};
   let next={...row};
   if(op.type==="delete"){
-    next={id:row.id,created:row.created,revision:row.revision,deleted:true,receipts:row.receipts};
+    // Only the deletion operation needs to survive; do not retain private prior edits.
+    next={id:row.id,created:row.created,revision:row.revision,deleted:true,receipts:[]};
   }else if(op.type==="rename"){
     if(row.name!==op.from&&row.name!==op.name)
       return {data:{ok:true,conflict:true,reason:"name-changed",snapshot:publicReuseRecord(row)}};
@@ -80,6 +81,6 @@ export function editReuseRecord(row,req){
     }
   }
   next.revision++;
-  next.receipts=[...row.receipts.slice(1-RECEIPTS),[req.opId,fingerprint]];
+  next.receipts=[...next.receipts.slice(1-RECEIPTS),[req.opId,fingerprint]];
   return {data:{ok:true,applied:true,snapshot:publicReuseRecord(next)},record:next};
 }
