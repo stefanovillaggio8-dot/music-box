@@ -3084,7 +3084,7 @@
    },
    "[\"airforce\",\"massimo pericolo, crookers, madame\"]": {
     "v": 11,
-    "s": 1125,
+    "s": 1181,
     "t": "AIRFORCE",
     "a": "Massimo Pericolo, Crookers, Madame"
    },
@@ -3239,8 +3239,8 @@
     "a": "TY1, Coez, Massimo Pericolo"
    },
    "[\"lulu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 7,
-    "s": 1062,
+    "v": 8,
+    "s": 1098,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -4691,8 +4691,8 @@
     "a": "nayt, Canova"
    },
    "m:2026-12|[\"lulu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 4,
-    "s": 403,
+    "v": 5,
+    "s": 444,
     "t": "Lulu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -4872,7 +4872,7 @@
    },
    "m:2026-12|[\"airforce\",\"massimo pericolo, crookers, madame\"]": {
     "v": 4,
-    "s": 334,
+    "s": 391,
     "t": "AIRFORCE",
     "a": "Massimo Pericolo, Crookers, Madame"
    },
@@ -12245,8 +12245,8 @@
     "a": "nayt, 3D"
    },
    "[\"torna da me\",\"luchÃÂ¨\"]": {
-    "v": 4,
-    "s": 776,
+    "v": 5,
+    "s": 836,
     "t": "Torna Da Me",
     "a": "LuchÃÂ¨"
    },
@@ -12965,8 +12965,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"torna da me\",\"luchÃÂ¨\"]": {
-    "v": 2,
-    "s": 184,
+    "v": 3,
+    "s": 249,
     "t": "Torna Da Me",
     "a": "LuchÃÂ¨"
    },
@@ -13410,7 +13410,7 @@
    },
    "[\"torna da me\",\"luchÃ¨\"]": {
     "v": 5,
-    "s": 836,
+    "s": 873,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
    },
@@ -14130,7 +14130,7 @@
    },
    "m:2026-12|[\"torna da me\",\"luchÃ¨\"]": {
     "v": 3,
-    "s": 249,
+    "s": 286,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
    },
