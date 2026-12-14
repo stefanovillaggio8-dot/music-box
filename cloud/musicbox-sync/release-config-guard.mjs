@@ -3,7 +3,7 @@
 // non-secret configuration switches; never read, log, or copy secrets.
 const CRON = ['LICENSED_CLOUD_CRON_GATE_V1', 'LICENSED_CLOUD_CRON_LAUNCHER_V1', 'LICENSED_CLOUD_OIDC_SCHEDULE_V1', 'LICENSED_CLOUD_STE_RELEASE_V1', 'LICENSED_CLOUD_EXACT_PILOT_V1', 'LICENSED_CLOUD_EXACT_RECOVERY_V1', 'LICENSED_CLOUD_EXACT_PUBLICATION_RECOVERY_V1'];
 const UNAVAILABLE = ['PLAYLIST_METADATA_V1','SPOTIFY_PKCE_METADATA_V1','SPOTIFY_STE_VAULT_V1','SPOTIFY_STE_ENROLLMENT_V1','VERIFIED_WINDOWS_SPOTIFY_V1'];
-const WAKE_OFF = new Map([['WINDOWS_WAKE_HINTS_V1','disabled'], ['WINDOWS_WAKE_RUNNERS','']]);
+const WAKE_OFF = new Map([['WINDOWS_WAKE_HINTS_V1','disabled'], ['WINDOWS_WAKE_IDLE_V2','disabled'], ['WINDOWS_WAKE_RUNNERS','']]);
 const VALUES = new Set(['disabled', 'enabled']);
 
 export function assertCronReleaseCompatibility({ version, live, toml }) {

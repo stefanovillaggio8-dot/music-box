@@ -24,7 +24,7 @@ const controlled={
 export default {fetch(req,env){return worker.fetch(req,{...env,...controlled});}};
 export class Probe extends SyncQueue {constructor(ctx,env){super(ctx,{...env,...controlled});}}
 `;
-async function runtime(flag,callback){
+async function runtime(flag,callback,idle="disabled"){
   const dir=await mkdtemp(join(tmpdir(),"mb-window-wake-"));
   const portServer=createServer();await new Promise(r=>portServer.listen(0,"127.0.0.1",r));
   const port=portServer.address().port;await new Promise(r=>portServer.close(r));
@@ -35,7 +35,7 @@ async function runtime(flag,callback){
     name:"musicbox-wake-qa",main:"probe.mjs",no_bundle:true,compatibility_date:"2026-11-01",
     durable_objects:{bindings:[{name:"QUEUE",class_name:"Probe"}]},
     migrations:[{tag:"v1",new_sqlite_classes:["Probe"]}],
-    vars:{WINDOWS_WAKE_HINTS_V1:flag,WINDOWS_WAKE_RUNNERS:"local-a,local-b,cloud",
+    vars:{WINDOWS_WAKE_HINTS_V1:flag,WINDOWS_WAKE_IDLE_V2:idle,WINDOWS_WAKE_RUNNERS:"local-a,local-b,cloud",
       AUTHORIZED_AUDIO_HOSTS:"upload.wikimedia.org",RUNNER_TOKEN:legacy,PROFILE_TOKENS:JSON.stringify({[A]:pa,[B]:pb}),
       BOOT_GRANTS_ENABLED:"true",BOOT_GRANT_KEY:key(8),
       BOOT_RUNNERS:JSON.stringify({"local-a":{token:a,profiles:[A]},"local-b":{token:b,profiles:[B]},
@@ -77,12 +77,12 @@ function event(target,type,ms=2000){
     target.addEventListener(type,patch,{once:true});
   });
 }
-async function open(url,profile,token){
+async function open(url,profile,token,protocol=q){
   const ws=new WebSocket(url.replace("http","ws")+"/v1/windows-wake?profile="+encodeURIComponent(profile),
-    {protocols:[q],headers:{Authorization:"Bearer "+token}});
+    {protocols:[protocol],headers:{Authorization:"Bearer "+token}});
   const observed=[];ws.addEventListener("message",e=>observed.push(e.data));
   await Promise.race([event(ws,"open",450),event(ws,"error",450).then(()=>{throw Error("Upgrade refused");})]);
-  assert.equal(ws.protocol,q);return {ws,observed};
+  assert.equal(ws.protocol,protocol);return {ws,observed};
 }
 async function queue(url,profile,token,action,rest={}){
   const r=await fetch(url+"/v1",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
@@ -141,3 +141,21 @@ test("auth scope, post-commit wake, rollback-free idempotence, no replay, and al
   assert.ok(A3);assert.deepEqual(A3.observed,[],"no persisted hint/replay");
   assert.equal((await queue(url,A,a,"claim")).job.id,miss.id,"reconnect or legacy periodic claim finds the missed job");
 }));
+
+const v2="musicbox.runner.wake.v2";
+test("v2 disabled fails closed; v1 remains available",{skip:!bin,timeout:15000},()=>runtime("enabled",async url=>{
+  assert.notEqual(await attempt(url,A,a,{protocol:v2}),101);
+  const c=await open(url,A,a);c.ws.close();
+}));
+test("v2 socket health is scoped and work still uses authenticated HTTP",{skip:!bin,timeout:15000},()=>runtime("enabled",async url=>{
+  assert.equal(await attempt(url,A,b,{protocol:v2}),401);
+  const c=await open(url,A,a,v2);
+  const response=event(c.ws,"message");c.ws.send("mb:wake:ping");
+  assert.equal((await response).data,"mb:wake:pong");
+  assert.equal((await queue(url,A,a,"claim",{windowsWakeIdleVersion:2})).windowsIdleSafe,true);
+  assert.equal((await queue(url,A,pa,"enqueue",{link:audio,rights:true})).status,200);
+  const job=(await queue(url,A,a,"claim",{windowsWakeIdleVersion:2})).job;
+  assert.ok(job);
+  assert.notEqual((await queue(url,A,a,"claim",{windowsWakeIdleVersion:2})).windowsIdleSafe,true);
+  c.ws.close();
+},"enabled"));

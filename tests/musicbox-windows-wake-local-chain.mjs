@@ -12,6 +12,8 @@ import {join,resolve,dirname,basename} from "node:path";
 import {pathToFileURL} from "node:url";
 import {setTimeout as delay} from "node:timers/promises";
 const bin=process.env.WORKERD_BIN;
+const idleBench=process.env.MUSICBOX_QA_IDLE==="legacy"||process.env.MUSICBOX_QA_IDLE==="v2";
+const benchmarkV2=process.env.MUSICBOX_QA_IDLE==="v2";
 if(process.platform!=="linux"||!bin)throw Error("Linux: set WORKERD_BIN to the verified local binary");
 const contract="musicbox-lease-upload-v1",queueHost="musicbox-sync.stefanovillaggio8.workers.dev";
 const pubHost="musicbox-dal-telefono.stefanovillaggio8.workers.dev";
@@ -72,7 +74,7 @@ try{
     migrations:[{tag:"v1",new_sqlite_classes:["FixtureQueue"]}],
     vars:{PROFILE_TOKENS:JSON.stringify({Ste:paired}),BOOT_GRANTS_ENABLED:"true",BOOT_GRANT_KEY:grant,
       BOOT_RUNNERS:JSON.stringify({windowsqa:{token:runner,profiles:[profile]}}),NATIVE_PUBLISHER_FENCE_V1:"enabled",
-      AUTHORIZED_AUDIO_HOSTS:"upload.wikimedia.org",WINDOWS_WAKE_HINTS_V1:"enabled",WINDOWS_WAKE_RUNNERS:"windowsqa"}}));
+      AUTHORIZED_AUDIO_HOSTS:"upload.wikimedia.org",WINDOWS_WAKE_HINTS_V1:"enabled",WINDOWS_WAKE_IDLE_V2:benchmarkV2?"enabled":"disabled",WINDOWS_WAKE_RUNNERS:"windowsqa"}}));
   runtime=spawn(resolve(bin),["serve","local.json","-s","http=127.0.0.1:"+port,"--data-dir",join(tmp,"do-sqlite")],{cwd:workerDir,stdio:["ignore","ignore","pipe"]});observe(runtime);
   await ready(async()=>{const r=await fetch(origin+"/health");return r.ok&&(await r.json()).scopedRunnerContract===contract;});
   proxy=http(async(req,res)=>{
@@ -127,7 +129,7 @@ try{
     'const Native=globalThis.WebSocket; globalThis.WebSocket=class extends Native {constructor(href,options){const u=new URL(href);if(u.hostname!==F.queueHost||u.pathname!=="/v1/windows-wake")throw Error("not fixture socket"); super("ws://127.0.0.1:"+F.port+u.pathname+u.search,options);}};',
   ].join("\n"));
   const summary=[];
-  for(const [index,wake] of [[0,false],[1,true]]){
+  for(const [index,wake] of (idleBench?[[benchmarkV2?1:0,benchmarkV2]]:[[0,false],[1,true]])){
     const dir=join(tmp,"scenario-"+index);await mkdir(join(dir,"jobs"),{recursive:true});
     const config=join(dir,"config.json"),game=join(dir,"jobs","gaming-status");
     await writeFile(config,JSON.stringify({endpoint:"https://"+queueHost,profiles:[profile],runnerToken:runner,minFreeBytes:64*1024*1024}));
@@ -135,7 +137,7 @@ try{
     await stamp();const timer=setInterval(stamp,2000);
     metric={wake,claims:0,stages:0,finishes:0};
     try{
-      const env={...process.env,MUSICBOX_WINDOWS_WAKE_HINTS:wake?"1":"0"};
+      const env={...process.env,MUSICBOX_WINDOWS_WAKE_HINTS:wake?"1":"0",MUSICBOX_WINDOWS_WAKE_IDLE_V2:benchmarkV2?"1":"0"};
       child=spawn(process.execPath,["--import",pathToFileURL(preload).href,join(clientDir,"runner.mjs"),config,"--windows-service"],{cwd:dir,env,stdio:["ignore","ignore","pipe"]});observe(child);
       await ready(()=>metric.initial);
       // A settled initial/connection check makes the comparison about real idle
@@ -150,6 +152,14 @@ try{
         assert.notEqual(after.instance,connected.instance,"native Workerd did not reconstruct the queue instance");
         metric.hibernated=true;
       }
+      if(idleBench){
+        // Fixed comparison window from a settled claim, no local queue traffic except the runner.
+        const initialClaims=metric.claims,idleStart=performance.now();
+        await delay(110000);
+        console.log("idle benchmark "+JSON.stringify({mode:process.env.MUSICBOX_QA_IDLE,
+          elapsedMs:Math.round(performance.now()-idleStart),polls:metric.claims-initialClaims}));
+        assert.equal(metric.claims-initialClaims,benchmarkV2?1:3);
+      }
       const start=performance.now();
       const queued=await request("enqueue",{link:"https://upload.wikimedia.org/wikipedia/commons/a/ab/musicbox-qa-qa"+index+".wav",title:"Generated QA tone",rights:true});
       const completed=await ready(async()=>{const v=await request("list");return v.items.find(x=>x.id===queued.id&&x.state==="completed");},wake?12000:46000);
@@ -160,7 +170,7 @@ try{
       console.log("fixture scenario "+JSON.stringify(summary.at(-1)));
     }finally{clearInterval(timer);await stop(child);}
   }
-  assert(summary[0].claimMs>20000);assert(summary[1].claimMs<10000);assert(summary[1].claimMs<summary[0].claimMs);
+  if(!idleBench){assert(summary[0].claimMs>20000);assert(summary[1].claimMs<10000);assert(summary[1].claimMs<summary[0].claimMs);}
   console.log(JSON.stringify({summary,realWorkerd:true,realFfmpeg:true,isolatedTestSignal:true,windowsServiceModeOnLinux:true,syntheticPublisher:true,production:false},null,2));
 }finally{
   await stop(child);await stop(runtime);

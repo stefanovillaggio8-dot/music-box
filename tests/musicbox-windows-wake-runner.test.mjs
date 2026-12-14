@@ -17,7 +17,9 @@ const hint=JSON.stringify({type:"wake",version:1});
 const frame=value=>Buffer.concat([Buffer.from([0x81,Buffer.byteLength(value)]),Buffer.from(value)]);
 const quiet=160, poll=1350, gamePoll=410;
 
-async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=false,failClaims=false}={}){
+async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=false,failClaims=false,v2=false,denyIdle=false}={}){
+  const wireProtocol=v2?"musicbox.runner.wake.v2":protocol;
+  let blackhole=false,pings=0,failedClaimsRemaining=0;
   const dir=await mkdtemp(join(tmpdir(),"mb-runner-wake-"));
   await mkdir(join(dir,"jobs"));
   await writeFile(join(dir,"jobs","gaming-status"),Date.now()+":"+(gaming?"1":"0"));
@@ -38,8 +40,9 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
       active++;peak=Math.max(active,peak);
       if(holdMs)await delay(holdMs);
       active--;
-      res.statusCode=failClaims&&value.action==="claim"?503:200;
-      res.end(JSON.stringify({ok:res.statusCode===200,job:null}));
+      res.statusCode=value.action==="claim"&&(failClaims||failedClaimsRemaining>0)?503:200;
+      if(res.statusCode===503&&failedClaimsRemaining>0)failedClaimsRemaining--;
+      res.end(JSON.stringify({ok:res.statusCode===200,job:null,...(v2&&!denyIdle?{windowsIdleSafe:true}:{})}));
     }catch(error){wireError??=error;res.writeHead(500).end();}
   });
   server.on("connection",socket=>{
@@ -52,13 +55,30 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
       assert.equal(new URL(req.url,"http://127.0.0.1").pathname,"/v1/windows-wake");
       assert.deepEqual([...new URL(req.url,"http://127.0.0.1").searchParams],[["profile",profile]]);
       assert.equal(req.headers.authorization,"Bearer "+token);
-      assert.equal(req.headers["sec-websocket-protocol"],protocol);
+      assert.equal(req.headers["sec-websocket-protocol"],wireProtocol);
       assert.equal(req.headers.origin,undefined);
       if(transport==="redirect"){socket.end("HTTP/1.1 302 Found\r\nLocation: /forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");return;}
       if(transport==="404"){socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");return;}
       const accept=createHash("sha1").update(req.headers["sec-websocket-key"]+"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
-      socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accept+"\r\nSec-WebSocket-Protocol: "+protocol+"\r\n\r\n");
+      socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accept+"\r\nSec-WebSocket-Protocol: "+wireProtocol+"\r\n\r\n");
       wakeSocket=socket;
+      if(v2){
+        let pending=Buffer.alloc(0);
+        socket.on("data",chunk=>{
+          pending=Buffer.concat([pending,chunk]);
+          while(pending.length>=6){
+            const opcode=pending[0]&15,n=pending[1]&127;
+            if(n>=126||!(pending[1]&128))return socket.destroy();
+            if(pending.length<n+6)return;
+            const key=pending.subarray(2,6), decoded=Buffer.from(pending.subarray(6,n+6));
+            for(let i=0;i<n;i++)decoded[i]^=key[i%4];
+            pending=pending.subarray(n+6);
+            if(opcode===1&&decoded.toString()==="mb:wake:ping"){
+              pings++;if(!blackhole)socket.write(frame("mb:wake:pong"));
+            }else if(opcode===8){socket.end(Buffer.from([0x88,0]));return;}
+          }
+        });
+      }
     }catch(error){wireError??=error;socket.destroy();}
   });
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -71,7 +91,8 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
   });
   const url="http://127.0.0.1:"+server.address().port;
   const config=join(dir,"config.json"),preload=join(dir,"preload.mjs");
-  const env={...process.env};delete env.MUSICBOX_WINDOWS_WAKE_HINTS;
+  const env={...process.env};delete env.MUSICBOX_WINDOWS_WAKE_HINTS;delete env.MUSICBOX_WINDOWS_WAKE_IDLE_V2;
+  if(v2)env.MUSICBOX_WINDOWS_WAKE_IDLE_V2="1";
   if(optIn)env.MUSICBOX_WINDOWS_WAKE_HINTS="1";
   await writeFile(config,JSON.stringify({endpoint:origin,runnerToken:token,profiles:[profile],minFreeBytes:64*1024*1024}));
   await writeFile(preload,`
@@ -85,7 +106,7 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
     path.win32.isAbsolute=p=>p===${JSON.stringify(dirname(runner))}||windowsPath(p);
     Object.defineProperty(process,"platform",{value:"win32"});
     if(${diskFull})fs.promises.statfs=async()=>({bsize:4096n,bavail:0n});
-    const compress=n=>n===35000?${poll}:n===6000?${gamePoll}:n===2000?30:n;
+    const compress=n=>n>=65000&&n<=70000?2700:n===20000?300:n===5000?180:n===35000?${poll}:n===6000?${gamePoll}:n===2000?30:n;
     const sleep=timers.setTimeout,timeout=globalThis.setTimeout;
     timers.setTimeout=(n,...args)=>sleep(compress(n),...args);
     globalThis.setTimeout=(callback,n,...args)=>timeout(callback,compress(n),...args);
@@ -119,7 +140,7 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
       assert.ok(test(),"runner did not reach phase: "+JSON.stringify(events));
     },
     send(value=hint,n=1){assert.ok(wakeSocket&&!wakeSocket.destroyed);for(let i=0;i<n;i++)wakeSocket.write(frame(value));},
-    hold(ms){holdMs=ms;},maxInFlight:()=>peak
+    hold(ms){holdMs=ms;},maxInFlight:()=>peak,pings:()=>pings,blackhole(){blackhole=true;},failNext(n){failedClaimsRemaining=n;}
   };
 }
 
@@ -172,3 +193,44 @@ for(const inhibit of ["gaming","diskFull","failClaims"]){
     if(inhibit!=="failClaims")assert.equal(f.items("claim").length,0);
   });
 }
+
+test("v2 fresh pongs and server idle decision skip the short poll, hint still wakes",async t=>{
+  const f=await fixture(t,{v2:true});
+  await f.wait(()=>f.items("claim").length===2&&f.pings()>=1);
+  await delay(poll+150);
+  assert.equal(f.items("claim").length,2);
+  f.send();
+  await f.wait(()=>f.items("claim").length===3);
+  assert.ok(f.pings()>1);
+  assert.ok(f.items("claim").every(e=>e.value.windowsWakeIdleVersion===2));
+});
+
+test("v2 blackholed pongs interrupt the long wait and restore fallback",async t=>{
+  const f=await fixture(t,{v2:true});
+  await f.wait(()=>f.items("claim").length===2&&f.pings()>=1);
+  f.blackhole();
+  await f.wait(()=>f.items("claim").length===3);
+  const claims=f.items("claim");
+  assert.ok(claims[2].at-claims[1].at<poll);
+  await f.wait(()=>f.items("claim").length===4);
+  assert.ok(f.items("claim")[3].at-claims[2].at<poll+350);
+});
+
+test("v2 without an authoritative empty-queue decision uses the short poll",async t=>{
+  const f=await fixture(t,{v2:true,denyIdle:true});
+  await f.wait(()=>f.items("claim").length===3);
+  const claims=f.items("claim");
+  assert.ok(claims[2].at-claims[1].at<poll+350);
+});
+
+test("v2 immediately retries a failed safety claim once, not in a tight loop",async t=>{
+  const f=await fixture(t,{v2:true});
+  await f.wait(()=>f.items("claim").length===2&&f.pings()>=1);
+  f.failNext(2);
+  await f.wait(()=>f.items("claim").length>=4);
+  const claims=f.items("claim");
+  assert.ok(claims[2].at-claims[1].at>poll+350);
+  assert.ok(claims[3].at-claims[2].at<350);
+  await f.wait(()=>f.items("claim").length>=5);
+  assert.ok(f.items("claim")[4].at-claims[3].at>poll-150);
+});

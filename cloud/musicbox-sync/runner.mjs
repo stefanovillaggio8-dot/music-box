@@ -482,11 +482,14 @@ if(cloud){
 function windowsWakeHints(){
   if(mode!=="--windows-service"||process.platform!=="win32"||
      process.env.MUSICBOX_WINDOWS_WAKE_HINTS!=="1"||typeof WebSocket!=="function")return null;
-  const protocol="musicbox.runner.wake.v1";
+  // Serial claim requests for several profiles cannot share a 20s retry margin.
+  const idleV2=process.env.MUSICBOX_WINDOWS_WAKE_IDLE_V2==="1"&&new Set(config.profiles).size===1&&config.profiles.length===1;
+  const protocol=idleV2?"musicbox.runner.wake.v2":"musicbox.runner.wake.v1";
+  const profiles=new Set(config.profiles), healthy=new Set();
   let pending=false,interrupt=null;
   const wake=()=>{pending=true;interrupt?.();};
 
-  for(const profile of new Set(config.profiles)){
+  for(const profile of profiles){
     const url=new URL("/v1/windows-wake",endpoint);
     url.protocol="wss:";
     url.searchParams.set("profile",profile);
@@ -497,10 +500,19 @@ function windowsWakeHints(){
         // Native Node WebSocket rejects redirects; use only the already-validated boot origin.
         ws=new WebSocket(url,{protocols:[protocol],headers:{authorization:"Bearer "+config.runnerToken}});
       }catch{return;} // Older native runtime without headers: leave ordinary polling alone.
-      let retired=false,openedAt=null;
+      let retired=false,openedAt=null,pingTimer,pongTimer;
+      const ping=()=>{
+        if(retired)return;
+        try{
+          pongTimer=setTimeout(retire,5000);pongTimer.unref();
+          ws.send("mb:wake:ping");
+        }catch{retire();}
+      };
       function retire(){
         if(retired)return;
         retired=true;clearTimeout(handshake);
+        clearTimeout(pingTimer);clearTimeout(pongTimer);
+        if(healthy.delete(profile))wake();
         if(openedAt!==null&&performance.now()-openedAt>=35000)failures=0;
         try{ws.close();}catch{}
         // 404/denial/offline are all optional/unavailable. No fast reconnect loop.
@@ -513,9 +525,16 @@ function windowsWakeHints(){
         if(retired)return;
         if(ws.protocol!==protocol){retire();return;}
         clearTimeout(handshake);openedAt=performance.now();wake();
+        if(idleV2)ping();
       },{once:true});
       ws.addEventListener("message",event=>{
         if(retired||openedAt===null||typeof event.data!=="string"||event.data.length>64)return;
+        if(idleV2&&event.data==="mb:wake:pong"&&pongTimer){
+          clearTimeout(pongTimer);pongTimer=null;
+          healthy.add(profile);
+          pingTimer=setTimeout(ping,20000);pingTimer.unref();
+          return;
+        }
         try{
           const hint=JSON.parse(event.data);
           if(hint?.type==="wake"&&hint.version===1&&Object.keys(hint).length===2)wake();
@@ -527,11 +546,13 @@ function windowsWakeHints(){
     connect();
   }
   return {
+    canIdle(){return idleV2&&profiles.size>0&&healthy.size===profiles.size;},
+    idleV2,
     clear(){pending=false;},
     wait(ms){
       return new Promise(resolve=>{
         let canWake=false;
-        const original=setTimeout(done,ms);
+        const original=setTimeout(done,Math.ceil(ms));
         // Coalesce bursts/initial opens without enabling a claim flood.
         const floor=setTimeout(()=>{canWake=true;interrupt();},2000);
         interrupt=()=>{if(canWake&&pending)done();};
@@ -544,9 +565,12 @@ function windowsWakeHints(){
   };
 }
 const wakeHints=windowsWakeHints();
-let next=0,lastGamingHeartbeat=0;
+let next=0,lastGamingHeartbeat=0,extendedIdleWait=false;
 while(!cloud){
-  let wait=35000, wakeEligible=true;
+  const started=performance.now();
+  const retryNowOnFailure=extendedIdleWait;
+  extendedIdleWait=false;
+  let wait=35000,wakeEligible=true,idleSafe=!!wakeHints?.idleV2,claimFailed=false;
   try{
     const paused=await gaming()?"gaming":!await hasSpace(64*1024)?"storage":"";
     if(paused)wakeEligible=false;
@@ -562,13 +586,25 @@ while(!cloud){
       for(let i=0;i<config.profiles.length;i++){
         const profile=config.profiles[(next+i)%config.profiles.length];
         if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
-        const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1,
-           ...(mode==="--windows-service"&&process.platform==="win32"?{verifiedWindowsBatchVersion:1}:{})}).catch(()=>{wakeEligible=false;return {job:null};});
+        const {job,windowsIdleSafe}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1,
+           ...(idleSafe?{windowsWakeIdleVersion:2}:{}),
+           ...(mode==="--windows-service"&&process.platform==="win32"?{verifiedWindowsBatchVersion:1}:{})}).catch(()=>{wakeEligible=false;claimFailed=true;return {job:null};});
+        if(windowsIdleSafe!==true||job)idleSafe=false;
         if(job){next=(next+i+1)%config.profiles.length;if(await downloadAndPublish(profile,job)==="gaming")wait=6000;break;}
       }
     }
   }catch{wakeEligible=false;}
-  if(wakeHints&&wakeEligible&&wait===35000)await wakeHints.wait(wait);
+  // One immediate retry after an extended wait, not a tight retry loop.
+  if(claimFailed&&retryNowOnFailure)continue;
+  if(wakeHints&&wakeEligible&&wait===35000){
+    // Leave 20s inside the 90s durable readiness window, including the next HTTP timeout.
+    // Unknown/delayed/active jobs stay on the original safety path.
+    if(idleSafe&&wakeHints.canIdle()){
+      wait=Math.max(0,70000-(performance.now()-started));
+      extendedIdleWait=wait>35000;
+    }
+    await wakeHints.wait(wait);
+  }
   else{
     wakeHints?.clear();
     await sleep(wait);
