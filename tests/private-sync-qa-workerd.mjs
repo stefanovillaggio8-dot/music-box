@@ -17,7 +17,13 @@ function start(expiry=until){
     bindings:{QA_MODE:"isolated-fixture-v1",QA_TOKEN:token,QA_UNTIL:expiry},
     outboundService:()=>{outbound++;return new Response("No external HTTP allowed",{status:451});}
   }]};
-  return new Miniflare(typeof convertV4MiniflareOptions==="function"?convertV4MiniflareOptions(options):options);
+  // Miniflare v5 persists resources via resourcePersistencePath; the v4
+  // compatibility converter does not preserve the old durableObjectsPersist path.
+  if(typeof convertV4MiniflareOptions==="function"){
+    const {rootPath,durableObjectsPersist,...legacy}=options;
+    return new Miniflare({...convertV4MiniflareOptions(legacy),resourcePersistencePath:db});
+  }
+  return new Miniflare(options);
 }
 let mf;
 const call=async(action,more={},auth=token,headers={})=>{
