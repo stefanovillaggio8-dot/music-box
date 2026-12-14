@@ -4,6 +4,10 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 
 [vars]
+# Private playlist sync remains off until a verified, explicit profile pilot.
+PRIVATE_PLAYLIST_REUSE_V1 = "disabled"
+PRIVATE_PLAYLIST_REUSE_EDITS_V1 = "disabled"
+PRIVATE_PLAYLIST_REUSE_PROFILES = ""
 INDEPENDENT_TRACK_AUTOSTART_V1 = "enabled"
 INDEPENDENT_TRACK_LINK_V1 = "enabled"
 INDEPENDENT_TRACK_AUTOSTART_PROFILES = "Ste"
