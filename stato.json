@@ -1579,7 +1579,7 @@
    },
    "[\"ballon d'or\",\"gemitaiz, nayt\"]": {
     "v": 7,
-    "s": 906,
+    "s": 930,
     "t": "Ballon d'Or",
     "a": "Gemitaiz, nayt"
    },
@@ -1902,8 +1902,8 @@
     "a": "Carla Morrison"
    },
    "[\"tutti\",\"calcutta\"]": {
-    "v": 14,
-    "s": 1558,
+    "v": 15,
+    "s": 1606,
     "t": "Tutti",
     "a": "Calcutta"
    },
@@ -5263,7 +5263,7 @@
    },
    "m:2026-12|[\"ballon d'or\",\"gemitaiz, nayt\"]": {
     "v": 3,
-    "s": 299,
+    "s": 323,
     "t": "Ballon d'Or",
     "a": "Gemitaiz, nayt"
    },
@@ -5676,8 +5676,8 @@
     "a": "TonyPitony"
    },
    "m:2026-12|[\"tutti\",\"calcutta\"]": {
-    "v": 6,
-    "s": 570,
+    "v": 7,
+    "s": 625,
     "t": "Tutti",
     "a": "Calcutta"
    },
