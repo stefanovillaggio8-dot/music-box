@@ -2,6 +2,32 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="strict-origin" />
+  <script>
+    /* MB_STE_OAUTH_CALLBACK_V1: never hand the code to the legacy handler. */
+    (function () {
+      var u = new URL(location.href), q = u.searchParams;
+      var state = q.get("state") || "";
+      if (u.origin !== "https://stefanovillaggio8-dot.github.io" ||
+          u.pathname !== "/music-box/" || !state.startsWith("mbste1.")) return;
+      var code = q.get("code") || "", providerError = q.get("error"), denied = providerError === "access_denied";
+      var value = null;
+      try {
+        var pending = sessionStorage.getItem("mb.ste.spotify.state.v1");
+        sessionStorage.removeItem("mb.ste.spotify.state.v1");
+        if (pending === state && /^mbste1\.[A-Za-z0-9_-]{43}$/.test(state) &&
+            q.getAll("state").length === 1 && q.getAll("code").length <= 1 &&
+            q.getAll("error").length <= 1 && ((Boolean(code) && providerError === null) || (denied && !code)) && code.length <= 4096)
+          value = {state:state,code:code,denied:denied};
+      } catch (_) {}
+      window.MusicBoxSteOAuthReturn = Object.freeze({handled:true,take:function () {
+        var r = value; value = null; return r;
+      }});
+      ["code","state","error","error_description","error_uri"].forEach(function (k) { q.delete(k); });
+      try { history.replaceState(null,"",u.pathname+u.search+u.hash); }
+      catch (_) { location.replace(u.pathname+u.search+u.hash); }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f0f14" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -41,6 +67,7 @@
          tempo il permesso andava perso. Qui lo scambio parte subito e dura
          meno di un secondo. */
       (function () {
+        if (window.MusicBoxSteOAuthReturn && window.MusicBoxSteOAuthReturn.handled) return;
         var SERVIZIO = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
         function traccia(riga) {
           try {
@@ -915,7 +942,12 @@
             <label><input id="pcSyncRights" type="checkbox" required/> Ho il permesso di convertire e pubblicare questo file</label>
             <button type="submit" class="cloud-btn">Metti in coda</button>
           </form>
-          <form id="pcSpotifyForm">
+          <div id="pcSteSpotifyEnrollment" hidden>
+             <button id="pcSteSpotifyConnect" class="cloud-btn" type="button" hidden>Collega Spotify per Ste</button>
+             <button id="pcSteSpotifyDisconnect" class="cloud-btn" type="button" hidden>Scollega Spotify da Ste</button>
+             <p id="pcSteSpotifyStatus" role="status"></p>
+           </div>
+           <form id="pcSpotifyForm">
             <label for="pcSpotifyLink">Incolla un link Spotify</label>
             <input id="pcSpotifyLink" type="text" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/…" required maxlength="250"/>
             <button type="submit" id="pcSpotifyPreview" class="cloud-btn">Anteprima senza login Spotify</button>
@@ -1830,7 +1862,7 @@ Ste lo chiedeva perche' i due modi non si capivano. -->
 <script src="spotify-plan.js?v=6838"></script>
 <script src="playlist-file.js?v=6838"></script>
 <script src="upload-outbox.js?v=6838"></script>
-<script src="app.js?v=6838&amp;words=23&amp;room=4"></script>
+<script src="app.js?v=6838&amp;words=23&amp;room=4&amp;steoauth=1"></script>
 <script src="stanza.js?v=6570&amp;room=8"></script>
 <script src="amici-online.js?v=6570"></script>
 <script src="discord-presence.js?v=6570"></script>

@@ -1,4 +1,4 @@
-const CACHE = "spotifynonavraiimieisoldi-v6838";
+const CACHE = "spotifynonavraiimieisoldi-v6838-steoauth1";
 /* Le canzoni offline stanno in una cache SEPARATA dai file dell'app.
    Motivo (Ste, 20/10/2026): "ho messo 2gb e quando diego toglie la
    connessione non gli si apre l'app". Con le canzoni e i file dell'app
@@ -58,7 +58,7 @@ const CORE = [
   "./spotify-plan.js?v=6838",
   "./playlist-file.js?v=6838",
   "./upload-outbox.js?v=6838",
-  "./app.js?v=6838&words=23&room=4",
+  "./app.js?v=6838&words=23&room=4&steoauth=1",
   "./stanza.js?v=6570&room=8",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -119,7 +119,7 @@ const OFFLINE_SHELL = [
   "./spotify-plan.js?v=6838",
   "./playlist-file.js?v=6838",
   "./upload-outbox.js?v=6838",
-  "./app.js?v=6838&words=23&room=4",
+  "./app.js?v=6838&words=23&room=4&steoauth=1",
   "./stanza.js?v=6570&room=8",
   "./amici-online.js?v=6570",
   "./discord-presence.js?v=6570",
@@ -1077,6 +1077,10 @@ const backgroundOfflineLimit=12;
 self.addEventListener("message", (event) => {
   const data = (event && event.data) || {};
   const tipo = data.type || "";
+  if (tipo === "MB_STE_OAUTH_GUARD_V1") {
+    event.ports?.[0]?.postMessage({ protected: true });
+    return;
+  }
   if (tipo === "SKIP_WAITING") {
     self.skipWaiting();
     return;
@@ -1694,6 +1698,25 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
   if (event.request.method !== "GET" || event.request.destination === "video") return;
+
+  // A consent return is never a cache key and must not fall back to an old shell.
+  if(event.request.mode==="navigate"&&url.origin==="https://stefanovillaggio8-dot.github.io"&&
+     url.pathname==="/music-box/"&&(url.searchParams.get("state")||"").startsWith("mbste1.")){
+    event.respondWith((async()=>{
+      try{
+        const r=await fetch(event.request,{cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",
+          signal:AbortSignal.timeout(10000)});
+        if(r.ok&&!r.redirected&&(r.headers.get("content-type")||"").includes("text/html")&&
+           (await r.clone().text()).includes("MB_STE_OAUTH_CALLBACK_V1: never hand the code to the legacy handler.")){
+          const h=new Headers(r.headers);h.set("cache-control","no-store");h.set("referrer-policy","no-referrer");
+          return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});
+        }
+      }catch{}
+      return new Response("Il collegamento Spotify non è stato completato. Riapri Music Box e riprova dalla coda di Ste.",
+        {status:503,headers:{"cache-control":"no-store","referrer-policy":"no-referrer","content-type":"text/plain; charset=utf-8"}});
+    })());
+    return;
+  }
 
   /* Le canzoni sono ospitate su raw.githubusercontent.com, fuori dall'origine
      della pagina: prima venivano escluse e quindi le copie offline non suonavano. */

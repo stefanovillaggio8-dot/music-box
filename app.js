@@ -19121,7 +19121,7 @@ if (sicura) {
     const controller=new AbortController();
     const abort=()=>controller.abort();
     let timedOut=false;
-    const timer=setTimeout(()=>{timedOut=true;abort();},10000);
+    const timer=setTimeout(()=>{timedOut=true;abort();},action==="spotify-ste-finish"?15000:10000);
     if(parentSignal?.aborted)abort();
     else parentSignal?.addEventListener("abort",abort,{once:true});
     try{
@@ -19679,7 +19679,93 @@ if (sicura) {
       }
     }}
   }
+  const _pcSteSpotifyOrigin="https://stefanovillaggio8-dot.github.io";
+  const _pcSteSpotifyStateKey="mb.ste.spotify.state.v1";
+  let _pcSteSpotifyBusy=false;
+  async function _pcSteSpotifyHasGuard(){
+    const controller=navigator.serviceWorker?.controller;
+    if(!controller||typeof MessageChannel!=="function")return false;
+    return new Promise(resolve=>{
+      const channel=new MessageChannel();
+      let timer;
+      const done=valid=>{clearTimeout(timer);channel.port1.close();resolve(valid);};
+      channel.port1.onmessage=e=>done(e.data?.protected===true&&controller===navigator.serviceWorker?.controller);
+      timer=setTimeout(()=>done(false),1000);
+      try{controller.postMessage({type:"MB_STE_OAUTH_GUARD_V1"},[channel.port2]);}catch{done(false);}
+    });
+  }
+  async function _pcSteSpotifyPaint(){
+    const area=$("pcSteSpotifyEnrollment"),button=$("pcSteSpotifyConnect"),off=$("pcSteSpotifyDisconnect"),message=$("pcSteSpotifyStatus");
+    if(!area||!button||!off||!message)return;
+    const key=profile==="Ste"&&location.origin===_pcSteSpotifyOrigin?LS.get(_pcKey("Ste"),""):"";
+    area.hidden=true;button.hidden=true;off.hidden=true;
+    if(!key||_pcSteSpotifyBusy)return;
+    try{
+      const data=await _pcSyncCall("Ste",key,"spotify-ste-status");
+      if(profile!=="Ste"||key!==LS.get(_pcKey("Ste"),"")||_pcSteSpotifyBusy)return;
+      if(!["linked","unlinked","expired"].includes(data.state))return;
+      area.hidden=false;
+      button.hidden=data.state==="linked"||data.canEnroll!==true;
+      off.hidden=data.state!=="linked"&&data.state!=="expired";
+      message.textContent=data.state==="linked"?"Spotify collegato in sola lettura per Ste.":data.state==="expired"?
+        "Il permesso Spotify di Ste è scaduto.":data.canEnroll===true?"Scegli il tuo account Spotify nella schermata di consenso.":"Spotify non è ancora collegato.";
+    }catch{/* Old or disabled Workers retain the existing conversion UI. */}
+  }
+  $("pcSteSpotifyConnect")?.addEventListener("click",async()=>{
+    if(profile!=="Ste"||_pcSteSpotifyBusy||location.origin!==_pcSteSpotifyOrigin)return;
+    const key=LS.get(_pcKey("Ste"),"");
+    if(!key)return;
+    _pcSteSpotifyBusy=true;
+    try{
+      if(!await _pcSteSpotifyHasGuard())
+        throw Error("Aggiorna e riapri Music Box prima di collegare Spotify.");
+      const start=await _pcSyncCall("Ste",key,"spotify-ste-start");
+      if(profile!=="Ste"||key!==LS.get(_pcKey("Ste"),""))return;
+      const u=new URL(start.url);
+      const state=u.searchParams.get("state");
+      if(u.origin!=="https://accounts.spotify.com"||u.pathname!=="/authorize"||u.username||u.password||u.hash||
+         u.searchParams.get("redirect_uri")!==_pcSteSpotifyOrigin+"/music-box/"||!/^mbste1\.[A-Za-z0-9_-]{43}$/.test(state||""))
+        throw Error("Collegamento Spotify non verificabile");
+      sessionStorage.setItem(_pcSteSpotifyStateKey,state);
+      $("pcSteSpotifyStatus").textContent="Sto aprendo il consenso ufficiale di Spotify.";
+      location.assign(u.href);
+    }catch(error){$("pcSteSpotifyStatus").textContent=error.message||"Collegamento non riuscito.";}
+    finally{_pcSteSpotifyBusy=false;}
+  });
+  $("pcSteSpotifyDisconnect")?.addEventListener("click",async()=>{
+    if(profile!=="Ste"||_pcSteSpotifyBusy||location.origin!==_pcSteSpotifyOrigin)return;
+    const key=LS.get(_pcKey("Ste"),"");
+    if(!key||!window.confirm("Scollegare Spotify da Ste? I brani già pubblicati non cambieranno."))return;
+    _pcSteSpotifyBusy=true;
+    try{await _pcSyncCall("Ste",key,"spotify-ste-disconnect");}
+    catch(error){toast(error.message||"Non ho potuto scollegare Spotify.");}
+    finally{_pcSteSpotifyBusy=false;void _pcSteSpotifyPaint();}
+  });
+  async function _pcSteSpotifyCallback(){
+    if(!window.MusicBoxSteOAuthReturn?.handled)return;
+    const result=window.MusicBoxSteOAuthReturn.take();
+    const key=profile==="Ste"&&location.origin===_pcSteSpotifyOrigin?LS.get(_pcKey("Ste"),""):"";
+    if(!result||!key){toast("Collegamento Spotify non completato: riparti dalla coda di Ste.");return;}
+    _pcSteSpotifyBusy=true;
+    try{
+      let finished=await _pcSyncCall("Ste",key,result.denied?"spotify-ste-cancel":"spotify-ste-finish",
+        {state:result.state,...(result.denied?{}:{code:result.code})});
+      if(finished.state==="confirm-account"){
+        if(typeof finished.label!=="string"||!finished.label||finished.label.length>270||
+           !/^[A-Za-z0-9_-]{43}$/.test(finished.ticket||"")||profile!=="Ste"||key!==LS.get(_pcKey("Ste"),""))
+          throw Error("Account Spotify non verificabile.");
+        const recognized=window.confirm("Spotify ha indicato questo account: "+finished.label+
+          ". Conferma solo se è il tuo account Spotify del profilo Ste.");
+        finished=await _pcSyncCall("Ste",key,recognized?"spotify-ste-confirm":"spotify-ste-cancel",
+          {state:result.state,...(recognized?{ticket:finished.ticket}:{})});
+      }
+      toast(finished.state==="linked"?"Spotify collegato in sola lettura per Ste.":"Non hai collegato Spotify.");
+    }catch(error){toast(error.message||"Collegamento Spotify non riuscito.");}
+    finally{_pcSteSpotifyBusy=false;void _pcSteSpotifyPaint();}
+  }
+  void _pcSteSpotifyCallback();
   function _pcSyncPanelRefresh(includePlans=true){
+    void _pcSteSpotifyPaint();
     // Start the optional combined read before the plain queue render joins it.
     if(includePlans)void _pcSpotifyList({shareQueue:true});
     void _pcSyncRefresh();
@@ -25656,6 +25742,7 @@ async function _spotifyControllaLavoro(id, totale, profilo) {
 /* Se Spotify mi rimanda qui dopo il login, chiudo la finestrella e faccio
    partire tutto senza toccare niente. */
 async function _spotifyRientro() {
+  if(window.MusicBoxSteOAuthReturn?.handled)return;
   let q = null;
   try { q = new URLSearchParams(window.location.search); } catch (e) { q = null; }
   let code = q ? (q.get("code") || "") : "";

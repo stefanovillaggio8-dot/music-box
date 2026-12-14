@@ -1,29 +1,35 @@
 // Production integration candidate. Metadata only; no audio acquisition.
 // Requires a separately approved and explicitly configured trusted service.
+import { makeSteSpotifyVault, steSpotifyVaultEnabled, steSpotifyGrantEpoch } from "./spotify-ste-vault.mjs";
+
 const JOB_KEY="playlist-metadata-jobs:v1", MAX_JOBS=8, MAX_ATTEMPTS=3, LEASE_MS=120000;
 export const VERIFIED_PLAYLIST_ORIGIN="spotify-verified";
 const TRACK_ID=/^[A-Za-z0-9]{22}$/, PLAN_ID=/^[a-f0-9]{40}$/;
 const SOURCE=/^[a-z0-9][a-z0-9-]{0,63}$/;
 const canonicalLink=id=>"https://open.spotify.com/playlist/"+id;
 const PKCE_SOURCE="spotify-web-api-pkce";
-const hasPkceBinding=env=>env.SPOTIFY_PKCE_METADATA_V1==="enabled"&&
+const boundPkceVault=env=>typeof env.SPOTIFY_PKCE_VAULT?.read==="function"&&typeof env.SPOTIFY_PKCE_VAULT?.compareAndSwap==="function";
+export const stePkceUsesQueueStorage=(env,profile)=>env.PLAYLIST_METADATA_SOURCE===PKCE_SOURCE&&
+  !boundPkceVault(env)&&steSpotifyVaultEnabled(env,profile);
+const hasPkceBinding=(env,profile)=>env.SPOTIFY_PKCE_METADATA_V1==="enabled"&&
   /^[a-f0-9]{32}$/i.test(env.SPOTIFY_CLIENT_ID||"")&&
-  typeof env.SPOTIFY_PKCE_VAULT?.read==="function"&&typeof env.SPOTIFY_PKCE_VAULT?.compareAndSwap==="function"&&
+  (boundPkceVault(env)||steSpotifyVaultEnabled(env,profile))&&
   typeof env.SPOTIFY_METADATA_RIGHTS?.authorize==="function";
 export function metadataEnabled(env,profile){
   return env?.PLAYLIST_METADATA_V1==="enabled"&&SOURCE.test(env.PLAYLIST_METADATA_SOURCE||"")&&
     typeof profile==="string"&&typeof env.PLAYLIST_METADATA_PROFILES==="string"&&
     env.PLAYLIST_METADATA_PROFILES.split(",").map(s=>s.trim()).includes(profile)&&
-    (env.PLAYLIST_METADATA_SOURCE===PKCE_SOURCE?hasPkceBinding(env):typeof env.PLAYLIST_METADATA_PROVIDER?.getVerifiedPlaylist==="function");
+    (env.PLAYLIST_METADATA_SOURCE===PKCE_SOURCE?hasPkceBinding(env,profile):typeof env.PLAYLIST_METADATA_PROVIDER?.getVerifiedPlaylist==="function");
 }
-export async function readConfiguredMetadataPlaylist(env,request,fetcher=fetch){
+export async function readConfiguredMetadataPlaylist(env,request,fetcher=fetch,storage){
   if(!metadataEnabled(env,request?.profile))throw Error("Metadata provider not available");
   if(env.PLAYLIST_METADATA_SOURCE!==PKCE_SOURCE)return env.PLAYLIST_METADATA_PROVIDER.getVerifiedPlaylist(request);
   // Lazy imports leave the Windows runner and every other provider independent of this opt-in.
   const [{createSpotifyAuthorizedReader},{createSpotifyPkceTokenSource}]=await Promise.all([
     import("./spotify-authorized-reader.mjs"),import("./spotify-pkce-token-source.mjs")]);
   const profile=request.profile;
-  const tokenSource=createSpotifyPkceTokenSource({profile,clientId:env.SPOTIFY_CLIENT_ID,vault:env.SPOTIFY_PKCE_VAULT,fetcher});
+  const vault=boundPkceVault(env)?env.SPOTIFY_PKCE_VAULT:profile==="Ste"?makeSteSpotifyVault({storage,env}):null;
+  const tokenSource=createSpotifyPkceTokenSource({profile,clientId:env.SPOTIFY_CLIENT_ID,vault,fetcher});
   const reader=createSpotifyAuthorizedReader({profile,tokenSource,
     authorize:input=>env.SPOTIFY_METADATA_RIGHTS.authorize(input),fetcher});
   return reader.getVerifiedPlaylist(request);
@@ -104,12 +110,15 @@ export async function playlistMetadataRequest({storage,env,body,normalizeLink,no
   if(!TRACK_ID.test(id))return result(400,"Incolla un link diretto a una playlist Spotify");
   return transact(storage,async(tx,jobs)=>{
     const time=now(),existing=jobs.find(j=>j.id===id&&j.profile===body.profile);
+    const local=stePkceUsesQueueStorage(env,body.profile),epoch=local?await steSpotifyGrantEpoch(tx,time):null;
+    if(local&&!epoch)return result(409,"Collega Spotify una volta per il profilo Ste.");
     if(existing){
       // A new explicit import rechecks the playlist, not a stale cached ready snapshot.
       // Pending/reading requests still coalesce; the previous immutable plan remains intact.
-      if(["ready","error"].includes(existing.state)&&body.rights===true&&verifiedWindowsEnabled(env,body.profile)){
+      const windows=body.rights===true&&verifiedWindowsEnabled(env,body.profile);
+      if((local&&existing.grantEpoch!==epoch)||(["ready","error"].includes(existing.state)&&windows)){
         Object.assign(existing,{state:"pending",attempts:0,retryAt:time,received:0,
-          total:null,planId:null,error:null,authorizedWindowsImport:true});
+          total:null,planId:null,error:null,authorizedWindowsImport:windows,...(local?{grantEpoch:epoch}:{})});
         delete existing.lease;delete existing.until;
         await tx.put(JOB_KEY,jobs);
       }
@@ -118,15 +127,18 @@ export async function playlistMetadataRequest({storage,env,body,normalizeLink,no
     }
     if(jobs.length>=MAX_JOBS)return result(409,"Limite richieste raggiunto");
     const job={id,profile:body.profile,state:"pending",attempts:0,retryAt:time,received:0,
-      ...(body.rights===true&&verifiedWindowsEnabled(env,body.profile)?{authorizedWindowsImport:true}:{})};
+      ...(local?{grantEpoch:epoch}:{}),...(body.rights===true&&verifiedWindowsEnabled(env,body.profile)?{authorizedWindowsImport:true}:{})};
     jobs.push(job);await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time);
     return {data:{ok:true,job:visible(job)}};
   });
 }
 export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=Date.now,leaseId=()=>crypto.randomUUID()}){
   const selected=await transact(storage,async(tx,jobs)=>{
-    const time=now();
+    const time=now(), epoch=stePkceUsesQueueStorage(env,"Ste")?await steSpotifyGrantEpoch(tx,time):null;
     for(const j of jobs){
+      if(stePkceUsesQueueStorage(env,j.profile)&&["pending","reading"].includes(j.state)&&(!epoch||epoch!==j.grantEpoch)){
+        j.state="error";j.error="spotify-scollegato";delete j.lease;delete j.until;continue;
+      }
       if(j.state==="reading"&&j.until<=time){
         j.state=j.attempts>=MAX_ATTEMPTS?"error":"pending";
         j.error=j.state==="error"?"tentativi-esauriti":null;j.retryAt=time;
@@ -140,14 +152,17 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
     return job?{...job}:null;
   });
   if(!selected)return;
-  const live=(jobs,time)=>{
+  const localGrant=stePkceUsesQueueStorage(env,selected.profile);
+  const grantStillActive=async(store,time)=>!localGrant||
+    Boolean(selected.grantEpoch&&await steSpotifyGrantEpoch(store,time)===selected.grantEpoch);
+  const live=async(tx,jobs,time)=>{
     const j=jobs.find(x=>x.id===selected.id&&x.profile===selected.profile);
-    if(!j||j.state!=="reading"||j.lease!==selected.lease||j.until<=time||!metadataEnabled(env,j.profile))
+    if(!j||j.state!=="reading"||j.lease!==selected.lease||j.until<=time||!metadataEnabled(env,j.profile)||!await grantStillActive(tx,time))
       throw Error("Stale metadata job");
     return j;
   };
   const operation=fn=>transact(storage,async(tx,jobs)=>{
-    const time=now(),j=live(jobs,time);
+    const time=now(),j=await live(tx,jobs,time);
     const value=await fn(tx,j,time);
     j.until=time+LEASE_MS;
     await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time);return value;
@@ -168,7 +183,11 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
   };
   try{
     // Never call a remote provider while holding a storage transaction.
-    const raw=await readConfiguredMetadataPlaylist(env,{profile:selected.profile,id:selected.id,link:canonicalLink(selected.id)});
+    const fetchWhileLinked=localGrant?async(url,init)=>{
+      if(!await grantStillActive(storage,now()))throw Error("Spotify connection ended");
+      return fetch(url,init);
+    }:fetch;
+    const raw=await readConfiguredMetadataPlaylist(env,{profile:selected.profile,id:selected.id,link:canonicalLink(selected.id)},fetchWhileLinked,storage);
     const data=normalizeVerifiedPlaylist(raw,selected.id,env.PLAYLIST_METADATA_SOURCE);
     const digestValue=await digest(JSON.stringify({version:"playlist-metadata-v1",...data}));
     const planId=typeof digestValue==="string"?digestValue.slice(0,40):"";
@@ -194,7 +213,7 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
       });
     }
     await transact(storage,async(tx,jobs)=>{
-      const time=now(),j=live(jobs,time);
+      const time=now(),j=await live(tx,jobs,time);
       if(j.received!==data.total||j.planId!==planId)throw Error("Incomplete save");
       if(j.authorizedWindowsImport===true&&verifiedWindowsEnabled(env,j.profile)){
          const queued=await planRequest(tx,{action:"plan-queue-verified-windows",id:planId,
@@ -208,7 +227,7 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
   }catch{
     await transact(storage,async(tx,jobs)=>{
       const time=now();let j;
-      try{j=live(jobs,time);}catch{return;}
+      try{j=await live(tx,jobs,time);}catch{return;}
       j.state=j.attempts>=MAX_ATTEMPTS?"error":"pending";
       j.error=j.state==="error"?"metadati-non-completati":null;
       j.retryAt=time+Math.min(60000,1000*2**j.attempts);

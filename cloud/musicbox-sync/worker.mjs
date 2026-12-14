@@ -4,7 +4,9 @@ import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpe
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
-import {metadataEnabled,verifiedWindowsEnabled,playlistMetadataRequest,playlistMetadataAlarm,removePlaylistMetadataJob,VERIFIED_PLAYLIST_ORIGIN} from "./playlist-metadata-jobs.mjs";
+import {metadataEnabled,verifiedWindowsEnabled,playlistMetadataRequest,playlistMetadataAlarm,removePlaylistMetadataJob,stePkceUsesQueueStorage,VERIFIED_PLAYLIST_ORIGIN} from "./playlist-metadata-jobs.mjs";
+
+import {STE_SPOTIFY_ENROLLMENT_ACTIONS,steSpotifyVaultEnabled,handleSteSpotifyEnrollment,steSpotifyGrantReady} from "./spotify-ste-vault.mjs";
 
 import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
 
@@ -440,6 +442,15 @@ export default {async fetch(req,env){
     b.subscription={...subscription,key:cfg.publicKey};
   }
   if((b.action==="push-unsubscribe"||b.action==="push-test")&&!pushEndpoint(b.endpoint))return error("Iscrizione push non valida",400);
+  if(STE_SPOTIFY_ENROLLMENT_ACTIONS.has(b.action)){
+    // This lane is separate from bearer capabilities for the Windows runner.
+    if(origin!==ORIGIN||!steSpotifyVaultEnabled(env,profile))return error("Collegamento Spotify di Ste non attivo",404);
+    if(!independentRecapProfile(profiles,profile))return error("Credenziali indipendenti richieste",403);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify({
+      action:b.action,profile,binder:await hash("musicbox:ste-oauth:v1:"+token),state:b.state,code:b.code,ticket:b.ticket
+    })});
+  }
   if(b.action==="independent-track-preview"){
     if(!independentLinksEnabled(env,profile)||!independentRecapProfile(profiles,profile))return error("Collegamento indipendente non attivo",404);
     const ref=normalizeLink(b.link);
@@ -549,8 +560,16 @@ export class SyncQueue {
   }
   async fetch(req){
     const b=await req.json(),now=Date.now();
+    if(STE_SPOTIFY_ENROLLMENT_ACTIONS.has(b.action)){
+      if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
+      const r=await handleSteSpotifyEnrollment({...b,storage:this.ctx.storage,env:this.env});
+      return r.data?json(r.data):error(r.message,r.status);
+    }
     if(["playlist-metadata-request","playlist-metadata-status"].includes(b.action)){
       if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
+      if(b.action==="playlist-metadata-request"&&stePkceUsesQueueStorage(this.env,b.profile)&&
+         !await steSpotifyGrantReady({storage:this.ctx.storage,env:this.env}))
+        return error("Collega Spotify una volta per il profilo Ste.",409);
       const r=await playlistMetadataRequest({storage:this.ctx.storage,env:this.env,body:b,normalizeLink});
       return r.data?json(r.data):error(r.message,r.status);
     }
