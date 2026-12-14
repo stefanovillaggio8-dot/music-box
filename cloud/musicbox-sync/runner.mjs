@@ -478,11 +478,78 @@ if(cloud){
   const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1});
   if(job)await downloadAndPublish(profile,job); else if(oidc)console.log("Authenticated cloud runner; no eligible job.");
 }
+// Optional no-op signal: the socket cannot claim work, publish, or report readiness.
+function windowsWakeHints(){
+  if(mode!=="--windows-service"||process.platform!=="win32"||
+     process.env.MUSICBOX_WINDOWS_WAKE_HINTS!=="1"||typeof WebSocket!=="function")return null;
+  const protocol="musicbox.runner.wake.v1";
+  let pending=false,interrupt=null;
+  const wake=()=>{pending=true;interrupt?.();};
+
+  for(const profile of new Set(config.profiles)){
+    const url=new URL("/v1/windows-wake",endpoint);
+    url.protocol="wss:";
+    url.searchParams.set("profile",profile);
+    let failures=0;
+    function connect(){
+      let ws;
+      try{
+        // Native Node WebSocket rejects redirects; use only the already-validated boot origin.
+        ws=new WebSocket(url,{protocols:[protocol],headers:{authorization:"Bearer "+config.runnerToken}});
+      }catch{return;} // Older native runtime without headers: leave ordinary polling alone.
+      let retired=false,openedAt=null;
+      function retire(){
+        if(retired)return;
+        retired=true;clearTimeout(handshake);
+        if(openedAt!==null&&performance.now()-openedAt>=35000)failures=0;
+        try{ws.close();}catch{}
+        // 404/denial/offline are all optional/unavailable. No fast reconnect loop.
+        const backoff=Math.min(900000,35000*2**Math.min(failures++,5));
+        setTimeout(connect,backoff+Math.floor(Math.random()*5000)).unref();
+      }
+      const handshake=setTimeout(retire,10000);
+      handshake.unref();
+      ws.addEventListener("open",()=>{
+        if(retired)return;
+        if(ws.protocol!==protocol){retire();return;}
+        clearTimeout(handshake);openedAt=performance.now();wake();
+      },{once:true});
+      ws.addEventListener("message",event=>{
+        if(retired||openedAt===null||typeof event.data!=="string"||event.data.length>64)return;
+        try{
+          const hint=JSON.parse(event.data);
+          if(hint?.type==="wake"&&hint.version===1&&Object.keys(hint).length===2)wake();
+        }catch{}
+      });
+      ws.addEventListener("error",retire,{once:true});
+      ws.addEventListener("close",retire,{once:true});
+    }
+    connect();
+  }
+  return {
+    clear(){pending=false;},
+    wait(ms){
+      return new Promise(resolve=>{
+        let canWake=false;
+        const original=setTimeout(done,ms);
+        // Coalesce bursts/initial opens without enabling a claim flood.
+        const floor=setTimeout(()=>{canWake=true;interrupt();},2000);
+        interrupt=()=>{if(canWake&&pending)done();};
+        function done(){
+          clearTimeout(original);clearTimeout(floor);
+          pending=false;interrupt=null;resolve();
+        }
+      });
+    }
+  };
+}
+const wakeHints=windowsWakeHints();
 let next=0,lastGamingHeartbeat=0;
 while(!cloud){
-  let wait=35000;
+  let wait=35000, wakeEligible=true;
   try{
     const paused=await gaming()?"gaming":!await hasSpace(64*1024)?"storage":"";
+    if(paused)wakeEligible=false;
     if(paused==="gaming"){
       // Probe for exit sooner; preserve roughly the old heartbeat rate.
       wait=6000;
@@ -496,10 +563,15 @@ while(!cloud){
         const profile=config.profiles[(next+i)%config.profiles.length];
         if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
         const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1,
-           ...(mode==="--windows-service"&&process.platform==="win32"?{verifiedWindowsBatchVersion:1}:{})}).catch(()=>({job:null}));
+           ...(mode==="--windows-service"&&process.platform==="win32"?{verifiedWindowsBatchVersion:1}:{})}).catch(()=>{wakeEligible=false;return {job:null};});
         if(job){next=(next+i+1)%config.profiles.length;if(await downloadAndPublish(profile,job)==="gaming")wait=6000;break;}
       }
     }
-  }catch{}
-  await sleep(wait);
+  }catch{wakeEligible=false;}
+  if(wakeHints&&wakeEligible&&wait===35000)await wakeHints.wait(wait);
+  else{
+    wakeHints?.clear();
+    await sleep(wait);
+    wakeHints?.clear();
+  }
 }

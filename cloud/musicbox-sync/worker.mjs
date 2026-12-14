@@ -350,6 +350,35 @@ async function steQualifiedSingle(tx,row,plan){
     pinnedLicensedProof(receipt.attribution,{receipt:true,spotifyId:source.spotifyId});
 }
 const cloudRunnerIds=env=>new Set(String(env.LICENSED_CLOUD_BATCH_RUNNERS||"").split(",").map(id=>id.trim()).filter(Boolean));
+const WINDOWS_WAKE_PATH="/v1/windows-wake", WINDOWS_WAKE_PROTOCOL="musicbox.runner.wake.v1";
+const WINDOWS_WAKE_TAG="windows-wake-v1", WINDOWS_WAKE_LIMIT=12;
+const WINDOWS_WAKE_MESSAGE=JSON.stringify({type:"wake",version:1});
+const windowsWakeMutations=new Set(["enqueue","independent-track-queue","batch-queue","batch-retry-source","retry","finish"]);
+function windowsWakeRunners(env,profile){
+  if(env.WINDOWS_WAKE_HINTS_V1!=="enabled"||typeof env.WINDOWS_WAKE_RUNNERS!=="string"||
+     env.WINDOWS_WAKE_RUNNERS.length>500||!PROFILE.test(profile||""))return [];
+  try{
+    const profiles=profileTokens(env),runners=readBootRunners(env,profiles);
+    if(!runners||!Object.hasOwn(profiles,profile))return [];
+    const allowed=new Set(env.WINDOWS_WAKE_RUNNERS.split(",").map(x=>x.trim()).filter(Boolean));
+    const cloud=cloudRunnerIds(env);
+    return Object.entries(runners).filter(([id,r])=>allowed.has(id)&&!cloud.has(id)&&r.profiles.includes(profile));
+  }catch{return [];}
+}
+async function windowsWakeHandshake(req,env,url){
+  if(env.WINDOWS_WAKE_HINTS_V1!=="enabled")return {response:error("Percorso non disponibile",404)};
+  if(req.headers.has("origin"))return {response:error("Origine non autorizzata",403)};
+  if(req.method!=="GET"||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return {response:error("Aggiornamento WebSocket richiesto",426)};
+  if(req.headers.get("sec-websocket-protocol")!==WINDOWS_WAKE_PROTOCOL)return {response:error("Protocollo non disponibile",400)};
+  const profile=url.searchParams.get("profile");
+  if(url.searchParams.size!==1||!PROFILE.test(profile||""))return {response:error("Richiesta non valida",400)};
+  const token=req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+  const runners=windowsWakeRunners(env,profile);
+  const matches=await Promise.all(runners.map(([,r])=>secretMatch(token,r.token)));
+  const found=runners[matches.indexOf(true)];
+  if(!found)return {response:error("Accesso non autorizzato",401)};
+  return {profile,runner:found[0],entry:found[1]};
+}
 // Only the internal Service Binding may request a wake for the configured native queue.
 export async function queueReady(env,tick){
   if(env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(env))return {ready:false};
@@ -378,7 +407,13 @@ export async function queueReady(env,tick){
 export default {async fetch(req,env){
   const origin=req.headers.get("origin");
   if(origin&&origin!==ORIGIN)return error("Origine non autorizzata",403);
-  const route=new URL(req.url).pathname;
+  const url=new URL(req.url),route=url.pathname;
+  if(route===WINDOWS_WAKE_PATH){
+    const handshake=await windowsWakeHandshake(req,env,url);
+    if(handshake.response)return handshake.response;
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(handshake.profile));
+    return stub.fetch(req);
+  }
   if(req.method==="OPTIONS"){
     const response=json({ok:true});
     // Browsers may remember the permission to preflight, not the data
@@ -532,6 +567,54 @@ export default {async fetch(req,env){
 }};
 export class SyncQueue {
   constructor(ctx,env){this.ctx=ctx;this.env=env;}
+  async acceptWindowsWake(req,url){
+    const handshake=await windowsWakeHandshake(req,this.env,url);
+    if(handshake.response)return handshake.response;
+    const {profile,runner,entry}=handshake;
+    if(this.ctx.id?.toString()!==this.env.QUEUE.idFromName(profile).toString())
+      return error("Profilo non autorizzato",403);
+    if(typeof this.ctx.acceptWebSocket!=="function")return error("Risveglio Windows non disponibile",503);
+    const owner=await bootLeaseOwner(runner,entry.token);
+    const tag=WINDOWS_WAKE_TAG+":"+runner;
+    const existing=this.ctx.getWebSockets(tag);
+    if(existing.length||this.ctx.getWebSockets(WINDOWS_WAKE_TAG).length>=WINDOWS_WAKE_LIMIT)
+      return error("Troppe connessioni Windows",429);
+    const [client,server]=Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server,[WINDOWS_WAKE_TAG,tag]);
+    server.serializeAttachment({profile,runner,owner});
+    return new Response(null,{status:101,webSocket:client,headers:{"sec-websocket-protocol":WINDOWS_WAKE_PROTOCOL,"cache-control":"no-store"}});
+  }
+  webSocketMessage(ws){
+    // No command, lease, metadata, or presence can travel over this channel.
+    if(ws.readyState===1)try{ws.close(1008,"Hints only");}catch{}
+  }
+  webSocketClose(ws,code){
+    if(ws.readyState!==3&&code!==1006)try{ws.close();}catch{}
+  }
+  webSocketError(ws){
+    if(ws.readyState===1)try{ws.close(1011,"Connection closed");}catch{}
+  }
+  async notifyWindowsWake(profile){
+    if(this.env?.WINDOWS_WAKE_HINTS_V1!=="enabled"||typeof this.ctx.getWebSockets!=="function")return;
+    const sockets=this.ctx.getWebSockets(WINDOWS_WAKE_TAG);
+    if(!sockets.length)return;
+    const runners=new Map(windowsWakeRunners(this.env,profile)),valid=[];
+    for(const ws of sockets){
+      try{
+        const session=ws.deserializeAttachment(),runner=runners.get(session?.runner);
+        if(session?.profile===profile&&runner&&session.owner===await bootLeaseOwner(session.runner,runner.token))valid.push(ws);
+        else if(ws.readyState===1)ws.close(1008,"Scope changed");
+      }catch{}
+    }
+    if(!valid.length)return;
+    // The transaction has returned; explicitly await the disk flush before network I/O.
+    await this.ctx.storage.sync();
+    for(const ws of valid)if(ws.readyState===1)try{ws.send(WINDOWS_WAKE_MESSAGE);}catch{}
+  }
+  scheduleWindowsWake(profile){
+    if(this.env?.WINDOWS_WAKE_HINTS_V1==="enabled"&&typeof this.ctx.waitUntil==="function")
+      this.ctx.waitUntil(this.notifyWindowsWake(profile).catch(()=>{}));
+  }
   async recoverPublisher(b){
     const proof=this.env.PUBLISHER_PROOF;
     if(typeof proof?.lookupCommitted!=="function")return error("Recupero pubblicazione non attivo",404);
@@ -591,9 +674,12 @@ export class SyncQueue {
     return result.data?json(result.data):error(result.message,result.status);
   }
   async alarm(){
-    return playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash});
+    const profile=await playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash});
+    if(profile)this.scheduleWindowsWake(profile);
   }
   async fetch(req){
+    const url=new URL(req.url);
+    if(url.pathname===WINDOWS_WAKE_PATH)return this.acceptWindowsWake(req,url);
     const b=await req.json(),now=Date.now();
     if(STE_SPOTIFY_ENROLLMENT_ACTIONS.has(b.action)){
       if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
@@ -704,7 +790,12 @@ export class SyncQueue {
         }
         return {data:{ready:false}};
       }
-      const save=async data=>{await tx.put("v1",state);return {data};};
+      const save=async data=>{
+        await tx.put("v1",state);
+        const wake=this.env?.WINDOWS_WAKE_HINTS_V1==="enabled"&&windowsWakeMutations.has(b.action)&&
+          items.some(row=>row.state==="queued"&&row.at<=now)&&!items.some(row=>row.state==="active"&&row.until>now);
+        return wake?{data,wake:true}:{data};
+      };
       // cloudOnly is set by the authenticated ingress, not by a client payload.
       const noteWindows=ready=>{
         if(b.cloudOnly)return;
@@ -1022,6 +1113,7 @@ export class SyncQueue {
       }
       return response;
     });
+    if(result.wake)this.scheduleWindowsWake(b.profile);
     if(cfg&&result.push&&this.ctx.waitUntil)
       this.ctx.waitUntil(this.deliverPush(result.push,cfg).catch(()=>{}));
     return result.data?json(result.data):error(result.message,result.status);

@@ -212,17 +212,22 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
         j.received=p.received;
       });
     }
-    await transact(storage,async(tx,jobs)=>{
+    return await transact(storage,async(tx,jobs)=>{
       const time=now(),j=await live(tx,jobs,time);
       if(j.received!==data.total||j.planId!==planId)throw Error("Incomplete save");
+      let wakeProfile;
       if(j.authorizedWindowsImport===true&&verifiedWindowsEnabled(env,j.profile)){
          const queued=await planRequest(tx,{action:"plan-queue-verified-windows",id:planId,
            verifiedRevision:data.verifiedRevision},time,true);
          if(!queued?.data?.ok)j.error=queued?.message||"Conversione non avviata";
-         else j.error=null;
+         else{
+           j.error=null;
+           if(!queued.data.existing)wakeProfile=j.profile;
+         }
        }else j.error=null;
        j.state="ready";delete j.lease;delete j.until;
       await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time);
+      return wakeProfile;
     });
   }catch{
     await transact(storage,async(tx,jobs)=>{
