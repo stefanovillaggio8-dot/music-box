@@ -3601,7 +3601,7 @@
    },
    "[\"la canzone dellamore perduto ft. joan thiele [sanremo 2026]\",\"nayt\"]": {
     "v": 13,
-    "s": 1292,
+    "s": 1356,
     "t": "La canzone dellamore perduto ft. Joan Thiele [Sanremo 2026]",
     "a": "nayt"
    },
@@ -5497,7 +5497,7 @@
    },
    "m:2026-12|[\"la canzone dellamore perduto ft. joan thiele [sanremo 2026]\",\"nayt\"]": {
     "v": 7,
-    "s": 516,
+    "s": 580,
     "t": "La canzone dellamore perduto ft. Joan Thiele [Sanremo 2026]",
     "a": "nayt"
    },
@@ -13902,14 +13902,14 @@
     "a": "Modà"
    },
    "[\"il più grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 1,
-    "s": 99,
+    "v": 2,
+    "s": 117,
     "t": "Il Più Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
    "m:2026-12|[\"il più grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 1,
-    "s": 103,
+    "v": 2,
+    "s": 126,
     "t": "Il Più Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
