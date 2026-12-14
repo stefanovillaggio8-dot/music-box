@@ -1,0 +1,17 @@
+# Passaggio a OpenCode: Worker e publisher Spotify verificato
+
+## Risultati
+
+- Non reinstallare MusicBoxSync: usare il runner Windows già aggiornato. In questo intervento non sono stati modificati il servizio, le librerie, i profili o i rami altrui.
+- Cloudflare, esportazione ufficiale Wrangler in sola lettura: versioni attive e più recenti coincidenti, 100% del traffico, e deployment attivi invariati al ricontrollo. Publisher `ccdd85f7-8772-4150-9823-ed0808c2ff6d`, modulo SHA-256 `7ca5e3775ec348025806fbe1132ed1185ecb5b6e1f54664077d068fd0b82c707`. Store `d0f24b37-5563-45ea-a36b-f9639ce79e8c`, SHA-256 `79aaaad4d4b21baea16eb90b857434e488037e2a82b478df1c6294039ca6e76b`, uguale byte per byte alla versione di staging già verificata. Il publisher attivo ha protezioni Ste aggiuntive rispetto a staging. Queue e publisher rispondono 200 su `/health`.
+- Sul codice publisher effettivamente esportato, 13 asserzioni Windows in VM, con registro e coda di prova: posizioni 1 e 7 trattate separatamente; respinti profilo errato, posizioni non ammesse, revisione e lease malformati e flag spento. Nessuna chiamata di rete o scrittura. Non è un upload online né la prova di un'importazione completa.
+- Queue `f5d13160-6f12-4b25-b9c9-27c8db665d2e`, modulo SHA-256 `c3022f3c223e5187861f884af5088055267917c87284a4d7203e86970f263ee2`: manca la gestione dei batch verificati Spotify. I due flag del Cron oggi attivo sono `enabled`, ma nel manifesto Git risultano `disabled`. Il nuovo preflight in `deploy-worker.mjs` ferma il rilascio prima dell'upload; usando i metadati Cloudflare reali respinge il manifesto Git attuale. Un manifesto allineato in memoria passa il solo controllo delle due opzioni Cron: non è stato applicato.
+
+## Ordine sicuro per continuare
+
+1. Non rilasciare questo ramo così com'è e non attivare il pulsante Spotify. Non modificare la versione installata di MusicBoxSync. Preservare il `stato.json` corrente di main.
+2. Integrare la coda verificata preservando la readiness Ste e il recupero del publisher già attivi, l'identità delle risorse e i due flag Cron. Non è sufficiente cambiare i flag. Nessuna migrazione o rotazione delle chiavi. Il controllo aggiunto è necessario, ma non basta per autorizzare il rilascio.
+3. Provare la riconciliazione su risorse isolate. Verificare che ogni permesso leghi profilo, lavoro, revisione, posizione e lease valido, e che il publisher si fermi se la coda non li conferma. Non sostituire questa prova con il solo HTTP 200.
+4. Appena esiste una lettura ufficiale idonea, fare il primo collaudo dal link su un brano autorizzato, fino alla riproduzione, poi passare a una playlist. Non chiedere un nuovo consenso per tentare di sbloccare la registrazione Spotify attuale. Zero spese e nessun nuovo contatto.
+
+Fonti: [nota dell’8 dicembre](https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers), [lettura Business paginata](https://developer.spotify.com/business/documentation/web-api/reference/get-playlists-items), [SDK commerciale](https://developer.spotify.com/business/documentation/commercial-hardware/implementation/reference/3.204#spmetadatatrack). La nota amplia quali playlist utente si possono leggere, ma l’endpoint richiede uno scope utente. Lo SDK documentato legge attorno al brano attivo, non l’elenco originale; per l’Embed autorizzato non è documentata una continuazione delle posizioni. Nessun lettore alternativo operativo è attestato.

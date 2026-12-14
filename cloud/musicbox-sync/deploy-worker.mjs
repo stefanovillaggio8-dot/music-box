@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { pushConfig } from './push.mjs';
+import { assertCronReleaseCompatibility } from './release-config-guard.mjs';
 
 const WORKER = 'musicbox-sync';
 const BASE = 'https://musicbox-sync.stefanovillaggio8.workers.dev';
@@ -47,8 +48,9 @@ export async function smoke(fetcher = fetch, { requirePush = false, requireRecap
       (await denied.json())?.ok !== false) throw new Error('Queue authentication or CORS check failed.');
 }
 
-export async function deploy({ status, upload, publish, rollback, probe, probeCandidate = probe, record, wait = sleep }) {
+export async function deploy({ status, preflight = async () => {}, upload, publish, rollback, probe, probeCandidate = probe, record, wait = sleep }) {
   const before = await status();
+  await preflight(before);
   // Never claim a bad existing deployment as a verified rollback point.
   await probe();
   await record({ state: 'preflight-ok', before });
@@ -151,6 +153,16 @@ async function main() {
     if (pushSecrets && !await pushConfig(pushSecrets)) throw new Error('Invalid Web Push configuration; no deployment attempted.');
     await deploy({
       status,
+      preflight: async ({ version }) => {
+        const url = 'https://api.cloudflare.com/client/v4/accounts/' + account + '/workers/scripts/' + WORKER + '/versions/' + version;
+        const response = await fetch(url, { headers: { authorization: 'Bearer ' + token },
+          redirect: 'error', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error('Could not read the active Worker version; no upload attempted.');
+        const body = await response.json();
+        if (body.success !== true) throw new Error('Cloudflare did not return active Worker version metadata.');
+        const toml = await readFile(new URL('./wrangler.toml', import.meta.url), 'utf8');
+        assertCronReleaseCompatibility({ version, live: body.result, toml });
+      },
       upload: async () => {
         const versionSecrets = {...pushSecrets, ...(recapToken ? {RECAP_PROBE_TOKEN: recapToken,
           RECAP_PROBE_UNTIL: String(Date.now()+15*60000)} : {})};
