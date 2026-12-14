@@ -3120,8 +3120,8 @@
     "a": "Elodie"
    },
    "[\"lo so che\",\"capo plaza\"]": {
-    "v": 11,
-    "s": 867,
+    "v": 12,
+    "s": 936,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -3145,7 +3145,7 @@
    },
    "[\"senza armi (ft. nayt)\",\"nayt, 3d\"]": {
     "v": 13,
-    "s": 1600,
+    "s": 1623,
     "t": "Senza armi (ft. Nayt)",
     "a": "Nayt, 3D"
    },
@@ -4770,8 +4770,8 @@
     "a": "Ultimo"
    },
    "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
-    "v": 6,
-    "s": 549,
+    "v": 7,
+    "s": 620,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -5437,7 +5437,7 @@
    },
    "m:2026-12|[\"senza armi (ft. nayt)\",\"nayt, 3d\"]": {
     "v": 8,
-    "s": 776,
+    "s": 800,
     "t": "Senza armi (ft. Nayt)",
     "a": "Nayt, 3D"
    },
