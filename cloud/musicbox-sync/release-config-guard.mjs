@@ -3,6 +3,7 @@
 // non-secret configuration switches; never read, log, or copy secrets.
 const CRON = ['LICENSED_CLOUD_CRON_GATE_V1', 'LICENSED_CLOUD_CRON_LAUNCHER_V1', 'LICENSED_CLOUD_OIDC_SCHEDULE_V1', 'LICENSED_CLOUD_STE_RELEASE_V1', 'LICENSED_CLOUD_EXACT_PILOT_V1', 'LICENSED_CLOUD_EXACT_RECOVERY_V1', 'LICENSED_CLOUD_EXACT_PUBLICATION_RECOVERY_V1'];
 const UNAVAILABLE = ['PLAYLIST_METADATA_V1','SPOTIFY_PKCE_METADATA_V1','SPOTIFY_STE_VAULT_V1','SPOTIFY_STE_ENROLLMENT_V1','VERIFIED_WINDOWS_SPOTIFY_V1'];
+const IDLE = 'LICENSED_CLOUD_IDLE_CRON_FAST_V1';
 const VALUES = new Set(['disabled', 'enabled']);
 
 export function assertCronReleaseCompatibility({ version, live, toml }) {
@@ -10,7 +11,7 @@ export function assertCronReleaseCompatibility({ version, live, toml }) {
     throw new Error('Production version metadata unavailable; Cron compatibility cannot be verified.');
   }
   if (typeof toml !== 'string') throw new Error('Missing production Cron manifest.');
-  const declared = new Map([...CRON,...UNAVAILABLE].map(name => [name, []]));
+  const declared = new Map([...CRON,...UNAVAILABLE,IDLE].map(name => [name, []]));
   let inVars = false, varsSections = 0;
   for (const raw of toml.split(/\r?\n/)) {
     const line = raw.trim();
@@ -33,6 +34,11 @@ export function assertCronReleaseCompatibility({ version, live, toml }) {
       throw new Error('Cron configuration ' + name + ' differs from the active version or cannot be verified; no upload attempted.');
     }
   }
+  const idleSettings=live.resources.bindings.filter(binding=>binding?.name===IDLE);
+  const idleDeclared=declared.get(IDLE);
+  if(idleDeclared.length!==1||idleDeclared[0]!=='disabled'||idleSettings.length>1||
+     (idleSettings.length===1&&(idleSettings[0].type!=='plain_text'||idleSettings[0].text!=='disabled')))
+    throw new Error('Production idle optimization '+IDLE+' must stay off; no upload attempted.');
   for(const name of UNAVAILABLE){
     const liveSettings=live.resources.bindings.filter(binding=>binding?.name===name);
     const candidates=declared.get(name);

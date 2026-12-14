@@ -350,28 +350,69 @@ async function steQualifiedSingle(tx,row,plan){
     pinnedLicensedProof(receipt.attribution,{receipt:true,spotifyId:source.spotifyId});
 }
 const cloudRunnerIds=env=>new Set(String(env.LICENSED_CLOUD_BATCH_RUNNERS||"").split(",").map(id=>id.trim()).filter(Boolean));
+// Default off. Keep the existing private action, which both old and new HTTP
+// ingress reject. A null tick cannot reserve anything on older DO versions.
+const STE_IDLE_PROBE="ste-idle-probe-v1";
+const steIdleProbeOn=env=>env.LICENSED_CLOUD_IDLE_CRON_FAST_V1==="enabled"&&!exactPilotEnabled(env);
+async function stePublisherReady(env){
+  try{return await env.PUBLISHER_PROOF.licensedSteReady()===true;}catch{return false;}
+}
+function cronReserveAllowed(env,profile,tick,now,idName){
+  return env.LICENSED_CLOUD_CRON_GATE_V1==="enabled"&&isolatedLauncherIdentity(env)&&
+    cloudOidcProfile(env,profileTokens(env))===profile&&(!idName||idName===profile)&&
+    fenceEnabled(env)&&typeof env.PUBLISHER_PROOF?.lookupCommitted==="function"&&
+    Number.isSafeInteger(tick)&&tick%60000===0&&tick<=now&&now-tick<=5*60000;
+}
+function ordinaryCronDefinitelyIdle(state,now){
+  if(state==null)return true;
+  if(!Array.isArray(state.items))return false;
+  // The original reservation also settles these expired native leases.
+  // Never skip that path, even if Windows is present or another job is active.
+  if(state.items.some(row=>(isExactSecondLease(row)||exactPublicationLease(row))&&Number.isSafeInteger(row.until)&&row.until<=now))
+    return false;
+  if(windowsRecentlyReady(state.nativeWindowsPresence,now)||state.items.some(row=>row.state==="active"&&!(row.until<=now)))
+    return true;
+  return !state.items.some(row=>row.nativeFence===true&&row.kind==="manual-batch"&&!row.batchOrigin&&
+    ((row.state==="queued"&&row.at<=now)||(row.state==="active"&&row.until<=now&&row.attempts<RETRIES)));
+}
 // Only the internal Service Binding may request a wake for the configured native queue.
 export async function queueReady(env,tick){
   if(env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(env))return {ready:false};
   const profile=cloudOidcProfile(env,profileTokens(env));
   if(!profile||!fenceEnabled(env)||typeof env.PUBLISHER_PROOF?.lookupCommitted!=="function")return {ready:false};
   const scheduledSte=!exactPilotEnabled(env);
-  if(scheduledSte){
-    if(!steReleaseOn(env,profile))return {ready:false};
-    let publisherReady=false;
-    try{publisherReady=await env.PUBLISHER_PROOF.licensedSteReady()===true;}catch{}
-    if(!publisherReady){console.info("Music Box Ste schedule: publisher not ready");return {ready:false};}
-  }
+  if(scheduledSte&&!steReleaseOn(env,profile))return {ready:false};
   const pilot=readExactPilot(env,profile,Date.now());
   if(exactPublicationReplay(pilot)){
     try{if(await env.PUBLISHER_PROOF.publicationReplayReady({profile,job:pilot.id})!==true)return {ready:false};}
     catch{return {ready:false};}
   }
-  const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
-  const reply=await stub.fetch("https://queue.internal/",{method:"POST",
-    body:JSON.stringify({action:"cron-reserve",profile,tick})});
-  if(!reply.ok)throw Error("Music Box scheduling gate unavailable");
-  const ready=(await reply.json())?.ready===true;
+  // Resolve the DO lazily: an unready publisher previously returned without
+  // touching the queue. An unsuccessful negotiated request is never replayed.
+  const reserve=async probe=>{
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    const reply=await stub.fetch("https://queue.internal/",{method:"POST",
+      body:JSON.stringify({action:"cron-reserve",profile,tick:probe?null:tick,...(probe?{idleProbeTick:tick}:{})})});
+    if(!reply.ok)throw Error("Music Box scheduling gate unavailable");
+    return reply.json();
+  };
+  let result;
+  if(scheduledSte&&steIdleProbeOn(env)){
+    try{
+      const answer=await reserve(true);
+      if(answer?.idleProbe===STE_IDLE_PROBE&&typeof answer.ready==="boolean")result=answer;
+      else if(answer?.ready!==false)throw Error("Music Box idle scheduling gate unavailable");
+      // An older/off DO only rejected the null tick. Fall back to the original path.
+    }catch(error){
+      if(!await stePublisherReady(env)){console.info("Music Box Ste schedule: publisher not ready");return {ready:false};}
+      throw error;
+    }
+  }
+  if(!result){
+    if(scheduledSte&&!await stePublisherReady(env)){console.info("Music Box Ste schedule: publisher not ready");return {ready:false};}
+    result=await reserve(false);
+  }
+  const ready=result?.ready===true;
   if(scheduledSte)console.info(ready?"Music Box Ste schedule: reserved":"Music Box Ste schedule: checked, no eligible reservation");
   return {ready};
 }
@@ -594,7 +635,21 @@ export class SyncQueue {
     return playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash});
   }
   async fetch(req){
-    const b=await req.json(),now=Date.now();
+    const b=await req.json();
+    let idleProbe=false;
+    if(b.action==="cron-reserve"&&b.tick===null&&Object.hasOwn(b,"idleProbeTick")&&steIdleProbeOn(this.env)){
+      const observedAt=Date.now();
+      const noReservation=()=>json({ready:false,idleProbe:STE_IDLE_PROBE});
+      if(!steReleaseOn(this.env,b.profile)||
+         !cronReserveAllowed(this.env,b.profile,b.idleProbeTick,observedAt,this.ctx.id?.name))return noReservation();
+      if(ordinaryCronDefinitelyIdle(await this.ctx.storage.get("v1"),observedAt))return noReservation();
+      // No network wait inside the durable transaction. The canonical
+      // transaction below checks eligibility afresh after the RPC resolves.
+      if(!await stePublisherReady(this.env))return noReservation();
+      b.tick=b.idleProbeTick;
+      idleProbe=true;
+    }
+    const now=Date.now();
     if(STE_SPOTIFY_ENROLLMENT_ACTIONS.has(b.action)){
       if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
       const r=await handleSteSpotifyEnrollment({...b,storage:this.ctx.storage,env:this.env});
@@ -673,12 +728,7 @@ export class SyncQueue {
         if(expired.length)await tx.put("v1",state);
       };
       if(b.action==="cron-reserve"){
-        if(this.env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(this.env)||
-           cloudOidcProfile(this.env,profileTokens(this.env))!==b.profile||
-           (this.ctx.id?.name&&this.ctx.id.name!==b.profile)||
-           !fenceEnabled(this.env)||typeof this.env.PUBLISHER_PROOF?.lookupCommitted!=="function"||
-           !Number.isSafeInteger(b.tick)||b.tick%60000!==0||b.tick>now||now-b.tick>5*60000)
-          return {data:{ready:false}};
+        if(!cronReserveAllowed(this.env,b.profile,b.tick,now,this.ctx.id?.name))return {data:{ready:false}};
         await settleExpiredSecond();
         if(items.some(r=>r.state==="active"&&!(r.until<=now))||
            (pilotMode?(!pilot||b.tick<pilot.from||pilot.until-now<210000):(!steReleaseOn(this.env,b.profile)||windowsRecentlyReady(state.nativeWindowsPresence,now))))
@@ -1024,7 +1074,7 @@ export class SyncQueue {
     });
     if(cfg&&result.push&&this.ctx.waitUntil)
       this.ctx.waitUntil(this.deliverPush(result.push,cfg).catch(()=>{}));
-    return result.data?json(result.data):error(result.message,result.status);
+    return result.data?json(idleProbe?{...result.data,idleProbe:STE_IDLE_PROBE}:result.data):error(result.message,result.status);
   }
   async testPush(endpoint,cfg,now){
     if(!cfg)return error("Notifiche push non configurate",503);
