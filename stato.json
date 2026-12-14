@@ -2286,8 +2286,8 @@
     "a": "Chiello"
    },
    "[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 4,
-    "s": 935,
+    "v": 5,
+    "s": 989,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -3121,7 +3121,7 @@
    },
    "[\"lo so che\",\"capo plaza\"]": {
     "v": 12,
-    "s": 936,
+    "s": 957,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -4771,7 +4771,7 @@
    },
    "m:2026-12|[\"lo so che\",\"capo plaza\"]": {
     "v": 7,
-    "s": 620,
+    "s": 641,
     "t": "Lo So Che",
     "a": "Capo Plaza"
    },
@@ -5946,8 +5946,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 3,
-    "s": 260,
+    "v": 4,
+    "s": 318,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
