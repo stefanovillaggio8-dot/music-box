@@ -21,10 +21,22 @@ const controlled={
  tracks:[{position:1,id:"Q".repeat(22),title:"Test",album:"Fixture",artists:["QA"],durationMs:147000}]} }},
  PUBLISHER_PROOF:{async lookupCommitted(){throw Error("Not permitted in this test");}},
 };
-export default {fetch(req,env){return worker.fetch(req,{...env,...controlled});}};
-export class Probe extends SyncQueue {constructor(ctx,env){super(ctx,{...env,...controlled});}}
+export default {fetch(req,env){
+  if(new URL(req.url).pathname==="/__qa__")return env.QUEUE.getByName("QA-A").fetch(req);
+  return worker.fetch(req,{...env,...controlled});
+}};
+export class Probe extends SyncQueue {
+  constructor(ctx,env){super(ctx,{...env,...controlled});this.instance=crypto.randomUUID();}
+  async fetch(req){
+    if(new URL(req.url).pathname==="/__qa__"){
+      const state=await this.ctx.storage.get("v1");
+      return Response.json({instance:this.instance,at:state?.runnerAt,generic:state?.windowsPresence,native:state?.nativeWindowsPresence});
+    }
+    return super.fetch(req);
+  }
+}
 `;
-async function runtime(flag,callback){
+async function runtime(flag,callback,durable="disabled",idleCheck="disabled"){
   const dir=await mkdtemp(join(tmpdir(),"mb-window-wake-"));
   const portServer=createServer();await new Promise(r=>portServer.listen(0,"127.0.0.1",r));
   const port=portServer.address().port;await new Promise(r=>portServer.close(r));
@@ -35,7 +47,7 @@ async function runtime(flag,callback){
     name:"musicbox-wake-qa",main:"probe.mjs",no_bundle:true,compatibility_date:"2026-11-01",
     durable_objects:{bindings:[{name:"QUEUE",class_name:"Probe"}]},
     migrations:[{tag:"v1",new_sqlite_classes:["Probe"]}],
-    vars:{WINDOWS_WAKE_HINTS_V1:flag,WINDOWS_WAKE_RUNNERS:"local-a,local-b,cloud",
+    vars:{WINDOWS_WAKE_HINTS_V1:flag,WINDOWS_WAKE_DURABLE_V3:durable,WINDOWS_WAKE_IDLE_CHECK_V3:idleCheck,WINDOWS_WAKE_RUNNERS:idleCheck==="enabled"?"local-a":"local-a,local-b,cloud",
       AUTHORIZED_AUDIO_HOSTS:"upload.wikimedia.org",RUNNER_TOKEN:legacy,PROFILE_TOKENS:JSON.stringify({[A]:pa,[B]:pb}),
       BOOT_GRANTS_ENABLED:"true",BOOT_GRANT_KEY:key(8),
       BOOT_RUNNERS:JSON.stringify({"local-a":{token:a,profiles:[A]},"local-b":{token:b,profiles:[B]},
@@ -45,9 +57,16 @@ async function runtime(flag,callback){
       VERIFIED_WINDOWS_SPOTIFY_V1:"enabled",VERIFIED_WINDOWS_SPOTIFY_PROFILES:A,VERIFIED_WINDOWS_RUNNERS:"local-a",
       NATIVE_PUBLISHER_FENCE_V1:"enabled",VERIFIED_WINDOWS_PUBLISHER_CONTRACT:"position-fence-v1"}
   }));
-  const child=spawn(bin,["serve","wrangler.json","-s","http=127.0.0.1:"+port],{cwd:dir,stdio:["ignore","ignore","pipe"]});
-  let error="";child.stderr.on("data",chunk=>error+=chunk);
-  try{
+  let child;
+  async function stop(){
+    if(child&&child.exitCode===null&&child.signalCode===null){
+      const exited=once(child,"exit");child.kill("SIGKILL");await exited;
+    }
+  }
+  async function start(){
+    child=spawn(bin,["serve","wrangler.json","-s","http=127.0.0.1:"+port,"--data-dir",join(dir,"sql")],
+      {cwd:dir,stdio:["ignore","ignore","pipe"]});
+    let error="";child.stderr.on("data",chunk=>error+=chunk);
     let ready=false;
     for(let i=0;i<100;i++){
       if(child.exitCode!==null)break;
@@ -55,12 +74,16 @@ async function runtime(flag,callback){
       await delay(25);
     }
     assert.ok(ready,error);
-    await callback(url);
+  }
+  try{
+    await start();
+    await callback(url,async()=>{await stop();await start();});
   }finally{
-    if(child.exitCode===null&&child.signalCode===null){const exited=once(child,"exit");child.kill("SIGKILL");await exited;}
+    await stop();
     await rm(dir,{recursive:true,force:true});
   }
 }
+
 function attempt(url,name,token,{protocol=q,path="/v1/windows-wake",origin}={}){
   return new Promise((resolve,reject)=>{
     const req=http.request(url+path+"?profile="+encodeURIComponent(name),{headers:{
@@ -77,12 +100,12 @@ function event(target,type,ms=2000){
     target.addEventListener(type,patch,{once:true});
   });
 }
-async function open(url,profile,token){
+async function open(url,profile,token,protocol=q){
   const ws=new WebSocket(url.replace("http","ws")+"/v1/windows-wake?profile="+encodeURIComponent(profile),
-    {protocols:[q],headers:{Authorization:"Bearer "+token}});
+    {protocols:[protocol],headers:{Authorization:"Bearer "+token}});
   const observed=[];ws.addEventListener("message",e=>observed.push(e.data));
   await Promise.race([event(ws,"open",450),event(ws,"error",450).then(()=>{throw Error("Upgrade refused");})]);
-  assert.equal(ws.protocol,q);return {ws,observed};
+  assert.equal(ws.protocol,protocol);return {ws,observed};
 }
 async function queue(url,profile,token,action,rest={}){
   const r=await fetch(url+"/v1",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
@@ -141,3 +164,95 @@ test("auth scope, post-commit wake, rollback-free idempotence, no replay, and al
   assert.ok(A3);assert.deepEqual(A3.observed,[],"no persisted hint/replay");
   assert.equal((await queue(url,A,a,"claim")).job.id,miss.id,"reconnect or legacy periodic claim finds the missed job");
 }));
+
+const v3="musicbox.runner.wake.v3";
+test("v3 durable notification retries, replays on reconnect, and ACK is scoped",{skip:!bin,timeout:22000},()=>runtime("enabled",async url=>{
+  assert.equal(await attempt(url,A,b,{protocol:v3}),401);
+  const a1=await open(url,A,a,v3), b1=await open(url,B,b,v3);
+  const first=event(a1.ws,"message",3000);
+  const job=await queue(url,A,pa,"enqueue",{link:audio,rights:true});
+  const message=JSON.parse((await first).data);
+  assert.deepEqual(Object.keys(message).sort(),["event","type","version"]);
+  assert.equal(message.type,"wake");assert.equal(message.version,3);
+  assert.match(message.event,/^[a-f0-9-]{36}$/);
+  // Drop the first delivery; the same durable identity arrives again without HTTP polling.
+  assert.deepEqual(JSON.parse((await event(a1.ws,"message",8500)).data),message);
+  a1.ws.close(1000);
+  let a2;
+  for(let i=0;i<30&&!a2;i++){try{a2=await open(url,A,a,v3);}catch{await delay(35);}}
+  assert.ok(a2);
+  if(!a2.observed.length)await event(a2.ws,"message",2500);
+  assert.deepEqual(JSON.parse(a2.observed[0]),message);
+  const ack=JSON.stringify({type:"ack",version:3,event:message.event});
+  // Wrong-scope ACK cannot clear the pending event. An ACK before taking a lease
+  // is only a receipt; it must not grant or change a job.
+  b1.ws.send(ack);
+  assert.equal((await queue(url,A,pa,"list")).items[0].state,"queued");
+  const claimed=await queue(url,A,a,"claim");assert.equal(claimed.job.id,job.id);
+  a2.ws.send(ack);a2.ws.send(ack);
+  await delay(7400);
+  assert.deepEqual(a2.observed.map(x=>JSON.parse(x)),[message]);
+  assert.deepEqual(b1.observed,[]);
+  assert.equal((await queue(url,A,a,"claim")).job,null);
+  a2.ws.close();b1.ws.close();
+},"enabled"));
+
+test("v3 pending notice and original lease semantics survive a real Workerd process kill",{skip:!bin,timeout:14000},()=>runtime("enabled",async(url,restart)=>{
+  const conn=await open(url,A,a,v3);
+  const p=event(conn.ws,"message");
+  const job=await queue(url,A,pa,"enqueue",{link:audio,rights:true});
+  const first=(await p).data;
+  await restart();
+  const next=await open(url,A,a,v3);
+  if(!next.observed.length)await event(next.ws,"message",3000);
+  assert.equal(next.observed[0],first);
+  const claim=await queue(url,A,a,"claim");assert.equal(claim.job.id,job.id);
+  next.ws.send(JSON.stringify({type:"ack",version:3,event:JSON.parse(first).event}));
+  assert.equal((await queue(url,A,a,"claim")).job,null);
+  next.ws.close();
+},"enabled"));
+
+test("v3 outbox retry coexists with Spotify metadata alarm",{skip:!bin,timeout:11000},()=>runtime("enabled",async url=>{
+  const conn=await open(url,A,a,v3);
+  const first=event(conn.ws,"message");
+  const audioJob=await queue(url,A,pa,"enqueue",{link:audio,rights:true});
+  const firstEvent=JSON.parse((await first).data);
+  const metadata=event(conn.ws,"message",4200);
+  const link="https://open.spotify.com/playlist/"+"E".repeat(22);
+  assert.equal((await queue(url,A,pa,"playlist-metadata-request",{link,rights:true})).status,200);
+  const verifiedEvent=JSON.parse((await metadata).data);
+  assert.notEqual(verifiedEvent.event,firstEvent.event);
+  conn.ws.send(JSON.stringify({type:"ack",version:3,event:firstEvent.event}));
+  const retry=JSON.parse((await event(conn.ws,"message",8500)).data);
+  assert.deepEqual(retry,verifiedEvent,"old ACK must not clear a newer generation");
+  const list=await queue(url,A,pa,"list");
+  assert.ok(list.items.some(x=>x.id===audioJob.id));
+  assert.equal(list.items.filter(i=>i.kind==="manual-batch"&&i.batchOrigin==="spotify-verified"&&i.state==="queued").length,1);
+  conn.ws.close();
+},"enabled"));
+
+test("v3 scoped empty check refreshes presence, and cannot lease queued work",{skip:!bin,timeout:14000},()=>runtime("enabled",async (url,restart)=>{
+  const c=await open(url,A,a,v3);
+  assert.equal((await queue(url,A,a,"claim",{nativeFenceVersion:1})).windowsIdleCheckV3,true);
+  const old=await fetch(url+"/__qa__").then(r=>r.json());await delay(15);
+  const eventId="12345678-abcd-4987-abcd-123456789012";
+  const request=JSON.stringify({type:"check-idle",version:3,event:eventId});
+  assert.ok(request.length<=96);
+  const ack=event(c.ws,"message");c.ws.send(request);
+  assert.deepEqual(JSON.parse((await ack).data),{type:"idle-result",version:3,event:eventId,idle:true});
+  const wake=event(c.ws,"message");await queue(url,A,pa,"enqueue",{link:audio,rights:true});
+  await wake;
+  const nonIdle=event(c.ws,"message");c.ws.send(request);
+  assert.deepEqual(JSON.parse((await nonIdle).data),{type:"idle-result",version:3,event:eventId,idle:false});
+  assert.equal((await queue(url,A,pa,"list")).items[0].state,"queued");
+  const durableAt=await fetch(url+"/__qa__").then(r=>r.json());
+  assert.ok(durableAt.at>old.at);
+  assert.deepEqual(durableAt.generic,{at:durableAt.at,ready:true});
+  assert.deepEqual(durableAt.native,durableAt.generic);
+  await restart();
+  const after=await fetch(url+"/__qa__").then(r=>r.json());
+  assert.notEqual(after.instance,durableAt.instance);
+  assert.equal(after.at,durableAt.at);
+  assert.deepEqual(after.native,durableAt.native);
+  assert.ok((await queue(url,A,a,"claim")).job.id);
+},"enabled","enabled"));

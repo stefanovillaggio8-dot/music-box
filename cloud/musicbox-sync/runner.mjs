@@ -1,5 +1,5 @@
 import { setPriority } from "node:os";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile, rename, stat, statfs, unlink } from "node:fs/promises";
 import { spawn, execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -482,7 +482,16 @@ if(cloud){
 function windowsWakeHints(){
   if(mode!=="--windows-service"||process.platform!=="win32"||
      process.env.MUSICBOX_WINDOWS_WAKE_HINTS!=="1"||typeof WebSocket!=="function")return null;
-  const protocol="musicbox.runner.wake.v1";
+  const durable=process.env.MUSICBOX_WINDOWS_WAKE_DURABLE_V3==="1";
+  const protocol=durable?"musicbox.runner.wake.v3":"musicbox.runner.wake.v1", received=new Map(),connected=new Map();
+  const idleOptIn=durable&&process.env.MUSICBOX_WINDOWS_WAKE_IDLE_CHECK_V3==="1"&&config.profiles.length===1;
+  let idleRequest=null;
+  const validEvent=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+  const acknowledge=entry=>{
+    if(entry.ws.readyState===1)try{
+      entry.ws.send(JSON.stringify({type:"ack",version:3,event:entry.event}));
+    }catch{}
+  };
   let pending=false,interrupt=null;
   const wake=()=>{pending=true;interrupt?.();};
 
@@ -501,6 +510,9 @@ function windowsWakeHints(){
       function retire(){
         if(retired)return;
         retired=true;clearTimeout(handshake);
+        if(received.get(profile)?.ws===ws)received.delete(profile);
+        if(connected.get(profile)===ws)connected.delete(profile);
+        if(idleRequest?.ws===ws)idleRequest.finish(false);
         if(openedAt!==null&&performance.now()-openedAt>=35000)failures=0;
         try{ws.close();}catch{}
         // 404/denial/offline are all optional/unavailable. No fast reconnect loop.
@@ -512,13 +524,28 @@ function windowsWakeHints(){
       ws.addEventListener("open",()=>{
         if(retired)return;
         if(ws.protocol!==protocol){retire();return;}
-        clearTimeout(handshake);openedAt=performance.now();wake();
+        clearTimeout(handshake);openedAt=performance.now();connected.set(profile,ws);wake();
       },{once:true});
       ws.addEventListener("message",event=>{
-        if(retired||openedAt===null||typeof event.data!=="string"||event.data.length>64)return;
+        if(retired||openedAt===null||typeof event.data!=="string"||event.data.length>96)return;
         try{
           const hint=JSON.parse(event.data);
-          if(hint?.type==="wake"&&hint.version===1&&Object.keys(hint).length===2)wake();
+          if(hint?.type==="idle-result"&&hint.version===3&&Object.keys(hint).length===4&&
+             idleRequest?.ws===ws&&hint.event===idleRequest.event&&typeof hint.idle==="boolean"){
+            idleRequest.finish(hint.idle);return;
+          }
+          if(hint?.type!=="wake")return;
+          if(idleRequest?.ws===ws)idleRequest.finish(false);
+          if(!durable&&hint.version===1&&Object.keys(hint).length===2){wake();return;}
+          if(!durable||hint.version!==3||Object.keys(hint).length!==3||
+             typeof hint.event!=="string"||!validEvent.test(hint.event))return;
+          const previous=received.get(profile);
+          if(previous?.event===hint.event&&previous.ws===ws){
+            if(previous.accepted)acknowledge(previous);
+            else if(!previous.inFlight)wake();
+            return;
+          }
+          received.set(profile,{event:hint.event,ws,inFlight:false,accepted:false});wake();
         }catch{}
       });
       ws.addEventListener("error",retire,{once:true});
@@ -527,29 +554,56 @@ function windowsWakeHints(){
     connect();
   }
   return {
+    canCheckIdle(profile){return idleOptIn&&connected.get(profile)?.readyState===1;},
+    inspectIdle(profile){
+      const ws=connected.get(profile);
+      if(!idleOptIn||ws?.readyState!==1||pending)return Promise.resolve(false);
+      return new Promise(resolve=>{
+        const event=randomUUID();
+        const timer=setTimeout(()=>finish(false),2000);
+        function finish(ok){
+          clearTimeout(timer);
+          idleRequest=null;resolve(ok);
+        }
+        idleRequest={event,ws,finish};
+        try{ws.send(JSON.stringify({type:"check-idle",version:3,event}));}catch{finish(false);}
+      });
+    },
+    checkReceipt(profile){
+      const entry=received.get(profile);
+      if(!entry||entry.accepted)return null;
+      entry.inFlight=true;
+      return ok=>{
+        entry.inFlight=false;
+        if(!ok||received.get(profile)!==entry)return;
+        entry.accepted=true;acknowledge(entry);
+      };
+    },
     clear(){pending=false;},
     wait(ms){
       return new Promise(resolve=>{
         let canWake=false;
-        const original=setTimeout(done,ms);
+        const original=setTimeout(()=>done(false),ms);
         // Coalesce bursts/initial opens without enabling a claim flood.
         const floor=setTimeout(()=>{canWake=true;interrupt();},2000);
-        interrupt=()=>{if(canWake&&pending)done();};
-        function done(){
+        interrupt=()=>{if(canWake&&pending)done(true);};
+        function done(event){
           clearTimeout(original);clearTimeout(floor);
-          pending=false;interrupt=null;resolve();
+          pending=false;interrupt=null;resolve(event);
         }
       });
     }
   };
 }
 const wakeHints=windowsWakeHints();
-let next=0,lastGamingHeartbeat=0;
-while(!cloud){
-  let wait=35000, wakeEligible=true;
+let next=0,lastGamingHeartbeat=0,idleSupported=false,probeIdleNext=false;
+runnerCycle: while(!cloud){
+  let wait=35000,wakeEligible=true;
+  const tryIdle=probeIdleNext;
+  probeIdleNext=false;
   try{
     const paused=await gaming()?"gaming":!await hasSpace(64*1024)?"storage":"";
-    if(paused)wakeEligible=false;
+    if(paused){wakeEligible=false;idleSupported=false;}
     if(paused==="gaming"){
       // Probe for exit sooner; preserve roughly the old heartbeat rate.
       wait=6000;
@@ -562,13 +616,28 @@ while(!cloud){
       for(let i=0;i<config.profiles.length;i++){
         const profile=config.profiles[(next+i)%config.profiles.length];
         if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
-        const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1,
-           ...(mode==="--windows-service"&&process.platform==="win32"?{verifiedWindowsBatchVersion:1}:{})}).catch(()=>{wakeEligible=false;return {job:null};});
+        if(tryIdle&&idleSupported&&!paused){
+          if(await wakeHints?.inspectIdle(profile))break;
+          // Re-run gaming/disk checks before the authoritative fallback.
+          // probeIdleNext is already false, so this cannot repeat the socket delay.
+          continue runnerCycle;
+        }
+        const checked=wakeHints?.checkReceipt(profile);
+        const {job,claimFailed,windowsIdleCheckV3}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1,
+           ...(mode==="--windows-service"&&process.platform==="win32"?{verifiedWindowsBatchVersion:1}:{})}).catch(()=>{wakeEligible=false;return {job:null,claimFailed:true};});
+        checked?.(!claimFailed);
+        idleSupported=windowsIdleCheckV3===true&&!job&&!claimFailed;
         if(job){next=(next+i+1)%config.profiles.length;if(await downloadAndPublish(profile,job)==="gaming")wait=6000;break;}
       }
     }
   }catch{wakeEligible=false;}
-  if(wakeHints&&wakeEligible&&wait===35000)await wakeHints.wait(wait);
+  if(wakeHints&&wakeEligible&&wait===35000){
+    const tryIdle=idleSupported&&wakeHints.canCheckIdle(config.profiles[0]);
+    // Spend at most two seconds on a socket reply within the original 35s interval.
+    // Start this early after every successful check, not just the first one.
+    const woke=await wakeHints.wait(tryIdle?33000:wait);
+    probeIdleNext=tryIdle&&!woke;
+  }
   else{
     wakeHints?.clear();
     await sleep(wait);

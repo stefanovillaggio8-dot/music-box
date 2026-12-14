@@ -17,7 +17,9 @@ const hint=JSON.stringify({type:"wake",version:1});
 const frame=value=>Buffer.concat([Buffer.from([0x81,Buffer.byteLength(value)]),Buffer.from(value)]);
 const quiet=160, poll=1350, gamePoll=410;
 
-async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=false,failClaims=false}={}){
+async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=false,failClaims=false,durable=false,idleCheck=false}={}){
+  const wireProtocol=durable?"musicbox.runner.wake.v3":protocol;
+  let failNext=false, dropIdle=false;
   const dir=await mkdtemp(join(tmpdir(),"mb-runner-wake-"));
   await mkdir(join(dir,"jobs"));
   await writeFile(join(dir,"jobs","gaming-status"),Date.now()+":"+(gaming?"1":"0"));
@@ -38,8 +40,9 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
       active++;peak=Math.max(active,peak);
       if(holdMs)await delay(holdMs);
       active--;
-      res.statusCode=failClaims&&value.action==="claim"?503:200;
-      res.end(JSON.stringify({ok:res.statusCode===200,job:null}));
+      res.statusCode=(failClaims||failNext)&&value.action==="claim"?503:200;
+      if(res.statusCode===503)failNext=false;
+      res.end(JSON.stringify({ok:res.statusCode===200,job:null,...(idleCheck&&res.statusCode===200?{windowsIdleCheckV3:true}:{})}));
     }catch(error){wireError??=error;res.writeHead(500).end();}
   });
   server.on("connection",socket=>{
@@ -52,13 +55,35 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
       assert.equal(new URL(req.url,"http://127.0.0.1").pathname,"/v1/windows-wake");
       assert.deepEqual([...new URL(req.url,"http://127.0.0.1").searchParams],[["profile",profile]]);
       assert.equal(req.headers.authorization,"Bearer "+token);
-      assert.equal(req.headers["sec-websocket-protocol"],protocol);
+      assert.equal(req.headers["sec-websocket-protocol"],wireProtocol);
       assert.equal(req.headers.origin,undefined);
       if(transport==="redirect"){socket.end("HTTP/1.1 302 Found\r\nLocation: /forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");return;}
       if(transport==="404"){socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");return;}
       const accept=createHash("sha1").update(req.headers["sec-websocket-key"]+"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
-      socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accept+"\r\nSec-WebSocket-Protocol: "+protocol+"\r\n\r\n");
+      socket.write("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: "+accept+"\r\nSec-WebSocket-Protocol: "+wireProtocol+"\r\n\r\n");
       wakeSocket=socket;
+      if(durable){
+        let pending=Buffer.alloc(0);
+        socket.on("data",chunk=>{
+          pending=Buffer.concat([pending,chunk]);
+          while(pending.length>=6){
+            const opcode=pending[0]&15,n=pending[1]&127;
+            if(n>=126||!(pending[1]&128))return socket.destroy();
+            if(pending.length<n+6)return;
+            const key=pending.subarray(2,6), decoded=Buffer.from(pending.subarray(6,n+6));
+            for(let i=0;i<n;i++)decoded[i]^=key[i%4];
+            pending=pending.subarray(n+6);
+            if(opcode===1){
+              const value=JSON.parse(decoded.toString());
+              if(value.type==="check-idle"){
+                events.push({idle:value,at:performance.now()});
+                if(!dropIdle)socket.write(frame(JSON.stringify({type:"idle-result",version:3,event:value.event,idle:true})));
+              }else events.push({receipt:value,at:performance.now()});
+            }
+            else if(opcode===8){socket.end(Buffer.from([0x88,0]));return;}
+          }
+        });
+      }
     }catch(error){wireError??=error;socket.destroy();}
   });
   await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
@@ -71,7 +96,9 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
   });
   const url="http://127.0.0.1:"+server.address().port;
   const config=join(dir,"config.json"),preload=join(dir,"preload.mjs");
-  const env={...process.env};delete env.MUSICBOX_WINDOWS_WAKE_HINTS;
+  const env={...process.env};delete env.MUSICBOX_WINDOWS_WAKE_HINTS;delete env.MUSICBOX_WINDOWS_WAKE_DURABLE_V3;delete env.MUSICBOX_WINDOWS_WAKE_IDLE_CHECK_V3;
+  if(idleCheck)env.MUSICBOX_WINDOWS_WAKE_IDLE_CHECK_V3="1";
+  if(durable)env.MUSICBOX_WINDOWS_WAKE_DURABLE_V3="1";
   if(optIn)env.MUSICBOX_WINDOWS_WAKE_HINTS="1";
   await writeFile(config,JSON.stringify({endpoint:origin,runnerToken:token,profiles:[profile],minFreeBytes:64*1024*1024}));
   await writeFile(preload,`
@@ -85,7 +112,7 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
     path.win32.isAbsolute=p=>p===${JSON.stringify(dirname(runner))}||windowsPath(p);
     Object.defineProperty(process,"platform",{value:"win32"});
     if(${diskFull})fs.promises.statfs=async()=>({bsize:4096n,bavail:0n});
-    const compress=n=>n===35000?${poll}:n===6000?${gamePoll}:n===2000?30:n;
+    const compress=n=>n===35000?${poll}:n===33000?1210:n===6000?${gamePoll}:n===2000?30:n;
     const sleep=timers.setTimeout,timeout=globalThis.setTimeout;
     timers.setTimeout=(n,...args)=>sleep(compress(n),...args);
     globalThis.setTimeout=(callback,n,...args)=>timeout(callback,compress(n),...args);
@@ -119,7 +146,7 @@ async function fixture(t,{optIn=true,transport="native",gaming=false,diskFull=fa
       assert.ok(test(),"runner did not reach phase: "+JSON.stringify(events));
     },
     send(value=hint,n=1){assert.ok(wakeSocket&&!wakeSocket.destroyed);for(let i=0;i<n;i++)wakeSocket.write(frame(value));},
-    hold(ms){holdMs=ms;},maxInFlight:()=>peak
+    hold(ms){holdMs=ms;},maxInFlight:()=>peak,receipts:()=>events.filter(e=>e.receipt),failNext(){failNext=true;},inspect:()=>events.filter(e=>e.idle),dropIdle(){dropIdle=true;}
   };
 }
 
@@ -172,3 +199,30 @@ for(const inhibit of ["gaming","diskFull","failClaims"]){
     if(inhibit!=="failClaims")assert.equal(f.items("claim").length,0);
   });
 }
+
+test("v3 runner ACKs after HTTP succeeds, not on first delivery or after a failed claim",async t=>{
+  const f=await fixture(t,{durable:true});
+  await f.wait(()=>f.items("claim").length===2);
+  const event="12345678-abcd-4987-abcd-123456789012";
+  const msg=JSON.stringify({type:"wake",version:3,event});
+  f.failNext();f.send(msg);
+  await f.wait(()=>f.items("claim").length===3);
+  assert.equal(f.receipts().length,0);
+  f.send(msg);
+  await f.wait(()=>f.items("claim").length===4&&f.receipts().length>=1);
+  assert.deepEqual(f.receipts()[0].receipt,{type:"ack",version:3,event});
+  f.send(msg,2);
+  await f.wait(()=>f.receipts().length>=3);
+  await delay(quiet);
+  assert.equal(f.items("claim").length,4,"duplicate transport delivery must not cause another claim");
+});
+
+test("v3 idle suppresses HTTP, but silent socket return goes back to the original deadline",async t=>{
+  const f=await fixture(t,{durable:true,idleCheck:true});
+  await f.wait(()=>f.items("claim").length===2&&f.inspect().length===1);
+  assert.equal(f.items("claim").length,2);
+  f.dropIdle();
+  await f.wait(()=>f.inspect().length===2&&f.items("claim").length===3);
+  const elapsed=f.items("claim")[2].at-f.inspect()[1].at;
+  assert.ok(elapsed<=400,"HTTP fallback exceeded the small socket budget "+elapsed);
+});

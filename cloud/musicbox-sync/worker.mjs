@@ -169,7 +169,7 @@ async function retainBatchReceipt(tx,state,job,plan,position,receipt,now){
   return {data:{ok:true,id:job.id,plan:updated}};
 }
 const publicPlans=index=>index.map(p=>isLicensedPlan(p)?{...p,follow:p.follow===true}:p);
-async function planRequest(tx,b,now,fromMetadataAlarm=false){
+async function planRequest(tx,b,now,fromMetadataAlarm=false,env){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
   if(b.action==="plan-list")
@@ -258,7 +258,7 @@ async function planRequest(tx,b,now,fromMetadataAlarm=false){
         await tx.put("v1",state);
       }
     }
-    if(saved.origin===VERIFIED_PLAYLIST_ORIGIN)await removePlaylistMetadataJob(tx,saved.id,now);
+    if(saved.origin===VERIFIED_PLAYLIST_ORIGIN)await removePlaylistMetadataJob(tx,saved.id,now,env);
     for(let n=0;n<Math.ceil(saved.received/6);n++){
       await tx.delete(rowKey(b.id,n));
       if(isLicensedPlan(saved))await tx.delete(resultKey(b.id,n));
@@ -351,6 +351,9 @@ async function steQualifiedSingle(tx,row,plan){
 }
 const cloudRunnerIds=env=>new Set(String(env.LICENSED_CLOUD_BATCH_RUNNERS||"").split(",").map(id=>id.trim()).filter(Boolean));
 const WINDOWS_WAKE_PATH="/v1/windows-wake", WINDOWS_WAKE_PROTOCOL="musicbox.runner.wake.v1";
+const WINDOWS_WAKE_DURABLE="musicbox.runner.wake.v3", WINDOWS_WAKE_OUTBOX="windows-wake-outbox-v3";
+const WINDOWS_WAKE_RETRY_MS=7000, WINDOWS_WAKE_RETRIES=3;
+const WINDOWS_WAKE_EVENT=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const WINDOWS_WAKE_TAG="windows-wake-v1", WINDOWS_WAKE_LIMIT=12;
 const WINDOWS_WAKE_MESSAGE=JSON.stringify({type:"wake",version:1});
 const windowsWakeMutations=new Set(["enqueue","independent-track-queue","batch-queue","batch-retry-source","retry","finish"]);
@@ -369,7 +372,10 @@ async function windowsWakeHandshake(req,env,url){
   if(env.WINDOWS_WAKE_HINTS_V1!=="enabled")return {response:error("Percorso non disponibile",404)};
   if(req.headers.has("origin"))return {response:error("Origine non autorizzata",403)};
   if(req.method!=="GET"||req.headers.get("upgrade")?.toLowerCase()!=="websocket")return {response:error("Aggiornamento WebSocket richiesto",426)};
-  if(req.headers.get("sec-websocket-protocol")!==WINDOWS_WAKE_PROTOCOL)return {response:error("Protocollo non disponibile",400)};
+  const protocol=req.headers.get("sec-websocket-protocol");
+  if(protocol!==WINDOWS_WAKE_PROTOCOL&&
+     !(protocol===WINDOWS_WAKE_DURABLE&&env.WINDOWS_WAKE_DURABLE_V3==="enabled"))
+    return {response:error("Protocollo non disponibile",400)};
   const profile=url.searchParams.get("profile");
   if(url.searchParams.size!==1||!PROFILE.test(profile||""))return {response:error("Richiesta non valida",400)};
   const token=req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
@@ -377,7 +383,10 @@ async function windowsWakeHandshake(req,env,url){
   const matches=await Promise.all(runners.map(([,r])=>secretMatch(token,r.token)));
   const found=runners[matches.indexOf(true)];
   if(!found)return {response:error("Accesso non autorizzato",401)};
-  return {profile,runner:found[0],entry:found[1]};
+  // A receipt acknowledges a profile's one coalesced outbox. Do not opt
+  // multiple runners for that profile in until the receipt can be per runner.
+  if(protocol===WINDOWS_WAKE_DURABLE&&runners.length!==1)return {response:error("Risveglio richiede un solo convertitore",409)};
+  return {profile,runner:found[0],entry:found[1],protocol};
 }
 // Only the internal Service Binding may request a wake for the configured native queue.
 export async function queueReady(env,tick){
@@ -570,7 +579,7 @@ export class SyncQueue {
   async acceptWindowsWake(req,url){
     const handshake=await windowsWakeHandshake(req,this.env,url);
     if(handshake.response)return handshake.response;
-    const {profile,runner,entry}=handshake;
+    const {profile,runner,entry,protocol}=handshake;
     if(this.ctx.id?.toString()!==this.env.QUEUE.idFromName(profile).toString())
       return error("Profilo non autorizzato",403);
     if(typeof this.ctx.acceptWebSocket!=="function")return error("Risveglio Windows non disponibile",503);
@@ -581,11 +590,46 @@ export class SyncQueue {
       return error("Troppe connessioni Windows",429);
     const [client,server]=Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server,[WINDOWS_WAKE_TAG,tag]);
-    server.serializeAttachment({profile,runner,owner});
-    return new Response(null,{status:101,webSocket:client,headers:{"sec-websocket-protocol":WINDOWS_WAKE_PROTOCOL,"cache-control":"no-store"}});
+    server.serializeAttachment({profile,runner,owner,protocol});
+    if(protocol===WINDOWS_WAKE_DURABLE)
+      this.ctx.waitUntil(this.notifyWindowsWake(profile,{only:server}).catch(()=>{}));
+    return new Response(null,{status:101,webSocket:client,headers:{"sec-websocket-protocol":protocol,"cache-control":"no-store"}});
   }
-  webSocketMessage(ws){
-    // No command, lease, metadata, or presence can travel over this channel.
+  async webSocketMessage(ws,message){
+    const session=ws.deserializeAttachment();
+    let ack;
+    if(session?.protocol===WINDOWS_WAKE_DURABLE&&this.env?.WINDOWS_WAKE_DURABLE_V3==="enabled"&&
+       typeof message==="string"&&message.length<=96){
+      try{ack=JSON.parse(message);}catch{}
+      if(ack?.type==="check-idle"&&ack.version===3&&typeof ack.event==="string"&&WINDOWS_WAKE_EVENT.test(ack.event)&&
+         Object.keys(ack).length===3&&await this.windowsWakeSessionIsCurrent(session,session.profile)&&
+         this.windowsIdleCheckAllowed(session.profile,session.runner)){
+        const idle=await this.ctx.storage.transaction(async tx=>{
+          const state=await tx.get("v1");
+          if(!state||state.runnerState!=="online"||
+             state.items.some(row=>row.state==="queued"||row.state==="active"))return false;
+          // Same readiness markers as a native HTTP claim. No lease, retry,
+          // pending transition, or privileged work is processed here.
+          const now=Date.now();
+          state.runnerAt=now;state.windowsPresence={at:now,ready:true};
+          if(fenceEnabled(this.env))state.nativeWindowsPresence={at:now,ready:true};
+          await tx.put("v1",state);
+          return true;
+        });
+        if(ws.readyState===1)try{ws.send(JSON.stringify({type:"idle-result",version:3,event:ack.event,idle}));}catch{}
+        return;
+      }
+      if(ack?.type==="ack"&&ack.version===3&&typeof ack.event==="string"&&WINDOWS_WAKE_EVENT.test(ack.event)&&
+         Object.keys(ack).length===3&&await this.windowsWakeSessionIsCurrent(session,session.profile)){
+        // A receipt can acknowledge only the exact pending generation. It is not a lease
+        // or a presence update and can never authorize or change a job.
+        await this.ctx.storage.transaction(async tx=>{
+          const pending=await tx.get(WINDOWS_WAKE_OUTBOX);
+          if(pending?.profile===session.profile&&pending.event===ack.event)await tx.delete(WINDOWS_WAKE_OUTBOX);
+        });
+        return;
+      }
+    }
     if(ws.readyState===1)try{ws.close(1008,"Hints only");}catch{}
   }
   webSocketClose(ws,code){
@@ -594,22 +638,69 @@ export class SyncQueue {
   webSocketError(ws){
     if(ws.readyState===1)try{ws.close(1011,"Connection closed");}catch{}
   }
-  async notifyWindowsWake(profile){
+  windowsIdleCheckAllowed(profile,runner){
+    if(this.env?.WINDOWS_WAKE_IDLE_CHECK_V3!=="enabled"||this.env?.WINDOWS_WAKE_DURABLE_V3!=="enabled")return false;
+    const allowed=windowsWakeRunners(this.env,profile);
+    return allowed.length===1&&allowed[0][0]===runner;
+  }
+  async windowsWakeSessionIsCurrent(session,profile,runners=new Map(windowsWakeRunners(this.env,profile))){
+    const runner=runners.get(session?.runner);
+    return session?.profile===profile&&runner&&
+      (session.protocol!==WINDOWS_WAKE_DURABLE||runners.size===1&&this.env?.WINDOWS_WAKE_DURABLE_V3==="enabled")&&
+      session.owner===await bootLeaseOwner(session.runner,runner.token);
+  }
+  async recordWindowsWake(tx,profile,now){
+    if(this.env?.WINDOWS_WAKE_DURABLE_V3!=="enabled"||windowsWakeRunners(this.env,profile).length!==1)return;
+    const pending={profile,event:crypto.randomUUID(),attempt:0,due:now+WINDOWS_WAKE_RETRY_MS};
+    await tx.put(WINDOWS_WAKE_OUTBOX,pending);
+    const prior=await tx.getAlarm();
+    if(prior===null||prior>pending.due)await tx.setAlarm(pending.due);
+  }
+  async notifyWindowsWake(profile,{only=null,retry=false}={}){
     if(this.env?.WINDOWS_WAKE_HINTS_V1!=="enabled"||typeof this.ctx.getWebSockets!=="function")return;
-    const sockets=this.ctx.getWebSockets(WINDOWS_WAKE_TAG);
+    const sockets=only?[only]:this.ctx.getWebSockets(WINDOWS_WAKE_TAG);
     if(!sockets.length)return;
     const runners=new Map(windowsWakeRunners(this.env,profile)),valid=[];
     for(const ws of sockets){
       try{
-        const session=ws.deserializeAttachment(),runner=runners.get(session?.runner);
-        if(session?.profile===profile&&runner&&session.owner===await bootLeaseOwner(session.runner,runner.token))valid.push(ws);
+        const session=ws.deserializeAttachment();
+        if(await this.windowsWakeSessionIsCurrent(session,profile,runners))valid.push([ws,session.protocol]);
         else if(ws.readyState===1)ws.close(1008,"Scope changed");
       }catch{}
     }
     if(!valid.length)return;
-    // The transaction has returned; explicitly await the disk flush before network I/O.
+    const durable=this.env?.WINDOWS_WAKE_DURABLE_V3==="enabled"&&valid.some(([,protocol])=>protocol===WINDOWS_WAKE_DURABLE);
+    const pending=durable?await this.ctx.storage.get(WINDOWS_WAKE_OUTBOX):null;
+    // The transaction has returned; await the disk flush before network I/O.
     await this.ctx.storage.sync();
-    for(const ws of valid)if(ws.readyState===1)try{ws.send(WINDOWS_WAKE_MESSAGE);}catch{}
+    for(const [ws,protocol] of valid)if(ws.readyState===1)try{
+      if(protocol===WINDOWS_WAKE_DURABLE){
+        if(pending?.profile===profile)ws.send(JSON.stringify({type:"wake",version:3,event:pending.event}));
+      }else if(!retry&&!only)ws.send(WINDOWS_WAKE_MESSAGE);
+    }catch{}
+  }
+  async retryWindowsWake(now){
+    if(this.env?.WINDOWS_WAKE_DURABLE_V3!=="enabled"||this.env?.WINDOWS_WAKE_HINTS_V1!=="enabled")return;
+    const sockets=(this.ctx.getWebSockets?.(WINDOWS_WAKE_TAG)||[]).some(ws=>
+      ws.readyState===1&&ws.deserializeAttachment()?.protocol===WINDOWS_WAKE_DURABLE);
+    const pending=await this.ctx.storage.transaction(async tx=>{
+      const row=await tx.get(WINDOWS_WAKE_OUTBOX);
+      if(!row||!Number.isSafeInteger(row.due))return null;
+      if(row.due>now){
+        const prior=await tx.getAlarm();
+        if(prior===null||prior>row.due)await tx.setAlarm(row.due);
+        return null;
+      }
+      const attempt=row.attempt+1;
+      const due=sockets&&attempt<WINDOWS_WAKE_RETRIES?now+WINDOWS_WAKE_RETRY_MS:null;
+      await tx.put(WINDOWS_WAKE_OUTBOX,{...row,attempt,due});
+      if(due!==null){
+        const prior=await tx.getAlarm();
+        if(prior===null||prior>due)await tx.setAlarm(due);
+      }
+      return sockets?row:null;
+    });
+    if(pending)await this.notifyWindowsWake(pending.profile,{retry:true});
   }
   scheduleWindowsWake(profile){
     if(this.env?.WINDOWS_WAKE_HINTS_V1==="enabled"&&typeof this.ctx.waitUntil==="function")
@@ -674,8 +765,14 @@ export class SyncQueue {
     return result.data?json(result.data):error(result.message,result.status);
   }
   async alarm(){
-    const profile=await playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash});
-    if(profile)this.scheduleWindowsWake(profile);
+    // Both lanes share the object's single alarm. Always run the existing
+    // metadata lane, even when there is no Windows event or it has failed.
+    try{await this.retryWindowsWake(Date.now());}
+    finally{
+      const profile=await playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash,
+        recordWake:(tx,profile,now)=>this.recordWindowsWake(tx,profile,now)});
+      if(profile)this.scheduleWindowsWake(profile);
+    }
   }
   async fetch(req){
     const url=new URL(req.url);
@@ -712,7 +809,7 @@ export class SyncQueue {
         return {data:{ok:true}};
       }
       let pushKind="";
-      if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now);
+      if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now,false,this.env);
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
       const pilotMode=exactPilotEnabled(this.env);
@@ -794,6 +891,7 @@ export class SyncQueue {
         await tx.put("v1",state);
         const wake=this.env?.WINDOWS_WAKE_HINTS_V1==="enabled"&&windowsWakeMutations.has(b.action)&&
           items.some(row=>row.state==="queued"&&row.at<=now)&&!items.some(row=>row.state==="active"&&row.until>now);
+        if(wake)await this.recordWindowsWake(tx,b.profile,now);
         return wake?{data,wake:true}:{data};
       };
       // cloudOnly is set by the authenticated ingress, not by a client payload.
@@ -1007,7 +1105,10 @@ export class SyncQueue {
           row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;delete row.bootRunner;
         }
         const idle=async (more={})=>{
-          const data={ok:true,job:null,...more};
+          const idleOverSocket=!b.cloudOnly&&!b.cloudOidc&&b.bootRunner&&b.nativeFenceVersion===1&&
+            state.runnerState==="online"&&!items.some(row=>row.state==="queued"||row.state==="active")&&
+            this.windowsIdleCheckAllowed(b.profile,b.bootRunner.id);
+          const data={ok:true,job:null,...more,...(idleOverSocket?{windowsIdleCheckV3:true}:{})};
           return b.cloudOidc&&!expired.length?{data}:save(data);
         };
         if(items.some(r=>r.state==="active"&&(!b.cloudOidc||!(r.until<=now))&&

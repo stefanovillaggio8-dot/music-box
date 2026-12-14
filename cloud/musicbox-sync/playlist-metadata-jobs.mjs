@@ -82,19 +82,27 @@ export function normalizeVerifiedPlaylist(data,id,source){
   });
   return {source,id,link:canonicalLink(id),snapshotId,title,cover:playlistCover,total:tracks.length,tracks};
 }
-async function schedule(tx,jobs,time){
+async function schedule(tx,jobs,time,env={}){
   const due=jobs.flatMap(j=>j.state==="pending"?[j.retryAt]:j.state==="reading"?[j.until]:[]);
-  if(due.length)await tx.setAlarm(Math.max(time+1000,Math.min(...due)));
+  if(due.length){
+    const next=Math.max(time+1000,Math.min(...due));
+    // Preserve the promptest scheduled lane when the optional Windows outbox is in use.
+    if(env.WINDOWS_WAKE_DURABLE_V3==="enabled"){
+      const prior=await tx.getAlarm();
+      if(prior!==null&&prior<=next)return;
+    }
+    await tx.setAlarm(next);
+  }
 }
 async function transact(storage,fn){
   return storage.transaction(async tx=>fn(tx,(await tx.get(JOB_KEY))||[]));
 }
-export async function removePlaylistMetadataJob(tx,planId,time){
+export async function removePlaylistMetadataJob(tx,planId,time,env){
   const jobs=await tx.get(JOB_KEY);
   if(!jobs?.some(j=>j.planId===planId))return;
   const retained=jobs.filter(j=>j.planId!==planId);
   await tx.put(JOB_KEY,retained);
-  await schedule(tx,retained,time);
+  await schedule(tx,retained,time,env);
 }
 export async function playlistMetadataRequest({storage,env,body,normalizeLink,now=Date.now}){
   if(!metadataEnabled(env,body.profile))return result(404,"Importazione metadati non attiva");
@@ -122,17 +130,17 @@ export async function playlistMetadataRequest({storage,env,body,normalizeLink,no
         delete existing.lease;delete existing.until;
         await tx.put(JOB_KEY,jobs);
       }
-      await schedule(tx,jobs,time);
+      await schedule(tx,jobs,time,env);
       return {data:{ok:true,job:visible(existing)}};
     }
     if(jobs.length>=MAX_JOBS)return result(409,"Limite richieste raggiunto");
     const job={id,profile:body.profile,state:"pending",attempts:0,retryAt:time,received:0,
       ...(local?{grantEpoch:epoch}:{}),...(body.rights===true&&verifiedWindowsEnabled(env,body.profile)?{authorizedWindowsImport:true}:{})};
-    jobs.push(job);await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time);
+    jobs.push(job);await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time,env);
     return {data:{ok:true,job:visible(job)}};
   });
 }
-export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=Date.now,leaseId=()=>crypto.randomUUID()}){
+export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=Date.now,leaseId=()=>crypto.randomUUID(),recordWake}){
   const selected=await transact(storage,async(tx,jobs)=>{
     const time=now(), epoch=stePkceUsesQueueStorage(env,"Ste")?await steSpotifyGrantEpoch(tx,time):null;
     for(const j of jobs){
@@ -148,7 +156,7 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
     const job=jobs.find(j=>j.state==="pending"&&j.retryAt<=time&&metadataEnabled(env,j.profile));
     if(job){job.state="reading";job.attempts++;job.lease=leaseId();job.until=time+LEASE_MS;job.error=null;}
     if(jobs.length)await tx.put(JOB_KEY,jobs);
-    await schedule(tx,jobs.filter(j=>metadataEnabled(env,j.profile)),time);
+    await schedule(tx,jobs.filter(j=>metadataEnabled(env,j.profile)),time,env);
     return job?{...job}:null;
   });
   if(!selected)return;
@@ -165,7 +173,7 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
     const time=now(),j=await live(tx,jobs,time);
     const value=await fn(tx,j,time);
     j.until=time+LEASE_MS;
-    await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time);return value;
+    await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time,env);return value;
   });
   const call=async(tx,body,time)=>{
     const r=await planRequest(tx,body,time,true);
@@ -222,11 +230,14 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
          if(!queued?.data?.ok)j.error=queued?.message||"Conversione non avviata";
          else{
            j.error=null;
-           if(!queued.data.existing)wakeProfile=j.profile;
+           if(!queued.data.existing){
+             wakeProfile=j.profile;
+             if(recordWake)await recordWake(tx,j.profile,time);
+           }
          }
        }else j.error=null;
        j.state="ready";delete j.lease;delete j.until;
-      await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time);
+      await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time,env);
       return wakeProfile;
     });
   }catch{
@@ -237,7 +248,7 @@ export async function playlistMetadataAlarm({storage,env,planRequest,digest,now=
       j.error=j.state==="error"?"metadati-non-completati":null;
       j.retryAt=time+Math.min(60000,1000*2**j.attempts);
       delete j.lease;delete j.until;
-      await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time);
+      await tx.put(JOB_KEY,jobs);await schedule(tx,jobs,time,env);
     });
   }
 }
