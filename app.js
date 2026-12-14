@@ -10771,6 +10771,7 @@ if (!sceltaCopia) updateProfileButton();
       $("pcSpotifyLink")?._mbCancelSpotifyPaste?.();
       _pcStopSavedSpotifyReuseCheck();
       profile = name;
+      _riconciliaPublisherWatch();
       _pcRefreshVisibleQueue();
       _azzeraCasuale(); // The other account has its own saved cycle.
       LS.set("mb.profile", name);
@@ -16137,6 +16138,7 @@ $("fabGuide").addEventListener("click", () => {
     const el=$("cloudKey"),v=String(el.value||"").trim();
     if(!v){$("cloudStatus").textContent="Incolla la chiave privata.";return;}
     LS.set("mb.chiave",v);
+    _riconciliaPublisherWatch();
     el.value="";
     _kickPhoneUploads();
     $("cloudStatus").textContent="Chiave salvata su questo telefono. Viene verificata dal servizio durante l'invio: non occorre riavviare l'app.";
@@ -18292,14 +18294,178 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
      Se il servizio non e' attivo su questa pagina, semplicemente non
      mostrare niente invece di dare fastidio. */
   let _codaAggiornata = 0;
+  let _timerCodaPublisher = null;
+  let _letturaCodaPublisher = null;
+  let _ultimaCodaPublisher = 0;
+  let _codaPublisherNascosta = false;
+  let _codaPublisherSospesa = false;
+  const _intervalloCodaPublisher = 120000;
+  // Optional invalidations accelerate the legacy read; HTTP remains authoritative.
+  const _publisherWatchProtocol="musicbox.publisher.queue.v1";
+  const _publisherWatchPath="/v1/publisher-queue/watch";
+  let _publisherWatch=null,_publisherWatchRetry=null,_publisherWatchDenied=null,_publisherWatchFailures=0;
+  function _publisherWatchAllowed(){
+    return typeof WebSocket==="function"&&LS.get("mb.publisherWatch.v1",false)===true&&
+      location.origin==="https://stefanovillaggio8-dot.github.io"&&
+      SERVIZIO_PUBBLICA==="https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
+  }
+  function _publisherWatchCurrent(run){
+    return _publisherWatch===run&&_publisherWatchAllowed()&&_codaPublisherAttiva()&&
+      run.owner===profile&&run.key===_chiavePubblica()&&!run.abort.signal.aborted;
+  }
+  function _fermaPublisherWatch(){
+    if(_publisherWatchRetry!==null)clearTimeout(_publisherWatchRetry.timer);
+    _publisherWatchRetry=null;
+    const run=_publisherWatch;
+    _publisherWatch=null;
+    if(!run)return;
+    clearTimeout(run.timer);
+    run.abort.abort();
+    try{run.socket?.close();}catch(_){}
+  }
+  function _riprovaPublisherWatch(run,status){
+    if(!_publisherWatchCurrent(run))return;
+    _fermaPublisherWatch();
+    if([401,403,404].includes(status)){
+      _publisherWatchDenied={owner:run.owner,key:run.key};
+      return;
+    }
+    const wait=status===429?120000:Math.min(120000,8000*2**Math.min(_publisherWatchFailures++,4));
+    const retry=_publisherWatchRetry={owner:run.owner,key:run.key,timer:null};
+    retry.timer=setTimeout(()=>{
+      if(_publisherWatchRetry!==retry)return;
+      _publisherWatchRetry=null;
+      _riconciliaPublisherWatch();
+    },wait);
+  }
+  function _aggiornaDaPublisherWatch(run){
+    if(!_publisherWatchCurrent(run))return;
+    if(_letturaCodaPublisher){run.pending=true;return;}
+    run.pending=false;
+    void _aggiornaCoda();
+  }
+  function _riconciliaPublisherWatch(){
+    if(!_publisherWatchAllowed()){
+      _fermaPublisherWatch();_publisherWatchDenied=null;_publisherWatchFailures=0;
+      return;
+    }
+    if(!_codaPublisherAttiva()){_fermaPublisherWatch();return;}
+    const owner=profile,key=_chiavePubblica();
+    if(_publisherWatch&&(_publisherWatch.owner!==owner||_publisherWatch.key!==key))_fermaPublisherWatch();
+    if(_publisherWatchRetry&&(_publisherWatchRetry.owner!==owner||_publisherWatchRetry.key!==key)){
+      clearTimeout(_publisherWatchRetry.timer);_publisherWatchRetry=null;_publisherWatchFailures=0;
+    }
+    if(!key||_publisherWatch||_publisherWatchRetry!==null)return;
+    if(_publisherWatchDenied?.owner===owner&&_publisherWatchDenied.key===key)return;
+    _publisherWatchDenied=null;
+    const run=_publisherWatch={owner,key,abort:new AbortController(),timer:null,socket:null,pending:false,revision:0};
+    run.timer=setTimeout(()=>_riprovaPublisherWatch(run),8000);
+    void (async()=>{
+      try{
+        const r=await fetch(SERVIZIO_PUBBLICA+_publisherWatchPath+"/ticket",{
+          method:"POST",headers:{"x-chiave":key},credentials:"omit",cache:"no-store",
+          redirect:"error",signal:run.abort.signal
+        });
+        if(!_publisherWatchCurrent(run))return;
+        if(!r.ok){_riprovaPublisherWatch(run,r.status);return;}
+        const t=await r.json();
+        if(!_publisherWatchCurrent(run))return;
+        const now=Date.now();
+        if(t?.ok!==true||typeof t.ticket!=="string"||!/^[a-f0-9]{64}$/.test(t.ticket)||
+          !Number.isSafeInteger(t.expires)||t.expires<=now||t.expires>now+45000){
+          _riprovaPublisherWatch(run);return;
+        }
+        const dest=new URL(SERVIZIO_PUBBLICA+_publisherWatchPath);
+        dest.protocol="wss:";
+        const ws=run.socket=new WebSocket(dest.href,[_publisherWatchProtocol,"t."+t.ticket]);
+        ws.addEventListener("open",()=>{
+          if(!_publisherWatchCurrent(run))return;
+          if(ws.protocol!==_publisherWatchProtocol){_riprovaPublisherWatch(run);return;}
+          clearTimeout(run.timer);run.timer=null;
+          _publisherWatchFailures=0;
+          _aggiornaDaPublisherWatch(run); // No greeting or replay from the service.
+        });
+        ws.addEventListener("message",event=>{
+          if(!_publisherWatchCurrent(run)||ws.protocol!==_publisherWatchProtocol||
+            typeof event.data!=="string"||event.data.length>160)return;
+          let m;try{m=JSON.parse(event.data);}catch(_){return;}
+          if(!m||m.type!=="queue-revision"||Object.keys(m).length!==2||
+            !Number.isSafeInteger(m.revision)||m.revision<=run.revision)return;
+          run.revision=m.revision;
+          _aggiornaDaPublisherWatch(run);
+        });
+        ws.addEventListener("error",()=>_riprovaPublisherWatch(run));
+        ws.addEventListener("close",()=>_riprovaPublisherWatch(run));
+      }catch(_){_riprovaPublisherWatch(run);}
+    })();
+  }
+  function _codaPublisherAttiva() {
+    return !_codaPublisherNascosta && !document.hidden && navigator.onLine !== false;
+  }
+  function _fermaMonitorCodaPublisher() {
+    if (_timerCodaPublisher !== null) clearTimeout(_timerCodaPublisher);
+    _timerCodaPublisher = null;
+    _codaPublisherSospesa = true;
+    _fermaPublisherWatch();
+    const lettura = _letturaCodaPublisher;
+    _letturaCodaPublisher = null;
+    lettura?.abort();
+  }
+  function _programmaCodaPublisher() {
+    if (!_codaPublisherAttiva() || _timerCodaPublisher !== null || _letturaCodaPublisher) return;
+    const attesa = _ultimaCodaPublisher
+      ? Math.max(0, _intervalloCodaPublisher - (Date.now() - _ultimaCodaPublisher)) : _intervalloCodaPublisher;
+    _timerCodaPublisher = setTimeout(() => {
+      _timerCodaPublisher = null;
+      void _aggiornaCoda();
+    }, attesa);
+  }
+  function _riprendiMonitorCodaPublisher() {
+    if (!_codaPublisherAttiva()) { _fermaMonitorCodaPublisher(); return; }
+    _riconciliaPublisherWatch();
+    if (_codaPublisherSospesa || !_ultimaCodaPublisher || Date.now() - _ultimaCodaPublisher >= _intervalloCodaPublisher) {
+      _codaPublisherSospesa = false;
+      void _aggiornaCoda();
+    } else _programmaCodaPublisher();
+  }
+  function _avviaMonitorCodaPublisher() {
+    document.addEventListener("visibilitychange", _riprendiMonitorCodaPublisher);
+    window.addEventListener("offline", _fermaMonitorCodaPublisher);
+    window.addEventListener("online", _riprendiMonitorCodaPublisher);
+    window.addEventListener("focus", _riprendiMonitorCodaPublisher);
+    window.addEventListener("pagehide", () => {
+      _codaPublisherNascosta = true;
+      _fermaMonitorCodaPublisher();
+    });
+    window.addEventListener("pageshow", e => {
+      _codaPublisherNascosta = false;
+      if (e.persisted) _riprendiMonitorCodaPublisher();
+    });
+    window.addEventListener("storage",e=>{
+      if(e.key===null||e.key==="mb.chiave"||e.key==="mb.publisherWatch.v1")_riconciliaPublisherWatch();
+    });
+    if (!_codaPublisherAttiva()) _fermaMonitorCodaPublisher();
+    else {_programmaCodaPublisher();_riconciliaPublisherWatch();}
+  }
   async function _aggiornaCoda() {
-    if (!SERVIZIO_PUBBLICA || !_chiavePubblica()) return;
+    if (!_codaPublisherAttiva() || _letturaCodaPublisher) return;
+    _riconciliaPublisherWatch();
+    if (_timerCodaPublisher !== null) clearTimeout(_timerCodaPublisher);
+    _timerCodaPublisher = null;
+    _ultimaCodaPublisher = Date.now();
+    const chiave = _chiavePubblica(), proprietario = profile;
+    if (!SERVIZIO_PUBBLICA || !chiave) { _programmaCodaPublisher(); return; }
+    const lettura = new AbortController();
+    _letturaCodaPublisher = lettura;
+    const scadenza = setTimeout(() => lettura.abort(), 15000);
     try {
       const r = await fetch(SERVIZIO_PUBBLICA + "/coda", {
-        headers: { "x-chiave": _chiavePubblica() }, cache: "no-store"
+        headers: { "x-chiave": chiave }, cache: "no-store", signal: lettura.signal
       });
       if (!r.ok) return;
       const j = await r.json();
+      if (lettura.signal.aborted || _letturaCodaPublisher !== lettura ||
+          !_codaPublisherAttiva() || profile !== proprietario || _chiavePubblica() !== chiave) return;
       const n = Array.isArray(j && j.voci) ? j.voci.length : 0;
       _codaAggiornata = n;
       const b = $("btnCondividi");
@@ -18313,7 +18479,16 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
           ? "1 brano in coda: entra in libreria quando il computer si accende"
           : n + " brani in coda: entrano in libreria quando il computer si accende", 5000);
       }
-    } catch (e) { /* senza rete non aggiorno: pazienza */ }
+    } catch (e) { /* al ritorno della rete riprova senza perdere la coda */ }
+    finally {
+      clearTimeout(scadenza);
+      if (_letturaCodaPublisher === lettura) {
+        _letturaCodaPublisher = null;
+        const run=_publisherWatch;
+        if(run?.pending&&_publisherWatchCurrent(run))_aggiornaDaPublisherWatch(run);
+        else _programmaCodaPublisher();
+      }
+    }
   }
 
   /* La casella per mettere la chiave del servizio. Se la chiave c'e' gia'
@@ -18327,6 +18502,7 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
     const inp=$("inChiave"),v=String(inp&&inp.value||"").trim();
     if(!v)return;
     LS.set("mb.chiave",v);
+    _riconciliaPublisherWatch();
     inp.value="";
     toast("Chiave salvata. La prossima pubblicazione la usera' subito.");
   });
@@ -18969,6 +19145,7 @@ if (sicura) {
       const k = String((j && j.chiave) || "").trim();
       if (!k) return false;
       LS.set("mb.chiave", k);
+      _riconciliaPublisherWatch();
       segnalaErrore("chiave presa dal computer di casa");
       return true;
     } catch (e) { return false; }
@@ -23807,7 +23984,7 @@ const st = $("statoSpotify");
   },5500);
   /* Ogni tanto guardo se il computer ha scaricato quello che era in coda:
      cosi' l'utente vede che il brano e' entrato e non deve chiedere. */
-  setInterval(() => { _aggiornaCoda(); }, 120000);
+  _avviaMonitorCodaPublisher();
   /* Rileggo lo stato condiviso un paio di volte dopo l'avvio: il sito puo'
      essere indietro di qualche minuto, e un nome salvato adesso sul PC o sul
      telefono deve comparire senza aspettare il riavvio. */
