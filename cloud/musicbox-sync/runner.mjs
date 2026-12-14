@@ -154,6 +154,11 @@ async function downloadAndPublish(profile,job){
   // Keep the installed service compatible with jobs from the legacy queue.
   const nativeJob=cloud||[1,2].includes(job.recoverReceiptVersion);
   const fenced=job.recoverReceiptVersion===2;
+  const verified=job.batchOrigin==="spotify-verified";
+  const windowsService=mode==="--windows-service"&&process.platform==="win32";
+  if(verified&&(!windowsService||!fenced||!/^[a-f0-9]{64}$/.test(job.verifiedRevision||"")))
+    throw fail("Lotto Spotify verificato riservato al servizio Windows");
+  const verifySpotifyAudio=oidc||(windowsService&&(verified||job.batchOrigin==="spotify-embed"));
   const base=path.join(jobsDir,sha(profile).slice(0,16)+"-"+job.id);
   const ctl=new AbortController();
   let paused="", lost=false, checking=false, checkingGame=false, active=true, phase="download";
@@ -195,7 +200,7 @@ async function downloadAndPublish(profile,job){
     const pendingReceipt=usableReceipt(oldReceipt)?null:await readJSON(receipt+".tmp");
     if(usableReceipt(oldReceipt)||usableReceipt(pendingReceipt)){
       const delivery=pendingReceipt||oldReceipt;
-      if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
+      if(verifySpotifyAudio)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
       return {delivery,cleanup};
     }
     // A cached source that predates recording checks may belong to a
@@ -236,7 +241,7 @@ async function downloadAndPublish(profile,job){
         await ffmpeg([...common,"-c:a","libmp3lame","-q:a","2",part],ctl.signal);
       }
       await verifyMp3(part,m.durationMs,ctl.signal);
-      if(oidc)await ffmpeg(["-hide_banner","-nostdin","-loglevel","error","-xerror","-i",part,"-map","0:a:0","-f","null","-"],ctl.signal);
+      if(verifySpotifyAudio)await ffmpeg(["-hide_banner","-nostdin","-loglevel","error","-xerror","-i",part,"-map","0:a:0","-f","null","-"],ctl.signal);
       const n=(await stat(part)).size;if(n<512||n>=MAX)throw fail("MP3 vuoto o troppo grande");
       await rename(part,audio);
     }
@@ -276,7 +281,7 @@ async function downloadAndPublish(profile,job){
       const trackId=/^b-track-[1-9]\d{0,9}$/.test(String(reply.trackId||""))?String(reply.trackId):numeric?"b-track-"+numeric:"";
       const delivery={sha256:sha(data),accepted:Date.now(),trackId};
       await saveJSON(receipt,delivery);
-      if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
+      if(verifySpotifyAudio)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
       return {delivery,cleanup};
     }finally{
       // Do not unlink receipt.tmp until the queue accepted the outcome. A
@@ -287,19 +292,27 @@ async function downloadAndPublish(profile,job){
   try{
     if(await gaming()){paused="gaming";return;}
     if(job.kind==="manual-batch"){
-      let published=0, review=0, positions=0, reused=0;
+      let published=0, review=0, positions=0, reused=0, verifiedTotal=0;
       const reusePath=base+".reused.json";
       const completed=await readJSON(reusePath)||{};
-      const payload={id:job.id,lease:job.lease};
+      const payload={id:job.id,lease:job.lease,...(verified?{verifiedRevision:job.verifiedRevision}:{})};
       for(let page=0;page!==null;){
         const batch=await q(profile,"batch-read",{...payload,page});
-        if(batch.plan?.origin!==(job.batchOrigin==="spotify-embed"?"spotify-embed":"manual")||!Array.isArray(batch.tracks)||!Array.isArray(batch.results)||
+        if(batch.plan?.origin!==(verified?"spotify-verified":job.batchOrigin==="spotify-embed"?"spotify-embed":"manual")||!Array.isArray(batch.tracks)||!Array.isArray(batch.results)||
             batch.tracks.length!==batch.results.length||!batch.tracks.length)throw fail("Lista indipendente non valida");
+        if(verified){
+          const p=batch.plan;
+          if(p.verifiedWindowsBatch!==true||p.verifiedRevision!==job.verifiedRevision||p.state!=="ready"||
+             !Number.isInteger(p.total)||p.total<1||p.total>2200||p.received!==p.total||
+             verifiedTotal&&p.total!==verifiedTotal||batch.tracks.length!==Math.min(6,p.total-page*6))throw fail("Revisione Spotify non coincidente");
+          verifiedTotal=p.total;
+        }
         for(const [idx,track] of batch.tracks.entries()){
           ctl.signal.throwIfAborted();
           if(++positions>2200||track.position!==page*6+idx+1)throw fail("Posizione di coda non valida");
           const prefix=base+"-"+track.position, lookupFile=prefix+".lookup.json";
           let result=batch.results[idx];
+          if(verified&&result?.state==="published"&&result.audioVerified!==true)throw fail("Ricevuta Spotify senza verifica audio",true);
           const identity=sha(JSON.stringify([track.title,track.artists,track.durationMs,track.album||"",track.isrc||"",...(nativeJob?[track.id||""]:[])]));
           // The queue is authoritative after restarting on an empty disk. Seed the
           // map from its existing receipts so a later repeat never republishes.
@@ -312,8 +325,14 @@ async function downloadAndPublish(profile,job){
           const prior=completed[identity];
           if(!result&&prior?.position<track.position&&/^b-track-[1-9]\d{0,9}$/.test(prior.result?.trackId||"")){
             result={...prior.result,detail:"Riutilizzato il file già pubblicato per la stessa registrazione."};
-            await q(profile,"batch-result",{...payload,position:track.position,result});
+            await q(profile,"batch-result",{...payload,position:track.position,result:verified?{...result,reusePosition:prior.position}:result});
             reused++;
+          }
+          // Only a recording with pinned publication rights may reach the publisher or reserve its fence.
+          const spotifySource=verified&&track.id&&!track.unavailable?pinnedLicensedSource(track):null;
+          if(!result&&verified&&!spotifySource){
+            result={state:"review",reason:"source",detail:track.unavailable?"Posizione Spotify non disponibile.":"Nessuna fonte verificata e autorizzata per questa posizione."};
+            await q(profile,"batch-result",{...payload,position:track.position,result});
           }
           // A replacement worker needs no local file/ticket to reconcile a committed receipt.
           if(!result&&[1,2].includes(job.recoverReceiptVersion)){
@@ -321,6 +340,7 @@ async function downloadAndPublish(profile,job){
             const recovered=await q(profile,"publisher-recover",{...payload,position:track.position});
             if(recovered.state==="published"&&recovered.result?.state==="published"&&
                /^b-track-[1-9]\d{0,9}$/.test(recovered.result.trackId||"")&&
+               (!verified||recovered.result.audioVerified===true)&&
                (job.recoverReceiptVersion===2||/^[a-f0-9]{64}$/.test(recovered.sha256||""))){
               result=recovered.result;
               completed[identity]={position:track.position,result};
@@ -334,7 +354,7 @@ async function downloadAndPublish(profile,job){
             if(await gaming()){paused="gaming";return;}
             await requireSpace(64*1024); // discovery checkpoint; audio budget tested at the write boundaries
             await changePhase("discovery");
-            const pinned=nativeJob?pinnedLicensedSource(track):null;
+            const pinned=verified?spotifySource:nativeJob?pinnedLicensedSource(track):null;
             let found=pinned?{status:"ready",authorized:pinned}:await readJSON(lookupFile);
             if(!found){
               const youtubeKey=typeof config.youtubeDataApiKey==="string"&&/^AIza[A-Za-z0-9_-]{35}$/.test(config.youtubeDataApiKey)
@@ -369,7 +389,12 @@ async function downloadAndPublish(profile,job){
                 finished=await publishTrack(prefix,source.url,track.artists.join(", ")+" - "+track.title,
                   {...track,total:batch.plan.total,...attribution,isrc:nativeJob?source.isrc||track.isrc:track.isrc,
                     ...(curated?{provider:source.provider,bytes:source.bytes,sha256:source.sha256}:official?{}:{sha1:source.sha1.toLowerCase()})},track.position,receiptOnly);
-                if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
+                if(verified){
+                  const confirmed=await q(profile,"publisher-recover",{...payload,position:track.position});
+                  if(confirmed.state!=="published"||confirmed.result?.state!=="published"||confirmed.result.audioVerified!==true||
+                     confirmed.result.trackId!==finished.delivery.trackId)throw fail("Ricevuta Spotify in attesa di verifica",true);
+                  result=confirmed.result;
+                }else if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
                   detail:"Fonte "+source.license+" · affidabilità "+source.confidence+"/100 · accettato",attribution};
               }catch(e){
                 if(ctl.signal.aborted||e.retry!==false)throw e;
@@ -380,7 +405,7 @@ async function downloadAndPublish(profile,job){
                 completed[identity]={position:track.position,result};
                 await saveJSON(reusePath,completed);
               }
-              await q(profile,"batch-result",{...payload,position:track.position,result});
+              if(!verified||result.state!=="published")await q(profile,"batch-result",{...payload,position:track.position,result});
               if(finished)await finished.cleanup();
             }else{
               result={state:"review",reason:"source",detail:found.status==="ambiguous"?
@@ -397,6 +422,7 @@ async function downloadAndPublish(profile,job){
         if(batch.next!==null&&batch.next!==page+1)throw fail("Paginazione coda non valida");
         page=batch.next;
       }
+      if(verified&&positions!==verifiedTotal)throw fail("Paginazione Spotify incompleta");
       await q(profile,"finish",{...payload,ok:true,detail:published+" disponibili · "+review+" da rivedere"+(reused?" · "+reused+" duplicati evitati":"")});
       await Promise.all([reusePath,reusePath+".tmp"].map(f=>unlink(f).catch(()=>{})));
       reportCloudOutcome(review>0?"review":"published");
@@ -469,7 +495,8 @@ while(!cloud){
       for(let i=0;i<config.profiles.length;i++){
         const profile=config.profiles[(next+i)%config.profiles.length];
         if(paused){await q(profile,"heartbeat",{[paused]:true}).catch(()=>{});continue;}
-        const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1}).catch(()=>({job:null}));
+        const {job}=await q(profile,"claim",{manualBatchVersion:1,nativeFenceVersion:1,spotifyEmbedBatchVersion:1,
+           ...(mode==="--windows-service"&&process.platform==="win32"?{verifiedWindowsBatchVersion:1}:{})}).catch(()=>({job:null}));
         if(job){next=(next+i+1)%config.profiles.length;if(await downloadAndPublish(profile,job)==="gaming")wait=6000;break;}
       }
     }

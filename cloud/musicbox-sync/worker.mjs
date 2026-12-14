@@ -4,6 +4,7 @@ import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpe
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
+import {metadataEnabled,verifiedWindowsEnabled,playlistMetadataRequest,playlistMetadataAlarm,removePlaylistMetadataJob,VERIFIED_PLAYLIST_ORIGIN} from "./playlist-metadata-jobs.mjs";
 
 import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
 
@@ -69,10 +70,12 @@ async function independentAutostartRevision(env,profile,spotifyId,seed){
     seed,source.url,source.sha256,source.bytes,source.license,source.licenseUrl,source.sourceUrl,source.credit,source.changes]));
 }
 async function fencedRevision(plan,track){
-  if(plan?.independentTrack!==true||plan.origin!=="manual"||plan.state!=="ready")return null;
+  if(plan?.state!=="ready")return null;
+  const verified=plan.origin===VERIFIED_PLAYLIST_ORIGIN;
+  if(verified?!verifiedPlan(plan,plan.verifiedRevision):plan.independentTrack!==true||plan.origin!=="manual")return null;
   const source=pinnedLicensedSource(track);
-  if(!source||!pinnedLicensedProof(source))return null;
-  return {revision:await hash(JSON.stringify(["native-fence-v1",plan.id,plan.created,plan.total,track.position,
+  if(!source||!pinnedLicensedProof(source)||(verified&&track.id!==source.spotifyId))return null;
+  return {revision:await hash(JSON.stringify([...(verified?["verified-windows-position-v1",plan.verifiedRevision,plan.snapshotId]:["native-fence-v1"]),plan.id,plan.created,plan.total,track.position,
     track.title,track.artists,track.durationMs,track.album,track.isrc||"",source.provider,source.spotifyId,
     source.url,source.sha256,source.bytes,source.license,source.licenseUrl,source.sourceUrl,source.credit,source.changes])),
     attribution:{license:source.license,licenseUrl:source.licenseUrl,sourceUrl:source.sourceUrl,credit:source.credit,changes:source.changes}};
@@ -124,7 +127,12 @@ function cleanManualTrack(t,position){
   if(!title||!artists.length)return null;
   return {position,title,artists,album,durationMs,isrc,origin:"manual"};
 }
-const isLicensedPlan=plan=>["manual","spotify-embed"].includes(plan?.origin);
+const verifiedPlan=(plan,revision)=>plan?.origin===VERIFIED_PLAYLIST_ORIGIN&&plan.verifiedWindowsBatch===true&&
+  /^[a-f0-9]{64}$/.test(revision||"")&&plan.verifiedRevision===revision;
+const isLicensedPlan=plan=>["manual","spotify-embed"].includes(plan?.origin)||verifiedPlan(plan,plan?.verifiedRevision);
+const recordingIdentity=track=>track?.id&&!track.unavailable?JSON.stringify([track.id,track.title,track.artists,track.album,track.durationMs,track.isrc]):null;
+const batchIdentity=plan=>plan.origin==="spotify-embed"?{batchOrigin:plan.origin}:
+  verifiedPlan(plan,plan.verifiedRevision)?{batchOrigin:plan.origin,verifiedRevision:plan.verifiedRevision,nativeFence:true}:{};
 async function readPlanPage(tx,saved,page){
   if(!Number.isInteger(page)||page<0||page>=Math.ceil(saved.total/6))return {message:"Pagina non valida",status:400};
   const tracks=(await tx.get(rowKey(saved.id,page)))||[];
@@ -159,7 +167,7 @@ async function retainBatchReceipt(tx,state,job,plan,position,receipt,now){
   return {data:{ok:true,id:job.id,plan:updated}};
 }
 const publicPlans=index=>index.map(p=>isLicensedPlan(p)?{...p,follow:p.follow===true}:p);
-async function planRequest(tx,b,now){
+async function planRequest(tx,b,now,fromMetadataAlarm=false){
   const index=(await tx.get("plan-index"))||[];
   const valid=typeof b.id==="string"&&planID.test(b.id);
   if(b.action==="plan-list")
@@ -168,25 +176,42 @@ async function planRequest(tx,b,now){
   let saved=await tx.get(planKey(b.id));
   if(b.action==="plan-create"){
     const origin=b.origin??"spotify",manual=origin==="manual",embed=origin==="spotify-embed",spotifyExport=origin==="spotify-export";
+    const verified=origin===VERIFIED_PLAYLIST_ORIGIN;
+    if(verified&&(!fromMetadataAlarm||!/^[a-f0-9]{64}$/.test(b.verifiedRevision||"")))
+       return {message:"Origine riservata al lettore verificato",status:400};
     const ref=b.link==null?null:normalizeLink(b.link);
-    const badLink=manual?b.link!=null:spotifyExport?b.link!=null&&ref?.kind!=="spotify-playlist":embed?ref?.kind!=="spotify-playlist":!ref?.kind.startsWith("spotify");
-    if(!["manual","spotify","spotify-export","spotify-embed"].includes(origin)||badLink||
-      !Number.isInteger(b.total)||b.total<(manual||embed?1:0)||b.total>(embed?99:2200))
+    const badLink=manual?b.link!=null:spotifyExport?b.link!=null&&ref?.kind!=="spotify-playlist":(embed||verified)?ref?.kind!=="spotify-playlist":!ref?.kind.startsWith("spotify");
+    if(!["manual","spotify","spotify-export","spotify-embed",VERIFIED_PLAYLIST_ORIGIN].includes(origin)||badLink||
+      !Number.isInteger(b.total)||b.total<(manual||embed||verified?1:0)||b.total>(embed?99:2200))
       return {message:"Metadati del piano non validi",status:400};
     if(saved){
-      if((saved.origin??"spotify")!==origin||saved.total!==b.total||saved.link!==ref?.url)
+      if((saved.origin??"spotify")!==origin||saved.total!==b.total||saved.link!==ref?.url||
+         (verified&&saved.verifiedRevision!==undefined&&saved.verifiedRevision!==b.verifiedRevision))
         return {message:"Identificativo del piano già usato",status:409};
       return {data:{ok:true,plan:saved}};
     }
     if(index.length>=8)return {message:"Hai già otto piani. Rimuovine uno.",status:409};
     saved={id:b.id,title:short(b.title,160)||(manual?"Playlist indipendente":spotifyExport?"Export Spotify":"Spotify"),
       ...(manual||embed?{origin,published:0,review:0,follow:false,...(embed?{link:ref.url}:{})}:spotifyExport?{origin,...(ref?{link:ref.url}:{})}:{link:ref.url}),
+      ...(verified?{origin,cover:b.cover,coverAuthorized:Boolean(b.cover),source:b.source,snapshotId:b.snapshotId,verifiedRevision:b.verifiedRevision,
+         ...(b.verifiedWindowsBatch===true?{verifiedWindowsBatch:true,published:0,review:0,follow:false}:{})}:{}),
       total:b.total,created:now,received:0,state:b.total?"receiving":"ready"};
     await tx.put(planKey(b.id),saved);
     await tx.put("plan-index",[saved,...index]);
     return {data:{ok:true,plan:saved}};
   }
   if(!saved)return {message:"Piano non trovato",status:404};
+  if(b.action==="plan-queue-verified-windows"){
+    if(!fromMetadataAlarm||!verifiedPlan(saved,b.verifiedRevision)||saved.state!=="ready")
+      return {message:"Piano verificato non eseguibile",status:409};
+    const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
+    if(state.items.some(i=>i.id===saved.id))return {data:{ok:true,existing:true}};
+    if(state.items.length>=LIMIT)return {message:"Coda piena",status:409};
+    state.items.push({id:saved.id,planId:saved.id,title:saved.title,kind:"manual-batch",...batchIdentity(saved),state:"queued",attempts:0,created:now,at:0});
+    await tx.put("v1",state);
+    if(!saved.follow)await replacePlan(tx,{...saved,follow:true},index);
+    return {data:{ok:true}};
+  }
   if(b.action==="plan-follow"){
     if(typeof b.enabled!=="boolean")return {message:"Indica se seguire gli aggiornamenti",status:400};
     if(!isLicensedPlan(saved)||saved.state!=="ready")
@@ -204,14 +229,15 @@ async function planRequest(tx,b,now){
       return {message:"Pagina non valida",status:400};
     const first=b.page*RESULT_PAGES_PER_READ,length=Math.min(RESULT_PAGES_PER_READ,Math.ceil(saved.total/6)-first);
     const results=await Promise.all(Array.from({length},(_,i)=>tx.get(resultKey(saved.id,first+i))));
-    const rows=[],outcomes=[],enhanced=saved.independentTrack===true;
+    const verified=verifiedPlan(saved,saved.verifiedRevision);
+     const rows=[],outcomes=[],enhanced=saved.independentTrack===true||verified;
     for(let i=0;i<results.length;i++){
       const start=(first+i)*6;
       for(let j=0;j<Math.min(6,saved.total-start);j++){
         const position=start+j+1,receipt=results[i]?.[j];
         if(receipt?.state==="published"){
           rows.push({position,trackId:receipt.trackId});
-          if(enhanced)outcomes.push({position,state:"published",trackId:receipt.trackId});
+          if(enhanced)outcomes.push({position,state:"published",trackId:receipt.trackId,...(verified?{audioVerified:receipt.audioVerified===true}:{})});
         }else if(enhanced&&receipt?.state==="review"){
           outcomes.push({position,state:receipt.reason==="source"?"unavailable":"review",detail:short(receipt.detail,150)});
         }else if(enhanced){
@@ -219,7 +245,7 @@ async function planRequest(tx,b,now){
         }
       }
     }
-    return {data:{ok:true,rows,...(enhanced?{outcomes,total:saved.total}:{}),next:b.page+1<windows?b.page+1:null}};
+    return {data:{ok:true,rows,...(enhanced?{outcomes,total:saved.total}:{}),...(verified?{verifiedRevision:saved.verifiedRevision}:{}),next:b.page+1<windows?b.page+1:null}};
   }
   if(b.action==="plan-remove"){
     if(isLicensedPlan(saved)){
@@ -230,6 +256,7 @@ async function planRequest(tx,b,now){
         await tx.put("v1",state);
       }
     }
+    if(saved.origin===VERIFIED_PLAYLIST_ORIGIN)await removePlaylistMetadataJob(tx,saved.id,now);
     for(let n=0;n<Math.ceil(saved.received/6);n++){
       await tx.delete(rowKey(b.id,n));
       if(isLicensedPlan(saved))await tx.delete(resultKey(b.id,n));
@@ -239,6 +266,8 @@ async function planRequest(tx,b,now){
   }
   if(b.action==="plan-read")return readPlanPage(tx,saved,b.page);
   if(b.action==="plan-write"){
+    if(saved.origin===VERIFIED_PLAYLIST_ORIGIN&&!fromMetadataAlarm)
+      return {message:"Elenco verificato in sola lettura",status:403};
     if(!Number.isInteger(b.page)||b.page<0||b.page>=Math.ceil(saved.total/6)||
       !Array.isArray(b.tracks)||b.tracks.length!==Math.min(6,saved.total-b.page*6))
       return {message:"Pagina non valida",status:400};
@@ -280,6 +309,9 @@ function independentRecapProfile(profiles,profile) {
 const recapProfiles=["Ste","Damiano","Diego","Emanuele","Thomas"];
 function bootLeaseOwner(id,token){return hash(id+":"+token);}
 const runnerActions=new Set(["claim","heartbeat","progress","finish","batch-read","batch-result","publish-grant","publisher-recover"]);
+const allowedVerifiedRunner=(env,principal)=>!!principal&&!principal.oidc&&!cloudRunnerIds(env).has(principal.id)&&
+  typeof env.VERIFIED_WINDOWS_RUNNERS==="string"&&
+  env.VERIFIED_WINDOWS_RUNNERS.split(",").map(x=>x.trim()).includes(principal.id);
 const bootDirectSource=link=>normalizeLink(link,["upload.wikimedia.org"])?.kind==="audio";
 
 // This is called by the separately exported named WorkerEntrypoint, never by HTTP.
@@ -419,10 +451,22 @@ export default {async fetch(req,env){
     return json({ok:true,preview:{recording:{...seed,id,position:1},license:"CC BY 4.0",origin:"artist",
       ...(autoRevision?{autoAllowed:true,autoRevision}:{})}});
   }
+  if(["playlist-metadata-request","playlist-metadata-status"].includes(b.action)){
+    if(!metadataEnabled(env,profile))return error("Importazione metadati non attiva",404);
+    if(!independentRecapProfile(profiles,profile))return error("Credenziali indipendenti richieste",403);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify({action:b.action,profile,link:b.link,id:b.id,rights:b.rights===true&&verifiedWindowsEnabled(env,profile)})});
+  }
   if(b.action==="spotify-preview"){
     const link=normalizeLink(b.link);
     if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
-    try{return json({ok:true,preview:await readPublicSpotify(link.url,env)});}
+    if(link.kind==="spotify-playlist"&&metadataEnabled(env,profile)&&independentRecapProfile(profiles,profile))
+      return json({ok:true,preview:{kind:"playlist",url:link.url,title:"Playlist Spotify",cover:"",
+        complete:false,total:null,tracks:[],method:"verified-queue",playlistMetadataAuto:true,
+         ...(verifiedWindowsEnabled(env,profile)?{verifiedWindowsBatch:true}:{})}});
+    try{
+      return json({ok:true,preview:await readPublicSpotify(link.url,env)});
+    }
     catch(e){
       if(e instanceof SpotifyPublicError&&[400,404,429,502,503,504].includes(e.status))return error(e.message,e.status);
       return error("Anteprima Spotify momentaneamente non disponibile",502);
@@ -450,11 +494,14 @@ export class SyncQueue {
        (this.ctx.id?.name&&this.ctx.id.name!==b.profile))return error("Richiesta non valida",400);
     const snapshot=async(tx,now)=>{
       const state=await tx.get("v1"),job=state?.items.find(i=>i.id===b.id);
-      if(job?.kind!=="manual-batch"||job.batchOrigin||job.state!=="active"||job.until<=now||job.lease!==b.lease||
+      const verified=job?.batchOrigin===VERIFIED_PLAYLIST_ORIGIN;
+       if(job?.kind!=="manual-batch"||(job.batchOrigin&&!verified)||job.state!=="active"||job.until<=now||job.lease!==b.lease||
          (job.bootRunner?.owner||"")!==(b.bootRunner?.owner||"")||
          (job.bootRunner?.oidc&&job.bootRunner.validUntil<=now))return null;
       const plan=await tx.get(planKey(job.planId));
-      if(plan?.id!==b.id||plan.origin!=="manual"||plan.state!=="ready"||b.position>plan.total)return null;
+      if(plan?.id!==b.id||plan.state!=="ready"||b.position>plan.total||
+         (verified?(!verifiedWindowsEnabled(this.env,b.profile)||!verifiedPlan(plan,b.verifiedRevision)||job.verifiedRevision!==b.verifiedRevision||
+           !allowedVerifiedRunner(this.env,job.bootRunner)||!allowedVerifiedRunner(this.env,b.bootRunner)||b.cloudOnly):plan.origin!=="manual"))return null;
       const page=Math.floor((b.position-1)/6),offset=(b.position-1)%6;
       const track=(await tx.get(rowKey(plan.id,page)))?.[offset];
       const existing=(await tx.get(resultKey(plan.id,page)))?.[offset];
@@ -467,10 +514,10 @@ export class SyncQueue {
         track.album||"",track.isrc||"",track.id||""]));
       const scope={profile:b.profile,job:b.id,position:b.position,revision};
       const privateScope=fenced?{...scope,generation:job.claimGeneration,leaseHash:await hash(job.lease)}:scope;
-      return {scope,privateScope,approved,state,job,plan,track,existing};
+      return {scope,privateScope,approved,state,job,plan,track,existing,verified};
     };
     const observed=(await this.ctx.storage.transaction(async tx=>{
-      const s=await snapshot(tx,Date.now());return s&&!s.existing?{scope:s.scope,privateScope:s.privateScope,approved:s.approved,track:s.track,independent:s.plan.independentTrack}:null;
+      const s=await snapshot(tx,Date.now());return s&&!s.existing?{scope:s.scope,privateScope:s.privateScope,approved:s.approved,track:s.track,independent:s.plan.independentTrack,verified:s.verified}:null;
     }));
     if(!observed)return error("Invio non più attivo",409);
     const {scope,track}=observed;
@@ -485,7 +532,8 @@ export class SyncQueue {
          evidence.audioVerified!==true||evidence.catalogVerified!==true||
          (!observed.approved&&!/^[a-f0-9]{64}$/.test(evidence.sha256||""))||!/^b-track-[1-9]\d{0,9}$/.test(evidence.trackId||""))
         return error("Ricevuta del publisher non verificabile",503);
-      receipt={state:"published",trackId:evidence.trackId,attribution,detail:"Pubblicazione già verificata. Nessuna seconda conversione."};
+      receipt={state:"published",trackId:evidence.trackId,attribution,detail:"Pubblicazione già verificata. Nessuna seconda conversione.",
+        ...(observed.verified?{audioVerified:true}:{})};
     }else if(!["missing","pending"].includes(evidence?.state))return error("Ricevuta del publisher non verificabile",503);
     const result=await this.ctx.storage.transaction(async tx=>{
       const now=Date.now(),s=await snapshot(tx,now);
@@ -496,8 +544,16 @@ export class SyncQueue {
     });
     return result.data?json(result.data):error(result.message,result.status);
   }
+  async alarm(){
+    return playlistMetadataAlarm({storage:this.ctx.storage,env:this.env,planRequest,digest:hash});
+  }
   async fetch(req){
     const b=await req.json(),now=Date.now();
+    if(["playlist-metadata-request","playlist-metadata-status"].includes(b.action)){
+      if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
+      const r=await playlistMetadataRequest({storage:this.ctx.storage,env:this.env,body:b,normalizeLink});
+      return r.data?json(r.data):error(r.message,r.status);
+    }
     if(b.action==="publisher-recover")return this.recoverPublisher(b);
     const cfg=b.action==="finish"||b.action==="push-test"?await pushConfig(this.env):null;
     if(b.action==="push-test")return this.testPush(b.endpoint,cfg,now);
@@ -615,8 +671,11 @@ export class SyncQueue {
             return revalidate?{data:{valid:false}}:{message:"Fonte non verificata",status:409};
           fence={revision:approved.revision,generation:i.claimGeneration,leaseHash:await hash(i.lease)};
         }
-        const context={profile:b.profile,
-          row:principal.oidc?{...i,until:Math.min(i.until,principal.validUntil)}:i,plan,positionPending,fence};
+        const verifiedWindowsAllowed=i.batchOrigin===VERIFIED_PLAYLIST_ORIGIN&&verifiedWindowsEnabled(this.env,b.profile)&&
+           allowedVerifiedRunner(this.env,principal)&&
+           (revalidate||b.verifiedRevision===i.verifiedRevision);
+         const context={profile:b.profile,verifiedWindowsAllowed,
+           row:principal.oidc?{...i,until:Math.min(i.until,principal.validUntil)}:i,plan,positionPending,fence};
         if(revalidate)return {data:{valid:await isCurrentBootGrant(this.env,b.claims,context,now)}};
         const grant=await issueBootGrant(this.env,b,context,now);
         return grant.ok?{data:grant}:{message:"Autorizzazione di pubblicazione non disponibile",status:grant.status};
@@ -681,18 +740,20 @@ export class SyncQueue {
           return {message:"Piano non valido o diritti non confermati",status:400};
         const plan=await tx.get(planKey(b.id));
         if(!isLicensedPlan(plan)||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
-        if(i){
+         if(plan.origin===VERIFIED_PLAYLIST_ORIGIN&&(!verifiedWindowsEnabled(this.env,b.profile)||!verifiedPlan(plan,b.verifiedRevision)))
+           return {message:"Revisione verificata non disponibile per questo profilo",status:409};
+         if(i){
           if(i.kind!=="manual-batch"||i.planId!==b.id)return {message:"Identificativo già usato",status:409};
           return {data:{ok:true,id:i.id,state:i.state,existing:true}};
         }
         if(plan.published+plan.review===plan.total)return {data:{ok:true,id:b.id,state:"completed",existing:true}};
         if(!makeRoom())return {message:"Coda piena",status:409};
-        if(plan.origin==="spotify-embed"&&!plan.follow)await replacePlan(tx,{...plan,follow:true},(await tx.get("plan-index"))||[]);
-        items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",...(plan.origin==="spotify-embed"?{batchOrigin:plan.origin}:{}),state:"queued",attempts:0,created:now,at:0});
-        return save({ok:true,id:b.id,state:"queued"});
+        if((plan.origin==="spotify-embed"||plan.origin===VERIFIED_PLAYLIST_ORIGIN)&&!plan.follow)await replacePlan(tx,{...plan,follow:true},(await tx.get("plan-index"))||[]);
+        items.push({id:b.id,planId:b.id,title:plan.title,kind:"manual-batch",...batchIdentity(plan),state:"queued",attempts:0,created:now,at:0});
+         return save({ok:true,id:b.id,state:"queued"});
       }else if(b.action==="batch-retry-source"){
         const plan=planID.test(b.id||"")?await tx.get(planKey(b.id)):null;
-        if(!isLicensedPlan(plan)||plan.state!=="ready"||!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
+        if(!isLicensedPlan(plan)||plan.state!=="ready"||plan.origin===VERIFIED_PLAYLIST_ORIGIN||!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
            i&&(i.kind!=="manual-batch"||!["completed","error","cancelled","queued"].includes(i.state)))
           return {message:"Ricerca non riattivabile in questo momento",status:409};
         const page=Math.floor((b.position-1)/6),offset=(b.position-1)%6;
@@ -712,11 +773,26 @@ export class SyncQueue {
         if(i?.kind!=="manual-batch"||!hasLease())return {message:"Lotto non più attivo",status:409};
         const plan=await tx.get(planKey(i.planId));
         if(!isLicensedPlan(plan)||plan.state!=="ready")return {message:"Piano indipendente non disponibile",status:404};
-        if(b.action==="batch-read")return readPlanPage(tx,plan,b.page);
+        const verified=plan.origin===VERIFIED_PLAYLIST_ORIGIN;
+         if(verified&&(!verifiedWindowsEnabled(this.env,b.profile)||!verifiedPlan(plan,b.verifiedRevision)||i.verifiedRevision!==b.verifiedRevision||
+           !allowedVerifiedRunner(this.env,b.bootRunner)||b.cloudOnly))return {message:"Revisione verificata non disponibile",status:409};
+         if(b.action==="batch-read")return readPlanPage(tx,plan,b.page);
         if(!Number.isInteger(b.position)||b.position<1||b.position>plan.total||
           !["published","review"].includes(b.result?.state))return {message:"Esito non valido",status:400};
         const trackId=b.result.trackId;
-        if(b.result.state==="published"&&(typeof trackId!=="string"||!/^b-track-[1-9]\d{0,9}$/.test(trackId)))
+         if(verified&&b.result.state==="published"){
+           const prior=b.result.reusePosition;
+           if(!Number.isInteger(prior)||prior<1||prior>=b.position)return {message:"Serve ricevuta verificata del publisher",status:409};
+           const oldPage=Math.floor((prior-1)/6),oldOffset=(prior-1)%6;
+           const previous=(await tx.get(resultKey(plan.id,oldPage)))?.[oldOffset];
+           const oldTrack=(await tx.get(rowKey(plan.id,oldPage)))?.[oldOffset];
+           const thisTrack=(await tx.get(rowKey(plan.id,Math.floor((b.position-1)/6))))?.[(b.position-1)%6];
+           const identity=recordingIdentity(thisTrack);
+           if(!previous||previous.state!=="published"||previous.audioVerified!==true||previous.trackId!==trackId||!identity||identity!==recordingIdentity(oldTrack))
+             return {message:"Riuso non verificato per questa posizione",status:409};
+           return retainBatchReceipt(tx,state,i,plan,b.position,{...previous,detail:"Riutilizzato lo stesso MP3 verificato."},now);
+         }
+         if(b.result.state==="published"&&(typeof trackId!=="string"||!/^b-track-[1-9]\d{0,9}$/.test(trackId)))
           return {message:"Identificativo del brano non valido",status:400};
         const sourceTrack=b.result.attribution===undefined?null:
           (await tx.get(rowKey(plan.id,Math.floor((b.position-1)/6))))?.[(b.position-1)%6];
@@ -765,6 +841,8 @@ export class SyncQueue {
           (!r.nativeFence||(!!b.bootRunner&&b.nativeFenceVersion===1&&fenceEnabled(this.env)&&
             typeof this.env.PUBLISHER_PROOF?.lookupCommitted==="function"))&&
           (r.batchOrigin!=="spotify-embed"||b.spotifyEmbedBatchVersion===1)&&
+           (r.batchOrigin!==VERIFIED_PLAYLIST_ORIGIN||b.verifiedWindowsBatchVersion===1&&allowedVerifiedRunner(this.env,b.bootRunner)&&!b.cloudOnly&&
+            verifiedWindowsEnabled(this.env,b.profile))&&
           (!b.cloudOnly||r.kind==="manual-batch"&&!r.batchOrigin)&&
           (!b.cloudOidc||r.nativeFence===true)&&
           (!b.bootRunner||r.kind==="manual-batch"||r.kind==="audio"&&bootDirectSource(r.link)));
@@ -774,9 +852,11 @@ export class SyncQueue {
         row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";
         state.runnerAt=now;state.runnerState="busy";
         if(b.bootRunner)row.bootRunner=b.bootRunner;
-        const claimedPlan=row.kind==="manual-batch"&&!row.batchOrigin?await tx.get(planKey(row.planId)):null;
+        const claimVerified=row.batchOrigin===VERIFIED_PLAYLIST_ORIGIN;
+         const claimedPlan=row.kind==="manual-batch"&&(!row.batchOrigin||claimVerified)?await tx.get(planKey(row.planId)):null;
         if(row.nativeFence===true){
-          if(claimedPlan?.independentTrack!==true||!fenceEnabled(this.env)||(pilotClaim&&(claimedPlan.id!==row.id||
+          if((claimVerified?!verifiedPlan(claimedPlan,row.verifiedRevision)||claimedPlan.state!=="ready":claimedPlan?.independentTrack!==true)||
+              !fenceEnabled(this.env)||(pilotClaim&&(claimedPlan.id!==row.id||
              claimedPlan.origin!=="manual"||claimedPlan.state!=="ready"||claimedPlan.total!==1)))
             return {message:"Fonte non verificata",status:409};
           row.claimGeneration=(row.claimGeneration||0)+1;

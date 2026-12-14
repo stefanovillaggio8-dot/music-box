@@ -55,13 +55,16 @@ function validBinding(b) {
     !/[\x00-\x1f\x7f/\\]/.test(b.name)&&
     (b.phase==="finish"?typeof b.ticketDigest==="string"&&hex64.test(b.ticketDigest):b.ticketDigest===undefined);
 }
-function jobAllows(b,{profile,row,plan,positionPending},now) {
+function jobAllows(b,{profile,row,plan,positionPending,fence,verifiedWindowsAllowed},now) {
   if(typeof profile!=="string"||!profilePattern.test(profile)||row?.id!==b.job||
      row.state!=="active"||row.phase!=="publish"||typeof row.lease!=="string"||!uuid.test(row.lease)||
      !Number.isSafeInteger(row.until)||row.until<=now)return false;
   if(row.kind==="audio")return b.position===0;
   return row.kind==="manual-batch"&&row.planId===b.job&&plan?.id===row.planId&&
-    (plan.origin==="manual"||plan.origin==="spotify-embed"&&row.batchOrigin==="spotify-embed")&&plan.state==="ready"&&Number.isInteger(plan.total)&&
+    (plan.origin==="manual"||plan.origin==="spotify-embed"&&row.batchOrigin==="spotify-embed"||
+      plan.origin==="spotify-verified"&&row.batchOrigin==="spotify-verified"&&verifiedWindowsAllowed===true&&
+      plan.verifiedWindowsBatch===true&&typeof plan.verifiedRevision==="string"&&hex64.test(plan.verifiedRevision)&&
+      row.verifiedRevision===plan.verifiedRevision&&row.nativeFence===true&&!!fence)&&plan.state==="ready"&&Number.isInteger(plan.total)&&
     b.position>=1&&b.position<=plan.total&&positionPending===true;
 }
 /** Call only after runner authentication in the named profile's durable transaction.

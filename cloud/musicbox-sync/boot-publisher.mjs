@@ -31,12 +31,12 @@ export async function assertBootAvailability(fetcher=fetch,{cloud=false,oidc=fal
   }
 }
 function digest(text){return createHash("sha256").update(text).digest("hex");}
-export async function bootUploadHeaders(queue, profile, {id,lease}, {phase,position,sha256,name,ticket}){
+export async function bootUploadHeaders(queue, profile, {id,lease,verifiedRevision}, {phase,position,sha256,name,ticket}){
   if(!/^[a-f0-9]{40}$/.test(id||"")||!opaque(lease,30,120)||!["stage","finish"].includes(phase)||
     !Number.isInteger(position)||position<0||position>2200||!/^[a-f0-9]{64}$/.test(sha256||"")||
     typeof name!=="string"||!name||name.length>140||(phase==="finish"&&!opaque(ticket,16,4000)))
     throw Error("Richiesta limitata di pubblicazione non valida");
-  const payload={id,lease,phase,position,sha256,name,...(phase==="finish"?{ticketDigest:digest(ticket)}:{})};
+  const payload={id,lease,phase,position,sha256,name,...(verifiedRevision?{verifiedRevision}:{}),...(phase==="finish"?{ticketDigest:digest(ticket)}:{})};
   const data=await queue(profile,"publish-grant",payload);
   const now=Date.now();
   if(data?.contract!==BOOT_CONTRACT||!opaque(data.token,40,1800)||!Number.isSafeInteger(data.expires)||
