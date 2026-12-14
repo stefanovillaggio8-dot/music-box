@@ -154,6 +154,11 @@ async function downloadAndPublish(profile,job){
   // Keep the installed service compatible with jobs from the legacy queue.
   const nativeJob=cloud||[1,2].includes(job.recoverReceiptVersion);
   const fenced=job.recoverReceiptVersion===2;
+  // Match the existing cloud verification for Spotify batches on the Windows service.
+  // Other Windows jobs retain their current publication contract.
+  const verifySpotifyAudio=Boolean(boot&&!cloud&&process.platform==="win32"&&
+    job.kind==="manual-batch"&&job.batchOrigin==="spotify-embed");
+  const requireVerifiedAudio=oidc||verifySpotifyAudio;
   const base=path.join(jobsDir,sha(profile).slice(0,16)+"-"+job.id);
   const ctl=new AbortController();
   let paused="", lost=false, checking=false, checkingGame=false, active=true, phase="download";
@@ -195,7 +200,7 @@ async function downloadAndPublish(profile,job){
     const pendingReceipt=usableReceipt(oldReceipt)?null:await readJSON(receipt+".tmp");
     if(usableReceipt(oldReceipt)||usableReceipt(pendingReceipt)){
       const delivery=pendingReceipt||oldReceipt;
-      if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
+      if(requireVerifiedAudio)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
       return {delivery,cleanup};
     }
     // A cached source that predates recording checks may belong to a
@@ -236,7 +241,7 @@ async function downloadAndPublish(profile,job){
         await ffmpeg([...common,"-c:a","libmp3lame","-q:a","2",part],ctl.signal);
       }
       await verifyMp3(part,m.durationMs,ctl.signal);
-      if(oidc)await ffmpeg(["-hide_banner","-nostdin","-loglevel","error","-xerror","-i",part,"-map","0:a:0","-f","null","-"],ctl.signal);
+      if(requireVerifiedAudio)await ffmpeg(["-hide_banner","-nostdin","-loglevel","error","-xerror","-i",part,"-map","0:a:0","-f","null","-"],ctl.signal);
       const n=(await stat(part)).size;if(n<512||n>=MAX)throw fail("MP3 vuoto o troppo grande");
       await rename(part,audio);
     }
@@ -276,7 +281,7 @@ async function downloadAndPublish(profile,job){
       const trackId=/^b-track-[1-9]\d{0,9}$/.test(String(reply.trackId||""))?String(reply.trackId):numeric?"b-track-"+numeric:"";
       const delivery={sha256:sha(data),accepted:Date.now(),trackId};
       await saveJSON(receipt,delivery);
-      if(oidc)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
+      if(requireVerifiedAudio)await assertPublishedBytes(delivery.trackId,delivery.sha256,{signal:ctl.signal});
       return {delivery,cleanup};
     }finally{
       // Do not unlink receipt.tmp until the queue accepted the outcome. A
