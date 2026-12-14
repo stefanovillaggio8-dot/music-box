@@ -1121,8 +1121,8 @@
     "a": "BLANCO"
    },
    "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
-    "v": 88,
-    "s": 2589,
+    "v": 89,
+    "s": 2675,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -5759,8 +5759,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
-    "v": 3,
-    "s": 315,
+    "v": 4,
+    "s": 409,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -11728,6 +11728,18 @@
     "t": "Favola",
     "a": "ModÃÂ "
    },
+   "[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 6,
+    "s": 788,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 4,
+    "s": 300,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
    "m:2026-10|[\"la cittÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -12894,13 +12906,13 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
     "v": 1,
-    "s": 14,
+    "s": 90,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
     "v": 1,
-    "s": 17,
+    "s": 94,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13083,12 +13095,6 @@
     "s": 681,
     "t": "Ti Amo",
     "a": "LuchÃÂ¨"
-   },
-   "[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 6,
-    "s": 788,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De AndrÃÂ©"
    },
    "m:2026-11|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
     "v": 2,
@@ -13503,12 +13509,6 @@
     "s": 582,
     "t": "La notte",
     "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 4,
-    "s": 300,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De AndrÃÂ©"
    },
    "m:2026-12|[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
     "v": 3,
