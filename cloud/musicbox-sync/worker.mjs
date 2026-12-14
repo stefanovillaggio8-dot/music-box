@@ -1,3 +1,4 @@
+import {LISTENBRAINZ_ACTIONS,listenBrainzWorkerEnabled,listenBrainzWorkerRequest} from "./listenbrainz-ste-worker.mjs";
 import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
 import {cloudOidcProfile,verifyCloudRun,isolatedLauncherIdentity} from "./github-cloud-oidc.mjs";
 import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpen,originalExactReservation,exactRecoveryEnabled,exactRecoveryEpoch,exactClaimGeneration,isExactLauncher,isExactSecondLease,exactPublicationReplay,exactPublicationRow,exactPublicationReservation,exactPublicationLease} from "./exact-cloud-pilot.mjs";
@@ -477,6 +478,16 @@ export default {async fetch(req,env){
     b.subscription={...subscription,key:cfg.publicKey};
   }
   if((b.action==="push-unsubscribe"||b.action==="push-test")&&!pushEndpoint(b.endpoint))return error("Iscrizione push non valida",400);
+  if(LISTENBRAINZ_ACTIONS.has(b.action)){
+    if(origin!==ORIGIN||!listenBrainzWorkerEnabled(env,profile,b.action))return error("ListenBrainz di Ste non attivo",404);
+    if(!independentRecapProfile(profiles,profile))return error("Credenziali indipendenti richieste",403);
+    const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
+    return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify({
+      action:b.action,profile,
+      ...(b.action==="listenbrainz-ste-connect"?{lbToken:b.lbToken}:{}),
+      ...(b.action==="listenbrainz-ste-review"?{link:b.link,publishPublicCopy:b.publishPublicCopy===true}:{}),
+    })});
+  }
   if(STE_SPOTIFY_ENROLLMENT_ACTIONS.has(b.action)){
     // This lane is separate from bearer capabilities for the Windows runner.
     if(origin!==ORIGIN||!steSpotifyVaultEnabled(env,profile))return error("Collegamento Spotify di Ste non attivo",404);
@@ -595,6 +606,11 @@ export class SyncQueue {
   }
   async fetch(req){
     const b=await req.json(),now=Date.now();
+    if(LISTENBRAINZ_ACTIONS.has(b.action)){
+      if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
+      const r=await listenBrainzWorkerRequest({storage:this.ctx.storage,env:this.env,body:b,normalizeLink});
+      return r.data?json(r.data):error(r.message,r.status);
+    }
     if(STE_SPOTIFY_ENROLLMENT_ACTIONS.has(b.action)){
       if(this.ctx.id?.name&&this.ctx.id.name!==b.profile)return error("Profilo non autorizzato",403);
       const r=await handleSteSpotifyEnrollment({...b,storage:this.ctx.storage,env:this.env});

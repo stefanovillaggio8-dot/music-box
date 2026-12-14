@@ -2,7 +2,7 @@
 // already running on the active production version. Only inspect known
 // non-secret configuration switches; never read, log, or copy secrets.
 const CRON = ['LICENSED_CLOUD_CRON_GATE_V1', 'LICENSED_CLOUD_CRON_LAUNCHER_V1', 'LICENSED_CLOUD_OIDC_SCHEDULE_V1', 'LICENSED_CLOUD_STE_RELEASE_V1', 'LICENSED_CLOUD_EXACT_PILOT_V1', 'LICENSED_CLOUD_EXACT_RECOVERY_V1', 'LICENSED_CLOUD_EXACT_PUBLICATION_RECOVERY_V1'];
-const UNAVAILABLE = ['PLAYLIST_METADATA_V1','SPOTIFY_PKCE_METADATA_V1','SPOTIFY_STE_VAULT_V1','SPOTIFY_STE_ENROLLMENT_V1','VERIFIED_WINDOWS_SPOTIFY_V1'];
+const UNAVAILABLE = ['PLAYLIST_METADATA_V1','SPOTIFY_PKCE_METADATA_V1','SPOTIFY_STE_VAULT_V1','SPOTIFY_STE_ENROLLMENT_V1','VERIFIED_WINDOWS_SPOTIFY_V1','LISTENBRAINZ_STE_VAULT_V1','LISTENBRAINZ_STE_REVIEW_V1'];
 const VALUES = new Set(['disabled', 'enabled']);
 
 export function assertCronReleaseCompatibility({ version, live, toml }) {
@@ -38,6 +38,6 @@ export function assertCronReleaseCompatibility({ version, live, toml }) {
     const candidates=declared.get(name);
     if(candidates.length!==1||candidates[0]!=='disabled'||liveSettings.length>1||
        (liveSettings.length===1&&(liveSettings[0].type!=='plain_text'||liveSettings[0].text!=='disabled')))
-      throw new Error('Unsupported Spotify route '+name+' changed; no upload attempted.');
+      throw new Error('Unsupported playlist route '+name+' changed; no upload attempted.');
   }
 }

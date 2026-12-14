@@ -16,6 +16,7 @@ const hasPkceBinding=(env,profile)=>env.SPOTIFY_PKCE_METADATA_V1==="enabled"&&
   (boundPkceVault(env)||steSpotifyVaultEnabled(env,profile))&&
   typeof env.SPOTIFY_METADATA_RIGHTS?.authorize==="function";
 export function metadataEnabled(env,profile){
+  if(/^listenbrainz(?:-|$)/u.test(env?.PLAYLIST_METADATA_SOURCE||""))return false;
   return env?.PLAYLIST_METADATA_V1==="enabled"&&SOURCE.test(env.PLAYLIST_METADATA_SOURCE||"")&&
     typeof profile==="string"&&typeof env.PLAYLIST_METADATA_PROFILES==="string"&&
     env.PLAYLIST_METADATA_PROFILES.split(",").map(s=>s.trim()).includes(profile)&&
