@@ -2095,7 +2095,7 @@
    },
    "[\"alta marea (don't dream it's over) [testo]\",\"antonello venditti\"]": {
     "v": 7,
-    "s": 581,
+    "s": 598,
     "t": "Antonello Venditti - Alta marea (Don't Dream It's Over) [Testo]",
     "a": "Antonello Venditti"
    },
@@ -5773,7 +5773,7 @@
    },
    "m:2026-12|[\"alta marea (don't dream it's over) [testo]\",\"antonello venditti\"]": {
     "v": 3,
-    "s": 346,
+    "s": 363,
     "t": "Alta marea (Don't Dream It's Over) [Testo]",
     "a": "Antonello Venditti"
    },
@@ -14112,8 +14112,14 @@
     "a": "Modà"
    },
    "[\"coraline\",\"måneskin\"]": {
-    "v": 0,
-    "s": 3,
+    "v": 1,
+    "s": 65,
+    "t": "CORALINE",
+    "a": "Måneskin"
+   },
+   "m:2026-12|[\"coraline\",\"måneskin\"]": {
+    "v": 1,
+    "s": 67,
     "t": "CORALINE",
     "a": "Måneskin"
    }
