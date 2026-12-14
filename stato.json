@@ -12822,14 +12822,14 @@
     "a": "Coez"
    },
    "[\"labirinto\",\"luchÃ¨\"]": {
-    "v": 1,
-    "s": 100,
+    "v": 2,
+    "s": 125,
     "t": "Labirinto",
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"labirinto\",\"luchÃ¨\"]": {
-    "v": 1,
-    "s": 104,
+    "v": 2,
+    "s": 135,
     "t": "Labirinto",
     "a": "LuchÃ¨"
    },
@@ -13620,14 +13620,14 @@
     "a": "nayt, 3D"
    },
    "[\"il regalo più grande\",\"tiziano ferro\"]": {
-    "v": 1,
-    "s": 116,
+    "v": 2,
+    "s": 129,
     "t": "Il Regalo Più Grande",
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"il regalo più grande\",\"tiziano ferro\"]": {
-    "v": 1,
-    "s": 121,
+    "v": 2,
+    "s": 140,
     "t": "Il Regalo Più Grande",
     "a": "Tiziano Ferro"
    },
@@ -13987,13 +13987,13 @@
    },
    "[\"labirinto\",\"luchè\"]": {
     "v": 2,
-    "s": 125,
+    "s": 202,
     "t": "Labirinto",
     "a": "Luchè"
    },
    "m:2026-12|[\"labirinto\",\"luchè\"]": {
     "v": 2,
-    "s": 135,
+    "s": 211,
     "t": "Labirinto",
     "a": "Luchè"
    },
