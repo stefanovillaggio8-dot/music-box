@@ -2311,7 +2311,7 @@
    },
    "[\"se ne va\",\"nayt, 3d\"]": {
     "v": 13,
-    "s": 825,
+    "s": 882,
     "t": "se ne va",
     "a": "nayt, 3D"
    },
@@ -3600,8 +3600,8 @@
     "a": "Matteo Romano"
    },
    "[\"la canzone dellamore perduto ft. joan thiele [sanremo 2026]\",\"nayt\"]": {
-    "v": 12,
-    "s": 1265,
+    "v": 13,
+    "s": 1292,
     "t": "La canzone dellamore perduto ft. Joan Thiele [Sanremo 2026]",
     "a": "nayt"
    },
@@ -5496,8 +5496,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "m:2026-12|[\"la canzone dellamore perduto ft. joan thiele [sanremo 2026]\",\"nayt\"]": {
-    "v": 6,
-    "s": 483,
+    "v": 7,
+    "s": 516,
     "t": "La canzone dellamore perduto ft. Joan Thiele [Sanremo 2026]",
     "a": "nayt"
    },
@@ -5845,7 +5845,7 @@
    },
    "m:2026-12|[\"se ne va\",\"nayt, 3d\"]": {
     "v": 5,
-    "s": 298,
+    "s": 356,
     "t": "se ne va",
     "a": "nayt, 3D"
    },
