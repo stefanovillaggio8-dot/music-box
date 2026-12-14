@@ -18292,14 +18292,73 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
      Se il servizio non e' attivo su questa pagina, semplicemente non
      mostrare niente invece di dare fastidio. */
   let _codaAggiornata = 0;
+  let _timerCodaPublisher = null;
+  let _letturaCodaPublisher = null;
+  let _ultimaCodaPublisher = 0;
+  let _codaPublisherNascosta = false;
+  let _codaPublisherSospesa = false;
+  const _intervalloCodaPublisher = 120000;
+  function _codaPublisherAttiva() {
+    return !_codaPublisherNascosta && !document.hidden && navigator.onLine !== false;
+  }
+  function _fermaMonitorCodaPublisher() {
+    if (_timerCodaPublisher !== null) clearTimeout(_timerCodaPublisher);
+    _timerCodaPublisher = null;
+    _codaPublisherSospesa = true;
+    const lettura = _letturaCodaPublisher;
+    _letturaCodaPublisher = null;
+    lettura?.abort();
+  }
+  function _programmaCodaPublisher() {
+    if (!_codaPublisherAttiva() || _timerCodaPublisher !== null || _letturaCodaPublisher) return;
+    const attesa = _ultimaCodaPublisher
+      ? Math.max(0, _intervalloCodaPublisher - (Date.now() - _ultimaCodaPublisher)) : _intervalloCodaPublisher;
+    _timerCodaPublisher = setTimeout(() => {
+      _timerCodaPublisher = null;
+      void _aggiornaCoda();
+    }, attesa);
+  }
+  function _riprendiMonitorCodaPublisher() {
+    if (!_codaPublisherAttiva()) { _fermaMonitorCodaPublisher(); return; }
+    if (_codaPublisherSospesa || !_ultimaCodaPublisher || Date.now() - _ultimaCodaPublisher >= _intervalloCodaPublisher) {
+      _codaPublisherSospesa = false;
+      void _aggiornaCoda();
+    } else _programmaCodaPublisher();
+  }
+  function _avviaMonitorCodaPublisher() {
+    document.addEventListener("visibilitychange", _riprendiMonitorCodaPublisher);
+    window.addEventListener("offline", _fermaMonitorCodaPublisher);
+    window.addEventListener("online", _riprendiMonitorCodaPublisher);
+    window.addEventListener("focus", _riprendiMonitorCodaPublisher);
+    window.addEventListener("pagehide", () => {
+      _codaPublisherNascosta = true;
+      _fermaMonitorCodaPublisher();
+    });
+    window.addEventListener("pageshow", e => {
+      _codaPublisherNascosta = false;
+      if (e.persisted) _riprendiMonitorCodaPublisher();
+    });
+    if (!_codaPublisherAttiva()) _fermaMonitorCodaPublisher();
+    else _programmaCodaPublisher();
+  }
   async function _aggiornaCoda() {
-    if (!SERVIZIO_PUBBLICA || !_chiavePubblica()) return;
+    if (!_codaPublisherAttiva() || _letturaCodaPublisher) return;
+    if (_timerCodaPublisher !== null) clearTimeout(_timerCodaPublisher);
+    _timerCodaPublisher = null;
+    _ultimaCodaPublisher = Date.now();
+    const chiave = _chiavePubblica(), proprietario = profile;
+    if (!SERVIZIO_PUBBLICA || !chiave) { _programmaCodaPublisher(); return; }
+    const lettura = new AbortController();
+    _letturaCodaPublisher = lettura;
+    const scadenza = setTimeout(() => lettura.abort(), 15000);
     try {
       const r = await fetch(SERVIZIO_PUBBLICA + "/coda", {
-        headers: { "x-chiave": _chiavePubblica() }, cache: "no-store"
+        headers: { "x-chiave": chiave }, cache: "no-store", signal: lettura.signal
       });
       if (!r.ok) return;
       const j = await r.json();
+      if (lettura.signal.aborted || _letturaCodaPublisher !== lettura ||
+          !_codaPublisherAttiva() || profile !== proprietario || _chiavePubblica() !== chiave) return;
       const n = Array.isArray(j && j.voci) ? j.voci.length : 0;
       _codaAggiornata = n;
       const b = $("btnCondividi");
@@ -18313,7 +18372,14 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
           ? "1 brano in coda: entra in libreria quando il computer si accende"
           : n + " brani in coda: entrano in libreria quando il computer si accende", 5000);
       }
-    } catch (e) { /* senza rete non aggiorno: pazienza */ }
+    } catch (e) { /* al ritorno della rete riprova senza perdere la coda */ }
+    finally {
+      clearTimeout(scadenza);
+      if (_letturaCodaPublisher === lettura) {
+        _letturaCodaPublisher = null;
+        _programmaCodaPublisher();
+      }
+    }
   }
 
   /* La casella per mettere la chiave del servizio. Se la chiave c'e' gia'
@@ -23379,7 +23445,7 @@ const st = $("statoSpotify");
   },5500);
   /* Ogni tanto guardo se il computer ha scaricato quello che era in coda:
      cosi' l'utente vede che il brano e' entrato e non deve chiedere. */
-  setInterval(() => { _aggiornaCoda(); }, 120000);
+  _avviaMonitorCodaPublisher();
   /* Rileggo lo stato condiviso un paio di volte dopo l'avvio: il sito puo'
      essere indietro di qualche minuto, e un nome salvato adesso sul PC o sul
      telefono deve comparire senza aspettare il riavvio. */
