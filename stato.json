@@ -2358,7 +2358,7 @@
    },
    "[\"mi fido di te\",\"jovanotti\"]": {
     "v": 16,
-    "s": 1582,
+    "s": 1664,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
@@ -5574,7 +5574,7 @@
    },
    "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
     "v": 5,
-    "s": 499,
+    "s": 581,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
@@ -8056,6 +8056,18 @@
     "t": "Via del campo",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ©"
    },
+   "[\"le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
+    "v": 4,
+    "s": 755,
+    "t": "Le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
+    "v": 2,
+    "s": 283,
+    "t": "Le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi",
+    "a": "Coez"
+   },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -9718,12 +9730,6 @@
     "t": "Tappeto di fragole",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "[\"le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
-    "v": 4,
-    "s": 755,
-    "t": "Le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi",
-    "a": "Coez"
-   },
    "m:2026-11|[\"le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
     "v": 2,
     "s": 481,
@@ -9933,12 +9939,6 @@
     "s": 638,
     "t": "Con Te PartirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ²",
     "a": "Andrea Bocelli"
-   },
-   "m:2026-12|[\"le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
-    "v": 2,
-    "s": 283,
-    "t": "Le parole piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ grandi",
-    "a": "Coez"
    },
    "m:2026-12|[\"la musica non c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\",\"coez\"]": {
     "v": 2,
@@ -10395,6 +10395,18 @@
     "s": 283,
     "t": "Le parole piÃÂÃÂ¹ grandi",
     "a": "Coez"
+   },
+   "[\"vibe\",\"guÃÂÃÂ¨\"]": {
+    "v": 9,
+    "s": 681,
+    "t": "Vibe",
+    "a": "GuÃÂÃÂ¨"
+   },
+   "m:2026-12|[\"vibe\",\"guÃÂÃÂ¨\"]": {
+    "v": 5,
+    "s": 367,
+    "t": "Vibe",
+    "a": "GuÃÂÃÂ¨"
    },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
@@ -11572,6 +11584,18 @@
     "t": "Vibe",
     "a": "GuÃÂ¨"
    },
+   "[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 2,
+    "s": 708,
+    "t": "Il pescatore",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 1,
+    "s": 244,
+    "t": "Il pescatore",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
    "m:2026-10|[\"la cittÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -11938,12 +11962,6 @@
     "t": "Quelli come me",
     "a": "ModÃÂÃÂ "
    },
-   "[\"vibe\",\"guÃÂÃÂ¨\"]": {
-    "v": 9,
-    "s": 681,
-    "t": "Vibe",
-    "a": "GuÃÂÃÂ¨"
-   },
    "m:2026-11|[\"vibe\",\"guÃÂÃÂ¨\"]": {
     "v": 4,
     "s": 339,
@@ -12285,12 +12303,6 @@
     "s": 267,
     "t": "La musica non c'ÃÂÃÂ¨",
     "a": "Coez"
-   },
-   "m:2026-12|[\"vibe\",\"guÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 367,
-    "t": "Vibe",
-    "a": "GuÃÂÃÂ¨"
    },
    "m:2026-12|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
     "v": 2,
@@ -12750,13 +12762,13 @@
    },
    "[\"il pescatore\",\"fabrizio de andrÃ©\"]": {
     "v": 1,
-    "s": 46,
+    "s": 113,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃ©\"]": {
     "v": 1,
-    "s": 50,
+    "s": 117,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13294,12 +13306,6 @@
     "t": "LA CITTÃÂ",
     "a": "MOSTRO"
    },
-   "[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 2,
-    "s": 708,
-    "t": "Il pescatore",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
    "m:2026-11|[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
     "v": 2,
     "s": 471,
@@ -13437,12 +13443,6 @@
     "s": 782,
     "t": "CORALINE",
     "a": "MÃÂ¥neskin"
-   },
-   "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 1,
-    "s": 244,
-    "t": "Il pescatore",
-    "a": "Fabrizio De AndrÃÂ©"
    },
    "m:2026-12|[\"quelli come me\",\"modÃÂ \"]": {
     "v": 7,
