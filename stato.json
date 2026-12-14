@@ -3708,8 +3708,8 @@
     "a": "thasup, Coez"
    },
    "[\"romantici\",\"tommaso paradiso\"]": {
-    "v": 6,
-    "s": 1480,
+    "v": 7,
+    "s": 1501,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -4938,8 +4938,8 @@
     "a": "Moda"
    },
    "m:2026-12|[\"romantici\",\"tommaso paradiso\"]": {
-    "v": 4,
-    "s": 639,
+    "v": 5,
+    "s": 666,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -12965,6 +12965,18 @@
     "t": "CORALINE",
     "a": "MÃ¥neskin"
    },
+   "[\"tappeto di fragole\",\"modÃ \"]": {
+    "v": 1,
+    "s": 32,
+    "t": "Tappeto di fragole",
+    "a": "ModÃ "
+   },
+   "m:2026-12|[\"tappeto di fragole\",\"modÃ \"]": {
+    "v": 1,
+    "s": 37,
+    "t": "Tappeto di fragole",
+    "a": "ModÃ "
+   },
    "m:2026-10|[\"la cittÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -14131,13 +14143,13 @@
    },
    "[\"tappeto di fragole\",\"modà\"]": {
     "v": 1,
-    "s": 32,
+    "s": 79,
     "t": "Tappeto di fragole",
     "a": "Modà"
    },
    "m:2026-12|[\"tappeto di fragole\",\"modà\"]": {
     "v": 1,
-    "s": 37,
+    "s": 84,
     "t": "Tappeto di fragole",
     "a": "Modà"
    }
