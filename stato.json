@@ -1381,7 +1381,7 @@
    },
    "[\"l'universo tranne noi\",\"max pezzali\"]": {
     "v": 11,
-    "s": 1542,
+    "s": 1601,
     "t": "L'universo tranne noi",
     "a": "Max Pezzali"
    },
@@ -2310,8 +2310,8 @@
     "a": "Negromaro"
    },
    "[\"se ne va\",\"nayt, 3d\"]": {
-    "v": 12,
-    "s": 814,
+    "v": 13,
+    "s": 825,
     "t": "se ne va",
     "a": "nayt, 3D"
    },
@@ -5623,7 +5623,7 @@
    },
    "m:2026-12|[\"l'universo tranne noi\",\"max pezzali\"]": {
     "v": 8,
-    "s": 885,
+    "s": 944,
     "t": "L'universo tranne noi",
     "a": "Max Pezzali"
    },
@@ -5844,8 +5844,8 @@
     "a": "Cesare Cremonini"
    },
    "m:2026-12|[\"se ne va\",\"nayt, 3d\"]": {
-    "v": 4,
-    "s": 282,
+    "v": 5,
+    "s": 298,
     "t": "se ne va",
     "a": "nayt, 3D"
    },
