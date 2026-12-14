@@ -1122,7 +1122,7 @@
    },
    "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
     "v": 89,
-    "s": 2675,
+    "s": 2697,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -3005,8 +3005,8 @@
     "a": "Coez"
    },
    "[\"jolly\",\"kid yugi\"]": {
-    "v": 8,
-    "s": 820,
+    "v": 9,
+    "s": 882,
     "t": "Jolly",
     "a": "Kid Yugi"
    },
@@ -5333,8 +5333,8 @@
     "a": "Lazza"
    },
    "m:2026-12|[\"jolly\",\"kid yugi\"]": {
-    "v": 5,
-    "s": 423,
+    "v": 6,
+    "s": 490,
     "t": "Jolly",
     "a": "Kid Yugi"
    },
@@ -5760,7 +5760,7 @@
    },
    "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
     "v": 4,
-    "s": 409,
+    "s": 431,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -10564,6 +10564,18 @@
     "t": "Favola",
     "a": "ModÃÂÃÂ "
    },
+   "[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
+    "v": 7,
+    "s": 867,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃÂÃÂ©"
+   },
+   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
+    "v": 5,
+    "s": 385,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃÂÃÂ©"
+   },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -11920,12 +11932,6 @@
     "t": "Ti Amo",
     "a": "LuchÃÂÃÂ¨"
    },
-   "[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 7,
-    "s": 867,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De AndrÃÂÃÂ©"
-   },
    "m:2026-11|[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
     "v": 2,
     "s": 502,
@@ -12339,12 +12345,6 @@
     "s": 689,
     "t": "La notte",
     "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 5,
-    "s": 385,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De AndrÃÂÃÂ©"
    },
    "m:2026-12|[\"lo stesso viso\",\"luchÃÂÃÂ¨, da blonde\"]": {
     "v": 4,
