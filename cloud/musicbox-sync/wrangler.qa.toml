@@ -1,0 +1,17 @@
+# Separate QA deployment; no public endpoint until an approved isolated domain is configured.
+name = "musicbox-private-sync-qa"
+main = "qa-entry.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+QA_MODE = "isolated-fixture-v1"
+
+[[durable_objects.bindings]]
+name = "QUEUE"
+class_name = "QASyncQueue"
+
+[[migrations]]
+tag = "qa-v1"
+new_sqlite_classes = ["QASyncQueue"]
