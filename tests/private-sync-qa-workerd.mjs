@@ -1,21 +1,23 @@
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {randomBytes} from "node:crypto";
-import {mkdtemp,rm} from "node:fs/promises";
+import {mkdtemp,readdir,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
-const {Miniflare}=createRequire(import.meta.url)(process.env.MB_MINIFLARE_DIR||"miniflare");
+const {Miniflare,convertV4MiniflareOptions}=createRequire(import.meta.url)(process.env.MB_MINIFLARE_DIR||"miniflare");
 const raw=resolve("cloud/musicbox-sync"),db=await mkdtemp(join(tmpdir(),"mb-qa-sqlite-"));
 const token=randomBytes(32).toString("hex"),id="a".repeat(40),profile="QAFixture";
 const until=String(Date.now()+15*60000);
 let outbound=0,requests=0;
+const modules=["qa-entry.mjs",...(await readdir(raw)).filter(n=>n.endsWith(".mjs")&&n!=="qa-entry.mjs")].map(n=>({type:"ESModule",path:join(raw,n)}));
 function start(expiry=until){
-  return new Miniflare({cf:false,host:"127.0.0.1",port:0,durableObjectsPersist:db,workers:[{
-    name:"musicbox-private-sync-qa",modules:true,modulesRoot:raw,scriptPath:join(raw,"qa-entry.mjs"),
+  const options={cf:false,host:"127.0.0.1",port:0,rootPath:db,durableObjectsPersist:db,workers:[{
+    name:"musicbox-private-sync-qa",modules,modulesRoot:raw,
     compatibilityDate:"2026-11-01",durableObjects:{QUEUE:{className:"QASyncQueue",useSQLite:true}},
     bindings:{QA_MODE:"isolated-fixture-v1",QA_TOKEN:token,QA_UNTIL:expiry},
     outboundService:()=>{outbound++;return new Response("No external HTTP allowed",{status:451});}
-  }]});
+  }]};
+  return new Miniflare(typeof convertV4MiniflareOptions==="function"?convertV4MiniflareOptions(options):options);
 }
 let mf;
 const call=async(action,more={},auth=token,headers={})=>{
