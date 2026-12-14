@@ -20275,6 +20275,11 @@ if (sicura) {
     finally{_pcPlaylistSync.delete(lock);if(button)button.disabled=false;}
   }
   let _pcFollowRun=null,_pcFollowBackoff=null,_pcFollowStart=null,_pcFollowQuiet=null;
+  let _pcFollowPanelStart=null,_pcFollowPanelProof=null;
+  const _pcSameFollow=(scope,owner,key)=>scope?.owner===owner&&scope.key===key;
+  function _pcPanelPollable(){
+    return navigator.onLine!==false&&!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open;
+  }
   let _pcFollowLastInput=Date.now();
   function _pcFollowIdle(owner,key,now){
     return _pcFollowQuiet?.owner===owner&&_pcFollowQuiet.key===key&&
@@ -20303,14 +20308,16 @@ if (sicura) {
       return _pcFollowPlaylists();
     },wait);
   }
-  async function _pcFollowPlaylists(){
+  async function _pcFollowPlaylists(fromPanel=false){
     const owner=profile,key=LS.get(_pcKey(owner),"");
     if(_pcFollowRun&&(_pcFollowRun.owner!==owner||_pcFollowRun.key!==key))_pcFollowPause();
     if(_pcFollowBackoff&&(_pcFollowBackoff.owner!==owner||_pcFollowBackoff.key!==key))_pcFollowReset();
     if(!key||_pcFollowRun||document.hidden||navigator.onLine===false||
         (_pcFollowBackoff?.until||0)>Date.now())return;
     const run=_pcFollowRun={owner,key,controller:new AbortController()};
-    _pcFollowStart={owner,key,at:Date.now()};
+    const started={owner,key,at:Date.now()};
+    if(fromPanel){_pcFollowPanelStart=started;_pcFollowPanelProof=null;}
+    else _pcFollowStart=started;
     _pcFollowQuiet=null;
     const {signal}=run.controller;
     const active=()=>_pcFollowRun===run&&!signal.aborted&&_pcBatchActive(owner,key)&&
@@ -20354,7 +20361,10 @@ if (sicura) {
         // Only a current combined snapshot establishes an idle queue. Do not slow down
         // old Workers, pending jobs or opted-in playlists that may get verified tracks.
         if(Array.isArray(queue?.plans)&&queue.items.every(row=>["completed","cancelled","error"].includes(row.state))&&
-          !plans.some(row=>row.follow))_pcFollowQuiet={owner,key};
+          !plans.some(row=>row.follow)){
+          _pcFollowQuiet={owner,key};
+          if(fromPanel)_pcFollowPanelProof=started;
+        }
       }
     }catch(error){
       if(active())_pcFollowSchedule(run,error);
@@ -21177,12 +21187,21 @@ if (sicura) {
     }catch(error){if(ref?.kind==="track"?active():owner===profile){status.textContent=error.message;void _pcSpotifyList();}}
     finally{button.disabled=false;$("pcSpotifyLink")._mbResumeSpotifyPastePreview?.();}
   });
-  setInterval(()=>{if(navigator.onLine!==false&&!document.hidden&&!$("cloudPanel").hidden&&$("pcSyncPanel").open){
+  function _pcPollVisiblePanel(){
+    if(!_pcPanelPollable())return;
+    const owner=profile,key=LS.get(_pcKey(owner),"");
+    const observed=_pcSameFollow(_pcFollowStart,owner,key)||_pcSameFollow(_pcFollowPanelStart,owner,key);
+    // Quiet queues can follow the same fresh, profile-bound result as the UI.
+    // Once work appears, keep the old cadence for verification and retries.
+    if(key&&(!observed||_pcSameFollow(_pcFollowQuiet,owner,key)))void _pcFollowPlaylists(true);
     _pcSyncPanelRefresh(!$("pcSpotifyTracks").childElementCount&&playlists.some(p=>/^pl-pc2?-/.test(String(p.id))));
-  }},25000);
+  }
+  setInterval(_pcPollVisiblePanel,25000);
   function _pcFollowTick(){
     const owner=profile,key=LS.get(_pcKey(owner),""),last=_pcFollowStart,now=Date.now();
-    if(_pcFollowIdle(owner,key,now)&&last?.owner===owner&&last.key===key&&now-last.at<195000)return;
+    if(_pcPanelPollable()&&_pcSameFollow(_pcFollowQuiet,owner,key)&&
+      _pcSameFollow(_pcFollowPanelProof,owner,key)&&now-_pcFollowPanelProof.at<30000)return;
+    if(_pcFollowIdle(owner,key,now)&&_pcSameFollow(last,owner,key)&&now-last.at<195000)return;
     return _pcFollowPlaylists();
   }
   setInterval(_pcFollowTick,65000);
@@ -21203,7 +21222,7 @@ if (sicura) {
     return following;
   }
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden)_pcFollowPause();
+    if(document.hidden){_pcFollowPanelProof=null;_pcFollowPause();}
     else return _pcFollowWake();
   });
   window.addEventListener("focus",()=>{
@@ -21214,7 +21233,7 @@ if (sicura) {
       (retry?.owner===owner&&retry.key===key&&retry.until>now))return;
     void _pcFollowWake();
   });
-  window.addEventListener("offline",_pcFollowPause);
+  window.addEventListener("offline",()=>{_pcFollowPanelProof=null;_pcFollowPause();});
   window.addEventListener("online",()=>{_pcFollowReset();return _pcFollowWake();});
   const _cloudDefaultService = "https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
   function _cloudError(message, code) { return Object.assign(new Error(message), {code}); }
@@ -21851,6 +21870,7 @@ rinomini: (function () {
            computer di casa e la chiave sul telefono sparisce al riavvio. */
         const intestazioni = { "content-type": "application/json" };
         if (_chiavePubblica()) intestazioni["x-chiave"] = _chiavePubblica();
+        _mbInvalidatePublisherRead("stato");
         const r = await fetch(SERVIZIO_PUBBLICA + "/stato", {
           method: "POST",
           headers: intestazioni,
@@ -21881,6 +21901,7 @@ rinomini: (function () {
           if(!_statoDaSalvare)clearTimeout(_timerRiprovaStato);
         }
       } catch (e) { /* senza rete resta sul telefono, e va bene */ }
+      finally{_mbInvalidatePublisherRead("stato");}
       _programmaDiRiprovare();
     }, 2500);
   }
@@ -21940,7 +21961,27 @@ rinomini: (function () {
     }catch(_){return {deletions:[],restores:[]}}
     finally{clearTimeout(timer)}
   }
-  async function _caricaStatoCondiviso() {
+  const _mbPublisherReadFlights=new Map();
+  const _mbPublisherReadEpoch={stato:0,playlist:0};
+  function _mbInvalidatePublisherRead(path){_mbPublisherReadEpoch[path]++;}
+  function _mbSharePublisherRead(path,read){
+    const owner=profile,key=_chiavePubblica(),base=SERVIZIO_PUBBLICA,epoch=_mbPublisherReadEpoch[path];
+    const previous=_mbPublisherReadFlights.get(path),started=Date.now();
+    // Coalesce a burst, not a later scheduled retry after a wedged request.
+    const age=started-(previous?.started??0);
+    if(previous?.owner===owner&&previous.key===key&&previous.base===base&&previous.epoch===epoch&&age>=0&&age<4000)
+      return previous.promise;
+    const entry={owner,key,base,epoch,started,promise:null};
+    const sameScope=()=>owner===profile&&key===_chiavePubblica()&&base===SERVIZIO_PUBBLICA;
+    const active=()=>_mbPublisherReadFlights.get(path)===entry&&sameScope()&&epoch===_mbPublisherReadEpoch[path];
+    entry.promise=Promise.resolve().then(()=>{if(active())return read(active,sameScope);}).finally(()=>{
+      if(_mbPublisherReadFlights.get(path)===entry)_mbPublisherReadFlights.delete(path);
+    });
+    _mbPublisherReadFlights.set(path,entry);
+    return entry.promise;
+  }
+  function _caricaStatoCondiviso() {
+    return _mbSharePublisherRead("stato",async active=>{
     /* Ste: "da PC funziona ma da telefono no".
      Il nome da telefono arrivava gia' sul sito, ma al riavvio l'app rileggeva
      una copia VECCHIA di stato.json: il sito lo tiene in cache fino a dieci
@@ -21957,11 +21998,14 @@ rinomini: (function () {
 try {
   if (SERVIZIO_PUBBLICA) {
   const rw = await fetch(SERVIZIO_PUBBLICA + "/stato", { cache: "no-store" });
+  if(!active())return;
   _diChe("worker /stato: " + (rw && rw.ok ? "risponde" : "non risponde"));
   if (rw.ok) {
   const jw = await rw.json();
+  if(!active())return;
   if (jw && jw.stato && typeof jw.stato === "object") {
     await _applicaStatoCondiviso(jw.stato,true);
+    if(!active())return;
     _mbUltimaLetturaWorker.source="Worker";
     _accodaEliminazioniLocaliNonCondivise(jw.stato);
     // A valid response is authoritative EVEN when it changed zero rows.
@@ -21976,13 +22020,16 @@ try {
   try { _diChe("worker /stato KO: " + String((e && e.message) || e).slice(0, 80)); } catch (x) {}
   }
 
+    if(!active())return;
     try {
       const r = await fetch("./stato.json", { cache: "no-store" });
-      if (!r.ok) return;
-const j = await r.json();
+      if (!r.ok||!active())return;
+      const j = await r.json();
+      if(!active())return;
       await _applicaStatoCondiviso(j,false);
-      _mbUltimaLetturaWorker.source="fallback statico";
+      if(active())_mbUltimaLetturaWorker.source="fallback statico";
     } catch (e) { /* nessuna rete: vedo quello che ho gia' */ }
+    });
   }
 
 
@@ -22433,7 +22480,8 @@ function _unisciPlaylistCondivise(arrivate,daWorker=false) {
   return nuove;
 }
 
-async function _caricaPlaylistCondivise() {
+function _caricaPlaylistCondivise() {
+  return _mbSharePublisherRead("playlist",async (active,sameScope)=>{
   let workerValido=false,gymCompletaSulWorker=false;
   /* Prima provo dal Worker, che e' chi le scrive e quindi ha le piu' fresche.
 
@@ -22446,8 +22494,10 @@ async function _caricaPlaylistCondivise() {
 if (SERVIZIO_PUBBLICA) {
   try {
     const r = await fetch(SERVIZIO_PUBBLICA + "/playlist", { cache: "no-store" });
+    if(!active())return;
     if (r.ok) {
       const j = await r.json();
+      if(!active())return;
       if (Array.isArray(j && j.playlist)&&j.playlist.length) {
         workerValido=true;
         gymCompletaSulWorker=j.playlist.some(p=>
@@ -22462,6 +22512,7 @@ if (SERVIZIO_PUBBLICA) {
     }
   } catch (e) { /* senza rete uso il file sul sito */ }
   }
+  if(!active())return;
   if(workerValido){
     // An installed PWA can have an isolated storage partition and a Worker
     // snapshot that predates Gym visibility metadata. Restore ONLY the
@@ -22476,6 +22527,7 @@ if (SERVIZIO_PUBBLICA) {
         const r=await fetch("./playlist.json",{cache:"no-store"});
         if(r.ok){
           const j=await r.json();
+          if(!active())return;
           const list=Array.isArray(j)?j:Array.isArray(j?.playlist)?j.playlist:[];
           const gym=list.filter(p=>String(p?.name||"").trim().toLowerCase()==="gym"&&
             p.nascosta===true&&p.nascostaDa===DEFAULT_PROFILE);
@@ -22489,8 +22541,8 @@ if (SERVIZIO_PUBBLICA) {
     }
     // Never merge old static playlist.json over fresh Worker data.
     // Also prevent repeated startup fetches that lock up Safari.
-    if(_playlistDaSincronizzare)
-      setTimeout(()=>_salvaPlaylistCondivise().catch(()=>{}),1500);
+    if(active()&&_playlistDaSincronizzare)
+      setTimeout(()=>{if(sameScope())_salvaPlaylistCondivise().catch(()=>{});},1500);
     return;
   }
   /* ATTENZIONE: qui NON si torna indietro. Prima, dopo aver letto il
@@ -22511,6 +22563,7 @@ if (SERVIZIO_PUBBLICA) {
     const r = await fetch("./playlist.json", { cache: "no-cache" });
     if (r.ok) {
       const j = await r.json();
+      if(!active())return;
       const elenco = Array.isArray(j) ? j : (Array.isArray(j && j.playlist) ? j.playlist : []);
       const arrivate = _unisciPlaylistCondivise(elenco);
       if (arrivate) segnalaErrore("playlist: " + playlists.length + " in tutto, " + arrivate + " lette dal sito");
@@ -22524,6 +22577,7 @@ if (SERVIZIO_PUBBLICA) {
      non c'era modo di ripararlo senza riaprire l'app. */
   if (!playlists.length) {
     setTimeout(() => {
+    if(!sameScope())return;
     _caricaPlaylistCondivise().then(function () {
       /* Le playlist sono arrivate: ridisegno, cosi' i brani della gym
          prendono il contrassegno "bassi" (se sono potenziati). */
@@ -22532,6 +22586,7 @@ if (SERVIZIO_PUBBLICA) {
     });
   }, 5000);
   }
+  });
 }
 
 let _gymInvioUltimo = "";
@@ -22632,6 +22687,7 @@ async function _salvaPlaylistCondivise() {
   }
   if (Date.now() < _playlistInvioProssimo) return false;
   try {
+    _mbInvalidatePublisherRead("playlist");
     const r = await fetch(SERVIZIO_PUBBLICA + "/playlist", {
       method: "POST",
       headers: { "content-type": "application/json", "x-chiave": chiaveCorrente },
@@ -22652,7 +22708,7 @@ async function _salvaPlaylistCondivise() {
   } catch (e) {
     _playlistInvioProssimo = Date.now() + 60000;
     console.warn("Music Box: Worker playlist irraggiungibile; dati locali conservati.");
-  }
+  }finally{_mbInvalidatePublisherRead("playlist");}
   return false;
 }
 
