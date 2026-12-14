@@ -121,3 +121,16 @@ test("rollout scope blocks all non-selected profiles, preserves stored state and
   f.env.PRIVATE_PLAYLIST_REUSE_V1="disabled";
   assert.equal((await f.call("plan-reuse-state",{created})).status,404);
 });
+
+test("disabling a pilot before its first edit cannot unlock deletion of its source plan",async()=>{
+  const f=fixture(),created=await f.seed();
+  f.env.PRIVATE_PLAYLIST_REUSE_PROFILES="Diego";
+  assert.equal((await f.call("plan-remove")).status,409);
+  f.env.PRIVATE_PLAYLIST_REUSE_V1="disabled";
+  assert.equal((await f.call("plan-remove")).status,409);
+  f.env.PRIVATE_PLAYLIST_REUSE_PROFILES="Ste";
+  f.env.PRIVATE_PLAYLIST_REUSE_V1="enabled";
+  assert.equal((await f.call("plan-reuse-state",{created})).data.snapshot.revision,0);
+  assert.equal((await f.call("plan-reuse-edit",{created,revision:0,opId:"2".repeat(32),command:{type:"delete"}})).status,200);
+  assert.equal((await f.call("plan-remove")).status,200);
+});
