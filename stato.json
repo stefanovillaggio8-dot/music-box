@@ -1357,7 +1357,7 @@
    },
    "[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 8,
-    "s": 1070,
+    "s": 1123,
     "t": "8 miliardi di persone",
     "a": "Frah Quintale"
    },
@@ -2700,8 +2700,8 @@
     "a": "thasup"
    },
    "[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
-    "v": 4,
-    "s": 691,
+    "v": 5,
+    "s": 709,
     "t": "Senza Di Me (feat. Venerus & Franco126)",
     "a": "Gemitaiz, Venerus, Franco126"
    },
@@ -4789,7 +4789,7 @@
    },
    "m:2026-12|[\"8 miliardi di persone\",\"frah quintale\"]": {
     "v": 5,
-    "s": 616,
+    "s": 669,
     "t": "8 miliardi di persone",
     "a": "Frah Quintale"
    },
@@ -5598,8 +5598,8 @@
     "a": "Ultimo"
    },
    "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
-    "v": 3,
-    "s": 266,
+    "v": 4,
+    "s": 288,
     "t": "Senza Di Me (feat. Venerus & Franco126)",
     "a": "Gemitaiz, Venerus, Franco126"
    },
@@ -8321,6 +8321,18 @@
     "t": "CORALINE",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
+   "[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
+    "v": 9,
+    "s": 968,
+    "t": "Tappeto di fragole",
+    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
+   "m:2026-12|[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
+    "v": 6,
+    "s": 465,
+    "t": "Tappeto di fragole",
+    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
+   },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -9917,12 +9929,6 @@
     "t": "fragile",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 9,
-    "s": 968,
-    "t": "Tappeto di fragole",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
    "m:2026-11|[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 3,
     "s": 527,
@@ -10066,12 +10072,6 @@
     "s": 468,
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Da Blonde"
-   },
-   "m:2026-12|[\"tappeto di fragole\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 6,
-    "s": 465,
-    "t": "Tappeto di fragole",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"non abbiamo etÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 3,
