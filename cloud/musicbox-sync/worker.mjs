@@ -238,7 +238,10 @@ async function planRequest(tx,b,now,fromMetadataAlarm=false,reuseSync=false,reus
     if(!Number.isSafeInteger(b.created)||b.created!==saved.created)
       return {message:"L’elenco salvato è cambiato; riaprilo prima di sincronizzarlo",status:409};
     // Store only the intent. No submitted file path, audio ID, profile grant, or publisher call.
-    if(saved.reuseRequested!==true)await replacePlan(tx,{...saved,reuseRequested:true},index);
+    // Persist the initial editing revision so disabling rollout cannot unlock
+    // source deletion before the first edit on a synchronized playlist.
+    if(saved.reuseRequested!==true||(reuseEditing&&!Number.isSafeInteger(saved.reuseRevision)))
+      await replacePlan(tx,{...saved,reuseRequested:true,...(reuseEditing&&!Number.isSafeInteger(saved.reuseRevision)?{reuseRevision:0}:{})},index);
     return {data:{ok:true,reuseRequested:true}};
   }
   if(b.action==="plan-follow"){
