@@ -78,13 +78,26 @@ const zabriskieCylinderFive=Object.freeze({
   credit:"Chris Zabriskie",license:"CC-BY-4.0",licenseUrl:cc4,
   changes:"Converted to MP3",confidence:100,qualityBasis:"creator's full AAC recording; locked to verified bytes"
 });
-const pinnedEntries=[kontextJune,woodwardRival,woodwardMorning,zabriskieCylinderFive];
+// The artist publishes this exact recording and ISRC on Incompetech. The
+// Calming release ID must also agree with the official Spotify manifest.
+// An unauthenticated URL, matching title or near duration is not enough.
+const macLeodCarefree=Object.freeze({
+  provider:"pinned-artist",title:"Carefree",artist:"Kevin MacLeod",
+  album:"Calming",durationMs:205140,spotifyId:"3DaGnKmAAmyZGIbC0KjmxT",isrc:"USUAN1400037",
+  sourceUrl:"https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1400037",
+  url:"https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3",
+  sha256:"8433b770a630d9b1594fd484442c677907ece899a4d149954cd2e74fd733e311",bytes:6566713,
+  credit:"Kevin MacLeod (incompetech.com)",license:"CC-BY-4.0",licenseUrl:cc4,
+  changes:"MP3 attribution tags updated",confidence:100,qualityBasis:"creator MP3; locked to verified original bytes"
+});
+const pinnedEntries=[kontextJune,woodwardRival,woodwardMorning,zabriskieCylinderFive,macLeodCarefree];
 const tidy=s=>typeof s==="string"?s.normalize("NFC").trim().toLowerCase().replace(/\s+/gu," "):"";
-export function pinnedLicensedSource(row){
-  if(!row||row.unavailable||row.isrc||!Array.isArray(row.artists)||row.artists.length!==1||
+export function pinnedLicensedSource(row,{verified=false}={}){
+  if(!row||row.unavailable||!Array.isArray(row.artists)||row.artists.length!==1||
      !Number.isSafeInteger(row.durationMs))return null;
   const title=tidy(row.title);
   const matches=pinnedEntries.filter(entry=>(!row.id||row.id===entry.spotifyId)&&
+    (entry.isrc?verified===true&&row.id===entry.spotifyId&&row.isrc===entry.isrc:!row.isrc)&&
     tidy(row.artists[0])===tidy(entry.artist)&&tidy(row.album)===tidy(entry.album)&&
     Math.abs(row.durationMs-entry.durationMs)<=750&&(title===tidy(entry.title)||
       (entry===kontextJune&&["june 2023 instrumental","june 2023 – instrumental"].includes(title))));
@@ -101,7 +114,7 @@ export function pinnedLicensedProof(input, {receipt=false,spotifyId}={}){
 // A Spotify URL can act as a lookup key without obtaining audio or account data
 // from Spotify. All row fields and permissions originate from the creator proof.
 export function pinnedLicensedSeed(id){
-  const entry=pinnedEntries.find(e=>e.spotifyId===id);
+  const entry=pinnedEntries.find(e=>e.spotifyId===id&&!e.isrc);
   if(!entry)return null;
   return {title:entry.title,artists:[entry.artist],album:entry.album,durationMs:entry.durationMs};
 }

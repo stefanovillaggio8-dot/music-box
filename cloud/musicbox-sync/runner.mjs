@@ -329,7 +329,7 @@ async function downloadAndPublish(profile,job){
             reused++;
           }
           // Only a recording with pinned publication rights may reach the publisher or reserve its fence.
-          const spotifySource=verified&&track.id&&!track.unavailable?pinnedLicensedSource(track):null;
+          const spotifySource=verified&&track.id&&!track.unavailable?pinnedLicensedSource(track,{verified:true}):null;
           if(!result&&verified&&!spotifySource){
             result={state:"review",reason:"source",detail:track.unavailable?"Posizione Spotify non disponibile.":"Nessuna fonte verificata e autorizzata per questa posizione."};
             await q(profile,"batch-result",{...payload,position:track.position,result});

@@ -73,7 +73,7 @@ async function fencedRevision(plan,track){
   if(plan?.state!=="ready")return null;
   const verified=plan.origin===VERIFIED_PLAYLIST_ORIGIN;
   if(verified?!verifiedPlan(plan,plan.verifiedRevision):plan.independentTrack!==true||plan.origin!=="manual")return null;
-  const source=pinnedLicensedSource(track);
+  const source=pinnedLicensedSource(track,{verified});
   if(!source||!pinnedLicensedProof(source)||(verified&&track.id!==source.spotifyId))return null;
   return {revision:await hash(JSON.stringify([...(verified?["verified-windows-position-v1",plan.verifiedRevision,plan.snapshotId]:["native-fence-v1"]),plan.id,plan.created,plan.total,track.position,
     track.title,track.artists,track.durationMs,track.album,track.isrc||"",source.provider,source.spotifyId,
@@ -87,7 +87,7 @@ const attributionLicenses=new Map([
   ["CC-BY-3.0","https://creativecommons.org/licenses/by/3.0/"],
   ["CC-BY-4.0","https://creativecommons.org/licenses/by/4.0/"],
 ]);
-function validateAttribution(data,track){
+function validateAttribution(data,track,{verified=false}={}){
   if(!data||typeof data!=="object"||Array.isArray(data)||!attributionLicenses.has(data.license)||
      attributionLicenses.get(data.license)!==data.licenseUrl||
      typeof data.sourceUrl!=="string"||data.sourceUrl.length>2048||
@@ -101,7 +101,7 @@ function validateAttribution(data,track){
   }catch{return null;}
   const attribution={license:data.license,licenseUrl:data.licenseUrl,sourceUrl:url.href,credit,changes:data.changes};
   if(pinnedLicensedProof(data,{receipt:true})){
-    const source=pinnedLicensedSource(track);
+    const source=pinnedLicensedSource(track,{verified});
     return source&&pinnedLicensedProof(data,{receipt:true,spotifyId:source.spotifyId})?attribution:null;
   }
   if(data.changes!=="Converted to MP3")return null;
@@ -527,7 +527,7 @@ export class SyncQueue {
     let receipt;
     if(evidence?.state==="published"){
       const matches=Object.entries(scope).every(([key,value])=>evidence[key]===value);
-      const attribution=validateAttribution(observed.approved?.attribution??evidence.attribution,track);
+      const attribution=validateAttribution(observed.approved?.attribution??evidence.attribution,track,{verified:observed.verified});
       if(!matches||!attribution||(observed.independent===true&&!pinnedLicensedProof(attribution,{receipt:true}))||
          evidence.audioVerified!==true||evidence.catalogVerified!==true||
          (!observed.approved&&!/^[a-f0-9]{64}$/.test(evidence.sha256||""))||!/^b-track-[1-9]\d{0,9}$/.test(evidence.trackId||""))
