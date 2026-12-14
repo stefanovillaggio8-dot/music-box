@@ -4,6 +4,7 @@ on:
     branches: ['chatgpt/private-sync-isolation-20261214']
     paths:
       - 'cloud/musicbox-sync/**'
+      - 'tests/private-sync-qa-workerd.mjs'
       - 'tests/musicbox-private-sync-qa.test.mjs'
       - 'tests/spotify-private-playlist-edits.test.mjs'
       - '.github/workflows/private-sync-isolated-qa.yml'
@@ -12,12 +13,13 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
             /cloud/musicbox-sync/
+            /tests/private-sync-qa-workerd.mjs
             /tests/musicbox-private-sync-qa.test.mjs
             /tests/spotify-private-playlist-edits.test.mjs
           sparse-checkout-cone-mode: false
@@ -27,3 +29,7 @@ jobs:
           node-version: '24'
       - name: Verify isolated QA and private rollout
         run: node --test tests/musicbox-private-sync-qa.test.mjs tests/spotify-private-playlist-edits.test.mjs
+      - name: Install pinned Cloudflare runtime tooling
+        run: npm install --prefix "$RUNNER_TEMP/mb-qa-runtime" --no-audit --no-fund wrangler@4.171.0
+      - name: Test real workerd SQLite persistence without deployment
+        run: MB_MINIFLARE_DIR="$RUNNER_TEMP/mb-qa-runtime/node_modules/miniflare" node tests/private-sync-qa-workerd.mjs
