@@ -2357,8 +2357,8 @@
     "a": "Dominic Fike"
    },
    "[\"mi fido di te\",\"jovanotti\"]": {
-    "v": 15,
-    "s": 1574,
+    "v": 16,
+    "s": 1582,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
@@ -5573,8 +5573,8 @@
     "a": "frah quintale"
    },
    "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
-    "v": 4,
-    "s": 487,
+    "v": 5,
+    "s": 499,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
@@ -9214,6 +9214,18 @@
     "t": "Via del campo",
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂ©"
    },
+   "[\"le parole piÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
+    "v": 4,
+    "s": 755,
+    "t": "Le parole piÃÂÃÂÃÂÃÂ¹ grandi",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"le parole piÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
+    "v": 2,
+    "s": 283,
+    "t": "Le parole piÃÂÃÂÃÂÃÂ¹ grandi",
+    "a": "Coez"
+   },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -10882,12 +10894,6 @@
     "t": "Tappeto di fragole",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
-   "[\"le parole piÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
-    "v": 4,
-    "s": 755,
-    "t": "Le parole piÃÂÃÂÃÂÃÂ¹ grandi",
-    "a": "Coez"
-   },
    "m:2026-11|[\"le parole piÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
     "v": 2,
     "s": 481,
@@ -11097,12 +11103,6 @@
     "s": 638,
     "t": "Con Te PartirÃÂÃÂÃÂÃÂ²",
     "a": "Andrea Bocelli"
-   },
-   "m:2026-12|[\"le parole piÃÂÃÂÃÂÃÂ¹ grandi\",\"coez\"]": {
-    "v": 2,
-    "s": 283,
-    "t": "Le parole piÃÂÃÂÃÂÃÂ¹ grandi",
-    "a": "Coez"
    },
    "m:2026-12|[\"la musica non c'ÃÂÃÂÃÂÃÂ¨\",\"coez\"]": {
     "v": 2,
@@ -11559,6 +11559,18 @@
     "s": 283,
     "t": "Le parole piÃÂ¹ grandi",
     "a": "Coez"
+   },
+   "[\"vibe\",\"guÃÂ¨\"]": {
+    "v": 8,
+    "s": 612,
+    "t": "Vibe",
+    "a": "GuÃÂ¨"
+   },
+   "m:2026-12|[\"vibe\",\"guÃÂ¨\"]": {
+    "v": 4,
+    "s": 294,
+    "t": "Vibe",
+    "a": "GuÃÂ¨"
    },
    "m:2026-10|[\"la cittÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
@@ -12726,15 +12738,27 @@
    },
    "[\"vibe\",\"guÃ¨\"]": {
     "v": 1,
-    "s": 35,
+    "s": 69,
     "t": "Vibe",
     "a": "GuÃ¨"
    },
    "m:2026-12|[\"vibe\",\"guÃ¨\"]": {
     "v": 1,
-    "s": 40,
+    "s": 74,
     "t": "Vibe",
     "a": "GuÃ¨"
+   },
+   "[\"il pescatore\",\"fabrizio de andrÃ©\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "Il pescatore",
+    "a": "Fabrizio De AndrÃ©"
+   },
+   "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃ©\"]": {
+    "v": 1,
+    "s": 50,
+    "t": "Il pescatore",
+    "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-10|[\"la cittÃÂ \",\"mostro\"]": {
     "v": 1,
@@ -13102,12 +13126,6 @@
     "t": "Quelli come me",
     "a": "ModÃÂ "
    },
-   "[\"vibe\",\"guÃÂ¨\"]": {
-    "v": 8,
-    "s": 612,
-    "t": "Vibe",
-    "a": "GuÃÂ¨"
-   },
    "m:2026-11|[\"vibe\",\"guÃÂ¨\"]": {
     "v": 4,
     "s": 339,
@@ -13449,12 +13467,6 @@
     "s": 165,
     "t": "La musica non c'ÃÂ¨",
     "a": "Coez"
-   },
-   "m:2026-12|[\"vibe\",\"guÃÂ¨\"]": {
-    "v": 4,
-    "s": 294,
-    "t": "Vibe",
-    "a": "GuÃÂ¨"
    },
    "m:2026-12|[\"passione maledetta\",\"modÃÂ \"]": {
     "v": 2,
@@ -13914,13 +13926,13 @@
    },
    "[\"il pescatore\",\"fabrizio de andré\"]": {
     "v": 1,
-    "s": 46,
+    "s": 113,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andré\"]": {
     "v": 1,
-    "s": 50,
+    "s": 117,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    }
