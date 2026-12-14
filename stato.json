@@ -1578,7 +1578,7 @@
    },
    "[\"ballon d'or\",\"gemitaiz, nayt\"]": {
     "v": 6,
-    "s": 811,
+    "s": 857,
     "t": "Ballon d'Or",
     "a": "Gemitaiz, nayt"
    },
@@ -5262,7 +5262,7 @@
    },
    "m:2026-12|[\"ballon d'or\",\"gemitaiz, nayt\"]": {
     "v": 2,
-    "s": 198,
+    "s": 245,
     "t": "Ballon d'Or",
     "a": "Gemitaiz, nayt"
    },
@@ -9130,6 +9130,18 @@
     "t": "Come un pittore",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
+   "[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
+    "v": 1,
+    "s": 117,
+    "t": "Jovanotti - A Te",
+    "a": "le tasche piene di sassi"
+   },
+   "m:2026-12|[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
+    "v": 1,
+    "s": 120,
+    "t": "Jovanotti - A Te",
+    "a": "le tasche piene di sassi"
+   },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -10287,18 +10299,6 @@
     "s": 628,
     "t": "Come un pittore",
     "a": "ModÃÂÃÂ "
-   },
-   "[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
-    "v": 1,
-    "s": 117,
-    "t": "Jovanotti - A Te",
-    "a": "le tasche piene di sassi"
-   },
-   "m:2026-12|[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
-    "v": 1,
-    "s": 120,
-    "t": "Jovanotti - A Te",
-    "a": "le tasche piene di sassi"
    },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
@@ -13791,6 +13791,18 @@
     "s": 122,
     "t": "Come un pittore",
     "a": "Modà"
+   },
+   "[\"è sempre bello\",\"coez\"]": {
+    "v": 1,
+    "s": 39,
+    "t": "È sempre bello",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"è sempre bello\",\"coez\"]": {
+    "v": 1,
+    "s": 44,
+    "t": "È sempre bello",
+    "a": "Coez"
    }
   },
   "Diego": {
