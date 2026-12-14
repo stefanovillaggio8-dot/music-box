@@ -160,8 +160,18 @@ async function retainBatchReceipt(tx,state,job,plan,position,receipt,now){
   await tx.put("v1",state);
   return {data:{ok:true,id:job.id,plan:updated}};
 }
+export function privateReuseProfileAllowed(env,profile){
+  // Unset retains compatibility with earlier isolated fixtures. A configured
+  // list is explicit and fail-closed, including empty or malformed values.
+  const raw=env?.PRIVATE_PLAYLIST_REUSE_PROFILES;
+  if(raw===undefined)return true;
+  if(typeof raw!=="string"||raw.length>512)return false;
+  const list=raw.split(",").map(value=>value.trim());
+  if(list.length>20||list.some(value=>!PROFILE.test(value))||new Set(list).size!==list.length)return false;
+  return list.includes(profile);
+}
 const privateReuseAvailable=(env,profile,scopedProfile)=>{
-  if(env?.PRIVATE_PLAYLIST_REUSE_V1!=="enabled"||!scopedProfile||scopedProfile!==profile)return false;
+  if(env?.PRIVATE_PLAYLIST_REUSE_V1!=="enabled"||!scopedProfile||scopedProfile!==profile||!privateReuseProfileAllowed(env,profile))return false;
   try{return independentRecapProfile(profileTokens(env),profile);}catch{return false;}
 };
 const reusablePlan=p=>!p?.independentTrack&&["spotify","spotify-embed",VERIFIED_PLAYLIST_ORIGIN].includes(p?.origin??"spotify")&&
