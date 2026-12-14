@@ -2161,7 +2161,7 @@
    },
    "[\"intro (la bella vita)\",\"artie 5ive\"]": {
     "v": 11,
-    "s": 1076,
+    "s": 1079,
     "t": "INTRO (La Bella Vita)",
     "a": "Artie 5ive"
    },
@@ -2899,7 +2899,7 @@
    },
    "[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
     "v": 14,
-    "s": 1252,
+    "s": 1304,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -5179,7 +5179,7 @@
    },
    "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
     "v": 7,
-    "s": 506,
+    "s": 558,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
