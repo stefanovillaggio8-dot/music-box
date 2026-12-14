@@ -7,18 +7,23 @@ export function readExactPilot(env,profile,now){
   if(!exactPilotEnabled(env)||!profilePattern.test(profile||"")||!Number.isSafeInteger(now))return null;
   try{
     const raw=env.LICENSED_CLOUD_EXACT_PILOT;
-    if(typeof raw!=="string"||raw.length>300)return null;
+    if(typeof raw!=="string"||raw.length>384)return null;
     const c=JSON.parse(raw);
     if(!c)return null;
     const keys=Object.keys(c).sort().join(",");
-    const renewal=keys==="from,id,previousFrom,previousUntil,profile,until";
-    if((!renewal&&keys!=="from,id,profile,until")||c.profile!==profile||
+    const publicationReplay=keys==="from,id,previousFrom,previousUntil,profile,rejectedFrom,rejectedOwner,rejectedUntil,until";
+    const renewal=publicationReplay||keys==="from,id,previousFrom,previousUntil,profile,until";
+    if((!publicationReplay&&raw.length>300)||(!renewal&&keys!=="from,id,profile,until")||c.profile!==profile||
        typeof c.id!=="string"||!idPattern.test(c.id)||!Number.isSafeInteger(c.from)||!Number.isSafeInteger(c.until)||
        c.from<0||now<c.from||now>=c.until||c.until-c.from>30*60000)return null;
     if(renewal&&(!exactRecoveryEnabled(env)||!Number.isSafeInteger(c.previousFrom)||
        !Number.isSafeInteger(c.previousUntil)||c.previousFrom<0||c.previousUntil<=c.previousFrom||
        c.previousUntil>c.from||c.previousUntil-c.previousFrom>30*60000||
        c.from-c.previousUntil>24*60*60000))return null;
+    if(publicationReplay&&(env.LICENSED_CLOUD_EXACT_PUBLICATION_RECOVERY_V1!=="enabled"||
+       !Number.isSafeInteger(c.rejectedFrom)||!Number.isSafeInteger(c.rejectedUntil)||
+       c.rejectedFrom<c.previousUntil||c.rejectedUntil<=c.rejectedFrom||c.rejectedUntil>c.from||
+       c.rejectedUntil-c.rejectedFrom>30*60000||!ownerPattern.test(c.rejectedOwner||"")))return null;
     return c;
   }catch{return null;}
 }
@@ -57,3 +62,17 @@ export function exactClaimGeneration(pilot,row,now,recovery){
      isExactLauncher(row.bootRunner)&&row.bootRunner.owner===row.exactRecovery.firstOwner)return 2;
   return 0;
 }
+
+export const exactPublicationReplay=pilot=>typeof pilot?.rejectedOwner==="string";
+export const exactPublicationRow=(pilot,row)=>exactPublicationReplay(pilot)&&exactRecoveryEpoch(pilot,row)&&
+  row.planId===row.id&&row.kind==="manual-batch"&&row.nativeFence===true&&!row.batchOrigin&&
+  row.state==="completed"&&row.phase==="publish"&&row.attempts===2&&row.claimGeneration===2&&
+  row.exactRecovery.resumed===true&&row.exactRecovery.retry===true&&row.exactRecovery.firstOwner!==pilot.rejectedOwner&&
+  !row.exactRecovery.publicationReplay&&!row.lease&&!row.bootRunner&&Number.isSafeInteger(row.finished)&&
+  row.finished>=pilot.rejectedFrom&&row.finished<pilot.rejectedUntil;
+export const exactPublicationReservation=(pilot,last,now,tick)=>last?.id===pilot.id&&(
+  (last.generation===2&&last.from===pilot.rejectedFrom&&last.until===pilot.rejectedUntil&&last.tick<tick)||
+  (last.generation===3&&last.from===pilot.from&&last.until===pilot.until&&last.tick<tick&&now-last.at>=5*60000));
+export const exactPublicationLease=row=>row?.state==="active"&&row.kind==="manual-batch"&&row.id===row.planId&&
+  row.nativeFence===true&&!row.batchOrigin&&row.attempts===3&&row.claimGeneration===3&&
+  row.exactRecovery?.publicationReplay===true&&isExactLauncher(row.bootRunner);

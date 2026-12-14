@@ -1,7 +1,8 @@
 // Fail before uploading anything if this repository would change the Cron
-// already running on the active production version. Only inspect the two
-// public configuration values we own; never read, log, or copy secrets.
-const CRON = ['LICENSED_CLOUD_CRON_GATE_V1', 'LICENSED_CLOUD_CRON_LAUNCHER_V1'];
+// already running on the active production version. Only inspect known
+// non-secret configuration switches; never read, log, or copy secrets.
+const CRON = ['LICENSED_CLOUD_CRON_GATE_V1', 'LICENSED_CLOUD_CRON_LAUNCHER_V1', 'LICENSED_CLOUD_OIDC_SCHEDULE_V1', 'LICENSED_CLOUD_STE_RELEASE_V1', 'LICENSED_CLOUD_EXACT_PILOT_V1', 'LICENSED_CLOUD_EXACT_RECOVERY_V1', 'LICENSED_CLOUD_EXACT_PUBLICATION_RECOVERY_V1'];
+const UNAVAILABLE = ['PLAYLIST_METADATA_V1','SPOTIFY_PKCE_METADATA_V1','SPOTIFY_STE_VAULT_V1','SPOTIFY_STE_ENROLLMENT_V1','VERIFIED_WINDOWS_SPOTIFY_V1'];
 const VALUES = new Set(['disabled', 'enabled']);
 
 export function assertCronReleaseCompatibility({ version, live, toml }) {
@@ -9,7 +10,7 @@ export function assertCronReleaseCompatibility({ version, live, toml }) {
     throw new Error('Production version metadata unavailable; Cron compatibility cannot be verified.');
   }
   if (typeof toml !== 'string') throw new Error('Missing production Cron manifest.');
-  const declared = new Map(CRON.map(name => [name, []]));
+  const declared = new Map([...CRON,...UNAVAILABLE].map(name => [name, []]));
   let inVars = false, varsSections = 0;
   for (const raw of toml.split(/\r?\n/)) {
     const line = raw.trim();
@@ -18,8 +19,8 @@ export function assertCronReleaseCompatibility({ version, live, toml }) {
       if (inVars) varsSections++;
     }
     if (!inVars) continue;
-    const match = /^(LICENSED_CLOUD_CRON_(?:GATE|LAUNCHER)_V1)\s*=\s*(.*?)\s*$/.exec(line);
-    if (!match) continue;
+    const match = /^([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
+    if (!match || !declared.has(match[1])) continue;
     const literal = /^"(enabled|disabled)"(?:\s*#.*)?$/.exec(match[2]);
     declared.get(match[1]).push(literal?.[1] ?? null);
   }
@@ -31,5 +32,12 @@ export function assertCronReleaseCompatibility({ version, live, toml }) {
         candidates.length !== 1 || !VALUES.has(candidates[0]) || bindings[0].text !== candidates[0]) {
       throw new Error('Cron configuration ' + name + ' differs from the active version or cannot be verified; no upload attempted.');
     }
+  }
+  for(const name of UNAVAILABLE){
+    const liveSettings=live.resources.bindings.filter(binding=>binding?.name===name);
+    const candidates=declared.get(name);
+    if(candidates.length!==1||candidates[0]!=='disabled'||liveSettings.length>1||
+       (liveSettings.length===1&&(liveSettings[0].type!=='plain_text'||liveSettings[0].text!=='disabled')))
+      throw new Error('Unsupported Spotify route '+name+' changed; no upload attempted.');
   }
 }

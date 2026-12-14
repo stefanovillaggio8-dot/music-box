@@ -75,8 +75,8 @@ test('never retries a prior selected cloud job even if its old lease expired',as
  assert.equal(f.db.get('v1').items[0].attempts,1);
  assert.equal((await f.claim('windows')).job.id,other);
 });
-test('default-off preserves deployed queue behavior unchanged',async()=>{
+test('without the licensed Ste release flag, the exact-off path never wakes a hosted runner',async()=>{
  const f=fixture({configure:false,windowsReady:false,rows:[entry(other)]});
- assert.deepEqual(await queueReady(f.env,minute()),{ready:true});
+ assert.deepEqual(await queueReady(f.env,minute()),{ready:false});
  assert.equal((await f.claim('windows')).job.id,other);
 });

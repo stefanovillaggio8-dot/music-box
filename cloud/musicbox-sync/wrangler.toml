@@ -13,12 +13,26 @@ LICENSED_CLOUD_BATCH_RUNNERS = ""
 LICENSED_CLOUD_OIDC_V1 = "enabled"
 LICENSED_CLOUD_GITHUB_PROFILE = "Ste"
 INDEPENDENT_TRACK_PROFILES = "Ste"
-LICENSED_CLOUD_OIDC_SCHEDULE_V1 = "enabled"
-# Phase 1: the named Cron binding exists but cannot wake or authorize a launcher.
-LICENSED_CLOUD_CRON_GATE_V1 = "disabled"
-LICENSED_CLOUD_CRON_LAUNCHER_V1 = "disabled"
+# Preserve the audited live Ste path. Never activate the expired exact pilot
+# or the old unreserved OIDC schedule as a side effect of this rollout.
+LICENSED_CLOUD_OIDC_SCHEDULE_V1 = "disabled"
+LICENSED_CLOUD_CRON_GATE_V1 = "enabled"
+LICENSED_CLOUD_CRON_LAUNCHER_V1 = "enabled"
+LICENSED_CLOUD_STE_RELEASE_V1 = "enabled"
+LICENSED_CLOUD_EXACT_PILOT_V1 = "disabled"
+LICENSED_CLOUD_EXACT_RECOVERY_V1 = "disabled"
+LICENSED_CLOUD_EXACT_PUBLICATION_RECOVERY_V1 = "disabled"
+# Compatibility rollout only. Activation needs a separate verified source.
+PLAYLIST_METADATA_V1 = "disabled"
+SPOTIFY_PKCE_METADATA_V1 = "disabled"
+SPOTIFY_STE_VAULT_V1 = "disabled"
+SPOTIFY_STE_ENROLLMENT_V1 = "disabled"
+VERIFIED_WINDOWS_SPOTIFY_V1 = "disabled"
 RECAP_RHYTHM_V1 = "enabled"
 RECAP_EVENTS_V1 = "enabled"
+
+[version_metadata]
+binding = "MB_AUDIT_VERSION"
 
 [[durable_objects.bindings]]
 name = "QUEUE"

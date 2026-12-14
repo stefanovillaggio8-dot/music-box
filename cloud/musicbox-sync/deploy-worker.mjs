@@ -32,11 +32,18 @@ export function uploadedVersion(lines) {
   return uploads[0].version_id;
 }
 
-export async function smoke(fetcher = fetch, { requirePush = false, requireRecap = false } = {}) {
+export async function smoke(fetcher = fetch, { requirePush = false, requireRecap = false, expectedVersion = null, requireSteCron = false } = {}) {
   const options = { redirect: 'error', signal: AbortSignal.timeout(8000), cache: 'no-store' };
   const health = await fetcher(BASE + '/health', options);
   const report = health.ok ? await health.json() : null;
   if (report?.ok !== true || report?.version !== 1) throw new Error('Queue health is not version 1.');
+  if (expectedVersion && health.headers.get('x-mb-audit-edge') !== expectedVersion) {
+    throw new Error('Public health does not identify the expected active Worker version.');
+  }
+  if (requireSteCron && (health.headers.get('x-mb-cron-gate') !== 'configured' ||
+      health.headers.get('x-mb-ste-licensed-cloud') !== 'enabled')) {
+    throw new Error('Existing Ste Cron mode is missing; the candidate is not healthy.');
+  }
   if (requirePush && report.push !== true) throw new Error('Configured push is unavailable.');
   if (requireRecap && (report.recapEventsEnabled !== true || report.recapCredentialIsolation !== true)) throw new Error('Recap synchronization or profile credential isolation is not ready.');
   const denied = await fetcher(BASE + '/v1', {
@@ -52,7 +59,7 @@ export async function deploy({ status, preflight = async () => {}, upload, publi
   const before = await status();
   await preflight(before);
   // Never claim a bad existing deployment as a verified rollback point.
-  await probe();
+  await probe(before.version);
   await record({ state: 'preflight-ok', before });
   const candidate = await upload();
   if (!UUID.test(candidate ?? '') || candidate === before.version) throw new Error('No new candidate version identified.');
@@ -69,7 +76,7 @@ export async function deploy({ status, preflight = async () => {}, upload, publi
       try {
         const observed = await status();
         if (observed.version === candidate) {
-          await probeCandidate();
+          await probeCandidate(candidate);
           after = observed;
           break;
         }
@@ -89,7 +96,7 @@ export async function deploy({ status, preflight = async () => {}, upload, publi
           try {
             const observed = await status();
             if (observed.version === before.version) {
-              await probe();
+              await probe(before.version);
               restored = observed;
               break;
             }
@@ -174,9 +181,9 @@ async function main() {
       },
       publish: async candidate => wrangler(['versions', 'deploy', candidate + '@100%', '--name', WORKER, '-y']),
       rollback: async prior => wrangler(['rollback', prior, '--name', WORKER, '--message', 'Automatic queue smoke rollback']),
-      probe: smoke,
-      probeCandidate: async () => {
-        await smoke(fetch,{requirePush:Boolean(pushSecrets),requireRecap:recapConfigured});
+      probe: expectedVersion => smoke(fetch,{expectedVersion,requireSteCron:true}),
+      probeCandidate: async expectedVersion => {
+        await smoke(fetch,{expectedVersion,requireSteCron:true,requirePush:Boolean(pushSecrets),requireRecap:recapConfigured});
         if(recapToken)await recapProductionSmoke(BASE, PAGES, recapToken);
       },
       record: async data => {

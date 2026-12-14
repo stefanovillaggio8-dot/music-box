@@ -81,3 +81,14 @@ test('failed candidate rolls back only if CI candidate is still current', async 
   assert.deepEqual(external.actions, ['upload', 'publish']);
   assert.equal(external.records.at(-1).state, 'no-rollback-attempted');
 });
+
+test('production rollout needs the expected edge version and the existing Cron headers', async () => {
+  const edge=(id,cron='configured',ste='enabled')=>async url=>url.endsWith('/health')?
+    Response.json({ok:true,version:1},{headers:{'X-MB-Audit-Edge':id,'X-MB-Cron-Gate':cron,'X-MB-Ste-Licensed-Cloud':ste}}):
+    Response.json({ok:false},{status:401,headers:{'access-control-allow-origin':'https://stefanovillaggio8-dot.github.io'}});
+  const options={expectedVersion:candidate,requireSteCron:true};
+  await smoke(edge(candidate),options);
+  await assert.rejects(() => smoke(edge(prior.version),options),/active Worker version/);
+  await assert.rejects(() => smoke(edge(candidate,'passive'),options),/Cron/);
+  await assert.rejects(() => smoke(edge(candidate,'configured','off'),options),/Cron/);
+});

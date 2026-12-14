@@ -1,14 +1,18 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import worker,{SyncQueue,queueReady} from '../cloud/musicbox-sync/worker.mjs';
-const token='A'.repeat(43), profile='Ste', id='b'.repeat(40);
+import {createHash} from 'node:crypto';
+import {pinnedLicensedSeed} from '../cloud/musicbox-sync/licensed-audio-policy.mjs';
+const approvedId='1YegteVYwNgUU3s702praI';
+const id=createHash('sha256').update('musicbox-independent-track/v1:'+approvedId).digest('hex').slice(0,40);
+const token='A'.repeat(43), profile='Ste';
 const envBase={PROFILE_TOKENS:JSON.stringify({Ste:token}),INDEPENDENT_TRACK_LINK_V1:'enabled',NATIVE_PUBLISHER_FENCE_V1:'enabled',
   INDEPENDENT_TRACK_PROFILES:'Ste',LICENSED_CLOUD_GITHUB_PROFILE:'Ste',LICENSED_CLOUD_OIDC_V1:'enabled',
   BOOT_GRANTS_ENABLED:'true',BOOT_GRANT_KEY:token,LICENSED_CLOUD_CRON_GATE_V1:'enabled',LICENSED_CLOUD_CRON_LAUNCHER_V1:'enabled',
   LICENSED_CLOUD_CRON_REPO_ID:'1491972263',LICENSED_CLOUD_CRON_ACTOR_ID:'367614668',
-  LICENSED_CLOUD_CRON_WORKFLOW_SHA:'4d5fcca157977e97f676b3e1768cf0a68542fd0c',PUBLISHER_PROOF:{lookupCommitted(){}}};
+  LICENSED_CLOUD_CRON_WORKFLOW_SHA:'4d5fcca157977e97f676b3e1768cf0a68542fd0c',LICENSED_CLOUD_STE_RELEASE_V1:'enabled',PUBLISHER_PROOF:{lookupCommitted(){},async licensedSteReady(){return true;}}};
 function fixture(state){
- const db=new Map([['v1',state],['plan:'+id,{id,origin:'manual',state:'ready',total:1,independentTrack:true}]]);
+ const db=new Map([['v1',state],['plan:'+id,{id,origin:'manual',state:'ready',total:1,received:1,review:0,published:0,independentTrack:true}],['plan:'+id+':p:0',[{...pinnedLicensedSeed(approvedId),position:1}]],['independent-track:'+id,{status:'waiting'}]]);
  const kv={get:async k=>structuredClone(db.get(k)),put:async(k,v)=>db.set(k,structuredClone(v))};
  let chain=Promise.resolve();
  const env={...envBase};
@@ -28,13 +32,13 @@ test('public ingress cannot reserve a cron wake even with the ordinary verified 
  const r=await worker.fetch(new Request('https://qa.invalid/v1',{method:'POST',headers:{authorization:'Bearer '+token},
    body:JSON.stringify({profile,action:'cron-reserve',tick:minute()})}),f.env);
  assert.equal(r.status,404);
- assert.equal(f.db.size,2);
+ assert.equal(f.db.size,4);
 });
 test('disabled and malformed launcher configurations never touch the existing queue',async()=>{
  const f=fixture({items:[job()],runnerAt:1,runnerState:'offline'});
  assert.deepEqual(await queueReady({...f.env,LICENSED_CLOUD_CRON_GATE_V1:'disabled'},minute()),{ready:false});
  assert.deepEqual(await queueReady({...f.env,LICENSED_CLOUD_CRON_REPO_ID:'1383642474'},minute()),{ready:false});
- assert.equal(f.db.size,2);
+ assert.equal(f.db.size,4);
 });
 test('Windows priority, one wake reservation and one actual claim are separate safeguards',async()=>{
  const now=Date.now(), tick=minute(now);

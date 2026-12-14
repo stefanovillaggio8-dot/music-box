@@ -1,6 +1,6 @@
 import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
 import {cloudOidcProfile,verifyCloudRun,isolatedLauncherIdentity} from "./github-cloud-oidc.mjs";
-import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpen,originalExactReservation,exactRecoveryEnabled,exactRecoveryEpoch,exactClaimGeneration,isExactLauncher,isExactSecondLease} from "./exact-cloud-pilot.mjs";
+import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpen,originalExactReservation,exactRecoveryEnabled,exactRecoveryEpoch,exactClaimGeneration,isExactLauncher,isExactSecondLease,exactPublicationReplay,exactPublicationRow,exactPublicationReservation,exactPublicationLease} from "./exact-cloud-pilot.mjs";
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
@@ -328,17 +328,52 @@ export async function checkPublisherGrant(env,claims){
     return reply.ok&&(await reply.json())?.valid===true;
   }catch{return false;}
 }
+export const steReleaseOn=(env,profile)=>profile==="Ste"&&env.LICENSED_CLOUD_STE_RELEASE_V1==="enabled";
+const steCronSlot="v1:cloud-cron:last";
+const steReservationOpen=(r,now)=>!!r&&/^[a-f0-9]{40}$/.test(r.id||"")&&!r.claimed&&
+  Number.isSafeInteger(r.tick)&&Number.isSafeInteger(r.at)&&r.tick%60000===0&&r.tick<=r.at&&r.at<=now&&now-r.at<5*60000;
+async function steQualifiedSingle(tx,row,plan){
+  if(row?.kind!=="manual-batch"||row.nativeFence!==true||row.batchOrigin||row.id!==row.planId||
+     plan?.id!==row.id||plan.origin!=="manual"||plan.state!=="ready"||plan.independentTrack!==true||
+     plan.total!==1||plan.received!==1||plan.review!==0)return false;
+  const [tracks,marker,results]=await Promise.all([
+    tx.get(rowKey(row.id,0)),tx.get(independentKey(row.id)),tx.get(resultKey(row.id,0))
+  ]);
+  if(!Array.isArray(tracks)||tracks.length!==1||tracks[0]?.position!==1||!marker||Array.isArray(marker))return false;
+  const source=pinnedLicensedSource(tracks[0]);
+  if(!source||!pinnedLicensedProof(source)||(await hash("musicbox-independent-track/v1:"+source.spotifyId)).slice(0,40)!==row.id)
+    return false;
+  const keys=Object.keys(marker).join(","), receipt=results?.[0];
+  if(keys==="status"&&marker.status==="waiting")return plan.published===0&&!receipt;
+  return keys==="trackId"&&/^b-track-[1-9]\d{0,9}$/.test(marker.trackId||"")&&plan.published===1&&
+    receipt?.state==="published"&&receipt.trackId===marker.trackId&&
+    pinnedLicensedProof(receipt.attribution,{receipt:true,spotifyId:source.spotifyId});
+}
 const cloudRunnerIds=env=>new Set(String(env.LICENSED_CLOUD_BATCH_RUNNERS||"").split(",").map(id=>id.trim()).filter(Boolean));
 // Only the internal Service Binding may request a wake for the configured native queue.
 export async function queueReady(env,tick){
   if(env.LICENSED_CLOUD_CRON_GATE_V1!=="enabled"||!isolatedLauncherIdentity(env))return {ready:false};
   const profile=cloudOidcProfile(env,profileTokens(env));
   if(!profile||!fenceEnabled(env)||typeof env.PUBLISHER_PROOF?.lookupCommitted!=="function")return {ready:false};
+  const scheduledSte=!exactPilotEnabled(env);
+  if(scheduledSte){
+    if(!steReleaseOn(env,profile))return {ready:false};
+    let publisherReady=false;
+    try{publisherReady=await env.PUBLISHER_PROOF.licensedSteReady()===true;}catch{}
+    if(!publisherReady){console.info("Music Box Ste schedule: publisher not ready");return {ready:false};}
+  }
+  const pilot=readExactPilot(env,profile,Date.now());
+  if(exactPublicationReplay(pilot)){
+    try{if(await env.PUBLISHER_PROOF.publicationReplayReady({profile,job:pilot.id})!==true)return {ready:false};}
+    catch{return {ready:false};}
+  }
   const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
   const reply=await stub.fetch("https://queue.internal/",{method:"POST",
     body:JSON.stringify({action:"cron-reserve",profile,tick})});
   if(!reply.ok)throw Error("Music Box scheduling gate unavailable");
-  return {ready:(await reply.json())?.ready===true};
+  const ready=(await reply.json())?.ready===true;
+  if(scheduledSte)console.info(ready?"Music Box Ste schedule: reserved":"Music Box Ste schedule: checked, no eligible reservation");
+  return {ready};
 }
 export default {async fetch(req,env){
   const origin=req.headers.get("origin");
@@ -598,13 +633,41 @@ export class SyncQueue {
       const pilot=(pilotMode&&isolatedLauncherIdentity(this.env)&&cloudOidcProfile(this.env,profileTokens(this.env))===b.profile&&
         (!this.ctx.id?.name||this.ctx.id.name===b.profile))?readExactPilot(this.env,b.profile,now):null;
       const recovery=!!pilot&&exactRecoveryEnabled(this.env);
+      const publicationReplay=recovery&&exactPublicationReplay(pilot);
+      const replayKey=id=>planKey(id)+":publication-replay-v1";
+      const publicationReview=async row=>{
+        if(!publicationReplay||!exactPublicationRow(pilot,row)||await tx.get(replayKey(row.id)))return null;
+        const marker=await tx.get(independentKey(row.id));
+        if(!marker||typeof marker!=="object"||Object.keys(marker).join(",")!=="status"||marker.status!=="waiting")return null;
+        const plan=await tx.get(planKey(row.id));
+        if(plan?.id!==row.id||plan.total!==1||plan.received!==1||plan.published!==0||plan.review!==1||
+           plan.origin!=="manual"||plan.state!=="ready"||plan.independentTrack!==true||plan.created!==row.created)return null;
+        const result=(await tx.get(resultKey(row.id,0)))?.[0];
+        if(!result||Object.keys(result).sort().join(",")!=="detail,state"||result.state!=="review"||
+           result.detail!=="Pubblicazione HTTP 403")return null;
+        const track=(await tx.get(rowKey(row.id,0)))?.[0];
+        // Preserve the single recording already authorized by the exact pilot; no expansion.
+        const spotifyId="1YegteVYwNgUU3s702praI";
+        if(track?.position!==1||(track.id&&track.id!==spotifyId)||pinnedLicensedSource(track)?.spotifyId!==spotifyId||
+           (await hash("musicbox-independent-track/v1:"+spotifyId)).slice(0,40)!==row.id||
+           !await fencedRevision(plan,track))return null;
+        return {plan,result};
+      };
+      const restorePrePublishReview=async row=>{
+        if(!exactPublicationLease(row)||row.phase==="publish")return;
+        const archive=await tx.get(replayKey(row.id)),plan=await tx.get(planKey(row.id));
+        if(!archive?.result||plan?.published!==0||plan?.review!==0||(await tx.get(resultKey(row.id,0)))?.[0])return;
+        await tx.put(resultKey(row.id,0),[archive.result]);
+        await replacePlan(tx,{...plan,review:1},await tx.get("plan-index")||[]);
+      };
       if(recovery&&b.id===pilot.id&&["retry","batch-retry-source"].includes(b.action))
         return {message:"Il lavoro ha già una finestra di ripresa riservata",status:409};
       const settleExpiredSecond=async()=>{
-        const expired=items.filter(row=>isExactSecondLease(row)&&Number.isSafeInteger(row.until)&&row.until<=now);
+        const expired=items.filter(row=>(isExactSecondLease(row)||exactPublicationLease(row))&&Number.isSafeInteger(row.until)&&row.until<=now);
         for(const row of expired){
+          await restorePrePublishReview(row);
           row.state="error";row.at=now;row.finished=now;
-          row.detail="Secondo tentativo scaduto; verifica l'eventuale ricevuta prima di riprovare.";
+          row.detail="Tentativo cloud scaduto; verifica l'eventuale ricevuta prima di riprovare.";
           delete row.lease;delete row.bootRunner;
         }
         if(expired.length)await tx.put("v1",state);
@@ -618,23 +681,24 @@ export class SyncQueue {
           return {data:{ready:false}};
         await settleExpiredSecond();
         if(items.some(r=>r.state==="active"&&!(r.until<=now))||
-           (pilotMode?(!pilot||b.tick<pilot.from||pilot.until-now<210000):windowsRecentlyReady(state.nativeWindowsPresence,now)))
+           (pilotMode?(!pilot||b.tick<pilot.from||pilot.until-now<210000):(!steReleaseOn(this.env,b.profile)||windowsRecentlyReady(state.nativeWindowsPresence,now))))
           return {data:{ready:false}};
         for(const row of items){
-          const generation=pilotMode?exactClaimGeneration(pilot,row,now,recovery):0;
+          const replay=await publicationReview(row);
+          const generation=replay?3:publicationReplay?0:pilotMode?exactClaimGeneration(pilot,row,now,recovery):0;
           if((pilotMode&&!generation)||
              row.nativeFence!==true||row.kind!=="manual-batch"||row.batchOrigin||
-             !((row.state==="queued"&&row.at<=now)||(row.state==="active"&&row.until<=now&&row.attempts<RETRIES)))continue;
+             (!replay&&!((row.state==="queued"&&row.at<=now)||(row.state==="active"&&row.until<=now&&row.attempts<RETRIES))))continue;
           const plan=await tx.get(planKey(row.planId));
           if(plan?.id!==row.planId||plan.origin!=="manual"||plan.state!=="ready"||plan.independentTrack!==true)continue;
-          if(pilotMode&&plan.total!==1)continue;
-          // Keep one reservation slot per profile. A second tick must follow
-          // the first reserved generation, never a repeated dispatch.
-          const slot=pilotMode?pilotReservationKey:"v1:cloud-cron:last";
+          if(pilotMode?plan.total!==1:!await steQualifiedSingle(tx,row,plan))continue;
+          // Retain the same production slot and one-use reservation semantics.
+          const slot=pilotMode?pilotReservationKey:steCronSlot;
           const last=await tx.get(slot);
-          if(pilotMode?(generation===2?!originalExactReservation(pilot,last,b.tick):last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
+          if(pilotMode?(generation===3?!exactPublicationReservation(pilot,last,now,b.tick):
+             generation===2?!originalExactReservation(pilot,last,b.tick):last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
             return {data:{ready:false}};
-          await tx.put(slot,{tick:b.tick,at:now,...(pilotMode?{id:pilot.id,from:pilot.from,until:pilot.until}:{}),
+          await tx.put(slot,{tick:b.tick,at:now,...(pilotMode?{id:pilot.id,from:pilot.from,until:pilot.until}:{id:row.id}),
             ...(recovery?{generation}:{})});
           return {data:{ready:true}};
         }
@@ -662,6 +726,8 @@ export class SyncQueue {
         const revalidate=b.action==="boot-revalidate";
         if(!revalidate&&(!b.bootRunner||!hasLease()))return {message:"Invio non più attivo",status:409};
         const principal=i?.bootRunner;
+        if(i?.exactRecovery?.publicationReplay===true&&(!publicationReplay||pilot.id!==i.id||!exactPublicationLease(i)))
+          return revalidate?{data:{valid:false}}:{message:"Finestra di pubblicazione chiusa",status:409};
         if(!principal||i.kind==="audio"&&!bootDirectSource(i.link)){
           return revalidate?{data:{valid:false}}:{message:"Invio non più attivo",status:409};
         }
@@ -830,17 +896,22 @@ export class SyncQueue {
       }else if(b.action==="claim"){
         const isolated=b.cloudOidc===true&&b.bootRunner?.launcher===true;
         const pilotClaim=pilotMode&&isolated;
+        const steClaim=!pilotMode&&(isolated||(b.cloudOidc===true&&steReleaseOn(this.env,b.profile)));
+        const general=steClaim?await tx.get(steCronSlot):null;
+        if(steClaim&&(!steReleaseOn(this.env,b.profile)||!isolatedLauncherIdentity(this.env)||
+           !isExactLauncher(b.bootRunner)||!steReservationOpen(general,now)))
+          return {data:{ok:true,job:null}};
         await settleExpiredSecond();
         const reservation=pilotClaim?await tx.get(pilotReservationKey):null;
         if(pilotClaim&&(!pilot||b.bootRunner?.launchAttempt!=="1"||!pilotReservationOpen(reservation,pilot,now)||
-           (recovery&&(!isExactLauncher(b.bootRunner)||![1,2].includes(reservation.generation))))){
+           (recovery&&(!isExactLauncher(b.bootRunner)||!(publicationReplay?[3]:[1,2]).includes(reservation.generation))))){
           return {data:{ok:true,job:null}};
         }
         noteWindows(true);
         // A hosted poll cannot mark the Windows service online or mutate a legacy batch.
         if(!b.cloudOidc){state.runnerAt=now;state.runnerState="online";}
         const expired=pilotClaim?[]:items.filter(r=>r.state==="active"&&r.until<=now&&(!b.cloudOidc||r.nativeFence===true)&&
-          !(recovery&&r.id===pilot.id));
+          (!steClaim||r.id===general.id)&&!(recovery&&r.id===pilot.id));
         for(const row of expired){
           row.state=row.attempts<RETRIES?"queued":"error";row.at=now;row.detail="Connessione al PC interrotta";delete row.lease;delete row.bootRunner;
         }
@@ -854,8 +925,12 @@ export class SyncQueue {
         if(b.cloudOnly&&!pilotClaim&&windowsRecentlyReady(pc,now))
           return idle({deferred:"windows-ready"});
         const generation=recovery?reservation?.generation:1;
-        const row=items.find(r=>(pilotClaim?exactClaimGeneration(pilot,r,now,recovery)===generation&&
-          (generation!==2||r.exactRecovery.firstOwner!==b.bootRunner.owner):r.id!==pilot?.id&&r.state==="queued"&&r.at<=now)&&
+        const replayRow=pilotClaim&&generation===3?items.find(r=>r.id===pilot.id):null;
+        const replay=replayRow&&b.bootRunner.owner!==pilot.rejectedOwner&&b.bootRunner.owner!==replayRow.exactRecovery?.firstOwner?
+          await publicationReview(replayRow):null;
+        const row=items.find(r=>(pilotClaim?(generation===3?!!replay&&r===replayRow:
+          exactClaimGeneration(pilot,r,now,recovery)===generation&&(generation!==2||r.exactRecovery.firstOwner!==b.bootRunner.owner)):
+          r.id!==pilot?.id&&r.state==="queued"&&r.at<=now&&(!steClaim||r.id===general.id))&&
           (r.kind!=="manual-batch"||b.manualBatchVersion===1)&&
           (!r.nativeFence||(!!b.bootRunner&&b.nativeFenceVersion===1&&fenceEnabled(this.env)&&
             typeof this.env.PUBLISHER_PROOF?.lookupCommitted==="function"))&&
@@ -866,8 +941,19 @@ export class SyncQueue {
           (!b.cloudOidc||r.nativeFence===true)&&
           (!b.bootRunner||r.kind==="manual-batch"||r.kind==="audio"&&bootDirectSource(r.link)));
         if(!row)return idle();
+        if(steClaim){
+          if(!await steQualifiedSingle(tx,row,await tx.get(planKey(row.planId))))return idle();
+          await tx.put(steCronSlot,{...general,claimed:true});
+        }
         if(pilotClaim&&recovery&&generation===1)row.exactRecovery={from:pilot.from,until:pilot.until,firstOwner:b.bootRunner.owner};
         else if(pilotClaim&&recovery&&generation===2)row.exactRecovery.resumed=true;
+        else if(pilotClaim&&replay&&generation===3){
+          await tx.put(replayKey(row.id),{result:replay.result,finished:row.finished,detail:row.detail,
+            generation:row.claimGeneration,priorWindow:{from:pilot.rejectedFrom,until:pilot.rejectedUntil}});
+          await tx.put(resultKey(row.id,0),[null]);
+          await replacePlan(tx,{...replay.plan,review:0},await tx.get("plan-index")||[]);
+          row.exactRecovery.publicationReplay=true;
+        }
         row.lease=crypto.randomUUID();row.state="active";row.until=now+LEASE_MS;row.attempts++;row.phase=row.kind==="manual-batch"?"discovery":"download";
         state.runnerAt=now;state.runnerState="busy";
         if(b.bootRunner)row.bootRunner=b.bootRunner;
@@ -901,7 +987,8 @@ export class SyncQueue {
                 return {message:"Il lotto contiene ancora tracce senza esito",status:409};
               review=plan.review;
             }
-            const scopedRetry=isExactSecondLease(i)||(recovery&&exactRecoveryEpoch(pilot,i)&&isExactLauncher(i.bootRunner));
+            if(b.ok!==true)await restorePrePublishReview(i);
+            const scopedRetry=isExactSecondLease(i)||exactPublicationLease(i)||(recovery&&exactRecoveryEpoch(pilot,i)&&isExactLauncher(i.bootRunner));
             const firstRetry=scopedRetry&&i.attempts===1&&i.claimGeneration===1&&
               i.bootRunner.owner===i.exactRecovery.firstOwner&&b.ok===false&&b.retry===true&&b.paused!==true;
             if(firstRetry)i.exactRecovery.retry=true;
@@ -919,7 +1006,7 @@ export class SyncQueue {
           if(!["queued","error","paused"].includes(i.state))return {message:"Non puoi annullare un invio in corso o completato",status:409};
           i.state="cancelled";
         }else if(b.action==="pause"&&i.state==="queued")i.state="paused";
-        else if(b.action==="retry"&&["error","paused","cancelled"].includes(i.state)){
+        else if(b.action==="retry"&&i.exactRecovery?.publicationReplay!==true&&["error","paused","cancelled"].includes(i.state)){
           i.state="queued";i.at=0;i.attempts=0;i.detail="";
         }else return {message:"Azione non disponibile",status:409};
       }
