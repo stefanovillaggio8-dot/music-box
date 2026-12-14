@@ -1122,7 +1122,7 @@
    },
    "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
     "v": 88,
-    "s": 2585,
+    "s": 2589,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -12892,6 +12892,18 @@
     "t": "Favola",
     "a": "ModÃ "
    },
+   "[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
+    "v": 1,
+    "s": 14,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃ©"
+   },
+   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
+    "v": 1,
+    "s": 17,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃ©"
+   },
    "m:2026-10|[\"la cittÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -14058,13 +14070,13 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 1,
-    "s": 14,
+    "s": 90,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 1,
-    "s": 17,
+    "s": 94,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    }
