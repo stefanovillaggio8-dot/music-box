@@ -1068,7 +1068,7 @@
    },
    "[\"davverodavvero\",\"artie 5ive\"]": {
     "v": 13,
-    "s": 883,
+    "s": 889,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -4001,8 +4001,8 @@
     "a": "TonyPitony"
    },
    "[\"poter scegliere\",\"nayt\"]": {
-    "v": 7,
-    "s": 577,
+    "v": 8,
+    "s": 633,
     "t": "Poter scegliere",
     "a": "nayt"
    },
@@ -5357,8 +5357,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "m:2026-12|[\"poter scegliere\",\"nayt\"]": {
-    "v": 5,
-    "s": 335,
+    "v": 6,
+    "s": 396,
     "t": "Poter scegliere",
     "a": "nayt"
    },
@@ -5418,7 +5418,7 @@
    },
    "m:2026-12|[\"davverodavvero\",\"artie 5ive\"]": {
     "v": 5,
-    "s": 362,
+    "s": 368,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -14055,6 +14055,18 @@
     "s": 153,
     "t": "Favola",
     "a": "Modà"
+   },
+   "[\"la guerra di piero\",\"fabrizio de andré\"]": {
+    "v": 1,
+    "s": 14,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De André"
+   },
+   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
+    "v": 1,
+    "s": 17,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De André"
    }
   },
   "Diego": {
