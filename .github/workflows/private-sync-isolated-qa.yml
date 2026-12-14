@@ -1,0 +1,29 @@
+name: Private playlist QA candidate
+on:
+  push:
+    branches: ['chatgpt/private-sync-isolation-20261214']
+    paths:
+      - 'cloud/musicbox-sync/**'
+      - 'tests/musicbox-private-sync-qa.test.mjs'
+      - 'tests/spotify-private-playlist-edits.test.mjs'
+      - '.github/workflows/private-sync-isolated-qa.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /cloud/musicbox-sync/
+            /tests/musicbox-private-sync-qa.test.mjs
+            /tests/spotify-private-playlist-edits.test.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify isolated QA and private rollout
+        run: node --test tests/musicbox-private-sync-qa.test.mjs tests/spotify-private-playlist-edits.test.mjs
