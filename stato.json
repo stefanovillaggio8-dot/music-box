@@ -1495,7 +1495,7 @@
    },
    "[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
     "v": 8,
-    "s": 1253,
+    "s": 1278,
     "t": "Se Piovesse Il Tuo Nome - con Calcutta",
     "a": "Elisa, Calcutta"
    },
@@ -2094,8 +2094,8 @@
     "a": "nayt"
    },
    "[\"alta marea (don't dream it's over) [testo]\",\"antonello venditti\"]": {
-    "v": 6,
-    "s": 462,
+    "v": 7,
+    "s": 509,
     "t": "Antonello Venditti - Alta marea (Don't Dream It's Over) [Testo]",
     "a": "Antonello Venditti"
    },
@@ -5269,7 +5269,7 @@
    },
    "m:2026-12|[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
     "v": 6,
-    "s": 489,
+    "s": 514,
     "t": "Se Piovesse Il Tuo Nome - con Calcutta",
     "a": "Elisa, Calcutta"
    },
@@ -5772,8 +5772,8 @@
     "a": "Jovanotti"
    },
    "m:2026-12|[\"alta marea (don't dream it's over) [testo]\",\"antonello venditti\"]": {
-    "v": 2,
-    "s": 222,
+    "v": 3,
+    "s": 274,
     "t": "Alta marea (Don't Dream It's Over) [Testo]",
     "a": "Antonello Venditti"
    },
