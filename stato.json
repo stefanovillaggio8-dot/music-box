@@ -1236,8 +1236,8 @@
     "a": "Andrea Bocelli"
    },
    "[\"fix you\",\"coldplay\"]": {
-    "v": 7,
-    "s": 1612,
+    "v": 8,
+    "s": 1668,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -4165,7 +4165,7 @@
    },
    "[\"hai visto mai\",\"frah quintale\"]": {
     "v": 16,
-    "s": 2056,
+    "s": 2083,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -4969,7 +4969,7 @@
    },
    "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
     "v": 9,
-    "s": 918,
+    "s": 945,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -5664,8 +5664,8 @@
     "a": "Plain White T's"
    },
    "m:2026-12|[\"fix you\",\"coldplay\"]": {
-    "v": 4,
-    "s": 525,
+    "v": 5,
+    "s": 587,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -12739,13 +12739,13 @@
    },
    "[\"il piÃ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 2,
-    "s": 198,
+    "s": 210,
     "t": "Il PiÃ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
    "m:2026-12|[\"il piÃ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 2,
-    "s": 206,
+    "s": 219,
     "t": "Il PiÃ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
