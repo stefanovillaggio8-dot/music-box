@@ -98,3 +98,26 @@ test("a tombstone retains only the deletion receipt, not prior names, order or a
   const result=editReuseRecord(renamed.record,{opId:"2".repeat(32),revision:1,command:{type:"delete"}});
   assert.deepEqual(result.record,{id,created:1,revision:2,deleted:true,receipts:[["2".repeat(32),'{"type":"delete"}']]});
 });
+
+test("rollout scope blocks all non-selected profiles, preserves stored state and fails closed on malformed configuration",async()=>{
+  const f=fixture(),created=await f.seed();
+  f.env.PRIVATE_PLAYLIST_REUSE_PROFILES="Diego";
+  const list=await f.call("plan-list");
+  assert.equal(list.status,200);
+  assert.equal(list.data.reuseSync,undefined);
+  assert.equal(list.data.plans[0].reuseRequested,undefined);
+  assert.equal((await f.call("plan-reuse-state",{created})).status,404);
+  assert.equal((await f.call("plan-reuse-edit",{created,revision:0,opId:"1".repeat(32),command:{type:"delete"}})).status,404);
+  assert.equal((await f.call("plan-list",{},"Diego",other)).data.reuseEditing,true);
+  assert.equal((await f.call("plan-reuse-state",{created},"Diego",other)).status,404);
+  for(const invalid of ["","*","Ste,","Ste,Ste","Ste,invalid/profile",false]){
+    f.env.PRIVATE_PLAYLIST_REUSE_PROFILES=invalid;
+    assert.equal((await f.call("plan-list")).data.reuseSync,undefined);
+    assert.equal((await f.call("plan-reuse",{created})).status,404);
+  }
+  f.env.PRIVATE_PLAYLIST_REUSE_PROFILES="Ste";
+  assert.equal((await f.call("plan-reuse-state",{created})).data.snapshot.revision,0);
+  assert.equal((await f.call("plan-list",{},"Diego",other)).data.reuseSync,undefined);
+  f.env.PRIVATE_PLAYLIST_REUSE_V1="disabled";
+  assert.equal((await f.call("plan-reuse-state",{created})).status,404);
+});
