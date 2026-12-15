@@ -64,7 +64,7 @@ export function normalizeVerifiedPlaylist(data,id,source){
      data.tracks.length!==data.total)throw Error("Incomplete provider result");
   // A local hash or two matching reads does not establish a provider revision.
   // The separately trusted binding must attest the revision and the exact source link.
-  if(data.link!==canonicalLink(id)||data.immutableRevisionProven!==true||data.qaOnly===true)
+  if(data.link!==canonicalLink(id)||data.immutableRevisionProven!==true||data.qaOnly===true||data.publicationAuthorized===false)
     throw Error("Unverified provider result");
   const snapshotId=text(data.snapshotId,256),title=text(data.title,160);
   const playlistCover=data.coverAuthorized===true?cover(data.cover):"";
@@ -78,7 +78,7 @@ export function normalizeVerifiedPlaylist(data,id,source){
     const isrc=t.isrc||"";
     if(typeof isrc!=="string"||(isrc&&!/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(isrc)))throw Error("Invalid ISRC");
     return {position,title:text(t.title,180),artists:t.artists.map(a=>text(a,80)),
-      album:text(t.album,160),cover:cover(t.cover),id:t.id,durationMs:t.durationMs,isrc};
+      album:text(t.album,160),cover:t.coverAuthorized===true?cover(t.cover):"",id:t.id,durationMs:t.durationMs,isrc};
   });
   return {source,id,link:canonicalLink(id),snapshotId,title,cover:playlistCover,total:tracks.length,tracks};
 }
