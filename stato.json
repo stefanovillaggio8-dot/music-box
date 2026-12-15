@@ -1069,7 +1069,7 @@
    },
    "[\"davverodavvero\",\"artie 5ive\"]": {
     "v": 14,
-    "s": 945,
+    "s": 951,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -5419,7 +5419,7 @@
    },
    "m:2026-12|[\"davverodavvero\",\"artie 5ive\"]": {
     "v": 6,
-    "s": 428,
+    "s": 434,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -12457,13 +12457,13 @@
    },
    "[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
     "v": 2,
-    "s": 214,
+    "s": 234,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
     "v": 2,
-    "s": 225,
+    "s": 245,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
@@ -13854,14 +13854,14 @@
     "a": "Luchè"
    },
    "[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 1,
-    "s": 94,
+    "v": 2,
+    "s": 140,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 1,
-    "s": 100,
+    "v": 2,
+    "s": 150,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
