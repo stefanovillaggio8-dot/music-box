@@ -4,7 +4,7 @@ const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 export async function inspect({account,token,cronToken,fetcher=fetch}){
   if(!/^[a-f0-9]{32}$/i.test(account||"")||!token||!cronToken||token===cronToken)throw Error("protected_credentials_unavailable");
   const home="https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/";
-  const paths=["workers/musicbox-sync/versions/latest","scripts/musicbox-sync/deployments","scripts/musicbox-cloud-cron/schedules","scripts/musicbox-cloud-cron/deployments"];
+  const paths=["workers/musicbox-sync/versions/latest","scripts/musicbox-sync/deployments","scripts/musicbox-cloud-cron/schedules","scripts/musicbox-cloud-cron/deployments","workers/musicbox-sync"];
   async function get(path,credential){
     let r;
     try{r=await fetcher(home+path,{method:"GET",redirect:"error",signal:AbortSignal.timeout(8000),
@@ -15,7 +15,7 @@ export async function inspect({account,token,cronToken,fetcher=fetch}){
     return {status:r.status,codes:Array.isArray(body?.errors)?body.errors.map(e=>e?.code).filter(Number.isInteger):[],
       data:r.ok&&body?.success===true?body.result:undefined};
   }
-  const [fresh,deploy,cron,launcher]=await Promise.all(paths.map((path,index)=>get(path,index<2?token:cronToken)));
+  const [fresh,deploy,cron,launcher,queueSettings]=await Promise.all(paths.map((path,index)=>get(path,(index===2||index===3)?cronToken:token)));
   const active=deploy.data?.deployments?.[0], singleton=Array.isArray(active?.versions)&&active.versions.length===1&&active.versions[0].percentage===100;
   const activeId=singleton&&uuid.test(active.versions[0].version_id)?active.versions[0].version_id:null;
   const latestId=uuid.test(fresh.data?.id||"")?fresh.data.id:null;
@@ -30,7 +30,7 @@ export async function inspect({account,token,cronToken,fetcher=fetch}){
   return {latestStatus:fresh.status,deploymentsStatus:deploy.status,schedulesStatus:cron.status,
     latestCodes:fresh.codes,deploymentsCodes:deploy.codes,schedulesCodes:cron.codes,
     oneHundredPercent:Boolean(singleton),latestEqualsActive:Boolean(activeId&&activeId===latestId),
-    pinnedBaselineActive:activeId===expected&&active?.id==="3b7377fc-2fe1-4e1d-ae49-69f310a88fa9",cronKnownPresent:cronPreserved,cronExpressions,launcherPinned,launcherStatus:launcher.status};
+    pinnedBaselineActive:activeId===expected&&active?.id==="3b7377fc-2fe1-4e1d-ae49-69f310a88fa9",cronKnownPresent:cronPreserved,cronExpressions,launcherPinned,launcherStatus:launcher.status,queueSettingsStatus:queueSettings.status,stableWorkersDev:typeof queueSettings.data?.subdomain?.enabled==="boolean"?queueSettings.data.subdomain.enabled:null,versionPreviewsDisabled:queueSettings.data?.subdomain?.previews_enabled===false};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   try{
