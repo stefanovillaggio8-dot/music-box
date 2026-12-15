@@ -2862,8 +2862,8 @@
     "a": "Coldplay"
    },
    "[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 7,
-    "s": 1059,
+    "v": 8,
+    "s": 1107,
     "t": "Ci nasci, ci muori",
     "a": "nayt"
    },
@@ -3397,7 +3397,7 @@
    },
    "[\"poetica\",\"cesare cremonini\"]": {
     "v": 12,
-    "s": 1920,
+    "s": 1947,
     "t": "Poetica",
     "a": "Cesare Cremonini"
    },
@@ -5839,7 +5839,7 @@
    },
    "m:2026-12|[\"poetica\",\"cesare cremonini\"]": {
     "v": 7,
-    "s": 967,
+    "s": 994,
     "t": "Poetica",
     "a": "Cesare Cremonini"
    },
@@ -5940,8 +5940,8 @@
     "a": "gigi perez"
    },
    "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 4,
-    "s": 357,
+    "v": 5,
+    "s": 411,
     "t": "Ci nasci, ci muori",
     "a": "nayt"
    },
