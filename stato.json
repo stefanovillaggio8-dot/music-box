@@ -1368,8 +1368,8 @@
     "a": "Frah Quintale"
    },
    "[\"essere noi\",\"nayt\"]": {
-    "v": 7,
-    "s": 1024,
+    "v": 8,
+    "s": 1042,
     "t": "Essere noi",
     "a": "nayt"
    },
@@ -3193,7 +3193,7 @@
    },
    "[\"romantica\",\"ultimo\"]": {
     "v": 12,
-    "s": 1098,
+    "s": 1162,
     "t": "ROMANTICA",
     "a": "Ultimo"
    },
@@ -4746,8 +4746,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"essere noi\",\"nayt\"]": {
-    "v": 4,
-    "s": 561,
+    "v": 5,
+    "s": 585,
     "t": "Essere noi",
     "a": "nayt"
    },
@@ -5593,7 +5593,7 @@
    },
    "m:2026-12|[\"romantica\",\"ultimo\"]": {
     "v": 6,
-    "s": 499,
+    "s": 564,
     "t": "ROMANTICA",
     "a": "Ultimo"
    },
