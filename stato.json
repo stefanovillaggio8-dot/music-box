@@ -3894,8 +3894,8 @@
     "a": "madame"
    },
    "[\"hey there delilah\",\"plain white t's\"]": {
-    "v": 7,
-    "s": 1378,
+    "v": 8,
+    "s": 1432,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
@@ -5658,8 +5658,8 @@
     "a": "MACE, Kid Yugi, IzI, Franco126"
    },
    "m:2026-12|[\"hey there delilah\",\"plain white t's\"]": {
-    "v": 6,
-    "s": 612,
+    "v": 7,
+    "s": 675,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
@@ -12901,7 +12901,7 @@
    },
    "m:2026-12|[\"le parole piÃ¹ grandi\",\"coez\"]": {
     "v": 2,
-    "s": 178,
+    "s": 201,
     "t": "Le parole piÃ¹ grandi",
     "a": "Coez"
    },
