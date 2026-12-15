@@ -26,17 +26,18 @@ export default {fetch(req,env){
   return worker.fetch(req,{...env,...controlled});
 }};
 export class Probe extends SyncQueue {
-  constructor(ctx,env){super(ctx,{...env,...controlled});this.instance=crypto.randomUUID();}
+  constructor(ctx,env){super(ctx,{...env,...controlled});this.instance=crypto.randomUUID();this.frames=0;}
+  webSocketMessage(ws,data){this.frames++;return super.webSocketMessage(ws,data);}
   async fetch(req){
     if(new URL(req.url).pathname==="/__qa__"){
       const state=await this.ctx.storage.get("v1");
-      return Response.json({instance:this.instance,at:state?.runnerAt,generic:state?.windowsPresence,native:state?.nativeWindowsPresence});
+      return Response.json({instance:this.instance,frames:this.frames,at:state?.runnerAt,owner:state?.windowsDemandOwner,generic:state?.windowsPresence,native:state?.nativeWindowsPresence});
     }
     return super.fetch(req);
   }
 }
 `;
-async function runtime(flag,callback,durable="disabled",idleCheck="disabled"){
+async function runtime(flag,callback,durable="disabled",idleCheck="disabled",demand="disabled"){
   const dir=await mkdtemp(join(tmpdir(),"mb-window-wake-"));
   const portServer=createServer();await new Promise(r=>portServer.listen(0,"127.0.0.1",r));
   const port=portServer.address().port;await new Promise(r=>portServer.close(r));
@@ -47,7 +48,7 @@ async function runtime(flag,callback,durable="disabled",idleCheck="disabled"){
     name:"musicbox-wake-qa",main:"probe.mjs",no_bundle:true,compatibility_date:"2026-11-01",
     durable_objects:{bindings:[{name:"QUEUE",class_name:"Probe"}]},
     migrations:[{tag:"v1",new_sqlite_classes:["Probe"]}],
-    vars:{WINDOWS_WAKE_HINTS_V1:flag,WINDOWS_WAKE_DURABLE_V3:durable,WINDOWS_WAKE_IDLE_CHECK_V3:idleCheck,WINDOWS_WAKE_RUNNERS:idleCheck==="enabled"?"local-a":"local-a,local-b,cloud",
+    vars:{WINDOWS_WAKE_HINTS_V1:flag,WINDOWS_WAKE_DURABLE_V3:durable,WINDOWS_WAKE_DEMAND_V1:demand,WINDOWS_WAKE_IDLE_CHECK_V3:idleCheck,WINDOWS_WAKE_RUNNERS:idleCheck==="enabled"?"local-a":"local-a,local-b,cloud",
       AUTHORIZED_AUDIO_HOSTS:"upload.wikimedia.org",RUNNER_TOKEN:legacy,PROFILE_TOKENS:JSON.stringify({[A]:pa,[B]:pb}),
       BOOT_GRANTS_ENABLED:"true",BOOT_GRANT_KEY:key(8),
       BOOT_RUNNERS:JSON.stringify({"local-a":{token:a,profiles:[A]},"local-b":{token:b,profiles:[B]},
@@ -256,3 +257,32 @@ test("v3 scoped empty check refreshes presence, and cannot lease queued work",{s
   assert.deepEqual(after.native,durableAt.native);
   assert.ok((await queue(url,A,a,"claim")).job.id);
 },"enabled","enabled"));
+
+test("demand auto-response is quiet, loses certification on enqueue, and recovers after Workerd kill",{skip:!bin,timeout:14000},()=>runtime("enabled",async(url,restart)=>{
+  const conn=await open(url,A,a,v3);
+  const old=await fetch(url+"/__qa__").then(r=>r.json());
+  const native={nativeFenceVersion:1,windowsWakeDemandV1:1};
+  assert.equal((await queue(url,A,a,"claim",native)).windowsDemandV1,true);
+  const started=await fetch(url+"/__qa__").then(r=>r.json());
+  assert.equal(typeof started.owner,"string");
+  for(let i=0;i<5;i++){
+    const msg=event(conn.ws,"message");conn.ws.send("mb:wake:demand:ping");
+    assert.equal((await msg).data,"mb:wake:demand:idle");
+  }
+  const after=await fetch(url+"/__qa__").then(r=>r.json());
+  assert.equal(after.at,old.at??0);
+  assert.equal(after.frames,started.frames,"runtime reply, not webSocketMessage()");
+  const wake=event(conn.ws,"message");
+  const job=await queue(url,A,pa,"enqueue",{link:audio,rights:true});
+  const first=(await wake).data;
+  conn.ws.send("mb:wake:demand:ping");
+  await delay(120);
+  assert.deepEqual(conn.observed.slice(-1),[first]); // no stale empty-queue auto response
+  await restart();
+  const next=await open(url,A,a,v3);
+  if(!next.observed.length)await event(next.ws,"message",3000);
+  assert.equal(next.observed[0],first);
+  assert.equal((await queue(url,A,a,"claim",native)).job.id,job.id);
+  assert.equal((await queue(url,A,a,"claim",native)).job,null);
+  next.ws.close();
+},"enabled","disabled","enabled"));

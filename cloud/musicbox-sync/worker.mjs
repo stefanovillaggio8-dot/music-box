@@ -352,6 +352,8 @@ async function steQualifiedSingle(tx,row,plan){
 const cloudRunnerIds=env=>new Set(String(env.LICENSED_CLOUD_BATCH_RUNNERS||"").split(",").map(id=>id.trim()).filter(Boolean));
 const WINDOWS_WAKE_PATH="/v1/windows-wake", WINDOWS_WAKE_PROTOCOL="musicbox.runner.wake.v1";
 const WINDOWS_WAKE_DURABLE="musicbox.runner.wake.v3", WINDOWS_WAKE_OUTBOX="windows-wake-outbox-v3";
+const DEMAND_PING="mb:wake:demand:ping", DEMAND_IDLE="mb:wake:demand:idle";
+const DEMAND_RECENT_PULSE_MS=42000, DEMAND_OFFER_MS=2000;
 const WINDOWS_WAKE_RETRY_MS=7000, WINDOWS_WAKE_RETRIES=3;
 const WINDOWS_WAKE_EVENT=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const WINDOWS_WAKE_TAG="windows-wake-v1", WINDOWS_WAKE_LIMIT=12;
@@ -406,10 +408,21 @@ export async function queueReady(env,tick){
     catch{return {ready:false};}
   }
   const stub=env.QUEUE.get(env.QUEUE.idFromName(profile));
-  const reply=await stub.fetch("https://queue.internal/",{method:"POST",
-    body:JSON.stringify({action:"cron-reserve",profile,tick})});
-  if(!reply.ok)throw Error("Music Box scheduling gate unavailable");
-  const ready=(await reply.json())?.ready===true;
+  const reserve=async(windowsOfferRetry=null)=>{
+    const reply=await stub.fetch("https://queue.internal/",{method:"POST",
+      body:JSON.stringify({action:"cron-reserve",profile,tick,...(windowsOfferRetry?{windowsOfferRetry}:{})})});
+    if(!reply.ok)throw Error("Music Box scheduling gate unavailable");
+    return reply.json();
+  };
+  let reply=await reserve();
+  if(scheduledSte&&env.WINDOWS_WAKE_DEMAND_V1==="enabled"&&Number.isInteger(reply?.windowsOfferMs)&&
+     reply.windowsOfferMs>0&&reply.windowsOfferMs<=DEMAND_OFFER_MS&&planID.test(reply.windowsOfferJob||"")&&
+     WINDOWS_WAKE_EVENT.test(reply.windowsOfferEvent||"")){
+    // Leave the DO and the storage transaction free for the PC to claim.
+    await new Promise(resolve=>setTimeout(resolve,reply.windowsOfferMs));
+    reply=await reserve({job:reply.windowsOfferJob,event:reply.windowsOfferEvent});
+  }
+  const ready=reply?.ready===true;
   if(scheduledSte)console.info(ready?"Music Box Ste schedule: reserved":"Music Box Ste schedule: checked, no eligible reservation");
   return {ready};
 }
@@ -575,7 +588,7 @@ export default {async fetch(req,env){
   return stub.fetch("https://queue.internal/",{method:"POST",body:JSON.stringify(b)});
 }};
 export class SyncQueue {
-  constructor(ctx,env){this.ctx=ctx;this.env=env;}
+  constructor(ctx,env){this.ctx=ctx;this.env=env;this.demandEpoch=0;}
   async acceptWindowsWake(req,url){
     const handshake=await windowsWakeHandshake(req,this.env,url);
     if(handshake.response)return handshake.response;
@@ -598,6 +611,9 @@ export class SyncQueue {
   async webSocketMessage(ws,message){
     const session=ws.deserializeAttachment();
     let ack;
+    // A runtime auto-response intercepts this only while the queue is certified
+    // empty. If it reaches JS, say nothing: the runner falls back to HTTP.
+    if(message===DEMAND_PING&&session?.protocol===WINDOWS_WAKE_DURABLE&&this.demandConfigured(session.profile))return;
     if(session?.protocol===WINDOWS_WAKE_DURABLE&&this.env?.WINDOWS_WAKE_DURABLE_V3==="enabled"&&
        typeof message==="string"&&message.length<=96){
       try{ack=JSON.parse(message);}catch{}
@@ -643,6 +659,39 @@ export class SyncQueue {
     const allowed=windowsWakeRunners(this.env,profile);
     return allowed.length===1&&allowed[0][0]===runner;
   }
+  demandConfigured(profile){
+    return this.env?.WINDOWS_WAKE_DEMAND_V1==="enabled"&&this.env?.WINDOWS_WAKE_DURABLE_V3==="enabled"&&
+      windowsWakeRunners(this.env,profile).length===1;
+  }
+  demandSocket(profile,owner){
+    const runner=windowsWakeRunners(this.env,profile)[0]?.[0];
+    if(!owner||!runner)return null;
+    return (this.ctx.getWebSockets?.(WINDOWS_WAKE_TAG+":"+runner)||[]).find(ws=>{
+      const s=ws.deserializeAttachment();
+      return ws.readyState===1&&s?.protocol===WINDOWS_WAKE_DURABLE&&s.profile===profile&&s.owner===owner;
+    })??null;
+  }
+  async demandPulseIsRecent(profile,owner,now){
+    const socket=this.demandSocket(profile,owner);
+    if(!socket||!await this.windowsWakeSessionIsCurrent(socket.deserializeAttachment(),profile))return false;
+    const at=this.ctx.getWebSocketAutoResponseTimestamp?.(socket)?.getTime();
+    return Number.isFinite(at)&&at<=now&&now-at<DEMAND_RECENT_PULSE_MS;
+  }
+  invalidateDemand(profile){
+    const pair=this.ctx.getWebSocketAutoResponse?.();
+    if(!this.demandConfigured(profile)&&pair?.getRequest?.()!==DEMAND_PING)return;
+    this.demandEpoch++;
+    this.ctx.setWebSocketAutoResponse?.();
+  }
+  async certifyDemandEmpty({profile,owner,epoch}){
+    if(!this.demandConfigured(profile)||typeof this.ctx.blockConcurrencyWhile!=="function")return;
+    await this.ctx.blockConcurrencyWhile(async()=>{
+      const state=await this.ctx.storage.get("v1");
+      if(this.demandEpoch!==epoch||state?.windowsDemandOwner!==owner||
+         state.items.some(r=>r.state==="queued"||r.state==="active")||!this.demandSocket(profile,owner))return;
+      this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(DEMAND_PING,DEMAND_IDLE));
+    });
+  }
   async windowsWakeSessionIsCurrent(session,profile,runners=new Map(windowsWakeRunners(this.env,profile))){
     const runner=runners.get(session?.runner);
     return session?.profile===profile&&runner&&
@@ -651,7 +700,9 @@ export class SyncQueue {
   }
   async recordWindowsWake(tx,profile,now){
     if(this.env?.WINDOWS_WAKE_DURABLE_V3!=="enabled"||windowsWakeRunners(this.env,profile).length!==1)return;
-    const pending={profile,event:crypto.randomUUID(),attempt:0,due:now+WINDOWS_WAKE_RETRY_MS};
+    this.invalidateDemand(profile);
+    const pending={profile,event:crypto.randomUUID(),attempt:0,due:now+WINDOWS_WAKE_RETRY_MS,
+      ...(this.demandConfigured(profile)?{created:now}:{})};
     await tx.put(WINDOWS_WAKE_OUTBOX,pending);
     const prior=await tx.getAlarm();
     if(prior===null||prior>pending.due)await tx.setAlarm(pending.due);
@@ -812,6 +863,8 @@ export class SyncQueue {
       if(typeof b.action==="string"&&b.action.startsWith("plan-"))return planRequest(tx,b,now,false,this.env);
       const state=await tx.get("v1")||{items:[],runnerAt:0,runnerState:"online"};
       const items=state.items;
+      const demandEnabled=this.demandConfigured(b.profile);
+      const demandOwner=demandEnabled?state.windowsDemandOwner:null;
       const pilotMode=exactPilotEnabled(this.env);
       const pilot=(pilotMode&&isolatedLauncherIdentity(this.env)&&cloudOidcProfile(this.env,profileTokens(this.env))===b.profile&&
         (!this.ctx.id?.name||this.ctx.id.name===b.profile))?readExactPilot(this.env,b.profile,now):null;
@@ -864,7 +917,7 @@ export class SyncQueue {
           return {data:{ready:false}};
         await settleExpiredSecond();
         if(items.some(r=>r.state==="active"&&!(r.until<=now))||
-           (pilotMode?(!pilot||b.tick<pilot.from||pilot.until-now<210000):(!steReleaseOn(this.env,b.profile)||windowsRecentlyReady(state.nativeWindowsPresence,now))))
+           (pilotMode?(!pilot||b.tick<pilot.from||pilot.until-now<210000):(!steReleaseOn(this.env,b.profile)||!demandOwner&&windowsRecentlyReady(state.nativeWindowsPresence,now))))
           return {data:{ready:false}};
         for(const row of items){
           const replay=await publicationReview(row);
@@ -881,6 +934,20 @@ export class SyncQueue {
           if(pilotMode?(generation===3?!exactPublicationReservation(pilot,last,now,b.tick):
              generation===2?!originalExactReservation(pilot,last,b.tick):last?.id===pilot.id):last&&(last.tick>=b.tick||now-last.at<8*60000))
             return {data:{ready:false}};
+          if(!pilotMode&&demandOwner){
+            if(b.windowsOfferRetry&&b.windowsOfferRetry.job!==row.id)return {data:{ready:false}};
+            if(await this.demandPulseIsRecent(b.profile,demandOwner,now)){
+              const offer=await tx.get(WINDOWS_WAKE_OUTBOX);
+              const pendingOffer=offer?.profile===b.profile&&WINDOWS_WAKE_EVENT.test(offer.event||"")&&
+                Number.isSafeInteger(offer.created)&&offer.created<=now&&now-offer.created<DEMAND_RECENT_PULSE_MS;
+              if(pendingOffer&&b.windowsOfferRetry?.event!==offer.event){
+                // If work changed while we waited, don't apply consent for an old generation.
+                if(b.windowsOfferRetry)return {data:{ready:false}};
+                return {data:{ready:false,windowsOfferMs:DEMAND_OFFER_MS,windowsOfferJob:row.id,
+                  windowsOfferEvent:offer.event},demandOffer:true};
+              }
+            }
+          }
           await tx.put(slot,{tick:b.tick,at:now,...(pilotMode?{id:pilot.id,from:pilot.from,until:pilot.until}:{id:row.id}),
             ...(recovery?{generation}:{})});
           return {data:{ready:true}};
@@ -888,6 +955,7 @@ export class SyncQueue {
         return {data:{ready:false}};
       }
       const save=async data=>{
+        if(items.some(row=>row.state==="queued"||row.state==="active"))this.invalidateDemand(b.profile);
         await tx.put("v1",state);
         const wake=this.env?.WINDOWS_WAKE_HINTS_V1==="enabled"&&windowsWakeMutations.has(b.action)&&
           items.some(row=>row.state==="queued"&&row.at<=now)&&!items.some(row=>row.state==="active"&&row.until>now);
@@ -955,7 +1023,9 @@ export class SyncQueue {
         return grant.ok?{data:grant}:{message:"Autorizzazione di pubblicazione non disponibile",status:grant.status};
       }
       if(b.action==="list"){
-        const queue={ok:true,runner:now-state.runnerAt>90000?"offline":state.runnerState,
+        const liveDemand=demandOwner&&await this.demandPulseIsRecent(b.profile,demandOwner,now)&&
+          !items.some(row=>row.state==="queued"||row.state==="active");
+        const queue={ok:true,runner:liveDemand?"online":now-state.runnerAt>90000?"offline":state.runnerState,
           items:items.map(({lease,link,bootRunner,exactRecovery,...r})=>r)};
         // The same authorized profile/transaction supplies both read-only views.
         if(b.includePlans===true)queue.plans=publicPlans((await tx.get("plan-index"))||[]);
@@ -1096,6 +1166,22 @@ export class SyncQueue {
            (recovery&&(!isExactLauncher(b.bootRunner)||!(publicationReplay?[3]:[1,2]).includes(reservation.generation))))){
           return {data:{ok:true,job:null}};
         }
+        const nativeClient=!b.cloudOnly&&!b.cloudOidc&&b.bootRunner&&b.nativeFenceVersion===1&&
+          windowsWakeRunners(this.env,b.profile)[0]?.[0]===b.bootRunner.id;
+        if(!pilotMode&&demandEnabled&&nativeClient&&b.windowsWakeDemandV1===1&&
+           typeof this.ctx.setWebSocketAutoResponse==="function"&&typeof WebSocketRequestResponsePair==="function"&&
+           this.demandSocket(b.profile,b.bootRunner.owner)&&!items.some(row=>row.state==="queued"||row.state==="active")){
+          const owner=b.bootRunner.owner;
+          if(state.windowsDemandOwner!==owner){
+            state.windowsDemandOwner=owner;
+            await tx.put("v1",state);
+          }
+          return {data:{ok:true,job:null,windowsDemandV1:true},armDemand:{profile:b.profile,owner,epoch:this.demandEpoch}};
+        }
+        if(demandOwner&&!b.cloudOnly&&!b.cloudOidc&&(!nativeClient||b.windowsWakeDemandV1!==1)){
+          delete state.windowsDemandOwner;
+          this.invalidateDemand(b.profile);
+        }
         noteWindows(true);
         // A hosted poll cannot mark the Windows service online or mutate a legacy batch.
         if(!b.cloudOidc){state.runnerAt=now;state.runnerState="online";}
@@ -1114,7 +1200,9 @@ export class SyncQueue {
         if(items.some(r=>r.state==="active"&&(!b.cloudOidc||!(r.until<=now))&&
            !(recovery&&r.id===pilot.id&&Number.isSafeInteger(r.until)&&r.until<=now)))return idle();
         const pc=b.cloudOidc?state.nativeWindowsPresence:state.windowsPresence;
-        if(b.cloudOnly&&!pilotClaim&&windowsRecentlyReady(pc,now))
+        // The demand experiment is only for the existing fenced scheduled
+        // Ste lane. Generic hosted runners keep the legacy arbitration.
+        if(b.cloudOnly&&!pilotClaim&&!(steClaim&&demandOwner)&&windowsRecentlyReady(pc,now))
           return idle({deferred:"windows-ready"});
         const generation=recovery?reservation?.generation:1;
         const replayRow=pilotClaim&&generation===3?items.find(r=>r.id===pilot.id):null;
@@ -1214,6 +1302,9 @@ export class SyncQueue {
       }
       return response;
     });
+    if(result.armDemand)await this.certifyDemandEmpty(result.armDemand);
+    if(result.demandOffer&&typeof this.ctx.waitUntil==="function")
+      this.ctx.waitUntil(this.notifyWindowsWake(b.profile,{retry:true}).catch(()=>{}));
     if(result.wake)this.scheduleWindowsWake(b.profile);
     if(cfg&&result.push&&this.ctx.waitUntil)
       this.ctx.waitUntil(this.deliverPush(result.push,cfg).catch(()=>{}));

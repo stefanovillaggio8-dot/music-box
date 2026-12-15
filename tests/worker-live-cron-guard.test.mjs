@@ -46,7 +46,7 @@ test('the deploy orchestrator cannot upload or probe after a failed configuratio
 
 test('compatibility rollout must not activate or preconfigure the Windows wake channel', () => {
   const clean = toml.includes('WINDOWS_WAKE_HINTS_V1')
-    ? toml : toml.replace('[vars]', '[vars]\nWINDOWS_WAKE_HINTS_V1 = "disabled"\nWINDOWS_WAKE_DURABLE_V3 = "disabled"\nWINDOWS_WAKE_IDLE_CHECK_V3 = "disabled"\nWINDOWS_WAKE_RUNNERS = ""');
+    ? toml : toml.replace('[vars]', '[vars]\nWINDOWS_WAKE_HINTS_V1 = "disabled"\nWINDOWS_WAKE_DURABLE_V3 = "disabled"\nWINDOWS_WAKE_IDLE_CHECK_V3 = "disabled"\nWINDOWS_WAKE_DEMAND_V1 = "disabled"\nWINDOWS_WAKE_RUNNERS = ""');
   assert.doesNotThrow(() => assertCronReleaseCompatibility({version,live:observed,toml:clean}));
   for (const bad of [
     clean.replace('WINDOWS_WAKE_HINTS_V1 = "disabled"','WINDOWS_WAKE_HINTS_V1 = "enabled"'),
@@ -54,6 +54,7 @@ test('compatibility rollout must not activate or preconfigure the Windows wake c
     clean.replace('WINDOWS_WAKE_DURABLE_V3 = "disabled"','WINDOWS_WAKE_DURABLE_V3 = "enabled"'),
     clean.replace('WINDOWS_WAKE_DURABLE_V3 = "disabled"',''),
     clean.replace('WINDOWS_WAKE_IDLE_CHECK_V3 = "disabled"','WINDOWS_WAKE_IDLE_CHECK_V3 = "enabled"'),
+    clean.replace('WINDOWS_WAKE_DEMAND_V1 = "disabled"','WINDOWS_WAKE_DEMAND_V1 = "enabled"'),
     clean.replace('WINDOWS_WAKE_RUNNERS = ""',''),
     clean.replace('[vars]','[vars]\nWINDOWS_WAKE_RUNNERS = ""'),
   ]) assert.throws(() => assertCronReleaseCompatibility({version,live:observed,toml:bad}), /WINDOWS_WAKE/);
