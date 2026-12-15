@@ -1285,7 +1285,7 @@
    },
    "[\"spettri\",\"nayt, 3d\"]": {
     "v": 6,
-    "s": 842,
+    "s": 873,
     "t": "Spettri",
     "a": "nayt, 3D"
    },
@@ -2592,8 +2592,8 @@
     "a": "Jovanotti"
    },
    "[\"davide e golia\",\"kid yugi\"]": {
-    "v": 11,
-    "s": 1449,
+    "v": 12,
+    "s": 1505,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -5233,13 +5233,13 @@
    },
    "m:2026-12|[\"spettri\",\"nayt, 3d\"]": {
     "v": 3,
-    "s": 327,
+    "s": 357,
     "t": "Spettri",
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"davide e golia\",\"kid yugi\"]": {
-    "v": 8,
-    "s": 893,
+    "v": 9,
+    "s": 953,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
