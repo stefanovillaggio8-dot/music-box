@@ -3397,7 +3397,7 @@
    },
    "[\"poetica\",\"cesare cremonini\"]": {
     "v": 11,
-    "s": 1799,
+    "s": 1807,
     "t": "Poetica",
     "a": "Cesare Cremonini"
    },
@@ -5839,7 +5839,7 @@
    },
    "m:2026-12|[\"poetica\",\"cesare cremonini\"]": {
     "v": 6,
-    "s": 842,
+    "s": 850,
     "t": "Poetica",
     "a": "Cesare Cremonini"
    },
@@ -6000,14 +6000,14 @@
     "a": "Iggy Azalea, Rita Ora"
    },
    "[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
-    "v": 3,
-    "s": 116,
+    "v": 4,
+    "s": 167,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
    "m:2026-12|[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
-    "v": 3,
-    "s": 133,
+    "v": 4,
+    "s": 191,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
@@ -13986,14 +13986,14 @@
     "a": "Modà"
    },
    "[\"come un pittore\",\"modà\"]": {
-    "v": 1,
-    "s": 118,
+    "v": 2,
+    "s": 139,
     "t": "Come un pittore",
     "a": "Modà"
    },
    "m:2026-12|[\"come un pittore\",\"modà\"]": {
-    "v": 1,
-    "s": 122,
+    "v": 2,
+    "s": 147,
     "t": "Come un pittore",
     "a": "Modà"
    },
