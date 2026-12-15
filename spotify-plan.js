@@ -129,7 +129,7 @@
     if(matches.length>1)throw Error("Più selezioni esistenti: nessuna è stata modificata.");
     const old=matches[0];
     const tracks=report.selected.map(x=>x.id);
-    const evidence={sourceId:preview.id,positionBasis:"embed-order",observed:signature.length,total:null,complete:false,
+    const evidence={generation:old?.partialImport?.generation||globalThis.crypto.randomUUID(),sourceId:preview.id,positionBasis:"embed-order",observed:signature.length,total:null,complete:false,
       signature,durations:preview.tracks.map(r=>!r.unavailable&&Number.isSafeInteger(r.durationMs)&&r.durationMs>=1000?r.durationMs:null),
       selected:report.selected.map(x=>({position:x.position,id:x.id})),missing:report.missing};
     if(old){
@@ -159,7 +159,7 @@
   function partialResumeObservation(playlist,{owner,find}){
     const meta=playlist?.partialImport;
     if(!owner||typeof find!=="function"||!String(playlist?.id||"").startsWith("pl-pc2-partial-")||
-       !meta||!ID.test(meta.sourceId||"")||meta.total!==null||meta.complete!==false||meta.positionBasis!=="embed-order"||
+       !meta||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(meta.generation||"")||!ID.test(meta.sourceId||"")||meta.total!==null||meta.complete!==false||meta.positionBasis!=="embed-order"||
        !Array.isArray(meta.signature)||!Array.isArray(meta.durations)||meta.signature.length!==meta.durations.length||
        meta.signature.length!==meta.observed||meta.observed<1||meta.observed>100||
        !Array.isArray(meta.selected)||!Array.isArray(playlist.tracks)||!Array.isArray(meta.missing)||!meta.missing.length||
