@@ -1609,7 +1609,7 @@
    },
    "[\"lastronauta (visual)\",\"nayt\"]": {
     "v": 8,
-    "s": 915,
+    "s": 964,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
@@ -5227,7 +5227,7 @@
    },
    "m:2026-12|[\"lastronauta (visual)\",\"nayt\"]": {
     "v": 6,
-    "s": 455,
+    "s": 504,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
@@ -10261,7 +10261,7 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 2,
-    "s": 129,
+    "s": 170,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂ¥neskin"
    },
@@ -11425,7 +11425,7 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
     "v": 2,
-    "s": 170,
+    "s": 179,
     "t": "ZITTI E BUONI",
     "a": "MÃÂ¥neskin"
    },
@@ -13033,7 +13033,7 @@
    },
    "m:2026-12|[\"non abbiamo etÃ \",\"luchÃ¨\"]": {
     "v": 2,
-    "s": 122,
+    "s": 173,
     "t": "Non Abbiamo EtÃ ",
     "a": "LuchÃ¨"
    },
@@ -13878,14 +13878,14 @@
     "a": "Luchè"
    },
    "[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 3,
-    "s": 175,
+    "v": 4,
+    "s": 197,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 3,
-    "s": 193,
+    "v": 4,
+    "s": 222,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
