@@ -3601,7 +3601,7 @@
    },
    "[\"la canzone dellamore perduto ft. joan thiele [sanremo 2026]\",\"nayt\"]": {
     "v": 14,
-    "s": 1390,
+    "s": 1436,
     "t": "La canzone dellamore perduto ft. Joan Thiele [Sanremo 2026]",
     "a": "nayt"
    },
@@ -5497,7 +5497,7 @@
    },
    "m:2026-12|[\"la canzone dellamore perduto ft. joan thiele [sanremo 2026]\",\"nayt\"]": {
     "v": 8,
-    "s": 621,
+    "s": 667,
     "t": "La canzone dellamore perduto ft. Joan Thiele [Sanremo 2026]",
     "a": "nayt"
    },
@@ -14782,6 +14782,18 @@
     "s": 65,
     "t": "La musica non c'Ã¨",
     "a": "Coez"
+   },
+   "[\"esistere (più di me)\",\"nayt\"]": {
+    "v": 1,
+    "s": 49,
+    "t": "Esistere (più di me)",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"esistere (più di me)\",\"nayt\"]": {
+    "v": 1,
+    "s": 54,
+    "t": "Esistere (più di me)",
+    "a": "nayt"
    }
   },
   "Diego": {
