@@ -2347,7 +2347,7 @@
    },
    "[\"babydoll\",\"dominic fike\"]": {
     "v": 8,
-    "s": 767,
+    "s": 776,
     "t": "Babydoll",
     "a": "Dominic Fike"
    },
@@ -4128,8 +4128,8 @@
     "a": "Kid Yugi"
    },
    "[\"oh 9od\",\"thasup, nayt\"]": {
-    "v": 8,
-    "s": 772,
+    "v": 9,
+    "s": 849,
     "t": "oh 9od",
     "a": "thasup, nayt"
    },
@@ -5070,8 +5070,8 @@
     "a": "Artie 5ive"
    },
    "m:2026-12|[\"oh 9od\",\"thasup, nayt\"]": {
-    "v": 4,
-    "s": 440,
+    "v": 5,
+    "s": 523,
     "t": "oh 9od",
     "a": "thasup, nayt"
    },
@@ -5683,7 +5683,7 @@
    },
    "m:2026-12|[\"babydoll\",\"dominic fike\"]": {
     "v": 5,
-    "s": 335,
+    "s": 343,
     "t": "Babydoll",
     "a": "Dominic Fike"
    },
