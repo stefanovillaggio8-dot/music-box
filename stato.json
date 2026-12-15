@@ -2802,8 +2802,8 @@
     "a": "Kid Yugi, Artie 5ive"
    },
    "[\"faccio un casino\",\"coez\"]": {
-    "v": 12,
-    "s": 1740,
+    "v": 13,
+    "s": 1816,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -4201,7 +4201,7 @@
    },
    "[\"favola (live)\",\"moda\"]": {
     "v": 15,
-    "s": 859,
+    "s": 878,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4933,7 +4933,7 @@
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
     "v": 8,
-    "s": 516,
+    "s": 536,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -5340,8 +5340,8 @@
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"faccio un casino\",\"coez\"]": {
-    "v": 10,
-    "s": 801,
+    "v": 11,
+    "s": 882,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -12455,6 +12455,18 @@
     "t": "La musica non c'ÃÂÃÂ¨",
     "a": "Coez"
    },
+   "[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 5,
+    "s": 684,
+    "t": "Esistere (piÃÂ¹ di me)",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 4,
+    "s": 269,
+    "t": "Esistere (piÃÂ¹ di me)",
+    "a": "nayt"
+   },
    "m:2026-12|[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 4,
     "s": 269,
@@ -13409,12 +13421,6 @@
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂ¨"
    },
-   "[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 5,
-    "s": 684,
-    "t": "Esistere (piÃÂ¹ di me)",
-    "a": "nayt"
-   },
    "m:2026-11|[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
     "s": 439,
@@ -13627,14 +13633,8 @@
    },
    "m:2026-12|[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 54,
+    "s": 79,
     "t": "Esistere (piÃ¹ di me)",
-    "a": "nayt"
-   },
-   "m:2026-12|[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 4,
-    "s": 269,
-    "t": "Esistere (piÃÂ¹ di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"torna da me\",\"luchÃÂ¨\"]": {
