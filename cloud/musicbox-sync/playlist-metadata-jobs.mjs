@@ -4,6 +4,7 @@ import { makeSteSpotifyVault, steSpotifyVaultEnabled, steSpotifyGrantEpoch } fro
 
 const JOB_KEY="playlist-metadata-jobs:v1", MAX_JOBS=8, MAX_ATTEMPTS=3, LEASE_MS=120000;
 export const VERIFIED_PLAYLIST_ORIGIN="spotify-verified";
+export const LISTENBRAINZ_PLAYLIST_ORIGIN="listenbrainz-verified";
 const TRACK_ID=/^[A-Za-z0-9]{22}$/, PLAN_ID=/^[a-f0-9]{40}$/;
 const SOURCE=/^[a-z0-9][a-z0-9-]{0,63}$/;
 const canonicalLink=id=>"https://open.spotify.com/playlist/"+id;

@@ -78,7 +78,7 @@ const seconds = iso => {
   const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(iso ?? '');
   return m ? (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0) : 0;
 };
-const usableTrack = t => (t?.origin === 'manual' || t?.origin === 'spotify-embed') && norm(t.title) && Array.isArray(t.artists) &&
+const usableTrack = t => (t?.origin === 'manual' || t?.origin === 'spotify-embed' || t?.origin === 'listenbrainz-verified') && norm(t.title) && Array.isArray(t.artists) &&
   t.artists.length > 0 && t.artists.length <= 8 && t.artists.every(a=>typeof a === 'string' && norm(a)) &&
   typeof t.durationMs === 'number' && t.durationMs >= 1000 && t.durationMs <= 3600000;
 

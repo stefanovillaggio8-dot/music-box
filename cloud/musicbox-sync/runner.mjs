@@ -10,6 +10,7 @@ import { normalizeLink } from "./worker.mjs";
 import { commonsRecordingContradicts, discoverSources } from "./discovery.mjs";
 import { officialIncompetechProof, pinnedLicensedSource, pinnedLicensedProof } from "./licensed-audio-policy.mjs";
 import { assertPublishedBytes } from "./published-readback.mjs";
+import { searchRecording, adaptToRunnerFormat, getCacheDir, readSearchCache, writeSearchCache } from "./recording-search.mjs";
 
 const exec=promisify(execFile), MAX=25*1024*1024;
 const pub="https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
@@ -155,6 +156,7 @@ async function downloadAndPublish(profile,job){
   const nativeJob=cloud||[1,2].includes(job.recoverReceiptVersion);
   const fenced=job.recoverReceiptVersion===2;
   const verified=job.batchOrigin==="spotify-verified";
+  const listenbrainz=job.batchOrigin==="listenbrainz-verified";
   const windowsService=mode==="--windows-service"&&process.platform==="win32";
   if(verified&&(!windowsService||!fenced||!/^[a-f0-9]{64}$/.test(job.verifiedRevision||"")))
     throw fail("Lotto Spotify verificato riservato al servizio Windows");
@@ -298,7 +300,7 @@ async function downloadAndPublish(profile,job){
       const payload={id:job.id,lease:job.lease,...(verified?{verifiedRevision:job.verifiedRevision}:{})};
       for(let page=0;page!==null;){
         const batch=await q(profile,"batch-read",{...payload,page});
-        if(batch.plan?.origin!==(verified?"spotify-verified":job.batchOrigin==="spotify-embed"?"spotify-embed":"manual")||!Array.isArray(batch.tracks)||!Array.isArray(batch.results)||
+        if(batch.plan?.origin!==(verified?"spotify-verified":job.batchOrigin==="spotify-embed"?"spotify-embed":listenbrainz?"listenbrainz-verified":"manual")||!Array.isArray(batch.tracks)||!Array.isArray(batch.results)||
             batch.tracks.length!==batch.results.length||!batch.tracks.length)throw fail("Lista indipendente non valida");
         if(verified){
           const p=batch.plan;
@@ -357,18 +359,28 @@ async function downloadAndPublish(profile,job){
             const pinned=verified?spotifySource:nativeJob?pinnedLicensedSource(track):null;
             let found=pinned?{status:"ready",authorized:pinned}:await readJSON(lookupFile);
             if(!found){
-              const youtubeKey=typeof config.youtubeDataApiKey==="string"&&/^AIza[A-Za-z0-9_-]{35}$/.test(config.youtubeDataApiKey)
-                ?config.youtubeDataApiKey:undefined;
-              const lookup=await discoverSources({title:track.title,artists:track.artists,durationMs:track.durationMs,album:track.album,isrc:track.isrc,origin:batch.plan.origin},
-                {includeVideoHints:Boolean(youtubeKey),youtubeKey,reviewVideoOnly:true,videoFallback:true,
-                  includeOfficialCatalog:oidc,signal:ctl.signal});
-              ctl.signal.throwIfAborted();
-              if(["unavailable","error","limited","rate-limited","retry"].includes(oidc?lookup.status:lookup.commons?.status))
-                throw fail("Catalogo delle fonti temporaneamente non disponibile",true);
-              found={status:lookup.status,authorized:lookup.authorized,
-                videoHint:lookup.youtube.status==="matched",catalogueHint:lookup.catalogue?.status==="candidate"};
-              await requireSpace(64*1024);
-              await saveJSON(lookupFile,found);
+              const cacheDir=getCacheDir(jobsDir,profile);
+              const trackKey={title:track.title,artists:track.artists,durationMs:track.durationMs,album:track.album,isrc:track.isrc,origin:batch.plan.origin};
+              const cached=await readSearchCache(cacheDir,trackKey);
+              if(cached&&cached.found&&cached.source){
+                found={status:"ready",authorized:cached.source,
+                  videoHint:cached.providers?.youtube?.status==="matched",
+                  catalogueHint:cached.providers?.catalogue?.status==="candidate",
+                  version:cached.version,match:cached.match,quality:cached.quality};
+              } else {
+                const youtubeKey=typeof config.youtubeDataApiKey==="string"&&/^AIza[A-Za-z0-9_-]{35}$/.test(config.youtubeDataApiKey)
+                  ?config.youtubeDataApiKey:undefined;
+                const searchResult=await searchRecording(trackKey,
+                  {cacheDir,jobsDir,youtubeKey,includeVideoHints:Boolean(youtubeKey),reviewVideoOnly:true,videoFallback:true,
+                    includeOfficialCatalog:oidc,signal:ctl.signal,ffmpegPath:config.ffmpeg});
+                found=adaptToRunnerFormat(searchResult);
+                found.version=searchResult.version;
+                found.match=searchResult.match;
+                found.quality=searchResult.quality;
+                await writeSearchCache(cacheDir,trackKey,searchResult);
+                await requireSpace(64*1024);
+                await saveJSON(lookupFile,found);
+              }
             }
             if(found.status==="ready"&&found.authorized){
               const source=found.authorized;
