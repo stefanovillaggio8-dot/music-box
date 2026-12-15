@@ -1,0 +1,35 @@
+import {pathToFileURL} from "node:url";
+const expected="f5d13160-6f12-4b25-b9c9-27c8db665d2e";
+const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+export async function inspect({account,token,fetcher=fetch}){
+  if(!/^[a-f0-9]{32}$/i.test(account||"")||!token)throw Error("protected_credentials_unavailable");
+  const home="https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/";
+  const paths=["workers/musicbox-sync/versions/latest","scripts/musicbox-sync/deployments","scripts/musicbox-sync/schedules"];
+  async function get(path){
+    let r;
+    try{r=await fetcher(home+path,{method:"GET",redirect:"error",signal:AbortSignal.timeout(8000),
+      headers:{authorization:"Bearer "+token,accept:"application/json"}});}
+    catch{return {status:0,codes:[]};}
+    let body;
+    try{body=await r.json();}catch{return {status:r.status,codes:[]};}
+    return {status:r.status,codes:Array.isArray(body?.errors)?body.errors.map(e=>e?.code).filter(Number.isInteger):[],
+      data:r.ok&&body?.success===true?body.result:undefined};
+  }
+  const [fresh,deploy,cron]=await Promise.all(paths.map(get));
+  const active=deploy.data?.deployments?.[0], singleton=Array.isArray(active?.versions)&&active.versions.length===1&&active.versions[0].percentage===100;
+  const activeId=singleton&&uuid.test(active.versions[0].version_id)?active.versions[0].version_id:null;
+  const latestId=uuid.test(fresh.data?.id||"")?fresh.data.id:null;
+  const scheduleList=Array.isArray(cron.data)?cron.data:cron.data?.schedules;
+  const cronPreserved=Array.isArray(scheduleList)&&scheduleList.some(x=>x?.cron==="2-59/10 * * * *");
+  return {latestStatus:fresh.status,deploymentsStatus:deploy.status,schedulesStatus:cron.status,
+    latestCodes:fresh.codes,deploymentsCodes:deploy.codes,schedulesCodes:cron.codes,
+    oneHundredPercent:Boolean(singleton),latestEqualsActive:Boolean(activeId&&activeId===latestId),
+    pinnedBaselineActive:activeId===expected,cronKnownPresent:cronPreserved};
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  try{
+    const out=await inspect({account:process.env.CLOUDFLARE_ACCOUNT_ID,token:process.env.CLOUDFLARE_API_TOKEN});
+    console.log(JSON.stringify(out));
+    if(!out.latestEqualsActive||!out.pinnedBaselineActive||!out.cronKnownPresent)process.exitCode=1;
+  }catch(e){console.error(e.message==="protected_credentials_unavailable"?e.message:"preflight_incomplete");process.exitCode=1;}
+}
