@@ -1699,6 +1699,13 @@ self.addEventListener("fetch", (event) => {
 
   if (event.request.method !== "GET" || event.request.destination === "video") return;
 
+  // A version probe is not an executable asset load. Do not reconstruct
+  // its Request, lose its origin validator, or fill offline storage with
+  // timestamped copies. The real app.js offline path is unchanged.
+  if(url.origin===self.location.origin&&url.pathname===new URL("app.js",self.registration.scope).pathname&&
+    event.request.destination===""&&event.request.cache==="no-store"&&url.searchParams.get("mbProbe")==="version"&&
+    /^\d{13}$/.test(url.searchParams.get("t")||""))return;
+
   // A consent return is never a cache key and must not fall back to an old shell.
   if(event.request.mode==="navigate"&&url.origin==="https://stefanovillaggio8-dot.github.io"&&
      url.pathname==="/music-box/"&&(url.searchParams.get("state")||"").startsWith("mbste1.")){

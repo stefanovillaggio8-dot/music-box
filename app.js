@@ -15260,7 +15260,8 @@ async function _mbConfrontaCatalogoConWorker(silent=false){
     }
     // The published Gym list is longer than some stale Worker snapshots.
     // Honor Gym-only songs without deleting any track or moving playlists.
-    try{
+    // The static fallback already contains these same public playlist rows.
+    if(referenceSource==="Worker")try{
       const gymResponse=await fetch("./playlist.json",{cache:"no-store"});
       if(gymResponse.ok){
         const stored=await gymResponse.json();
@@ -24329,6 +24330,32 @@ avviso = document.createElement("div");
       void _aggiornaMusicBoxDaVersione();
     };
   }
+    let _mbVersionProbeSummary=null;
+    async function _mbReadVersionProbe(){
+      // Keep every network observation. Only a strong origin validator can
+      // save the unchanged body; no manifest hint can stand in for app.js.
+      const url="app.js?t="+Date.now()+"&mbProbe=version";
+      const previous=_mbVersionProbeSummary;
+      const etag=previous?.etag;
+      let r=await fetch(url,{cache:"no-store",...(etag?{headers:{"If-None-Match":etag}}:{})});
+      if(r.status===304){
+        const validated=r.headers.get("etag");
+        if(etag&&!r.redirected&&(!validated||validated===etag))return previous;
+        r=await fetch(url,{cache:"no-store"});
+      }else if(etag&&[400,412,428].includes(r.status)){
+        // Earlier release assets and intermediaries need not support validators.
+        r=await fetch(url,{cache:"no-store"});
+      }
+      if(!r.ok)return null;
+      const text=await r.text();
+      if(!text)return null;
+      const version=/APP_VERSION\s*=\s*"([\d.]+)"/.exec(text)?.[1]||"";
+      const validator=r.headers.get("etag")||"";
+      const summary={count:numeroBraniOnline(text),version,
+        etag:version&&!r.redirected&&/^"[\x21\x23-\x7e]{1,200}"$/.test(validator)?validator:""};
+      _mbVersionProbeSummary=summary.etag?summary:null;
+      return summary;
+    }
     function controllaAggiornamenti() {
       if (_stoControllando) return;
       if (document.hidden) return;              // non aggiorno la pagina che non guardi
@@ -24336,14 +24363,12 @@ avviso = document.createElement("div");
       _stoControllando = true;
       let miei = 0;
       try { miei = (typeof BUILTIN !== "undefined" && BUILTIN.length) ? BUILTIN.length : 0; } catch (e) { miei = 0; }
-      fetch("app.js?t=" + Date.now(), { cache: "no-store" })
-        .then((r) => r.ok ? r.text() : "")
-        .then((txt) => {
+      _mbReadVersionProbe()
+        .then((published) => {
           _stoControllando = false;
-          if (!txt) return;
-          const suoi = numeroBraniOnline(txt);
-          const m = /APP_VERSION\s*=\s*"([\d.]+)"/.exec(txt);
-          const versioneNuova = !!(m && m[1] !== String(APP_VERSION));
+          if (!published)return;
+          const {count:suoi,version}=published;
+          const versioneNuova=!!version&&version!==String(APP_VERSION);
           const braniNuovi = suoi > miei;
           if (!braniNuovi && !versioneNuova) {
         /* Niente di nuovo: la barra (se c'era) non deve restare appesa li'. */
@@ -24352,7 +24377,7 @@ avviso = document.createElement("div");
       }
 const che = [];
       if (braniNuovi) che.push((suoi - miei) + (suoi - miei === 1 ? " brano nuovo" : " brani nuovi"));
-          if (versioneNuova) che.push("versione " + (m ? m[1] : "?"));
+          if (versioneNuova) che.push("versione " + version);
           segnalaErrore("aggiornamento disponibile: " + che.join(" e ") +
             " (qui " + miei + " brani, online " + suoi + ")");
 
@@ -24382,7 +24407,7 @@ const che = [];
              volte in 45 secondi). Percio' lo riporto SOLO per le versioni,
              che sono rare, e con un segno che ricorda di non farlo due
              volte per la stessa versione: il ciclo non puo' tornare. */
-          const _versioneDaPrendere = m ? String(m[1]) : "";
+          const _versioneDaPrendere = version;
 
           /* Ste: "col volume basso non cambia nulla". Motivo: il telefono aveva
 
