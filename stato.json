@@ -19074,14 +19074,14 @@
     "a": "Ultimo"
    },
    "[\"quel filo che ci unisce\",\"ultimo\"]": {
-    "v": 14,
-    "s": 943,
+    "v": 15,
+    "s": 982,
     "t": "Quel filo che ci unisce",
     "a": "Ultimo"
    },
    "m:2026-12|[\"quel filo che ci unisce\",\"ultimo\"]": {
-    "v": 14,
-    "s": 1025,
+    "v": 15,
+    "s": 1074,
     "t": "Quel filo che ci unisce",
     "a": "Ultimo"
    },
@@ -19517,6 +19517,12 @@
     "t": "Photograph",
     "a": "Ed Sheeran"
    },
+   "m:2026-12|[\"photograph\",\"ed sheeran\"]": {
+    "v": 1,
+    "s": 99,
+    "t": "Photograph",
+    "a": "Ed Sheeran"
+   },
    "[\"la stella piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 24,
     "s": 1378,
@@ -19577,11 +19583,17 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"photograph\",\"ed sheeran\"]": {
+   "[\"all of me\",\"john legend\"]": {
     "v": 1,
-    "s": 99,
-    "t": "Photograph",
-    "a": "Ed Sheeran"
+    "s": 12,
+    "t": "All of Me",
+    "a": "John Legend"
+   },
+   "m:2026-12|[\"all of me\",\"john legend\"]": {
+    "v": 1,
+    "s": 19,
+    "t": "All of Me",
+    "a": "John Legend"
    },
    "[\"la stella piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 24,
@@ -19654,18 +19666,6 @@
     "s": 65,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "[\"all of me\",\"john legend\"]": {
-    "v": 1,
-    "s": 12,
-    "t": "All of Me",
-    "a": "John Legend"
-   },
-   "m:2026-12|[\"all of me\",\"john legend\"]": {
-    "v": 1,
-    "s": 19,
-    "t": "All of Me",
-    "a": "John Legend"
    },
    "[\"la stella piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 24,
