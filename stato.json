@@ -2982,8 +2982,8 @@
     "a": "nayt"
    },
    "[\"15 piani\",\"sfera ebbasta, marracash\"]": {
-    "v": 10,
-    "s": 778,
+    "v": 11,
+    "s": 806,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -4165,7 +4165,7 @@
    },
    "[\"hai visto mai\",\"frah quintale\"]": {
     "v": 17,
-    "s": 2128,
+    "s": 2182,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -4866,8 +4866,8 @@
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"15 piani\",\"sfera ebbasta, marracash\"]": {
-    "v": 6,
-    "s": 530,
+    "v": 7,
+    "s": 565,
     "t": "15 Piani",
     "a": "Sfera Ebbasta, Marracash"
    },
@@ -4969,7 +4969,7 @@
    },
    "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
     "v": 10,
-    "s": 994,
+    "s": 1048,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
