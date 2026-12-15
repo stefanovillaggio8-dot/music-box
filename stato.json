@@ -4200,8 +4200,8 @@
     "a": "thasup"
    },
    "[\"favola (live)\",\"moda\"]": {
-    "v": 14,
-    "s": 812,
+    "v": 15,
+    "s": 859,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4932,8 +4932,8 @@
     "a": "Tony Boy"
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
-    "v": 7,
-    "s": 467,
+    "v": 8,
+    "s": 516,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -13619,6 +13619,18 @@
     "t": "La musica non c'ÃÂ¨",
     "a": "Coez"
    },
+   "[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
+    "v": 1,
+    "s": 439,
+    "t": "Esistere (piÃ¹ di me)",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
+    "v": 1,
+    "s": 54,
+    "t": "Esistere (piÃ¹ di me)",
+    "a": "nayt"
+   },
    "m:2026-12|[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
     "v": 4,
     "s": 269,
@@ -14573,12 +14585,6 @@
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
-   "[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
-    "v": 1,
-    "s": 439,
-    "t": "Esistere (piÃ¹ di me)",
-    "a": "nayt"
-   },
    "m:2026-11|[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
     "v": 1,
     "s": 439,
@@ -14785,13 +14791,13 @@
    },
    "[\"esistere (più di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 49,
+    "s": 74,
     "t": "Esistere (più di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (più di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 54,
+    "s": 79,
     "t": "Esistere (più di me)",
     "a": "nayt"
    }
