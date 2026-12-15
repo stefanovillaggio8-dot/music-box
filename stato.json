@@ -12828,7 +12828,7 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"come un pittore\",\"modÃ \"]": {
-    "v": 1,
+    "v": 2,
     "s": 194,
     "t": "Come un pittore",
     "a": "ModÃ "
@@ -13987,13 +13987,13 @@
    },
    "[\"come un pittore\",\"modà\"]": {
     "v": 2,
-    "s": 139,
+    "s": 226,
     "t": "Come un pittore",
     "a": "Modà"
    },
    "m:2026-12|[\"come un pittore\",\"modà\"]": {
     "v": 2,
-    "s": 147,
+    "s": 234,
     "t": "Come un pittore",
     "a": "Modà"
    },
