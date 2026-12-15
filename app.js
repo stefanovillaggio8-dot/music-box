@@ -20741,8 +20741,9 @@ if (sicura) {
     for(const entry of saved){
       const o=MusicBoxSpotifyPlan.partialResumeObservation(entry,{owner,find});
       if(!o)continue;
-      const tag=JSON.stringify([owner,entry.id,entry.partialImport.signature,o.probable]);
-      if(!state.seen.has(tag))tasks.push({id:entry.id,tag,...o});
+      const generation=entry.partialImport.generation;
+      const tag=JSON.stringify([owner,entry.id,generation,entry.partialImport.signature,o.probable]);
+      if(!state.seen.has(tag))tasks.push({id:entry.id,generation,tag,...o});
       if(tasks.length>=2)break; // bounded; no periodic traffic or unbounded catalog work
     }
     if(!tasks.length)return;
@@ -20762,7 +20763,7 @@ if (sicura) {
             if(!active()||!plan.selected.every(unchanged))return 0;
             const all=LS.get("mb.state",{})||{},base=all[owner]||{};
             const list=Array.isArray(base.playlists)?base.playlists:[];
-            if(!list.some(p=>p?.id===task.id))return 0; // deleted while running: never resurrect
+            if(!list.some(p=>p?.id===task.id&&p.partialImport?.generation===task.generation))return 0; // deleted while running: never resurrect
             const merged=MusicBoxSpotifyPlan.mergePartialLocalPlaylist(list,task.preview,plan);
             if(merged.mode!=="updated"||!merged.added)return 0;
             const next={...all,[owner]:{...base,playlists:merged.playlists}};

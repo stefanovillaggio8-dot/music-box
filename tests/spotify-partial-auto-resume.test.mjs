@@ -22,3 +22,8 @@ test("manual order edits, missing local profile ownership and old records cannot
  assert.equal(plan.partialResumeObservation(noProof,{owner:"Ste",find:()=>[]}),null);
  assert.equal(plan.partialResumeObservation(saved,{owner:"Ste",find:()=>[{profile:"Diego",id:"a",file:"a.mp3"}]}),null);
 });
+test("recreating the same canonical source never reuses a prior automatic generation",()=>{
+  const existing=save(),recreated=save();
+  assert.equal(existing.id,recreated.id);
+  assert.notEqual(existing.partialImport.generation,recreated.partialImport.generation);
+});
