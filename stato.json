@@ -19075,7 +19075,7 @@
    },
    "[\"quel filo che ci unisce\",\"ultimo\"]": {
     "v": 14,
-    "s": 939,
+    "s": 943,
     "t": "Quel filo che ci unisce",
     "a": "Ultimo"
    },
@@ -19111,7 +19111,7 @@
    },
    "[\"il bambino che contava le stelle\",\"ultimo\"]": {
     "v": 21,
-    "s": 1129,
+    "s": 1159,
     "t": "Il bambino che contava le stelle",
     "a": "Ultimo"
    },
@@ -19141,7 +19141,7 @@
    },
    "m:2026-12|[\"il bambino che contava le stelle\",\"ultimo\"]": {
     "v": 21,
-    "s": 1253,
+    "s": 1284,
     "t": "Il bambino che contava le stelle",
     "a": "Ultimo"
    },
@@ -19511,6 +19511,12 @@
     "t": "Mancavi tu",
     "a": "Peppe Soks e Janax"
    },
+   "[\"photograph\",\"ed sheeran\"]": {
+    "v": 1,
+    "s": 93,
+    "t": "Photograph",
+    "a": "Ed Sheeran"
+   },
    "[\"la stella piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 24,
     "s": 1378,
@@ -19571,9 +19577,9 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "[\"photograph\",\"ed sheeran\"]": {
+   "m:2026-12|[\"photograph\",\"ed sheeran\"]": {
     "v": 1,
-    "s": 93,
+    "s": 99,
     "t": "Photograph",
     "a": "Ed Sheeran"
    },
@@ -19649,11 +19655,17 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"photograph\",\"ed sheeran\"]": {
+   "[\"all of me\",\"john legend\"]": {
     "v": 1,
-    "s": 99,
-    "t": "Photograph",
-    "a": "Ed Sheeran"
+    "s": 12,
+    "t": "All of Me",
+    "a": "John Legend"
+   },
+   "m:2026-12|[\"all of me\",\"john legend\"]": {
+    "v": 1,
+    "s": 19,
+    "t": "All of Me",
+    "a": "John Legend"
    },
    "[\"la stella piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 24,
@@ -19726,18 +19738,6 @@
     "s": 65,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "[\"all of me\",\"john legend\"]": {
-    "v": 1,
-    "s": 12,
-    "t": "All of Me",
-    "a": "John Legend"
-   },
-   "m:2026-12|[\"all of me\",\"john legend\"]": {
-    "v": 1,
-    "s": 19,
-    "t": "All of Me",
-    "a": "John Legend"
    },
    "[\"la stella piÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 24,
