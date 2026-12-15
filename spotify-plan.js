@@ -73,5 +73,87 @@
     const q=[t?.artists?.[0],t?.title,"official audio"].filter(Boolean).join(" ");
     return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);
   }
-  return {link,row,nextCursor,load,youtubeSearch};
+  // References only. Authoritative position is not implied by Embed display order.
+  async function selectPartialPlaylistTracks(preview,{owner,find,recheck,prove,active,progress=()=>{}}){
+    if(!owner||preview?.method!=="playlist-embed"||preview.complete!==false||preview.total!==null||
+       preview.positionBasis!=="embed-order"||!Array.isArray(preview.tracks)||preview.tracks.length>100||
+       preview.trackCount!==preview.tracks.length||preview.tracks.some((r,i)=>!r||r.position!==i+1))
+      throw Error("Anteprima Spotify non verificabile.");
+    const selected=[],missing=[],proofs=new Map();
+    const report=(r,state)=>{if(active())progress({position:r.position,state,checked:selected.length+missing.length,observed:preview.tracks.length});};
+    for(const r of preview.tracks){
+      if(!active())throw Error("Importazione interrotta.");
+      if(r.unavailable||!ID.test(r.id||"")||!Number.isSafeInteger(r.durationMs)||r.durationMs<1000){
+        missing.push({position:r.position,reason:"metadati insufficienti"});report(r,"missing");continue;
+      }
+      const rows=find(r.id).filter(x=>x.profile===owner);
+      const x=rows.length===1?rows[0]:null;
+      if(!x||!x.file){missing.push({position:r.position,reason:"nessuna copia esatta in questo profilo"});report(r,"missing");continue;}
+      const k=x.id+"|"+x.file+"|"+r.durationMs;
+      if(!proofs.has(k))proofs.set(k,Promise.resolve(prove(x,r.durationMs)));
+      if(!await proofs.get(k)){
+        missing.push({position:r.position,reason:"versione audio non verificata"});report(r,"missing");continue;
+      }
+      if(!active())throw Error("Importazione interrotta.");
+      selected.push({position:r.position,id:x.id,file:x.file,spotifyId:r.id});report(r,"ready");
+    }
+    if(!active()||selected.some(x=>!recheck(x)))throw Error("Il profilo o la libreria sono cambiati. Riprova.");
+    return {selected,missing,observed:preview.tracks.length,total:null,complete:false};
+  }
+  function mergePartialLocalPlaylist(playlists,preview,report){
+    if(!Array.isArray(playlists)||!ID.test(preview?.id||"")||preview.method!=="playlist-embed"||
+        preview.complete!==false||preview.total!==null||preview.positionBasis!=="embed-order"||
+        !Array.isArray(preview.tracks)||preview.tracks.length!==report?.observed||preview.tracks.length>100||
+        report.complete!==false||report.total!==null||!Array.isArray(report.selected)||!Array.isArray(report.missing))
+      throw Error("Selezione parziale non verificabile.");
+    const seen=new Set(), signature=preview.tracks.map((r,i)=>{
+      if(!r||r.position!==i+1)throw Error("Ordine della sorgente non verificabile.");
+      return !r.unavailable&&ID.test(r.id||"")?r.id:null;
+    });
+    let last=0;
+    for(const row of report.selected){
+      if(!row||!Number.isInteger(row.position)||row.position<=last||
+         signature[row.position-1]!==row.spotifyId||!ID.test(row.spotifyId||"")||
+         typeof row.id!=="string"||!row.id||row.id.length>160)
+        throw Error("Ordine del riuso non verificabile.");
+      seen.add(row.position);last=row.position;
+    }
+    for(const row of report.missing){
+      if(!row||!Number.isInteger(row.position)||row.position<1||row.position>signature.length||seen.has(row.position))
+        throw Error("Stato delle posizioni non verificabile.");
+      seen.add(row.position);
+    }
+    if(seen.size!==signature.length)throw Error("Stato delle posizioni incompleto.");
+    const id="pl-pc2-partial-spotify-"+preview.id;
+    const matches=playlists.filter(x=>String(x?.id||"").startsWith("pl-pc2-partial-")&&x.partialImport?.sourceId===preview.id);
+    if(matches.length>1)throw Error("Più selezioni esistenti: nessuna è stata modificata.");
+    const old=matches[0];
+    const tracks=report.selected.map(x=>x.id);
+    const evidence={sourceId:preview.id,positionBasis:"embed-order",observed:signature.length,total:null,complete:false,
+      signature,selected:report.selected.map(x=>({position:x.position,id:x.id})),missing:report.missing};
+    if(old){
+      const previous=old.partialImport;
+      if(!Array.isArray(previous.signature)||previous.signature.length>signature.length||
+          previous.signature.some((x,i)=>x!==signature[i]))
+        throw Error("L’anteprima è cambiata. La playlist salvata non è stata modificata.");
+      if(!Array.isArray(previous.selected)||!Array.isArray(old.tracks)||old.tracks.length!==previous.selected.length||
+          old.tracks.some((x,i)=>x!==previous.selected[i]?.id))
+        throw Error("La playlist è stata modificata manualmente. Le tue modifiche restano intatte.");
+      const indexed=new Map(evidence.selected.map(x=>[x.position,x.id]));
+      if(previous.selected.some(x=>indexed.get(x.position)!==x.id))
+        throw Error("Una registrazione precedente non è più verificabile o disponibile. Playlist invariata.");
+      if(JSON.stringify(previous)===JSON.stringify(evidence))return {mode:"unchanged",playlist:old,playlists,added:0};
+      const updated={...old,tracks,partialImport:evidence};
+      return {mode:"updated",playlist:updated,playlists:playlists.map(x=>x===old?updated:x),added:tracks.length-old.tracks.length};
+    }
+    if(!tracks.length)return {mode:"none",playlist:null,playlists,added:0};
+    if(playlists.some(x=>x?.id===id))throw Error("Identificativo playlist già utilizzato.");
+    const base=short(preview.title,155)+" (parziale)";
+    let name=base;
+    const names=new Set(playlists.map(x=>String(x?.name||"").trim().toLowerCase()));
+    for(let i=2;names.has(name.toLowerCase());i++)name=base+" "+i;
+    const playlist={id,name,tracks,partialImport:evidence};
+    return {mode:"created",playlist,playlists:[...playlists,playlist],added:tracks.length};
+  }
+  return {link,row,nextCursor,load,youtubeSearch,selectPartialPlaylistTracks,mergePartialLocalPlaylist};
 });

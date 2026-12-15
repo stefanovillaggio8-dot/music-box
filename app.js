@@ -20699,6 +20699,96 @@ if (sicura) {
       submit();
     });
   }
+  function _pcOfferPartialSpotifyReuse(owner,key,ref,preview,active,status,result){
+    if(!key||preview.id!==ref.id||preview.method!=="playlist-embed"||preview.positionBasis!=="embed-order"||
+       !Array.isArray(preview.tracks)||!preview.tracks.length||!MusicBoxSpotifyPlan.selectPartialPlaylistTracks||
+       !MusicBoxSpotifyPlan.mergePartialLocalPlaylist)return;
+    const existing=LS.get("mb.state",{})?.[owner]?.playlists;
+    const wasOptedIn=Array.isArray(existing)&&existing.some(x=>
+      String(x?.id||"").startsWith("pl-pc2-partial-")&&x.partialImport?.sourceId===ref.id);
+    const save=_pcSpotifyButton(wasOptedIn?"Aggiorna la playlist parziale":"Crea playlist parziale coi brani già presenti",async()=>{
+      const current=()=>active()&&result.contains(save)&&!document.hidden&&$("cloudPanel")?.hidden===false&&$("pcSyncPanel")?.open===true;
+      if(!current()||save.disabled)return;
+      save.disabled=true;
+      status.textContent="Controllo le copie già disponibili e l’identità dei file…";
+      const progress=document.createElement("progress");
+      progress.setAttribute("aria-label","Verifica delle copie già disponibili nella libreria");
+      progress.max=preview.tracks.length;progress.value=0;result.append(progress);
+      try{
+        const fetchJson=async url=>{
+          const response=await fetch(url,{credentials:"omit",redirect:"error",cache:"no-cache",
+            referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000),headers:{accept:"application/json"}});
+          if(!response.ok)throw Error("Prova dei file momentaneamente non disponibile.");
+          return response.json();
+        };
+        let details;
+        const readDetails=()=>details??=Promise.all([
+          fetchJson("spotify-reuse-audio-proof.json?v="+encodeURIComponent(APP_VERSION)),
+          fetchJson("https://api.github.com/repos/stefanovillaggio8-dot/music-box-brani/git/trees/main?recursive=1")
+        ]).then(([proof,tree])=>{
+          if(proof?.version!==1||!proof.files||tree?.truncated!==false||!Array.isArray(tree.tree)||tree.tree.length>12000)
+            throw Error("Prova dei file incompleta.");
+          return {proof:proof.files,files:new Map(tree.tree.filter(x=>x.type==="blob").map(x=>[x.path,x.sha]))};
+        });
+        const find=id=>_pcFindExactSpotifyMatches(owner,id).filter(t=>t.profile===owner);
+        const plan=await MusicBoxSpotifyPlan.selectPartialPlaylistTracks(preview,{owner,find,active:current,
+          progress:({position,state,checked,observed})=>{
+            if(!current())return;
+            progress.value=checked;
+            status.textContent="Verifica "+checked+"/"+observed+" · voce "+position+
+              (state==="ready"?" collegabile al file già presente.":" non aggiunta.");
+          },
+          recheck:r=>{
+            const candidates=find(r.spotifyId);
+            return candidates.length===1&&candidates[0].id===r.id&&candidates[0].file===r.file;
+          },
+          prove:async(t,duration)=>{
+            const number=/^songs\/track-([1-9]\d{0,9})\.mp3$/.exec(t.file)?.[1];
+            if(!number||_urlDelBrano(t)!=="https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/"+t.file)return false;
+            const {proof,files}=await readDetails(), row=proof[number];
+            return Array.isArray(row)&&/^[a-f0-9]{40}$/.test(row[0])&&files.get(t.file)===row[0]&&
+              Number.isSafeInteger(row[1])&&Math.abs(row[1]-duration)<=3500;
+          }});
+        if(!current())return;
+        const saveLocal=()=>{
+          if(!current())return null;
+          if(plan.selected.some(x=>{const f=find(x.spotifyId);return f.length!==1||f[0].id!==x.id||f[0].file!==x.file;}))
+            throw Error("La disponibilità dei brani è cambiata. Riprova.");
+          const all=LS.get("mb.state",{})||{},base=all[owner]||{};
+          const old=Array.isArray(base.playlists)?base.playlists:[];
+          const merged=MusicBoxSpotifyPlan.mergePartialLocalPlaylist(old,preview,plan);
+          if(merged.mode==="created"||merged.mode==="updated"){
+            const state={...all,[owner]:{...base,playlists:merged.playlists}};
+            if(!LS.set("mb.state",state))throw Error("Impossibile salvare la playlist su questo dispositivo.");
+            _statoInMemoria=state;playlists=merged.playlists;
+            _aggiornaBadgePlaylist();
+          }
+          return merged;
+        };
+        const merged=navigator.locks?.request
+          ?await navigator.locks.request("musicbox-partial-playlist:"+owner,saveLocal):saveLocal();
+        if(!merged||!current())return;
+        if(merged.mode==="none"){status.textContent="Nessuna registrazione esatta e verificabile in questo profilo. Nessuna playlist creata.";return;}
+        if(merged.mode==="unchanged"){status.textContent="Playlist parziale invariata: nessun brano nuovo verificato.";return;}
+        status.textContent=(merged.mode==="updated"?"Playlist parziale aggiornata":"Playlist parziale salvata")+
+          " solo su questo dispositivo: "+plan.selected.length+" di "+plan.observed+" voci osservate. Totale Spotify non confermato.";
+        if(plan.missing.length){
+          const box=document.createElement("details"),head=document.createElement("summary"),list=document.createElement("ul");
+          head.textContent="Voci non aggiunte ("+plan.missing.length+")";box.append(head,list);
+          for(const row of plan.missing){
+            const entry=document.createElement("li"),title=preview.tracks[row.position-1]?.title;
+            entry.textContent="Voce Embed "+row.position+(title?": "+title:"")+" · "+row.reason;
+            list.append(entry);
+          }
+          result.append(box);
+        }
+        save.remove();
+      }catch(error){if(current())status.textContent=error.message||"Riuso delle copie esistenti non riuscito.";}
+      finally{save.disabled=false;progress.remove();}
+    });
+    result.append(save);
+    if(wasOptedIn)queueMicrotask(()=>{if(active()&&result.contains(save))save.click();});
+  }
   async function _pcReadSpotifyPreview(owner,key,canonical){
     if(key){
       try{return (await _pcSyncCall(owner,key,"spotify-preview",{link:canonical})).preview;}
@@ -20751,6 +20841,7 @@ if (sicura) {
         }
         result.append(label," · ",a);if(details)result.append(details);
         const embed=ref.kind==="playlist"&&preview.method==="playlist-embed";
+        if(embed&&preview.complete===false)_pcOfferPartialSpotifyReuse(owner,key,ref,preview,active,status,result);
         if(embed&&preview.complete===true&&key&&Array.isArray(preview.tracks)&&preview.tracks.length){
           const tracks=preview.tracks, total=tracks.length;
           const save=_pcSpotifyButton("Salva elenco ("+total+" voci)",async()=>{
@@ -21982,7 +22073,8 @@ function _unisciPlaylistCondivise(arrivate,daWorker=false) {
      ricompaiono in libreria. */
   let nuove = 0;
   for (const p of arrivate) {
-    if (!p || !p.name) continue;
+    if (!p || !p.name || String(p.id||"").startsWith("pl-pc2-partial-")) continue;
+    if (playlists.some(x=>String(x.id||"").startsWith("pl-pc2-partial-")&&String(x.name||"").trim().toLowerCase()===String(p.name).trim().toLowerCase())) continue;
     if (_playlistCercata(p.name)) {
       const gia = _playlistCercata(p.name);
       if(daWorker&&!_playlistDaSincronizzare){
