@@ -1,0 +1,7 @@
+# Music Box — consolidamento dei controlli storici
+
+Base esatta: `dba7b62cf8ee5356a59958e9c0d41ad30d650192`. Il primo giro ha riprodotto i 13 fallimenti preesistenti (14/27). Le correzioni in questo ramo toccano solo il codice di test: firma aggiornata delle funzioni di sincronizzazione, rendering incrementale, nome cache con suffisso, e funzione reale di identità dei brani nel banco prova. **27/27** dopo l'adeguamento sul PC Windows. Lo stesso test logico distingue ID pubblicati e deduplica i doppioni locali; i test di eliminazione e ripristino esercitano la conferma da rilettura e l'isolamento tra profili. Non equivalgono a un collaudo Safari o iPhone fisico.
+
+Il candidato Windows fase 5 `581744cd63def6d811b2f1c501305bb1363a429a` ha superato **23 prove** runner/Cron/preflight e **7 prove** su Workerd con SQLite nativo. Il banco conversione sullo stesso Windows ha verificato 110,009 s di inattività: tre messaggi WebSocket, zero claim periodici e timestamp di presenza invariato; il Durable Object si è ibernato. Il lavoro di prova è stato preso in carico in 16 ms e completato in 1.026 ms, con un MP3 da 5.640 byte realmente convertito e decodificato. Sorgente WAV generata e Publisher simulato; nessun brano utente, servizio installato, Cloudflare o iPhone sottoposto a modifiche.
+
+Il rilascio resta subordinato al rollback reale con socket aperto, ai collaudi iPhone/PC spento e alle misurazioni Cloudflare comparabili dopo l'attivazione. Nessuna modifica alla produzione o a Veloura.

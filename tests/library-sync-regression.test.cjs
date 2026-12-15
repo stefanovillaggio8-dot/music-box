@@ -18,7 +18,7 @@ test("removing only from library does not send contradictory playlist markers",(
  assert.match(choose,/_salvaStatoCondiviso\(\)/);
 });
 test("worker state is authoritative even when its data is unchanged",()=>{
- const loader=excerpt("async function _caricaStatoCondiviso(", "async function _applicaStatoCondiviso(");
+ const loader=excerpt("function _caricaStatoCondiviso(", "async function _applicaStatoCondiviso(");
  assert.ok(loader.includes("await _applicaStatoCondiviso(jw.stato,true);"));
  assert.ok(loader.includes("return;"));
  const segment=loader.slice(loader.indexOf("await _applicaStatoCondiviso(jw.stato,true);"),
@@ -35,8 +35,8 @@ test("pending phone-only playlist choices survive a stale cloud response",()=>{
  assert.match(src,/confirmedRemoves=new Set\(sent.soloInPlaylistRimossi\|\|\[\]\)/);
 });
 test("fresh Worker playlists may shrink after deletion, static JSON cannot resurrect them",()=>{
- const merge=excerpt("function _unisciPlaylistCondivise(", "async function _caricaPlaylistCondivise(");
- const fetch=excerpt("async function _caricaPlaylistCondivise(", "let _gymInvioUltimo");
+ const merge=excerpt("function _unisciPlaylistCondivise(", "function _caricaPlaylistCondivise(");
+ const fetch=excerpt("function _caricaPlaylistCondivise(", "let _gymInvioUltimo");
  assert.match(merge,/if\(daWorker&&!_playlistDaSincronizzare\)/);
  assert.match(merge,/gia\.tracks=newIds/);
  assert.match(fetch,/if\(workerValido\)/);
@@ -54,16 +54,16 @@ test("mobile phone library pages stay bounded, and all tracks remain searchable"
  assert.equal(make(list,"Ste|library",true).more,true);
  assert.equal(make(list,"Diego|playlist",true).rows.length,84);
  assert.equal(make(list,"Diego|playlist",false).rows.length,1450);
- assert.match(src,/displayed\.forEach\(\(t\) =>/);
+ assert.match(src,/displayed\.map\(\(t,i\)=>/);
  assert.match(src,/new IntersectionObserver\(/);
  assert.match(src,/Carica altri brani/);
- assert.match(src,/list\.length-displayed\.length/);
+ assert.match(src,/totalRows-displayed\.length/);
  assert.doesNotMatch(worker,/caches\.delete\(cacheBraniName\(\)\)/);
 });
 
 test("worker playlist snapshots may shrink the gym without losing custom IDs",()=>{
  const code=excerpt("function _unisciPlaylistCondivise(",
-  "async function _caricaPlaylistCondivise(");
+  "function _caricaPlaylistCondivise(");
  const make=(pending=false)=>{
   let playlists=[{name:"gym",id:"pl-gym",nascosta:true,nascostaDa:"Ste",
    tracks:["b-track-1","yt-abc123","b-track-2"]}],changes=0;
@@ -157,7 +157,6 @@ test("stale local duplicate markers cannot hide unique shared tracks",()=>{
   "const profile='Ste',DEFAULT_PROFILE='Ste';"+
   "const _duplicatiLocali=()=>['b-track-7'];"+
   "const writeProfileState=(name,value)=>updates.push({name,value});"+
-  "const stessoBrano=(a,b)=>a.title===b.title&&a.artist===b.artist;"+
   "const _haRinomina=()=>false,_spostaRinomina=()=>{};"+
   "const segnalaErrore=()=>{};"+code+"return _unisciDuplicatiLocali;")(updates);
  const all=[
@@ -179,7 +178,7 @@ test("standalone iPhone PWA reloads fresh Gym metadata without purging offline M
  assert.ok(gym.tracks.length>=20,"real Gym-only playlist must stay available");
  assert.match(worker,/\.\/playlist\.json/);
  assert.match(worker,/const sempreFresco = \/versione\\.json\$\|stato\\.json\$\|playlist\\.json\$/);
- const fresh=excerpt("async function _caricaPlaylistCondivise()", "let _gymInvioUltimo");
+ const fresh=excerpt("function _caricaPlaylistCondivise()", "let _gymInvioUltimo");
  assert.match(fresh,/gymCompletaSulWorker/);
  assert.match(fresh,/if\(!_playlistDaSincronizzare\)/);
  assert.match(fresh,/current\.nascosta!==true/);
@@ -225,7 +224,7 @@ test("Safari and installed PWA use the same deployed Music Box release",()=>{
  assert.match(version,/^\d+\.\d+$/);
  assert.ok(src.includes('const APP_VERSION = "'+version+'"'));
  assert.ok(html.includes('app.js?v='+revision));
- assert.ok(worker.includes('const CACHE = "spotifynonavraiimieisoldi-v'+revision+'"'));
+ assert.ok(worker.includes('const CACHE = "spotifynonavraiimieisoldi-v'+revision+'-steoauth1"'));
  assert.ok(html.includes('mix-intelligente.js?v='+revision));
 });
 
@@ -240,8 +239,8 @@ test("PWA copies absent on cloud are published once without restoring deleted so
 
 
 test("manual catalog synchronization re-requests fresh cloud audio and cloud copies",()=>{
- const load=excerpt("async function loadAll(forceRemote=false)", "/* L'indice pubblicato contiene solo gli ID LRCLIB");
- assert.match(load,/const ownLinks=await _ytBraniDalCloud\(_nomeYT,forceRemote\)/);
+ const load=excerpt("async function loadAll(forceRemote=false,localFirst=false)", "/* L'indice pubblicato contiene solo gli ID LRCLIB");
+ assert.match(load,/const ownLinks=localFirst\?[^;]+:await _ytBraniDalCloud\(_nomeYT,forceRemote\)/);
  assert.match(load,/await _ytCopieDaAltriProfili\(_nomeYT,forceRemote\)/);
  const copy=excerpt("async function _ytCopieDaAltriProfili(owner,force=false)", "function _ytFondiBozze");
  assert.match(copy,/await _ytBraniDalCloud\(name,force\)/);
@@ -310,7 +309,7 @@ test("cloud network errors keep the last complete playlist and permit immediate 
 });
 test("a failed cloud response cannot erase already loaded playable YouTube music",()=>{
  const update=excerpt("function _ytAggiornaVociLibreria(entries, owner, draw=false)",
-  "async function loadAll(forceRemote=false)");
+  "async function loadAll(forceRemote=false,localFirst=false)");
  const cloud={id:"yt-75qIYkMUGVE",source:"cloud-audio",profile:"Ste",
   file:"cloud/youtube-75qIYkMUGVE.mp3",url:"https://example.test/audio"};
  const main={id:"b-track-10",file:"songs/track-10.mp3",source:"published",profile:"Ste"};
@@ -358,9 +357,8 @@ test("catalog retains distinct published song IDs even with identical renamed ti
  const merge=new Function("profile",
    "const DEFAULT_PROFILE='Ste';"+
    "const _duplicatiLocali=()=>[],writeProfileState=()=>{},segnalaErrore=()=>{};"+
-   "const stessoBrano=(a,b)=>a.title===b.title&&a.artist===b.artist;"+
    "const _haRinomina=()=>false;"+
-   reducer+"return _unisciDuplicatiLocali;")("Ste");
+    excerpt("function _normalizzaIdentita(s)", "function _titoloSenzaArtista")+reducer+"return _unisciDuplicatiLocali;")("Ste");
  const rows=[
   {id:"b-track-28",title:"Amelie",artist:"Kid Yugi",profile:"Ste",builtin:true},
   {id:"b-track-205",title:"Amelie",artist:"Kid Yugi",profile:"Ste",builtin:true},
@@ -377,7 +375,7 @@ test("catalog retains distinct published song IDs even with identical renamed ti
 test("237 PC vs 240 phone: three local deletions missing from Worker are queued without altering files",()=>{
  const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
  const a=app.indexOf('  const _mbUltimaLetturaWorker={');
- const b=app.indexOf('  async function _caricaStatoCondiviso()',a);
+ const b=app.indexOf('  function _caricaStatoCondiviso()',a);
  assert.ok(a>0&&b>a);
  const source=app.slice(a,b);
  const records=Object.fromEntries([
@@ -421,7 +419,7 @@ test("237 PC vs 240 phone: three local deletions missing from Worker are queued 
 test("a deliberate remote restore wins over stale phone deletions and preserves other profiles",()=>{
  const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
  const a=app.indexOf('  const _mbUltimaLetturaWorker={');
- const b=app.indexOf('  async function _caricaStatoCondiviso()',a);
+ const b=app.indexOf('  function _caricaStatoCondiviso()',a);
  const source=app.slice(a,b);
  const db=new Map([["mb.eliminati",{
   "Ste.b-track-2":1,"Ste.b-track-4":1,"Ste.b-track-5":1,
@@ -447,7 +445,7 @@ test("a deliberate remote restore wins over stale phone deletions and preserves 
 test("HTTP 200 is not enough: retries keep only unconfirmed deletions until GET validates",async()=>{
  const app=fs.readFileSync(path.join(__dirname,"..","app.js"),"utf8");
  const a=app.indexOf('  const _mbUltimaLetturaWorker={');
- const b=app.indexOf('  async function _caricaStatoCondiviso()',a);
+ const b=app.indexOf('  function _caricaStatoCondiviso()',a);
  const src=app.slice(a,b);
  let requested="";
  const make=remote=>new Function("fetch",

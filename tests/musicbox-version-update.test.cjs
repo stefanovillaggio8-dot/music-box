@@ -10,7 +10,7 @@ test("release JSON, displayed build, page assets and service worker share one ve
   const stamp=versione.replace(".","");
   const app=read("app.js"),html=read("index.html"),sw=read("sw.js");
   assert.equal(app.match(/\bconst APP_VERSION\s*=\s*"([^"]+)"/)?.[1],versione);
-  assert.equal(sw.match(/\bconst CACHE\s*=\s*"[^"]*-v(\d+)"/)?.[1],stamp);
+  assert.equal(sw.match(/\bconst CACHE\s*=\s*"[^"]*-v(\d+)(?:-steoauth1)?"/)?.[1],stamp);
   for (const asset of ["app.js","style.css","upload-outbox.js","playlist-file.js","spotify-plan.js","mix-intelligente.js"]){
     const src=html.match(new RegExp(asset.replace(".","\\.")+'\\?v=([^"]+)'))?.[1]?.replaceAll("&amp;","&");
     assert.ok(src?.startsWith(stamp),"missing current HTML query for "+asset);
