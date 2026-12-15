@@ -6798,8 +6798,8 @@
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 2,
-    "s": 179,
+    "v": 3,
+    "s": 249,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -7957,7 +7957,7 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 3,
-    "s": 249,
+    "s": 264,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -12473,6 +12473,18 @@
     "t": "Esistere (piÃÂ¹ di me)",
     "a": "nayt"
    },
+   "[\"scale\",\"night skinny, luchÃÂ¨\"]": {
+    "v": 6,
+    "s": 708,
+    "t": "Scale",
+    "a": "Night Skinny, LuchÃÂ¨"
+   },
+   "m:2026-12|[\"scale\",\"night skinny, luchÃÂ¨\"]": {
+    "v": 4,
+    "s": 288,
+    "t": "Scale",
+    "a": "Night Skinny, LuchÃÂ¨"
+   },
    "m:2026-12|[\"torna da me\",\"luchÃÂÃÂ¨\"]": {
     "v": 2,
     "s": 184,
@@ -12660,8 +12672,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
-    "v": 3,
-    "s": 338,
+    "v": 4,
+    "s": 417,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
@@ -13433,12 +13445,6 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂ "
    },
-   "[\"scale\",\"night skinny, luchÃÂ¨\"]": {
-    "v": 6,
-    "s": 708,
-    "t": "Scale",
-    "a": "Night Skinny, LuchÃÂ¨"
-   },
    "m:2026-11|[\"scale\",\"night skinny, luchÃÂ¨\"]": {
     "v": 2,
     "s": 438,
@@ -13594,12 +13600,6 @@
     "s": 332,
     "t": "fragile",
     "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"scale\",\"night skinny, luchÃÂ¨\"]": {
-    "v": 4,
-    "s": 288,
-    "t": "Scale",
-    "a": "Night Skinny, LuchÃÂ¨"
    },
    "m:2026-12|[\"lasciami\",\"modÃÂ \"]": {
     "v": 4,
@@ -13831,13 +13831,13 @@
    },
    "[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
     "v": 4,
-    "s": 400,
+    "s": 426,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
    "m:2026-12|[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
     "v": 4,
-    "s": 417,
+    "s": 444,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
@@ -14034,14 +14034,14 @@
     "a": "Coez"
    },
    "[\"labirinto\",\"luchè\"]": {
-    "v": 2,
-    "s": 202,
+    "v": 3,
+    "s": 250,
     "t": "Labirinto",
     "a": "Luchè"
    },
    "m:2026-12|[\"labirinto\",\"luchè\"]": {
-    "v": 2,
-    "s": 211,
+    "v": 3,
+    "s": 265,
     "t": "Labirinto",
     "a": "Luchè"
    },
