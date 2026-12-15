@@ -2605,7 +2605,7 @@
    },
    "[\"occhi mei\",\"thasup, mara sattei\"]": {
     "v": 10,
-    "s": 811,
+    "s": 833,
     "t": "OCCHI MEI",
     "a": "thasup, Mara Sattei"
    },
@@ -5287,7 +5287,7 @@
    },
    "m:2026-12|[\"occhi mei\",\"thasup, mara sattei\"]": {
     "v": 4,
-    "s": 313,
+    "s": 335,
     "t": "OCCHI MEI",
     "a": "thasup, Mara Sattei"
    },
@@ -14058,14 +14058,14 @@
     "a": "Guè"
    },
    "[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 1,
-    "s": 113,
+    "v": 2,
+    "s": 172,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 1,
-    "s": 117,
+    "v": 2,
+    "s": 180,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
