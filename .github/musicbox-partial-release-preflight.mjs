@@ -4,7 +4,7 @@ const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 export async function inspect({account,token,fetcher=fetch}){
   if(!/^[a-f0-9]{32}$/i.test(account||"")||!token)throw Error("protected_credentials_unavailable");
   const home="https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/";
-  const paths=["workers/musicbox-sync/versions/latest","scripts/musicbox-sync/deployments","scripts/musicbox-sync/schedules"];
+  const paths=["workers/musicbox-sync/versions/latest","scripts/musicbox-sync/deployments","scripts/musicbox-cloud-cron/schedules","scripts/musicbox-cloud-cron/deployments"];
   async function get(path){
     let r;
     try{r=await fetcher(home+path,{method:"GET",redirect:"error",signal:AbortSignal.timeout(8000),
@@ -15,21 +15,26 @@ export async function inspect({account,token,fetcher=fetch}){
     return {status:r.status,codes:Array.isArray(body?.errors)?body.errors.map(e=>e?.code).filter(Number.isInteger):[],
       data:r.ok&&body?.success===true?body.result:undefined};
   }
-  const [fresh,deploy,cron]=await Promise.all(paths.map(get));
+  const [fresh,deploy,cron,launcher]=await Promise.all(paths.map(get));
   const active=deploy.data?.deployments?.[0], singleton=Array.isArray(active?.versions)&&active.versions.length===1&&active.versions[0].percentage===100;
   const activeId=singleton&&uuid.test(active.versions[0].version_id)?active.versions[0].version_id:null;
   const latestId=uuid.test(fresh.data?.id||"")?fresh.data.id:null;
   const scheduleList=Array.isArray(cron.data)?cron.data:cron.data?.schedules;
-  const cronPreserved=Array.isArray(scheduleList)&&scheduleList.some(x=>x?.cron==="2-59/10 * * * *");
+  const cronExpressions=Array.isArray(scheduleList)?scheduleList.map(x=>typeof x?.cron==="string"?x.cron.trim().replace(/\s+/g," "):"").filter(x=>/^[\d*,\/-]+(?: [\d*,\/-]+){4}$/.test(x)):[];
+  const cronPreserved=cronExpressions.length===1&&cronExpressions[0]==="2-59/10 * * * *";
+  const launch=launcher.data?.deployments?.[0]?.versions;
+  const launcherPinned=Array.isArray(launch)&&launch.length===1&&launch[0].percentage===100&&
+    uuid.test(launch[0].version_id||"")&&launch[0].version_id.startsWith("665d6e2a-");
+
   return {latestStatus:fresh.status,deploymentsStatus:deploy.status,schedulesStatus:cron.status,
     latestCodes:fresh.codes,deploymentsCodes:deploy.codes,schedulesCodes:cron.codes,
     oneHundredPercent:Boolean(singleton),latestEqualsActive:Boolean(activeId&&activeId===latestId),
-    pinnedBaselineActive:activeId===expected,cronKnownPresent:cronPreserved};
+    pinnedBaselineActive:activeId===expected,cronKnownPresent:cronPreserved,cronExpressions,launcherPinned,launcherStatus:launcher.status};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   try{
     const out=await inspect({account:process.env.CLOUDFLARE_ACCOUNT_ID,token:process.env.CLOUDFLARE_API_TOKEN});
     console.log(JSON.stringify(out));
-    if(!out.latestEqualsActive||!out.pinnedBaselineActive||!out.cronKnownPresent)process.exitCode=1;
+    if(!out.latestEqualsActive||!out.pinnedBaselineActive||!out.cronKnownPresent||!out.launcherPinned)process.exitCode=1;
   }catch(e){console.error(e.message==="protected_credentials_unavailable"?e.message:"preflight_incomplete");process.exitCode=1;}
 }
