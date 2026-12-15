@@ -25,8 +25,16 @@ test("runtime performs one exact Embed read without cookies, publication, redire
  const p=await readEmbedPlaylist(id,{fetchImpl:async(url,init)=>{
   requests++;
   assert.equal(url,"https://open.spotify.com/embed/playlist/"+id);
-  assert.equal(init.redirect,"error");assert.equal(init.credentials,"omit");
+  assert.equal(init.redirect,"manual");assert.equal(init.credentials,"omit");
   return new Response(html([row(t)]),{headers:{"content-type":"text/html; charset=utf-8"}});
  }});
  assert.equal(requests,1);assert.deepEqual(p.tracks.map(x=>x.id),[t]);
+});
+test("an Embed redirect is rejected without following its destination",async()=>{
+ let requests=0;
+ await assert.rejects(readEmbedPlaylist(id,{fetchImpl:async()=>{
+  ++requests;
+  return new Response(null,{status:302,headers:{location:"https://open.spotify.com/alternative"}});
+ }}),/Embed unavailable/);
+ assert.equal(requests,1);
 });

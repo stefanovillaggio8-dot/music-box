@@ -47,7 +47,7 @@ export function reconcilePlaylistSources(preview,copy){
 
 export async function readEmbedPlaylist(id,{fetchImpl=fetch}={}){
   if(!ID.test(id))throw Error("Invalid playlist ID");
-  const r=await fetchImpl("https://open.spotify.com/embed/playlist/"+id,{redirect:"error",credentials:"omit",
+  const r=await fetchImpl("https://open.spotify.com/embed/playlist/"+id,{redirect:"manual",credentials:"omit",
     referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000),headers:{accept:"text/html"}});
   if(!r.ok||!/^text\/html(?:;|$)/i.test(r.headers.get("content-type")||"")||!r.body)
     throw Error("Embed unavailable");
