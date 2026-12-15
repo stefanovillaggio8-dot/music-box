@@ -3846,8 +3846,8 @@
     "a": "nayt, 3D"
    },
    "[\"chic\",\"izi\"]": {
-    "v": 12,
-    "s": 1345,
+    "v": 13,
+    "s": 1407,
     "t": "Chic",
     "a": "Izi"
    },
@@ -4267,7 +4267,7 @@
    },
    "[\"adrenalina\",\"samurai jay, vito salamarca\"]": {
     "v": 8,
-    "s": 616,
+    "s": 645,
     "t": "ADRENALINA",
     "a": "Samurai Jay, Vito Salamarca"
    },
@@ -4807,7 +4807,7 @@
    },
    "m:2026-12|[\"adrenalina\",\"samurai jay, vito salamarca\"]": {
     "v": 6,
-    "s": 406,
+    "s": 435,
     "t": "ADRENALINA",
     "a": "Samurai Jay, Vito Salamarca"
    },
@@ -5052,8 +5052,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"chic\",\"izi\"]": {
-    "v": 7,
-    "s": 675,
+    "v": 8,
+    "s": 743,
     "t": "Chic",
     "a": "Izi"
    },
@@ -12690,14 +12690,14 @@
     "a": "LuchÃ¨"
    },
    "[\"che dio mi benedica\",\"luchÃ¨\"]": {
-    "v": 2,
-    "s": 141,
+    "v": 3,
+    "s": 175,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃ¨\"]": {
-    "v": 2,
-    "s": 150,
+    "v": 3,
+    "s": 193,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
