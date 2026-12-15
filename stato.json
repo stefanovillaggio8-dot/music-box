@@ -3372,8 +3372,8 @@
     "a": "Kid Yugi"
    },
    "[\"lullu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 2,
-    "s": 121,
+    "v": 3,
+    "s": 181,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -5976,8 +5976,8 @@
     "a": "Franco126"
    },
    "m:2026-12|[\"lullu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 2,
-    "s": 133,
+    "v": 3,
+    "s": 199,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -11825,6 +11825,18 @@
     "t": "Tappeto di fragole",
     "a": "ModÃÂ "
    },
+   "[\"stella cadente\",\"modÃÂ \"]": {
+    "v": 7,
+    "s": 1282,
+    "t": "Stella Cadente",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"stella cadente\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 388,
+    "t": "Stella Cadente",
+    "a": "ModÃÂ "
+   },
    "m:2026-10|[\"la cittÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -12991,13 +13003,13 @@
    },
    "[\"stella cadente\",\"modÃ \"]": {
     "v": 1,
-    "s": 21,
+    "s": 105,
     "t": "Stella Cadente",
     "a": "ModÃ "
    },
    "m:2026-12|[\"stella cadente\",\"modÃ \"]": {
     "v": 1,
-    "s": 27,
+    "s": 111,
     "t": "Stella Cadente",
     "a": "ModÃ "
    },
@@ -13361,12 +13373,6 @@
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂ¨, Da Blonde"
    },
-   "[\"stella cadente\",\"modÃÂ \"]": {
-    "v": 7,
-    "s": 1282,
-    "t": "Stella Cadente",
-    "a": "ModÃÂ "
-   },
    "m:2026-11|[\"stella cadente\",\"modÃÂ \"]": {
     "v": 5,
     "s": 904,
@@ -13546,12 +13552,6 @@
     "s": 92,
     "t": "Dimmi Che C'ÃÂ¨ (feat. Tedua)",
     "a": "thasup"
-   },
-   "m:2026-12|[\"stella cadente\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 388,
-    "t": "Stella Cadente",
-    "a": "ModÃÂ "
    },
    "m:2026-12|[\"fragile\",\"modÃÂ \"]": {
     "v": 3,
@@ -14167,13 +14167,13 @@
    },
    "[\"stella cadente\",\"modà\"]": {
     "v": 1,
-    "s": 105,
+    "s": 125,
     "t": "Stella Cadente",
     "a": "Modà"
    },
    "m:2026-12|[\"stella cadente\",\"modà\"]": {
     "v": 1,
-    "s": 111,
+    "s": 131,
     "t": "Stella Cadente",
     "a": "Modà"
    }
