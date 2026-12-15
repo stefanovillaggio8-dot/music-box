@@ -73,5 +73,31 @@
     const q=[t?.artists?.[0],t?.title,"official audio"].filter(Boolean).join(" ");
     return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);
   }
-  return {link,row,nextCursor,load,youtubeSearch};
+  // References only. Authoritative position is not implied by Embed display order.
+  async function selectPartialPlaylistTracks(preview,{owner,find,recheck,prove,active}){
+    if(!owner||preview?.method!=="playlist-embed"||preview.complete!==false||preview.total!==null||
+       preview.positionBasis!=="embed-order"||!Array.isArray(preview.tracks)||preview.tracks.length>100||
+       preview.trackCount!==preview.tracks.length||preview.tracks.some((r,i)=>!r||r.position!==i+1))
+      throw Error("Anteprima Spotify non verificabile.");
+    const selected=[],missing=[],proofs=new Map();
+    for(const r of preview.tracks){
+      if(!active())throw Error("Importazione interrotta.");
+      if(r.unavailable||!ID.test(r.id||"")||!Number.isSafeInteger(r.durationMs)||r.durationMs<1000){
+        missing.push({position:r.position,reason:"metadati insufficienti"});continue;
+      }
+      const rows=find(r.id).filter(x=>x.profile===owner);
+      const x=rows.length===1?rows[0]:null;
+      if(!x||!x.file){missing.push({position:r.position,reason:"nessuna copia esatta in questo profilo"});continue;}
+      const k=x.id+"|"+x.file+"|"+r.durationMs;
+      if(!proofs.has(k))proofs.set(k,Promise.resolve(prove(x,r.durationMs)));
+      if(!await proofs.get(k)){
+        missing.push({position:r.position,reason:"versione audio non verificata"});continue;
+      }
+      if(!active())throw Error("Importazione interrotta.");
+      selected.push({position:r.position,id:x.id,file:x.file,spotifyId:r.id});
+    }
+    if(!active()||selected.some(x=>!recheck(x)))throw Error("Il profilo o la libreria sono cambiati. Riprova.");
+    return {selected,missing,observed:preview.tracks.length,total:null,complete:false};
+  }
+  return {link,row,nextCursor,load,youtubeSearch,selectPartialPlaylistTracks};
 });

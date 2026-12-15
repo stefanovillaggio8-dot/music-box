@@ -4,6 +4,7 @@ import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpe
 import {EVENTS_ACTION,normalizeEventsRequest,eventsRequest} from "./recap-events.mjs";
 import {RHYTHM_ACTION,normalizeRhythmRequest,rhythmRequest} from "./recap-rhythm.mjs";
 import {readPublicSpotify,SpotifyPublicError} from "./spotify-public.mjs";
+import {readEmbedPlaylist} from "./spotify-partial-preview.mjs";
 
 import {BOOT_GRANT_CONTRACT,readBootRunners,issueBootGrant,isCurrentBootGrant} from "./boot-grant.mjs";
 
@@ -422,7 +423,16 @@ export default {async fetch(req,env){
   if(b.action==="spotify-preview"){
     const link=normalizeLink(b.link);
     if(!link?.kind.startsWith("spotify-"))return error("Incolla un link di un brano o di una playlist Spotify",400);
-    try{return json({ok:true,preview:await readPublicSpotify(link.url,env)});}
+    try{
+      if(link.kind==="spotify-playlist"&&env.SPOTIFY_PARTIAL_EMBED_V1==="enabled"&&
+          String(env.SPOTIFY_PARTIAL_EMBED_PROFILES||"").split(",").map(x=>x.trim()).includes(profile)){
+        try{
+          const preview=await readEmbedPlaylist(link.url.split("/").pop());
+          if(preview.tracks.length)return json({ok:true,preview});
+        }catch{}
+      }
+      return json({ok:true,preview:await readPublicSpotify(link.url,env)});
+    }
     catch(e){
       if(e instanceof SpotifyPublicError&&[400,404,429,502,503,504].includes(e.status))return error(e.message,e.status);
       return error("Anteprima Spotify momentaneamente non disponibile",502);
