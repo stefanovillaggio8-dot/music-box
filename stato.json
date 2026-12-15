@@ -1554,8 +1554,8 @@
     "a": "Vasco Rossi"
    },
    "[\"domenica\",\"coez\"]": {
-    "v": 7,
-    "s": 1136,
+    "v": 8,
+    "s": 1171,
     "t": "Domenica",
     "a": "Coez"
    },
@@ -1609,7 +1609,7 @@
    },
    "[\"lastronauta (visual)\",\"nayt\"]": {
     "v": 9,
-    "s": 1005,
+    "s": 1055,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
@@ -4902,8 +4902,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"domenica\",\"coez\"]": {
-    "v": 6,
-    "s": 543,
+    "v": 7,
+    "s": 582,
     "t": "Domenica",
     "a": "Coez"
    },
@@ -5227,7 +5227,7 @@
    },
    "m:2026-12|[\"lastronauta (visual)\",\"nayt\"]": {
     "v": 7,
-    "s": 552,
+    "s": 602,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
