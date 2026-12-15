@@ -1392,8 +1392,8 @@
     "a": "Max Pezzali"
    },
    "[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
-    "v": 10,
-    "s": 1842,
+    "v": 11,
+    "s": 1855,
     "t": "la mia storia tra le dita",
     "a": "gianluca grignani"
    },
@@ -3547,7 +3547,7 @@
    },
    "[\"nei treni la notte\",\"frah quintale\"]": {
     "v": 11,
-    "s": 1041,
+    "s": 1111,
     "t": "nei treni la notte",
     "a": "frah quintale"
    },
@@ -5569,7 +5569,7 @@
    },
    "m:2026-12|[\"nei treni la notte\",\"frah quintale\"]": {
     "v": 6,
-    "s": 437,
+    "s": 507,
     "t": "nei treni la notte",
     "a": "frah quintale"
    },
@@ -5688,8 +5688,8 @@
     "a": "Dominic Fike"
    },
    "m:2026-12|[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
-    "v": 6,
-    "s": 663,
+    "v": 7,
+    "s": 681,
     "t": "la mia storia tra le dita",
     "a": "gianluca grignani"
    },
@@ -7945,7 +7945,7 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 2,
-    "s": 129,
+    "s": 170,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -9103,7 +9103,7 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
     "v": 2,
-    "s": 170,
+    "s": 179,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -11556,7 +11556,7 @@
     "a": "LuchÃÂ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
-    "v": 3,
+    "v": 4,
     "s": 286,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂ¨"
@@ -12721,7 +12721,7 @@
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃ¨\"]": {
     "v": 4,
-    "s": 222,
+    "s": 291,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
