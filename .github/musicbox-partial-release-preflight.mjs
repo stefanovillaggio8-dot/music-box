@@ -24,12 +24,13 @@ export async function inspect({account,token,fetcher=fetch}){
   const cronPreserved=cronExpressions.length===1&&cronExpressions[0]==="2-59/10 * * * *";
   const launch=launcher.data?.deployments?.[0]?.versions;
   const launcherPinned=Array.isArray(launch)&&launch.length===1&&launch[0].percentage===100&&
-    uuid.test(launch[0].version_id||"")&&launch[0].version_id.startsWith("665d6e2a-");
+    launcher.data?.deployments?.[0]?.id==="63169cf6-e923-4d6a-ab2f-77ed7c8cce9a"&&
+    launch[0].version_id==="665d6e2a-dde8-47ad-bd2a-bb738004e4ac";
 
   return {latestStatus:fresh.status,deploymentsStatus:deploy.status,schedulesStatus:cron.status,
     latestCodes:fresh.codes,deploymentsCodes:deploy.codes,schedulesCodes:cron.codes,
     oneHundredPercent:Boolean(singleton),latestEqualsActive:Boolean(activeId&&activeId===latestId),
-    pinnedBaselineActive:activeId===expected,cronKnownPresent:cronPreserved,cronExpressions,launcherPinned,launcherStatus:launcher.status};
+    pinnedBaselineActive:activeId===expected&&active?.id==="3b7377fc-2fe1-4e1d-ae49-69f310a88fa9",cronKnownPresent:cronPreserved,cronExpressions,launcherPinned,launcherStatus:launcher.status};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   try{
