@@ -2803,7 +2803,7 @@
    },
    "[\"faccio un casino\",\"coez\"]": {
     "v": 13,
-    "s": 1816,
+    "s": 1838,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -3883,7 +3883,7 @@
    },
    "[\"l'anima\",\"madame\"]": {
     "v": 10,
-    "s": 1222,
+    "s": 1224,
     "t": "l'anima",
     "a": "madame"
    },
@@ -5341,7 +5341,7 @@
    },
    "m:2026-12|[\"faccio un casino\",\"coez\"]": {
     "v": 11,
-    "s": 882,
+    "s": 905,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -11291,6 +11291,18 @@
     "t": "La musica non c'ÃÂÃÂÃÂÃÂ¨",
     "a": "Coez"
    },
+   "[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 5,
+    "s": 684,
+    "t": "Esistere (piÃÂÃÂ¹ di me)",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 4,
+    "s": 269,
+    "t": "Esistere (piÃÂÃÂ¹ di me)",
+    "a": "nayt"
+   },
    "m:2026-12|[\"esistere (piÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 4,
     "s": 269,
@@ -12245,12 +12257,6 @@
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂ¨"
    },
-   "[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 5,
-    "s": 684,
-    "t": "Esistere (piÃÂÃÂ¹ di me)",
-    "a": "nayt"
-   },
    "m:2026-11|[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
     "s": 439,
@@ -12465,12 +12471,6 @@
     "v": 4,
     "s": 269,
     "t": "Esistere (piÃÂ¹ di me)",
-    "a": "nayt"
-   },
-   "m:2026-12|[\"esistere (piÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 4,
-    "s": 269,
-    "t": "Esistere (piÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"torna da me\",\"luchÃÂÃÂ¨\"]": {
@@ -14071,7 +14071,7 @@
    },
    "[\"il pescatore\",\"fabrizio de andré\"]": {
     "v": 3,
-    "s": 249,
+    "s": 251,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
