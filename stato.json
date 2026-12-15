@@ -1417,7 +1417,7 @@
    },
    "[\"futuri possibili\",\"franco126\"]": {
     "v": 8,
-    "s": 974,
+    "s": 976,
     "t": "Futuri Possibili",
     "a": "Franco126"
    },
@@ -2472,8 +2472,8 @@
     "a": "nayt, 3D"
    },
    "[\"malpensa\",\"g.mineiro, flatpearl, succo\"]": {
-    "v": 8,
-    "s": 490,
+    "v": 9,
+    "s": 503,
     "t": "Malpensa",
     "a": "G.Mineiro, Flatpearl, Succo"
    },
@@ -3373,7 +3373,7 @@
    },
    "[\"lullu - acoustic version\",\"nayt, 3d\"]": {
     "v": 3,
-    "s": 181,
+    "s": 207,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -5520,8 +5520,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"malpensa\",\"g.mineiro, flatpearl, succo\"]": {
-    "v": 5,
-    "s": 250,
+    "v": 6,
+    "s": 269,
     "t": "Malpensa",
     "a": "G.Mineiro, Flatpearl, Succo"
    },
@@ -5977,7 +5977,7 @@
    },
    "m:2026-12|[\"lullu - acoustic version\",\"nayt, 3d\"]": {
     "v": 3,
-    "s": 199,
+    "s": 225,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -10661,6 +10661,18 @@
     "t": "Tappeto di fragole",
     "a": "ModÃÂÃÂ "
    },
+   "[\"stella cadente\",\"modÃÂÃÂ \"]": {
+    "v": 7,
+    "s": 1282,
+    "t": "Stella Cadente",
+    "a": "ModÃÂÃÂ "
+   },
+   "m:2026-12|[\"stella cadente\",\"modÃÂÃÂ \"]": {
+    "v": 2,
+    "s": 388,
+    "t": "Stella Cadente",
+    "a": "ModÃÂÃÂ "
+   },
    "m:2026-10|[\"la cittÃÂÃÂÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -12197,12 +12209,6 @@
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂÃÂ¨, Da Blonde"
    },
-   "[\"stella cadente\",\"modÃÂÃÂ \"]": {
-    "v": 7,
-    "s": 1282,
-    "t": "Stella Cadente",
-    "a": "ModÃÂÃÂ "
-   },
    "m:2026-11|[\"stella cadente\",\"modÃÂÃÂ \"]": {
     "v": 5,
     "s": 904,
@@ -12382,12 +12388,6 @@
     "s": 201,
     "t": "Dimmi Che C'ÃÂÃÂ¨ (feat. Tedua)",
     "a": "thasup"
-   },
-   "m:2026-12|[\"stella cadente\",\"modÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 388,
-    "t": "Stella Cadente",
-    "a": "ModÃÂÃÂ "
    },
    "m:2026-12|[\"fragile\",\"modÃÂÃÂ \"]": {
     "v": 3,
@@ -13003,13 +13003,13 @@
    },
    "[\"stella cadente\",\"modÃ \"]": {
     "v": 1,
-    "s": 105,
+    "s": 125,
     "t": "Stella Cadente",
     "a": "ModÃ "
    },
    "m:2026-12|[\"stella cadente\",\"modÃ \"]": {
     "v": 1,
-    "s": 111,
+    "s": 131,
     "t": "Stella Cadente",
     "a": "ModÃ "
    },
