@@ -4176,8 +4176,8 @@
     "a": "Frah Quintale"
    },
    "[\"punto d'incontro\",\"nayt\"]": {
-    "v": 7,
-    "s": 990,
+    "v": 8,
+    "s": 1021,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
@@ -5400,8 +5400,8 @@
     "a": "LP"
    },
    "m:2026-12|[\"punto d'incontro\",\"nayt\"]": {
-    "v": 5,
-    "s": 425,
+    "v": 6,
+    "s": 460,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
@@ -13013,6 +13013,18 @@
     "t": "Stella Cadente",
     "a": "ModÃ "
    },
+   "[\"non abbiamo etÃ \",\"luchÃ¨\"]": {
+    "v": 1,
+    "s": 31,
+    "t": "Non Abbiamo EtÃ ",
+    "a": "LuchÃ¨"
+   },
+   "m:2026-12|[\"non abbiamo etÃ \",\"luchÃ¨\"]": {
+    "v": 1,
+    "s": 37,
+    "t": "Non Abbiamo EtÃ ",
+    "a": "LuchÃ¨"
+   },
    "m:2026-10|[\"la cittÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -14179,13 +14191,13 @@
    },
    "[\"non abbiamo età\",\"luchè\"]": {
     "v": 1,
-    "s": 31,
+    "s": 80,
     "t": "Non Abbiamo Età",
     "a": "Luchè"
    },
    "m:2026-12|[\"non abbiamo età\",\"luchè\"]": {
     "v": 1,
-    "s": 37,
+    "s": 86,
     "t": "Non Abbiamo Età",
     "a": "Luchè"
    }
