@@ -2197,7 +2197,7 @@
    },
    "[\"bad vibes\",\"nayt\"]": {
     "v": 7,
-    "s": 656,
+    "s": 688,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -4332,8 +4332,8 @@
     "a": "MACE, chiello, Coez"
    },
    "[\"lost on you\",\"lp\"]": {
-    "v": 17,
-    "s": 1384,
+    "v": 18,
+    "s": 1428,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -5394,8 +5394,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"lost on you\",\"lp\"]": {
-    "v": 12,
-    "s": 1018,
+    "v": 13,
+    "s": 1070,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -5803,7 +5803,7 @@
    },
    "m:2026-12|[\"bad vibes\",\"nayt\"]": {
     "v": 3,
-    "s": 193,
+    "s": 225,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -12553,7 +12553,7 @@
    },
    "m:2026-12|[\"per una notte insieme\",\"modÃ \"]": {
     "v": 2,
-    "s": 138,
+    "s": 179,
     "t": "Per una notte insieme",
     "a": "ModÃ "
    },
