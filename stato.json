@@ -6073,13 +6073,13 @@
    },
    "[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
     "v": 2,
-    "s": 204,
+    "s": 226,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
    "m:2026-12|[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
     "v": 2,
-    "s": 212,
+    "s": 234,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
@@ -9114,8 +9114,8 @@
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂÃÂÃÂ¥neskin\"]": {
-    "v": 2,
-    "s": 179,
+    "v": 3,
+    "s": 249,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂÃÂÃÂ¥neskin"
    },
@@ -10273,7 +10273,7 @@
    },
    "m:2026-12|[\"zitti e buoni\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 3,
-    "s": 249,
+    "s": 264,
     "t": "ZITTI E BUONI",
     "a": "MÃÂÃÂ¥neskin"
    },
@@ -14800,6 +14800,18 @@
     "s": 79,
     "t": "Esistere (più di me)",
     "a": "nayt"
+   },
+   "[\"scale\",\"night skinny, luchè\"]": {
+    "v": 1,
+    "s": 64,
+    "t": "Scale",
+    "a": "Night Skinny, Luchè"
+   },
+   "m:2026-12|[\"scale\",\"night skinny, luchè\"]": {
+    "v": 1,
+    "s": 69,
+    "t": "Scale",
+    "a": "Night Skinny, Luchè"
    }
   },
   "Diego": {
