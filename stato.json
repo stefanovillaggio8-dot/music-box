@@ -3546,8 +3546,8 @@
     "a": "Coez"
    },
    "[\"nei treni la notte\",\"frah quintale\"]": {
-    "v": 11,
-    "s": 1111,
+    "v": 12,
+    "s": 1129,
     "t": "nei treni la notte",
     "a": "frah quintale"
    },
@@ -5568,8 +5568,8 @@
     "a": "nayt & 3D"
    },
    "m:2026-12|[\"nei treni la notte\",\"frah quintale\"]": {
-    "v": 6,
-    "s": 507,
+    "v": 7,
+    "s": 529,
     "t": "nei treni la notte",
     "a": "frah quintale"
    },
@@ -12996,8 +12996,8 @@
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
-    "v": 1,
-    "s": 94,
+    "v": 2,
+    "s": 123,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -14155,13 +14155,13 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 2,
-    "s": 114,
+    "s": 167,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 2,
-    "s": 123,
+    "s": 176,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
