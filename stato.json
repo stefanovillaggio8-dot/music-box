@@ -1494,8 +1494,8 @@
     "a": "Calcutta"
    },
    "[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
-    "v": 8,
-    "s": 1278,
+    "v": 9,
+    "s": 1296,
     "t": "Se Piovesse Il Tuo Nome - con Calcutta",
     "a": "Elisa, Calcutta"
    },
@@ -3547,7 +3547,7 @@
    },
    "[\"nei treni la notte\",\"frah quintale\"]": {
     "v": 12,
-    "s": 1129,
+    "s": 1187,
     "t": "nei treni la notte",
     "a": "frah quintale"
    },
@@ -5268,8 +5268,8 @@
     "a": "Gemitaiz, nayt"
    },
    "m:2026-12|[\"se piovesse il tuo nome - con calcutta\",\"elisa, calcutta\"]": {
-    "v": 6,
-    "s": 514,
+    "v": 7,
+    "s": 539,
     "t": "Se Piovesse Il Tuo Nome - con Calcutta",
     "a": "Elisa, Calcutta"
    },
@@ -5569,7 +5569,7 @@
    },
    "m:2026-12|[\"nei treni la notte\",\"frah quintale\"]": {
     "v": 7,
-    "s": 529,
+    "s": 588,
     "t": "nei treni la notte",
     "a": "frah quintale"
    },
@@ -12997,7 +12997,7 @@
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
     "v": 2,
-    "s": 123,
+    "s": 176,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
