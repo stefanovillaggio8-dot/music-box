@@ -12989,6 +12989,18 @@
     "t": "Tappeto di fragole",
     "a": "ModÃ "
    },
+   "[\"stella cadente\",\"modÃ \"]": {
+    "v": 1,
+    "s": 21,
+    "t": "Stella Cadente",
+    "a": "ModÃ "
+   },
+   "m:2026-12|[\"stella cadente\",\"modÃ \"]": {
+    "v": 1,
+    "s": 27,
+    "t": "Stella Cadente",
+    "a": "ModÃ "
+   },
    "m:2026-10|[\"la cittÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -14155,13 +14167,13 @@
    },
    "[\"stella cadente\",\"modà\"]": {
     "v": 1,
-    "s": 21,
+    "s": 105,
     "t": "Stella Cadente",
     "a": "Modà"
    },
    "m:2026-12|[\"stella cadente\",\"modà\"]": {
     "v": 1,
-    "s": 27,
+    "s": 111,
     "t": "Stella Cadente",
     "a": "Modà"
    }
