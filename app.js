@@ -4875,6 +4875,8 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
         ", playlist " + (_playlistAttiva || "nessuna"));
       render();
       _controllaNuoviBraniMix();
+      const partialOwner=profile;
+      queueMicrotask(()=>void _pcAutoResumePartialOnCatalog(partialOwner).catch(()=>{}));
   }
 
   /* L'indice pubblicato contiene solo gli ID LRCLIB (non testi).
@@ -20473,9 +20475,10 @@ if (sicura) {
       if(data.next!==null)container.append(_pcSpotifyButton("Avanti",()=>void _pcSpotifyPage(owner,key,plan,data.next)));
     }catch(e){if(seq===_pcSpotifyReq&&_pcBatchActive(owner,key))$("pcSpotifyStatus").textContent=e.message;}
   }
-  function _pcFindExactSpotifyMatches(owner,id,isrc=""){
+  function _pcFindExactSpotifyMatches(owner,id,isrc="",ownOnly=false){
     const recording=_pcSpotifyNormalizeIsrc(isrc),usableIsrc=/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test(recording);
-    const readable=_pcSpotifyReadableCatalog(owner);
+    const visible=_pcSpotifyReadableCatalog(owner);
+    const readable=ownOnly?visible.filter(t=>t.profile===owner):visible;
     const exact=readable.filter(row=>row.spotifyId===id);
     const identified=exact.length?exact:usableIsrc?readable.filter(row=>_pcSpotifyNormalizeIsrc(row.isrc)===recording):[];
     const aliases=identified.length?null:_pcSpotifyPhysicalAliases(id);
@@ -20699,6 +20702,81 @@ if (sicura) {
       submit();
     });
   }
+  function _pcPartialSpotifyProofReader(){
+    const fetchJson=async url=>{
+      const response=await fetch(url,{credentials:"omit",redirect:"error",cache:"no-cache",
+        referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000),headers:{accept:"application/json"}});
+      if(!response.ok)throw Error("Prova dei file momentaneamente non disponibile.");
+      return response.json();
+    };
+    let details;
+    const readDetails=()=>details??=Promise.all([
+      fetchJson("spotify-reuse-audio-proof.json?v="+encodeURIComponent(APP_VERSION)),
+      fetchJson("https://api.github.com/repos/stefanovillaggio8-dot/music-box-brani/git/trees/main?recursive=1")
+    ]).then(([proof,tree])=>{
+      if(proof?.version!==1||!proof.files||tree?.truncated!==false||!Array.isArray(tree.tree)||tree.tree.length>12000)
+        throw Error("Prova dei file incompleta.");
+      return {proof:proof.files,files:new Map(tree.tree.filter(x=>x.type==="blob").map(x=>[x.path,x.sha]))};
+    });
+    return async(t,duration)=>{
+      const number=/^songs\/track-([1-9]\d{0,9})\.mp3$/.exec(t.file)?.[1];
+      if(!number||_urlDelBrano(t)!=="https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/"+t.file)return false;
+      const {proof,files}=await readDetails(), row=proof[number];
+      return Array.isArray(row)&&/^[a-f0-9]{40}$/.test(row[0])&&files.get(t.file)===row[0]&&
+        Number.isSafeInteger(row[1])&&Math.abs(row[1]-duration)<=3500;
+    };
+  }
+  async function _pcAutoResumePartialOnCatalog(owner){
+    if(owner!==profile||document.hidden||navigator.onLine===false||!navigator.locks?.request||
+       typeof globalThis.MusicBoxSpotifyPlan?.partialResumeObservation!=="function")return;
+    const key=LS.get(_pcKey(owner),"");
+    if(!key)return;
+    const active=()=>!document.hidden&&navigator.onLine!==false&&_pcBatchActive(owner,key);
+    const find=id=>_pcFindExactSpotifyMatches(owner,id,"",true);
+    const state=_pcAutoResumePartialOnCatalog.session??={busy:new Set(),seen:new Map()};
+    if(state.busy.has(owner))return;
+    const saved=LS.get("mb.state",{})?.[owner]?.playlists;
+    if(!Array.isArray(saved))return;
+    const tasks=[];
+    for(const entry of saved){
+      const o=MusicBoxSpotifyPlan.partialResumeObservation(entry,{owner,find});
+      if(!o)continue;
+      const tag=JSON.stringify([owner,entry.id,entry.partialImport.signature,o.probable]);
+      if(!state.seen.has(tag))tasks.push({id:entry.id,tag,...o});
+      if(tasks.length>=2)break; // bounded; no periodic traffic or unbounded catalog work
+    }
+    if(!tasks.length)return;
+    const prove=_pcPartialSpotifyProofReader();
+    const unchanged=r=>{
+      const f=find(r.spotifyId);
+      return f.length===1&&f[0].id===r.id&&f[0].file===r.file;
+    };
+    state.busy.add(owner);
+    try{
+      for(const task of tasks){
+        if(!active())break;
+        try{
+          const plan=await MusicBoxSpotifyPlan.selectPartialPlaylistTracks(task.preview,{owner,find,active,recheck:unchanged,prove});
+          if(!active())break;
+          const added=await navigator.locks.request("musicbox-partial-playlist:"+owner,()=>{
+            if(!active()||!plan.selected.every(unchanged))return 0;
+            const all=LS.get("mb.state",{})||{},base=all[owner]||{};
+            const list=Array.isArray(base.playlists)?base.playlists:[];
+            if(!list.some(p=>p?.id===task.id))return 0; // deleted while running: never resurrect
+            const merged=MusicBoxSpotifyPlan.mergePartialLocalPlaylist(list,task.preview,plan);
+            if(merged.mode!=="updated"||!merged.added)return 0;
+            const next={...all,[owner]:{...base,playlists:merged.playlists}};
+            if(!LS.set("mb.state",next))return 0;
+            _statoInMemoria=next;playlists=merged.playlists;_aggiornaBadgePlaylist();
+            return merged.added;
+          });
+          state.seen.set(task.tag,true);
+          if(state.seen.size>64)state.seen.delete(state.seen.keys().next().value);
+          if(added&&active())toast("Playlist parziale aggiornata: "+added+" nuove registrazioni gia presenti.");
+        }catch{} // no automatic mutation on changed catalog, lost access or unresolved proof
+      }
+    }finally{state.busy.delete(owner);}
+  }
   function _pcOfferPartialSpotifyReuse(owner,key,ref,preview,active,status,result){
     if(!key||preview.id!==ref.id||preview.method!=="playlist-embed"||preview.positionBasis!=="embed-order"||
        !Array.isArray(preview.tracks)||!preview.tracks.length||!MusicBoxSpotifyPlan.selectPartialPlaylistTracks||
@@ -20715,22 +20793,7 @@ if (sicura) {
       progress.setAttribute("aria-label","Verifica delle copie già disponibili nella libreria");
       progress.max=preview.tracks.length;progress.value=0;result.append(progress);
       try{
-        const fetchJson=async url=>{
-          const response=await fetch(url,{credentials:"omit",redirect:"error",cache:"no-cache",
-            referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000),headers:{accept:"application/json"}});
-          if(!response.ok)throw Error("Prova dei file momentaneamente non disponibile.");
-          return response.json();
-        };
-        let details;
-        const readDetails=()=>details??=Promise.all([
-          fetchJson("spotify-reuse-audio-proof.json?v="+encodeURIComponent(APP_VERSION)),
-          fetchJson("https://api.github.com/repos/stefanovillaggio8-dot/music-box-brani/git/trees/main?recursive=1")
-        ]).then(([proof,tree])=>{
-          if(proof?.version!==1||!proof.files||tree?.truncated!==false||!Array.isArray(tree.tree)||tree.tree.length>12000)
-            throw Error("Prova dei file incompleta.");
-          return {proof:proof.files,files:new Map(tree.tree.filter(x=>x.type==="blob").map(x=>[x.path,x.sha]))};
-        });
-        const find=id=>_pcFindExactSpotifyMatches(owner,id).filter(t=>t.profile===owner);
+        const find=id=>_pcFindExactSpotifyMatches(owner,id,"",true);
         const plan=await MusicBoxSpotifyPlan.selectPartialPlaylistTracks(preview,{owner,find,active:current,
           progress:({position,state,checked,observed})=>{
             if(!current())return;
@@ -20742,13 +20805,7 @@ if (sicura) {
             const candidates=find(r.spotifyId);
             return candidates.length===1&&candidates[0].id===r.id&&candidates[0].file===r.file;
           },
-          prove:async(t,duration)=>{
-            const number=/^songs\/track-([1-9]\d{0,9})\.mp3$/.exec(t.file)?.[1];
-            if(!number||_urlDelBrano(t)!=="https://raw.githubusercontent.com/stefanovillaggio8-dot/music-box-brani/main/"+t.file)return false;
-            const {proof,files}=await readDetails(), row=proof[number];
-            return Array.isArray(row)&&/^[a-f0-9]{40}$/.test(row[0])&&files.get(t.file)===row[0]&&
-              Number.isSafeInteger(row[1])&&Math.abs(row[1]-duration)<=3500;
-          }});
+          prove:_pcPartialSpotifyProofReader()});
         if(!current())return;
         const saveLocal=()=>{
           if(!current())return null;
