@@ -17,7 +17,7 @@ const pub="https://musicbox-dal-telefono.stefanovillaggio8.workers.dev";
 const file=process.argv[2];
 if(!file)throw Error("Fornisci il percorso del file di configurazione locale");
 const mode=process.argv[3]||"interactive";
-if(!["interactive","--windows-service","--cloud-once","--cloud-oidc-once"].includes(mode))throw Error("Modalit├á del convertitore non valida");
+if(!["interactive","--windows-service","--cloud-once","--cloud-oidc-once"].includes(mode))throw Error("Modalità del convertitore non valida");
 const oidc=mode==="--cloud-oidc-once";
 const cloud=mode==="--cloud-once"||oidc;
 const identity=oidc?await import("./github-cloud-runner.mjs"):null;
@@ -145,7 +145,7 @@ async function verifyMp3(file,expectedMs,signal){
     const bitrate=Number(stream?.bit_rate||report.format?.bit_rate);
     if(![1,2].includes(channels)||![32000,44100,48000].includes(rate)||
        !Number.isFinite(bitrate)||bitrate<(channels===2?64000:48000))
-      throw Object.assign(fail("Qualit├á audio insufficiente o non verificabile: non pubblicato"),{code:"QUALITY"});
+      throw Object.assign(fail("Qualità audio insufficiente o non verificabile: non pubblicato"),{code:"QUALITY"});
   }
   return duration;
 }
@@ -312,7 +312,7 @@ async function downloadAndPublish(profile,job){
           // but never send a second MP3 with a different positional ID3 tag.
           const prior=completed[identity];
           if(!result&&prior?.position<track.position&&/^b-track-[1-9]\d{0,9}$/.test(prior.result?.trackId||"")){
-            result={...prior.result,detail:"Riutilizzato il file gi├á pubblicato per la stessa registrazione."};
+            result={...prior.result,detail:"Riutilizzato il file già pubblicato per la stessa registrazione."};
             await q(profile,"batch-result",{...payload,position:track.position,result});
             reused++;
           }
@@ -360,7 +360,7 @@ async function downloadAndPublish(profile,job){
                 const curated=!!pinned&&pinnedLicensedProof(source,{spotifyId:pinned.spotifyId});
                 if(!curated&&!official&&(!/^[a-f0-9]{40}$/i.test(source.sha1||"")||
                    (by?source.licenseUrl!==expected||typeof source.credit!=="string"||!source.credit.trim()||
-                     source.credit.length>500||/[^@-^_\u007f<>]/.test(source.credit):source.license!=="CC0-1.0")||
+                     source.credit.length>500||/[\u0000-\u001f\u007f<>]/.test(source.credit):source.license!=="CC0-1.0")||
                    !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#]+$/.test(source.sourceUrl||"")))
                   throw fail("Licenza, attribuzione o revisione non verificata");
                 const receiptOnly=!curated&&!official&&commonsRecordingContradicts(track,source);
@@ -370,7 +370,7 @@ async function downloadAndPublish(profile,job){
                   {...track,total:batch.plan.total,...attribution,isrc:nativeJob?source.isrc||track.isrc:track.isrc,
                     ...(curated?{provider:source.provider,bytes:source.bytes,sha256:source.sha256}:official?{}:{sha1:source.sha1.toLowerCase()})},track.position,receiptOnly);
                 if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
-                  detail:"Fonte "+source.license+" ┬À affidabilit├á "+source.confidence+"/100 ┬À accettato",attribution};
+                  detail:"Fonte "+source.license+" · affidabilità "+source.confidence+"/100 · accettato",attribution};
               }catch(e){
                 if(ctl.signal.aborted||e.retry!==false)throw e;
                 result={state:"review",detail:e.message};
@@ -384,8 +384,8 @@ async function downloadAndPublish(profile,job){
               if(finished)await finished.cleanup();
             }else{
               result={state:"review",reason:"source",detail:found.status==="ambiguous"?
-                "Pi├╣ corrispondenze autorizzate: serve una verifica.":
-                found.catalogueHint===true?"Scheda dellÔÇÖautore trovata; il file esatto non ├¿ verificato per la pubblicazione.":
+                "Più corrispondenze autorizzate: serve una verifica.":
+                found.catalogueHint===true?"Scheda dell’autore trovata; il file esatto non è verificato per la pubblicazione.":
                 found.videoHint===true?"Video corrispondente trovato; nessun file audio verificato per la pubblicazione.":
                 "Nessuna registrazione corrispondente con permesso di pubblicazione."};
               await q(profile,"batch-result",{...payload,position:track.position,result});
@@ -397,7 +397,7 @@ async function downloadAndPublish(profile,job){
         if(batch.next!==null&&batch.next!==page+1)throw fail("Paginazione coda non valida");
         page=batch.next;
       }
-      await q(profile,"finish",{...payload,ok:true,detail:published+" disponibili ┬À "+review+" da rivedere"+(reused?" ┬À "+reused+" duplicati evitati":"")});
+      await q(profile,"finish",{...payload,ok:true,detail:published+" disponibili · "+review+" da rivedere"+(reused?" · "+reused+" duplicati evitati":"")});
       await Promise.all([reusePath,reusePath+".tmp"].map(f=>unlink(f).catch(()=>{})));
       reportCloudOutcome(review>0?"review":"published");
       notify(published,review);
