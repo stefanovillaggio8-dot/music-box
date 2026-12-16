@@ -2484,8 +2484,8 @@
     "a": "G.Mineiro, Flatpearl, Succo"
    },
    "[\"la tua canzone\",\"coez\"]": {
-    "v": 5,
-    "s": 739,
+    "v": 6,
+    "s": 821,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -3108,8 +3108,8 @@
     "a": "Kid Yugi"
    },
    "[\"niente canzoni d'amore\",\"elodie\"]": {
-    "v": 4,
-    "s": 691,
+    "v": 5,
+    "s": 706,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
@@ -3145,7 +3145,7 @@
    },
    "[\"senza armi (ft. nayt)\",\"nayt, 3d\"]": {
     "v": 14,
-    "s": 1700,
+    "s": 1703,
     "t": "Senza armi (ft. Nayt)",
     "a": "Nayt, 3D"
    },
@@ -4602,8 +4602,8 @@
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "m:2026-12|[\"la tua canzone\",\"coez\"]": {
-    "v": 5,
-    "s": 417,
+    "v": 6,
+    "s": 502,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -5412,8 +5412,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
-    "v": 3,
-    "s": 277,
+    "v": 4,
+    "s": 297,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
@@ -5437,7 +5437,7 @@
    },
    "m:2026-12|[\"senza armi (ft. nayt)\",\"nayt, 3d\"]": {
     "v": 9,
-    "s": 881,
+    "s": 884,
     "t": "Senza armi (ft. Nayt)",
     "a": "Nayt, 3D"
    },
