@@ -3673,7 +3673,7 @@
    },
    "[\"solo per te\",\"negromaro\"]": {
     "v": 10,
-    "s": 1292,
+    "s": 1333,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -5125,7 +5125,7 @@
    },
    "m:2026-12|[\"solo per te\",\"negromaro\"]": {
     "v": 6,
-    "s": 704,
+    "s": 745,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -13686,14 +13686,14 @@
     "a": "Tiziano Ferro"
    },
    "[\"voodoo\",\"guè\"]": {
-    "v": 1,
-    "s": 85,
+    "v": 2,
+    "s": 124,
     "t": "Voodoo",
     "a": "Guè"
    },
    "m:2026-12|[\"voodoo\",\"guè\"]": {
-    "v": 1,
-    "s": 86,
+    "v": 2,
+    "s": 130,
     "t": "Voodoo",
     "a": "Guè"
    },
