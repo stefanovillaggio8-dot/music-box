@@ -1644,8 +1644,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"stupido\",\"massimo pericolo\"]": {
-    "v": 10,
-    "s": 931,
+    "v": 11,
+    "s": 997,
     "t": "stupido",
     "a": "massimo pericolo"
    },
@@ -3109,7 +3109,7 @@
    },
    "[\"niente canzoni d'amore\",\"elodie\"]": {
     "v": 4,
-    "s": 676,
+    "s": 691,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
@@ -5280,8 +5280,8 @@
     "a": "Andrea Bocelli"
    },
    "m:2026-12|[\"stupido\",\"massimo pericolo\"]": {
-    "v": 6,
-    "s": 453,
+    "v": 7,
+    "s": 522,
     "t": "stupido",
     "a": "massimo pericolo"
    },
@@ -5413,7 +5413,7 @@
    },
    "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
     "v": 3,
-    "s": 263,
+    "s": 277,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
