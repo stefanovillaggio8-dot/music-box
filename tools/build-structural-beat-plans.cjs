@@ -147,6 +147,7 @@ for(const [from,a] of guardedTracks){
      outgoingVocalTail:x.endGuard,simultaneousVocalFrames:0,
      outgoingVoiceDuringEntry:[0,.1,.2].some(t=>voiced(x,x.start+t)),incomingLeadVocalGuard:y.incomingLeadVocalGuard,
      sourcePhrase:x.phrase,targetPhrase:y.phrase,semanticLabelsVerified:false,humanVerified:false}};
+   if(phraseTools)cue.phraseAccentEvidence=phraseTools.describePhraseAndAccent(x,y,aa.phraseHypotheses,bb.phraseHypotheses,rate);
    alternatives.push(cue);
    if(!winner||cue.contentPenalty<winner.contentPenalty-.001||Math.abs(cue.contentPenalty-winner.contentPenalty)<.001&&
      (cue.measuredFullBeat&&!winner.measuredFullBeat||cue.measuredFullBeat===winner.measuredFullBeat&&
@@ -159,8 +160,9 @@ for(const [from,a] of guardedTracks){
   count('eligiblePairs',from,to);
   report.eligiblePairKeys.push({from,to});
   if(!winner){count('insufficientObservedBeatFit',from,to);continue;}
-  const selected=[winner];
-  for(const cue of alternatives.sort((a,b)=>a.contentPenalty-b.contentPenalty||Number(b.measuredFullBeat)-Number(a.measuredFullBeat)||Number(b.nativeRatePreferred)-Number(a.nativeRatePreferred)||b.score-a.score)){
+  const selected=phraseTools?phraseTools.selectPhraseAccentAlternatives(alternatives):[winner];
+  if(phraseTools)winner=selected[0];
+  else for(const cue of alternatives.sort((a,b)=>a.contentPenalty-b.contentPenalty||Number(b.measuredFullBeat)-Number(a.measuredFullBeat)||Number(b.nativeRatePreferred)-Number(a.nativeRatePreferred)||b.score-a.score)){
    if(selected.length>=6)break;
    if(selected.every(p=>Math.abs(p.end-cue.end)>=2||Math.abs(p.entry-cue.entry)>=2||Math.abs(p.tempo-cue.tempo)>.0001))selected.push(cue);
   }
