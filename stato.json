@@ -2094,8 +2094,8 @@
     "a": "nayt"
    },
    "[\"alta marea (don't dream it's over) [testo]\",\"antonello venditti\"]": {
-    "v": 9,
-    "s": 728,
+    "v": 10,
+    "s": 780,
     "t": "Antonello Venditti - Alta marea (Don't Dream It's Over) [Testo]",
     "a": "Antonello Venditti"
    },
@@ -5772,8 +5772,8 @@
     "a": "Jovanotti"
    },
    "m:2026-12|[\"alta marea (don't dream it's over) [testo]\",\"antonello venditti\"]": {
-    "v": 5,
-    "s": 505,
+    "v": 6,
+    "s": 562,
     "t": "Alta marea (Don't Dream It's Over) [Testo]",
     "a": "Antonello Venditti"
    },
@@ -12852,8 +12852,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"arriverÃ \",\"modÃ \"]": {
-    "v": 1,
-    "s": 113,
+    "v": 2,
+    "s": 184,
     "t": "ArriverÃ ",
     "a": "ModÃ "
    },
@@ -14011,13 +14011,13 @@
    },
    "[\"arriverà\",\"modà\"]": {
     "v": 2,
-    "s": 171,
+    "s": 208,
     "t": "Arriverà",
     "a": "Modà"
    },
    "m:2026-12|[\"arriverà\",\"modà\"]": {
     "v": 2,
-    "s": 184,
+    "s": 221,
     "t": "Arriverà",
     "a": "Modà"
    },
