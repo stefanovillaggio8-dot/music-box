@@ -2071,7 +2071,7 @@
    },
    "[\"mostro (visual)\",\"kid yugi\"]": {
     "v": 10,
-    "s": 1306,
+    "s": 1361,
     "t": "Mostro (Visual)",
     "a": "Kid Yugi"
    },
@@ -3006,8 +3006,8 @@
     "a": "Coez"
    },
    "[\"jolly\",\"kid yugi\"]": {
-    "v": 10,
-    "s": 937,
+    "v": 11,
+    "s": 961,
     "t": "Jolly",
     "a": "Kid Yugi"
    },
@@ -4861,7 +4861,7 @@
    },
    "m:2026-12|[\"mostro (visual)\",\"kid yugi\"]": {
     "v": 7,
-    "s": 604,
+    "s": 659,
     "t": "Mostro (Visual)",
     "a": "Kid Yugi"
    },
@@ -5334,8 +5334,8 @@
     "a": "Lazza"
    },
    "m:2026-12|[\"jolly\",\"kid yugi\"]": {
-    "v": 7,
-    "s": 550,
+    "v": 8,
+    "s": 579,
     "t": "Jolly",
     "a": "Kid Yugi"
    },
