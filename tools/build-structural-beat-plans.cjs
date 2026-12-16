@@ -4,6 +4,12 @@ const fs=require('node:fs'),path=require('node:path');
 const arg=(k,f)=>process.argv.find(x=>x.startsWith('--'+k+'='))?.slice(k.length+3)??f;
 const root=path.resolve(__dirname,'..'),index=JSON.parse(fs.readFileSync(arg('index',path.join(root,'dj-deep-analysis.json'))));
 const dir=arg('features',''),partial=process.argv.includes('--allow-partial');
+const phraseQa=process.argv.includes('--ste-phrase-accent-qa');
+const explicitReport=arg('report','');
+if(phraseQa&&(!partial||!explicitReport||fs.existsSync(explicitReport)))throw Error('Ste phrase QA requires --allow-partial and a new explicit --report file');
+const phraseTools=phraseQa?require('./ste-phrase-accent-qa.cjs'):null;
+const ste=phraseQa?require('./ste-research-scope.cjs').currentSteScope():null;
+const members=ste&&new Map(ste.tracks.map(t=>[t.key,t.sha]));
 if(!dir)throw Error('Supply --features=DIR');
 const files=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?files(path.join(d,x.name)):/^structure.*\.json$/.test(x.name)?[path.join(d,x.name)]:[]);
 const features=new Map();
@@ -11,7 +17,8 @@ for(const file of files(dir)){
  const shard=JSON.parse(fs.readFileSync(file));
  if(shard.errors?.length)throw Error('Failed source analysis '+file);
  for(const [key,e] of Object.entries(shard.entries||{})){
-  if(features.has(key)||index.entries[key]?.sha!==e.sha||e.modelSha256==null||
+  if(members&&!members.has(key))throw Error('Feature outside the Ste personal scope '+key);
+  if(features.has(key)||index.entries[key]?.sha!==e.sha||members&&members.get(key)!==e.sha||e.modelSha256==null||
      Math.abs(index.entries[key].duration-e.duration)>1.5)throw Error('Unbound or duplicate structure '+key);
   features.set(key,e);
   for(const w of e.windows){
@@ -22,7 +29,7 @@ for(const file of files(dir)){
   }
  }
 }
-const tracks=Object.entries(index.entries).filter(([,e])=>e.status==='ok');
+const tracks=Object.entries(index.entries).filter(([key,e])=>e.status==='ok'&&(!members||members.get(key)===e.sha));
 if(!partial&&features.size!==tracks.length)throw Error('Incomplete structure coverage '+features.size+'/'+tracks.length);
 const tool=fs.readFileSync(path.join(root,'tools/dj-equivalence-audit.cjs'),'utf8');
 const {engine}=new Function('require','__dirname',tool.slice(0,tool.indexOf('// Independent PCM spotchecks'))+'return {engine};')(require,path.join(root,'tools'));
@@ -170,5 +177,5 @@ report.successOnFullCatalog=report.candidatePairs/report.possibleOrderedPairs;
 report.overlapSeconds=report.plans.filter(p=>p.primary).map(p=>p.cue.fade).sort((a,b)=>a-b);
 report.averageOverlap=report.candidatePairs?report.overlapSeconds.reduce((s,x)=>s+x,0)/report.candidatePairs:null;
 const out=arg('report','structural-report.json');fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});
-fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
+fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n',{flag:phraseQa?'wx':'w'});
 console.log(JSON.stringify({...report,plans:undefined,overlapSeconds:undefined}));
