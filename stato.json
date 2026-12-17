@@ -18973,6 +18973,12 @@
     "t": "Stare qui",
     "a": "nayt, 3D"
    },
+   "m:2026-12|[\"dimmi chi sei\",\"22simba\"]": {
+    "v": 1,
+    "s": 72,
+    "t": "Dimmi Chi Sei",
+    "a": "22simba"
+   },
    "[\"non mi riconosco ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
     "v": 0,
     "s": 66,
@@ -18985,11 +18991,17 @@
     "t": "NON MI RICONOSCO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "MACE, centomilaicarie, Salmo"
    },
-   "m:2026-12|[\"dimmi chi sei\",\"22simba\"]": {
+   "[\"rock'n'roll\",\"tony boy, sick luke\"]": {
     "v": 1,
-    "s": 72,
-    "t": "Dimmi Chi Sei",
-    "a": "22simba"
+    "s": 49,
+    "t": "Rock'n'roll",
+    "a": "Tony Boy, Sick Luke"
+   },
+   "m:2026-12|[\"rock'n'roll\",\"tony boy, sick luke\"]": {
+    "v": 1,
+    "s": 56,
+    "t": "Rock'n'roll",
+    "a": "Tony Boy, Sick Luke"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19147,18 +19159,6 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
    },
-   "[\"rock'n'roll\",\"tony boy, sick luke\"]": {
-    "v": 1,
-    "s": 49,
-    "t": "Rock'n'roll",
-    "a": "Tony Boy, Sick Luke"
-   },
-   "m:2026-12|[\"rock'n'roll\",\"tony boy, sick luke\"]": {
-    "v": 1,
-    "s": 56,
-    "t": "Rock'n'roll",
-    "a": "Tony Boy, Sick Luke"
-   },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19314,6 +19314,12 @@
     "s": 80,
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
+   },
+   "m:2026-12|[\"old fashion (feat. promessa e flaco g)\",\"22simba, promessa, flaco g\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "Old Fashion (feat. Promessa e Flaco G)",
+    "a": "22simba, Promessa, Flaco G"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19483,11 +19489,11 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
    },
-   "m:2026-12|[\"old fashion (feat. promessa e flaco g)\",\"22simba, promessa, flaco g\"]": {
+   "m:2026-12|[\"hey there delilah\",\"plain white t's\"]": {
     "v": 1,
-    "s": 46,
-    "t": "Old Fashion (feat. Promessa e Flaco G)",
-    "a": "22simba, Promessa, Flaco G"
+    "s": 53,
+    "t": "Hey There Delilah",
+    "a": "Plain White T's"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19657,11 +19663,17 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
    },
-   "m:2026-12|[\"hey there delilah\",\"plain white t's\"]": {
+   "[\"chiama me\",\"coez\"]": {
     "v": 1,
     "s": 53,
-    "t": "Hey There Delilah",
-    "a": "Plain White T's"
+    "t": "Chiama me",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"chiama me\",\"coez\"]": {
+    "v": 1,
+    "s": 60,
+    "t": "Chiama me",
+    "a": "Coez"
    },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19831,17 +19843,17 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂ¨, Sfera Ebbasta"
    },
-   "[\"chiama me\",\"coez\"]": {
+   "[\"il filmografo\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 45,
+    "t": "Il Filmografo",
+    "a": "Kid Yugi"
+   },
+   "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
     "v": 1,
     "s": 53,
-    "t": "Chiama me",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"chiama me\",\"coez\"]": {
-    "v": 1,
-    "s": 60,
-    "t": "Chiama me",
-    "a": "Coez"
+    "t": "Il Filmografo",
+    "a": "Kid Yugi"
    },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20011,18 +20023,6 @@
     "t": "Lamborghini",
     "a": "GuÃÂ¨, Sfera Ebbasta"
    },
-   "[\"il filmografo\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 45,
-    "t": "Il Filmografo",
-    "a": "Kid Yugi"
-   },
-   "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 53,
-    "t": "Il Filmografo",
-    "a": "Kid Yugi"
-   },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20191,6 +20191,24 @@
     "t": "Lamborghini",
     "a": "GuÃ¨, Sfera Ebbasta"
    },
+   "m:2026-12|[\"massafghanistan\",\"kid yugi, night skinny\"]": {
+    "v": 1,
+    "s": 55,
+    "t": "Massafghanistan",
+    "a": "Kid Yugi, Night Skinny"
+   },
+   "[\"addio xx\",\"nayt\"]": {
+    "v": 1,
+    "s": 38,
+    "t": "Addio xx",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"addio xx\",\"nayt\"]": {
+    "v": 1,
+    "s": 43,
+    "t": "Addio xx",
+    "a": "nayt"
+   },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20358,24 +20376,6 @@
     "s": 80,
     "t": "Lamborghini",
     "a": "Guè, Sfera Ebbasta"
-   },
-   "m:2026-12|[\"massafghanistan\",\"kid yugi, night skinny\"]": {
-    "v": 1,
-    "s": 55,
-    "t": "Massafghanistan",
-    "a": "Kid Yugi, Night Skinny"
-   },
-   "[\"addio xx\",\"nayt\"]": {
-    "v": 1,
-    "s": 38,
-    "t": "Addio xx",
-    "a": "nayt"
-   },
-   "m:2026-12|[\"addio xx\",\"nayt\"]": {
-    "v": 1,
-    "s": 43,
-    "t": "Addio xx",
-    "a": "nayt"
    }
   },
   "Emanuele": {
