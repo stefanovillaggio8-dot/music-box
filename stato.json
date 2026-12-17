@@ -2484,8 +2484,8 @@
     "a": "G.Mineiro, Flatpearl, Succo"
    },
    "[\"la tua canzone\",\"coez\"]": {
-    "v": 6,
-    "s": 821,
+    "v": 7,
+    "s": 846,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -3331,7 +3331,7 @@
    },
    "[\"quanto forte ti pensavo\",\"madame\"]": {
     "v": 13,
-    "s": 1183,
+    "s": 1233,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
@@ -4602,8 +4602,8 @@
     "a": "Night Skinny, LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "m:2026-12|[\"la tua canzone\",\"coez\"]": {
-    "v": 6,
-    "s": 502,
+    "v": 7,
+    "s": 532,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -4621,7 +4621,7 @@
    },
    "m:2026-12|[\"quanto forte ti pensavo\",\"madame\"]": {
     "v": 5,
-    "s": 505,
+    "s": 555,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
