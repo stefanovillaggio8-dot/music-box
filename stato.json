@@ -1446,8 +1446,8 @@
     "a": "Franco126"
    },
    "[\"il tuo sorriso\",\"medy\"]": {
-    "v": 8,
-    "s": 811,
+    "v": 9,
+    "s": 823,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
@@ -3253,7 +3253,7 @@
    },
    "[\"odi et amo\",\"blake el diablo\"]": {
     "v": 6,
-    "s": 1400,
+    "s": 1464,
     "t": "Odi et Amo",
     "a": "Blake el Diablo"
    },
@@ -5119,7 +5119,7 @@
    },
    "m:2026-12|[\"odi et amo\",\"blake el diablo\"]": {
     "v": 4,
-    "s": 456,
+    "s": 521,
     "t": "Odi et Amo",
     "a": "Blake el Diablo"
    },
@@ -5922,8 +5922,8 @@
     "a": "Vasco Rossi"
    },
    "m:2026-12|[\"il tuo sorriso\",\"medy\"]": {
-    "v": 6,
-    "s": 422,
+    "v": 7,
+    "s": 441,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
@@ -8148,8 +8148,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 5,
-    "s": 395,
+    "v": 6,
+    "s": 446,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -9307,7 +9307,7 @@
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 6,
-    "s": 446,
+    "s": 500,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
