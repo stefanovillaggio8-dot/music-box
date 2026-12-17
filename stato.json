@@ -4165,7 +4165,7 @@
    },
    "[\"hai visto mai\",\"frah quintale\"]": {
     "v": 18,
-    "s": 2217,
+    "s": 2277,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -4969,7 +4969,7 @@
    },
    "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
     "v": 11,
-    "s": 1087,
+    "s": 1147,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -14118,14 +14118,14 @@
     "a": "Guè"
    },
    "[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 3,
-    "s": 251,
+    "v": 4,
+    "s": 278,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 3,
-    "s": 263,
+    "v": 4,
+    "s": 295,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
