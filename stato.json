@@ -2449,7 +2449,7 @@
    },
    "[\"tutto fuori controllo\",\"mace, kid yugi, izi, franco126\"]": {
     "v": 13,
-    "s": 1372,
+    "s": 1379,
     "t": "TUTTO FUORI CONTROLLO",
     "a": "MACE, Kid Yugi, IzI, Franco126"
    },
@@ -3108,8 +3108,8 @@
     "a": "Kid Yugi"
    },
    "[\"niente canzoni d'amore\",\"elodie\"]": {
-    "v": 5,
-    "s": 781,
+    "v": 6,
+    "s": 854,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
@@ -5412,8 +5412,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"niente canzoni d'amore\",\"elodie\"]": {
-    "v": 4,
-    "s": 373,
+    "v": 5,
+    "s": 450,
     "t": "Niente Canzoni D'Amore",
     "a": "Elodie"
    },
@@ -5653,7 +5653,7 @@
    },
    "m:2026-12|[\"tutto fuori controllo\",\"mace, kid yugi, izi, franco126\"]": {
     "v": 8,
-    "s": 627,
+    "s": 635,
     "t": "TUTTO FUORI CONTROLLO",
     "a": "MACE, Kid Yugi, IzI, Franco126"
    },
