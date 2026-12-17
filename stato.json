@@ -2275,7 +2275,7 @@
    },
    "[\"ho sbagliato ancora\",\"chiello\"]": {
     "v": 11,
-    "s": 1336,
+    "s": 1386,
     "t": "HO SBAGLIATO ANCORA",
     "a": "Chiello"
    },
@@ -3330,8 +3330,8 @@
     "a": "TonyPitony"
    },
    "[\"quanto forte ti pensavo\",\"madame\"]": {
-    "v": 12,
-    "s": 1149,
+    "v": 13,
+    "s": 1183,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
@@ -4620,8 +4620,8 @@
     "a": "TonyPitony"
    },
    "m:2026-12|[\"quanto forte ti pensavo\",\"madame\"]": {
-    "v": 4,
-    "s": 467,
+    "v": 5,
+    "s": 505,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
@@ -5113,7 +5113,7 @@
    },
    "m:2026-12|[\"ho sbagliato ancora\",\"chiello\"]": {
     "v": 6,
-    "s": 487,
+    "s": 537,
     "t": "HO SBAGLIATO ANCORA",
     "a": "Chiello"
    },
