@@ -2448,8 +2448,8 @@
     "a": "Leon Faun, Duffy"
    },
    "[\"tutto fuori controllo\",\"mace, kid yugi, izi, franco126\"]": {
-    "v": 12,
-    "s": 1291,
+    "v": 13,
+    "s": 1372,
     "t": "TUTTO FUORI CONTROLLO",
     "a": "MACE, Kid Yugi, IzI, Franco126"
    },
@@ -3229,7 +3229,7 @@
    },
    "[\"stanotte\",\"ty1, coez, massimo pericolo\"]": {
     "v": 12,
-    "s": 1070,
+    "s": 1073,
     "t": "STANOTTE",
     "a": "TY1, Coez, Massimo Pericolo"
    },
@@ -5137,7 +5137,7 @@
    },
    "m:2026-12|[\"stanotte\",\"ty1, coez, massimo pericolo\"]": {
     "v": 7,
-    "s": 578,
+    "s": 582,
     "t": "STANOTTE",
     "a": "TY1, Coez, Massimo Pericolo"
    },
@@ -5652,8 +5652,8 @@
     "a": "SAITTA"
    },
    "m:2026-12|[\"tutto fuori controllo\",\"mace, kid yugi, izi, franco126\"]": {
-    "v": 7,
-    "s": 544,
+    "v": 8,
+    "s": 627,
     "t": "TUTTO FUORI CONTROLLO",
     "a": "MACE, Kid Yugi, IzI, Franco126"
    },
