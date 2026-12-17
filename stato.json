@@ -2910,8 +2910,8 @@
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
    "[\"addio xx\",\"nayt\"]": {
-    "v": 9,
-    "s": 966,
+    "v": 10,
+    "s": 981,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -4896,8 +4896,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "m:2026-12|[\"addio xx\",\"nayt\"]": {
-    "v": 5,
-    "s": 417,
+    "v": 6,
+    "s": 436,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -13691,6 +13691,18 @@
     "t": "Lo Stesso Viso",
     "a": "LuchÃ¨, Da Blonde"
    },
+   "[\"la musica non c'Ã¨\",\"coez\"]": {
+    "v": 3,
+    "s": 997,
+    "t": "La musica non c'Ã¨",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"la musica non c'Ã¨\",\"coez\"]": {
+    "v": 1,
+    "s": 65,
+    "t": "La musica non c'Ã¨",
+    "a": "Coez"
+   },
    "[\"con te partirò\",\"andrea bocelli\"]": {
     "v": 0,
     "s": 1,
@@ -14351,12 +14363,6 @@
     "t": "Dove Ã¨ sempre sole",
     "a": "ModÃ "
    },
-   "[\"la musica non c'Ã¨\",\"coez\"]": {
-    "v": 3,
-    "s": 997,
-    "t": "La musica non c'Ã¨",
-    "a": "Coez"
-   },
    "m:2026-11|[\"la musica non c'Ã¨\",\"coez\"]": {
     "v": 3,
     "s": 932,
@@ -14789,12 +14795,6 @@
     "t": "Con Te PartirÃ²",
     "a": "Andrea Bocelli"
    },
-   "m:2026-12|[\"la musica non c'Ã¨\",\"coez\"]": {
-    "v": 0,
-    "s": 65,
-    "t": "La musica non c'Ã¨",
-    "a": "Coez"
-   },
    "[\"esistere (più di me)\",\"nayt\"]": {
     "v": 1,
     "s": 74,
@@ -14857,13 +14857,13 @@
    },
    "[\"la musica non c'è\",\"coez\"]": {
     "v": 1,
-    "s": 25,
+    "s": 86,
     "t": "La musica non c'è",
     "a": "Coez"
    },
    "m:2026-12|[\"la musica non c'è\",\"coez\"]": {
     "v": 1,
-    "s": 30,
+    "s": 92,
     "t": "La musica non c'è",
     "a": "Coez"
    }
