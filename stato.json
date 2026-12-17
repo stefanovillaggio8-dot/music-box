@@ -11790,14 +11790,14 @@
     "a": "GuÃÂ¨"
    },
    "[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 3,
+    "v": 4,
     "s": 708,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃÂ©"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 3,
-    "s": 263,
+    "v": 4,
+    "s": 295,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃÂ©"
    },
@@ -12961,7 +12961,7 @@
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃ©\"]": {
     "v": 4,
-    "s": 295,
+    "s": 366,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13722,14 +13722,14 @@
     "a": "Tiziano Ferro"
    },
    "[\"voodoo\",\"guè\"]": {
-    "v": 2,
-    "s": 169,
+    "v": 3,
+    "s": 241,
     "t": "Voodoo",
     "a": "Guè"
    },
    "m:2026-12|[\"voodoo\",\"guè\"]": {
-    "v": 2,
-    "s": 175,
+    "v": 3,
+    "s": 251,
     "t": "Voodoo",
     "a": "Guè"
    },
@@ -14119,13 +14119,13 @@
    },
    "[\"il pescatore\",\"fabrizio de andré\"]": {
     "v": 4,
-    "s": 350,
+    "s": 362,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andré\"]": {
     "v": 4,
-    "s": 366,
+    "s": 378,
     "t": "Il pescatore",
     "a": "Fabrizio De André"
    },
