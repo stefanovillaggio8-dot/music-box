@@ -2286,8 +2286,8 @@
     "a": "Chiello"
    },
    "[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 5,
-    "s": 1007,
+    "v": 6,
+    "s": 1030,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -2911,7 +2911,7 @@
    },
    "[\"addio xx\",\"nayt\"]": {
     "v": 10,
-    "s": 981,
+    "s": 1030,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -4897,7 +4897,7 @@
    },
    "m:2026-12|[\"addio xx\",\"nayt\"]": {
     "v": 6,
-    "s": 436,
+    "s": 485,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -5946,8 +5946,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 4,
-    "s": 336,
+    "v": 5,
+    "s": 365,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -12527,6 +12527,18 @@
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂ¨, Da Blonde"
    },
+   "[\"la musica non c'ÃÂ¨\",\"coez\"]": {
+    "v": 4,
+    "s": 1093,
+    "t": "La musica non c'ÃÂ¨",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
+    "v": 1,
+    "s": 165,
+    "t": "La musica non c'ÃÂ¨",
+    "a": "Coez"
+   },
    "[\"con te partirÃ²\",\"andrea bocelli\"]": {
     "v": 9,
     "s": 858,
@@ -13187,12 +13199,6 @@
     "t": "Dove ÃÂ¨ sempre sole",
     "a": "ModÃÂ "
    },
-   "[\"la musica non c'ÃÂ¨\",\"coez\"]": {
-    "v": 4,
-    "s": 1093,
-    "t": "La musica non c'ÃÂ¨",
-    "a": "Coez"
-   },
    "m:2026-11|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
     "v": 3,
     "s": 932,
@@ -13625,12 +13631,6 @@
     "t": "Con Te PartirÃÂ²",
     "a": "Andrea Bocelli"
    },
-   "m:2026-12|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
-    "v": 1,
-    "s": 165,
-    "t": "La musica non c'ÃÂ¨",
-    "a": "Coez"
-   },
    "[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
     "v": 1,
     "s": 439,
@@ -13699,7 +13699,7 @@
    },
    "m:2026-12|[\"la musica non c'Ã¨\",\"coez\"]": {
     "v": 1,
-    "s": 65,
+    "s": 92,
     "t": "La musica non c'Ã¨",
     "a": "Coez"
    },
