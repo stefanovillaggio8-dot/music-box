@@ -17498,8 +17498,8 @@
     "a": "18K, Kid Yugi"
    },
    "[\"dende\",\"ghali\"]": {
-    "v": 1,
-    "s": 58,
+    "v": 2,
+    "s": 131,
     "t": "Dende",
     "a": "Ghali"
    },
@@ -17594,8 +17594,8 @@
     "a": "Gemitaiz, Venerus, Franco126"
    },
    "[\"gli occhi\",\"frah quintale\"]": {
-    "v": 0,
-    "s": 46,
+    "v": 1,
+    "s": 75,
     "t": "Gli occhi",
     "a": "Frah Quintale"
    },
@@ -17654,8 +17654,8 @@
     "a": "Tony Boy"
    },
    "[\"correre (feat. frah quintale)\",\"tony boy, frah quintale\"]": {
-    "v": 2,
-    "s": 98,
+    "v": 3,
+    "s": 107,
     "t": "Correre (feat. Frah Quintale)",
     "a": "Tony Boy, Frah Quintale"
    },
@@ -17714,8 +17714,8 @@
     "a": "22simba"
    },
    "[\"lucifero\",\"kid yugi\"]": {
-    "v": 3,
-    "s": 238,
+    "v": 4,
+    "s": 275,
     "t": "Lucifero",
     "a": "Kid Yugi"
    },
@@ -17774,8 +17774,8 @@
     "a": "Kid Yugi"
    },
    "[\"come fal\",\"thasup\"]": {
-    "v": 1,
-    "s": 103,
+    "v": 2,
+    "s": 135,
     "t": "come fal",
     "a": "thasup"
    },
@@ -18002,8 +18002,8 @@
     "a": "Promessa, IDUA"
    },
    "[\"speranza (feat. diss gacha)\",\"22simba, timon, diss gacha\"]": {
-    "v": 0,
-    "s": 27,
+    "v": 1,
+    "s": 61,
     "t": "Speranza (feat. Diss Gacha)",
     "a": "22simba, Timon, Diss Gacha"
    },
@@ -18200,14 +18200,14 @@
     "a": "Frah Quintale"
    },
    "[\"zero rimorsi\",\"il tre\"]": {
-    "v": 0,
-    "s": 44,
+    "v": 1,
+    "s": 53,
     "t": "Zero rimorsi",
     "a": "Il Tre"
    },
    "m:2026-12|[\"zero rimorsi\",\"il tre\"]": {
-    "v": 0,
-    "s": 44,
+    "v": 1,
+    "s": 59,
     "t": "Zero rimorsi",
     "a": "Il Tre"
    },
@@ -18308,8 +18308,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"come fal\",\"thasup\"]": {
-    "v": 1,
-    "s": 66,
+    "v": 2,
+    "s": 105,
     "t": "come fal",
     "a": "thasup"
    },
@@ -18884,8 +18884,8 @@
     "a": "JVKE"
    },
    "m:2026-12|[\"lucifero\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 71,
+    "v": 2,
+    "s": 116,
     "t": "Lucifero",
     "a": "Kid Yugi"
    },
@@ -18997,6 +18997,12 @@
     "t": "Old Fashion (feat. Promessa e Flaco G)",
     "a": "22simba, Promessa, Flaco G"
    },
+   "m:2026-12|[\"hey there delilah\",\"plain white t's\"]": {
+    "v": 1,
+    "s": 53,
+    "t": "Hey There Delilah",
+    "a": "Plain White T's"
+   },
    "[\"non mi riconosco ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
     "v": 0,
     "s": 66,
@@ -19009,11 +19015,17 @@
     "t": "NON MI RICONOSCO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "MACE, centomilaicarie, Salmo"
    },
-   "m:2026-12|[\"hey there delilah\",\"plain white t's\"]": {
+   "[\"chiama me\",\"coez\"]": {
     "v": 1,
     "s": 53,
-    "t": "Hey There Delilah",
-    "a": "Plain White T's"
+    "t": "Chiama me",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"chiama me\",\"coez\"]": {
+    "v": 1,
+    "s": 60,
+    "t": "Chiama me",
+    "a": "Coez"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19171,17 +19183,17 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
    },
-   "[\"chiama me\",\"coez\"]": {
+   "[\"il filmografo\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 45,
+    "t": "Il Filmografo",
+    "a": "Kid Yugi"
+   },
+   "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
     "v": 1,
     "s": 53,
-    "t": "Chiama me",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"chiama me\",\"coez\"]": {
-    "v": 1,
-    "s": 60,
-    "t": "Chiama me",
-    "a": "Coez"
+    "t": "Il Filmografo",
+    "a": "Kid Yugi"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19338,18 +19350,6 @@
     "s": 80,
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
-   },
-   "[\"il filmografo\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 45,
-    "t": "Il Filmografo",
-    "a": "Kid Yugi"
-   },
-   "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 53,
-    "t": "Il Filmografo",
-    "a": "Kid Yugi"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19519,6 +19519,24 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
    },
+   "m:2026-12|[\"massafghanistan\",\"kid yugi, night skinny\"]": {
+    "v": 1,
+    "s": 55,
+    "t": "Massafghanistan",
+    "a": "Kid Yugi, Night Skinny"
+   },
+   "[\"addio xx\",\"nayt\"]": {
+    "v": 1,
+    "s": 42,
+    "t": "Addio xx",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"addio xx\",\"nayt\"]": {
+    "v": 1,
+    "s": 47,
+    "t": "Addio xx",
+    "a": "nayt"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19686,24 +19704,6 @@
     "s": 80,
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
-   },
-   "m:2026-12|[\"massafghanistan\",\"kid yugi, night skinny\"]": {
-    "v": 1,
-    "s": 55,
-    "t": "Massafghanistan",
-    "a": "Kid Yugi, Night Skinny"
-   },
-   "[\"addio xx\",\"nayt\"]": {
-    "v": 1,
-    "s": 42,
-    "t": "Addio xx",
-    "a": "nayt"
-   },
-   "m:2026-12|[\"addio xx\",\"nayt\"]": {
-    "v": 1,
-    "s": 47,
-    "t": "Addio xx",
-    "a": "nayt"
    },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19873,6 +19873,18 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂ¨, Sfera Ebbasta"
    },
+   "[\"gran finale\",\"drast\"]": {
+    "v": 1,
+    "s": 23,
+    "t": "Gran Finale",
+    "a": "Drast"
+   },
+   "m:2026-12|[\"gran finale\",\"drast\"]": {
+    "v": 1,
+    "s": 29,
+    "t": "Gran Finale",
+    "a": "Drast"
+   },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20041,17 +20053,47 @@
     "t": "Lamborghini",
     "a": "GuÃÂ¨, Sfera Ebbasta"
    },
-   "[\"gran finale\",\"drast\"]": {
-    "v": 1,
-    "s": 23,
-    "t": "Gran Finale",
-    "a": "Drast"
+   "[\"fenomeno\",\"fabri fibra\"]": {
+    "v": 0,
+    "s": 0,
+    "t": "Fenomeno",
+    "a": "Fabri Fibra"
    },
-   "m:2026-12|[\"gran finale\",\"drast\"]": {
+   "[\"problem solver\",\"glocky\"]": {
     "v": 1,
-    "s": 29,
-    "t": "Gran Finale",
-    "a": "Drast"
+    "s": 39,
+    "t": "Problem Solver",
+    "a": "Glocky"
+   },
+   "m:2026-12|[\"problem solver\",\"glocky\"]": {
+    "v": 1,
+    "s": 45,
+    "t": "Problem Solver",
+    "a": "Glocky"
+   },
+   "[\"accattone\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 28,
+    "t": "Accattone",
+    "a": "Frah Quintale"
+   },
+   "m:2026-12|[\"accattone\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 36,
+    "t": "Accattone",
+    "a": "Frah Quintale"
+   },
+   "[\"una cotta per te\",\"sayf\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "Una cotta per te",
+    "a": "Sayf"
+   },
+   "m:2026-12|[\"una cotta per te\",\"sayf\"]": {
+    "v": 1,
+    "s": 63,
+    "t": "Una cotta per te",
+    "a": "Sayf"
    },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20221,47 +20263,17 @@
     "t": "Lamborghini",
     "a": "GuÃ¨, Sfera Ebbasta"
    },
-   "[\"fenomeno\",\"fabri fibra\"]": {
-    "v": 0,
-    "s": 0,
-    "t": "Fenomeno",
-    "a": "Fabri Fibra"
-   },
-   "[\"problem solver\",\"glocky\"]": {
-    "v": 1,
-    "s": 39,
-    "t": "Problem Solver",
-    "a": "Glocky"
-   },
-   "m:2026-12|[\"problem solver\",\"glocky\"]": {
+   "m:2026-12|[\"lambada\",\"frah quintale\"]": {
     "v": 1,
     "s": 45,
-    "t": "Problem Solver",
-    "a": "Glocky"
-   },
-   "[\"accattone\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 28,
-    "t": "Accattone",
+    "t": "Lambada",
     "a": "Frah Quintale"
    },
-   "m:2026-12|[\"accattone\",\"frah quintale\"]": {
+   "m:2026-12|[\"punto d'incontro\",\"nayt\"]": {
     "v": 1,
-    "s": 36,
-    "t": "Accattone",
-    "a": "Frah Quintale"
-   },
-   "[\"una cotta per te\",\"sayf\"]": {
-    "v": 1,
-    "s": 58,
-    "t": "Una cotta per te",
-    "a": "Sayf"
-   },
-   "m:2026-12|[\"una cotta per te\",\"sayf\"]": {
-    "v": 1,
-    "s": 63,
-    "t": "Una cotta per te",
-    "a": "Sayf"
+    "s": 45,
+    "t": "Punto d'incontro",
+    "a": "nayt"
    },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20431,17 +20443,65 @@
     "t": "Lamborghini",
     "a": "Guè, Sfera Ebbasta"
    },
-   "m:2026-12|[\"lambada\",\"frah quintale\"]": {
+   "m:2026-12|[\"gli occhi\",\"frah quintale\"]": {
     "v": 1,
-    "s": 45,
-    "t": "Lambada",
+    "s": 35,
+    "t": "Gli occhi",
     "a": "Frah Quintale"
    },
-   "m:2026-12|[\"punto d'incontro\",\"nayt\"]": {
+   "m:2026-12|[\"speranza (feat. diss gacha)\",\"22simba, timon, diss gacha\"]": {
     "v": 1,
-    "s": 45,
-    "t": "Punto d'incontro",
-    "a": "nayt"
+    "s": 40,
+    "t": "Speranza (feat. Diss Gacha)",
+    "a": "22simba, Timon, Diss Gacha"
+   },
+   "[\"90min\",\"salmo\"]": {
+    "v": 1,
+    "s": 22,
+    "t": "90MIN",
+    "a": "Salmo"
+   },
+   "m:2026-12|[\"90min\",\"salmo\"]": {
+    "v": 1,
+    "s": 27,
+    "t": "90MIN",
+    "a": "Salmo"
+   },
+   "[\"oltre\",\"tony boy\"]": {
+    "v": 1,
+    "s": 51,
+    "t": "Oltre",
+    "a": "Tony Boy"
+   },
+   "m:2026-12|[\"oltre\",\"tony boy\"]": {
+    "v": 1,
+    "s": 57,
+    "t": "Oltre",
+    "a": "Tony Boy"
+   },
+   "m:2026-12|[\"dende\",\"ghali\"]": {
+    "v": 1,
+    "s": 78,
+    "t": "Dende",
+    "a": "Ghali"
+   },
+   "[\"re bowser (feat. khodi)\",\"sadturs, kiid, khodi\"]": {
+    "v": 1,
+    "s": 31,
+    "t": "re bowser (feat. Khodi)",
+    "a": "Sadturs, KIID, Khodi"
+   },
+   "m:2026-12|[\"re bowser (feat. khodi)\",\"sadturs, kiid, khodi\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "re bowser (feat. Khodi)",
+    "a": "Sadturs, KIID, Khodi"
+   },
+   "m:2026-12|[\"correre (feat. frah quintale)\",\"tony boy, frah quintale\"]": {
+    "v": 1,
+    "s": 16,
+    "t": "Correre (feat. Frah Quintale)",
+    "a": "Tony Boy, Frah Quintale"
    }
   },
   "Emanuele": {
