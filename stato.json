@@ -1621,7 +1621,7 @@
    },
    "[\"kid yugi x nuts - lil peep\",\"ferro di checov\"]": {
     "v": 10,
-    "s": 1217,
+    "s": 1280,
     "t": "Kid Yugi x Nuts - Lil Peep",
     "a": "Ferro di checov"
    },
@@ -4633,7 +4633,7 @@
    },
    "m:2026-12|[\"kid yugi x nuts - lil peep\",\"ferro di checov\"]": {
     "v": 7,
-    "s": 501,
+    "s": 564,
     "t": "Kid Yugi x Nuts - Lil Peep",
     "a": "Ferro di checov"
    },
@@ -14854,6 +14854,18 @@
     "s": 70,
     "t": "Lo Stesso Viso",
     "a": "Luchè, Da Blonde"
+   },
+   "[\"la musica non c'è\",\"coez\"]": {
+    "v": 1,
+    "s": 25,
+    "t": "La musica non c'è",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"la musica non c'è\",\"coez\"]": {
+    "v": 1,
+    "s": 30,
+    "t": "La musica non c'è",
+    "a": "Coez"
    }
   },
   "Diego": {
