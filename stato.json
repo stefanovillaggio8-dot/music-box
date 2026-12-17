@@ -1236,8 +1236,8 @@
     "a": "Andrea Bocelli"
    },
    "[\"fix you\",\"coldplay\"]": {
-    "v": 9,
-    "s": 1854,
+    "v": 10,
+    "s": 1910,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -5664,8 +5664,8 @@
     "a": "Plain White T's"
    },
    "m:2026-12|[\"fix you\",\"coldplay\"]": {
-    "v": 6,
-    "s": 778,
+    "v": 7,
+    "s": 840,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -13662,8 +13662,8 @@
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"torna da me\",\"luchÃ¨\"]": {
-    "v": 1,
-    "s": 12,
+    "v": 2,
+    "s": 76,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
    },
@@ -14821,13 +14821,13 @@
    },
    "[\"torna da me\",\"luchè\"]": {
     "v": 2,
-    "s": 64,
+    "s": 93,
     "t": "Torna Da Me",
     "a": "Luchè"
    },
    "m:2026-12|[\"torna da me\",\"luchè\"]": {
     "v": 2,
-    "s": 76,
+    "s": 106,
     "t": "Torna Da Me",
     "a": "Luchè"
    },
