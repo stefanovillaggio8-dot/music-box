@@ -2197,7 +2197,7 @@
    },
    "[\"bad vibes\",\"nayt\"]": {
     "v": 8,
-    "s": 733,
+    "s": 761,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -5803,7 +5803,7 @@
    },
    "m:2026-12|[\"bad vibes\",\"nayt\"]": {
     "v": 4,
-    "s": 272,
+    "s": 300,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -14820,14 +14820,14 @@
     "a": "Night Skinny, Luchè"
    },
    "[\"torna da me\",\"luchè\"]": {
-    "v": 1,
-    "s": 6,
+    "v": 2,
+    "s": 64,
     "t": "Torna Da Me",
     "a": "Luchè"
    },
    "m:2026-12|[\"torna da me\",\"luchè\"]": {
-    "v": 1,
-    "s": 12,
+    "v": 2,
+    "s": 76,
     "t": "Torna Da Me",
     "a": "Luchè"
    },
