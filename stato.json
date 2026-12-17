@@ -4087,7 +4087,7 @@
    },
    "[\"non avere paura\",\"tommaso paradiso\"]": {
     "v": 11,
-    "s": 1512,
+    "s": 1517,
     "t": "non avere paura",
     "a": "tommaso paradiso"
    },
@@ -5881,7 +5881,7 @@
    },
    "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
     "v": 8,
-    "s": 903,
+    "s": 908,
     "t": "non avere paura",
     "a": "tommaso paradiso"
    },
@@ -13734,14 +13734,14 @@
     "a": "Guè"
    },
    "[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 2,
-    "s": 203,
+    "v": 3,
+    "s": 273,
     "t": "Miami Vice",
     "a": "Luchè, Sfera Ebbasta, Simba La Rue"
    },
    "m:2026-12|[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 2,
-    "s": 214,
+    "v": 3,
+    "s": 291,
     "t": "Miami Vice",
     "a": "Luchè, Sfera Ebbasta, Simba La Rue"
    },
