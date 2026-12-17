@@ -2082,8 +2082,8 @@
     "a": "Kid Yugi"
    },
    "[\"certe bugie\",\"nayt\"]": {
-    "v": 11,
-    "s": 1151,
+    "v": 12,
+    "s": 1199,
     "t": "Certe bugie",
     "a": "nayt"
    },
@@ -5040,8 +5040,8 @@
     "a": "thasup"
    },
    "m:2026-12|[\"certe bugie\",\"nayt\"]": {
-    "v": 5,
-    "s": 565,
+    "v": 6,
+    "s": 616,
     "t": "Certe bugie",
     "a": "nayt"
    },
@@ -12703,13 +12703,13 @@
    },
    "[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 10,
-    "s": 539,
+    "s": 607,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
    "m:2026-12|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
-    "v": 5,
-    "s": 560,
+    "v": 6,
+    "s": 632,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
@@ -13867,13 +13867,13 @@
    },
    "[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
     "v": 6,
-    "s": 607,
+    "s": 641,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
    "m:2026-12|[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
     "v": 6,
-    "s": 632,
+    "s": 666,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
