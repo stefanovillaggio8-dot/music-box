@@ -2299,7 +2299,7 @@
    },
    "[\"la prima volta\",\"negromaro\"]": {
     "v": 12,
-    "s": 1371,
+    "s": 1410,
     "t": "La prima volta",
     "a": "Negromaro"
    },
@@ -3096,8 +3096,8 @@
     "a": "Massimo Pericolo, Crookers, Madame"
    },
    "[\"per te che lotto\",\"kid yugi\"]": {
-    "v": 10,
-    "s": 1018,
+    "v": 11,
+    "s": 1047,
     "t": "Per te che Lotto",
     "a": "Kid Yugi"
    },
@@ -5382,8 +5382,8 @@
     "a": "Kid Yugi / Lil Peep"
    },
    "m:2026-12|[\"per te che lotto\",\"kid yugi\"]": {
-    "v": 4,
-    "s": 317,
+    "v": 5,
+    "s": 353,
     "t": "Per te che Lotto",
     "a": "Kid Yugi"
    },
@@ -5539,7 +5539,7 @@
    },
    "m:2026-12|[\"la prima volta\",\"negromaro\"]": {
     "v": 7,
-    "s": 688,
+    "s": 727,
     "t": "La prima volta",
     "a": "Negromaro"
    },
