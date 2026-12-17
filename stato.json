@@ -4164,8 +4164,8 @@
     "a": "Jovanotti"
    },
    "[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 17,
-    "s": 2182,
+    "v": 18,
+    "s": 2217,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -4968,8 +4968,8 @@
     "a": "Marracash"
    },
    "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 10,
-    "s": 1048,
+    "v": 11,
+    "s": 1087,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -6073,13 +6073,13 @@
    },
    "[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
     "v": 3,
-    "s": 292,
+    "s": 340,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
    "m:2026-12|[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
     "v": 3,
-    "s": 304,
+    "s": 352,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
@@ -11413,7 +11413,7 @@
    },
    "m:2026-12|[\"miami vice\",\"luchÃÂ¨, sfera ebbasta, simba la rue\"]": {
     "v": 3,
-    "s": 291,
+    "s": 312,
     "t": "Miami Vice",
     "a": "LuchÃÂ¨, Sfera Ebbasta, Simba La Rue"
    },
