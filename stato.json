@@ -2149,7 +2149,7 @@
    },
    "[\"so solo che la vita\",\"jovanotti\"]": {
     "v": 15,
-    "s": 2263,
+    "s": 2293,
     "t": "So solo che la vita",
     "a": "Jovanotti"
    },
@@ -2346,8 +2346,8 @@
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
    "[\"babydoll\",\"dominic fike\"]": {
-    "v": 8,
-    "s": 776,
+    "v": 9,
+    "s": 814,
     "t": "Babydoll",
     "a": "Dominic Fike"
    },
@@ -5629,7 +5629,7 @@
    },
    "m:2026-12|[\"so solo che la vita\",\"jovanotti\"]": {
     "v": 9,
-    "s": 1166,
+    "s": 1196,
     "t": "So solo che la vita",
     "a": "Jovanotti"
    },
@@ -5682,8 +5682,8 @@
     "a": "Calcutta"
    },
    "m:2026-12|[\"babydoll\",\"dominic fike\"]": {
-    "v": 5,
-    "s": 343,
+    "v": 6,
+    "s": 386,
     "t": "Babydoll",
     "a": "Dominic Fike"
    },
@@ -11375,6 +11375,18 @@
     "t": "La musica non c'ÃÂÃÂ¨",
     "a": "Coez"
    },
+   "[\"passione maledetta\",\"modÃÂÃÂ \"]": {
+    "v": 8,
+    "s": 1366,
+    "t": "Passione maledetta",
+    "a": "ModÃÂÃÂ "
+   },
+   "m:2026-12|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
+    "v": 2,
+    "s": 198,
+    "t": "Passione maledetta",
+    "a": "ModÃÂÃÂ "
+   },
    "[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
     "v": 13,
     "s": 1245,
@@ -12209,12 +12221,6 @@
     "t": "ArriverÃÂÃÂ ",
     "a": "ModÃÂÃÂ "
    },
-   "[\"passione maledetta\",\"modÃÂÃÂ \"]": {
-    "v": 8,
-    "s": 1366,
-    "t": "Passione maledetta",
-    "a": "ModÃÂÃÂ "
-   },
    "m:2026-11|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
     "v": 6,
     "s": 1177,
@@ -12441,12 +12447,6 @@
     "v": 2,
     "s": 52,
     "t": "Quello che non ti ho detto",
-    "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 198,
-    "t": "Passione maledetta",
     "a": "ModÃÂÃÂ "
    },
    "m:2026-12|[\"dimmi che c'ÃÂÃÂ¨ (feat. tedua)\",\"thasup\"]": {
