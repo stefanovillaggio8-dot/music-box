@@ -2910,8 +2910,8 @@
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
    "[\"addio xx\",\"nayt\"]": {
-    "v": 10,
-    "s": 1030,
+    "v": 11,
+    "s": 1041,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -3895,7 +3895,7 @@
    },
    "[\"hey there delilah\",\"plain white t's\"]": {
     "v": 11,
-    "s": 1613,
+    "s": 1680,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
@@ -4896,8 +4896,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "m:2026-12|[\"addio xx\",\"nayt\"]": {
-    "v": 6,
-    "s": 485,
+    "v": 7,
+    "s": 501,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -5659,7 +5659,7 @@
    },
    "m:2026-12|[\"hey there delilah\",\"plain white t's\"]": {
     "v": 10,
-    "s": 872,
+    "s": 939,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
@@ -10223,6 +10223,12 @@
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "Autoritratto",
+    "a": "Charlie Charles, nayt"
+   },
    "[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 15,
     "s": 1388,
@@ -11386,12 +11392,6 @@
     "s": 198,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 1,
-    "s": 87,
-    "t": "Autoritratto",
-    "a": "Charlie Charles, nayt"
    },
    "[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
     "v": 13,
