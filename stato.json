@@ -1122,8 +1122,8 @@
     "a": "BLANCO"
    },
    "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
-    "v": 90,
-    "s": 2792,
+    "v": 91,
+    "s": 2803,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -5760,8 +5760,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
-    "v": 5,
-    "s": 532,
+    "v": 6,
+    "s": 548,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -13074,8 +13074,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"la notte\",\"modÃ \"]": {
-    "v": 2,
-    "s": 200,
+    "v": 3,
+    "s": 231,
     "t": "La notte",
     "a": "ModÃ "
    },
@@ -14233,13 +14233,13 @@
    },
    "[\"la notte\",\"modà\"]": {
     "v": 3,
-    "s": 218,
+    "s": 281,
     "t": "La notte",
     "a": "Modà"
    },
    "m:2026-12|[\"la notte\",\"modà\"]": {
     "v": 3,
-    "s": 231,
+    "s": 294,
     "t": "La notte",
     "a": "Modà"
    },
