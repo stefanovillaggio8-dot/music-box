@@ -16922,8 +16922,8 @@
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
    "[\"come sarebbe il mondo se regnasse l'arte (feat. 22simba)\",\"diss gacha, sala, 22simba\"]": {
-    "v": 0,
-    "s": 48,
+    "v": 1,
+    "s": 89,
     "t": "COME SAREBBE IL MONDO SE REGNASSE L'ARTE (feat. 22simba)",
     "a": "Diss Gacha, Sala, 22simba"
    },
@@ -17511,7 +17511,7 @@
    },
    "[\"lumiere = (con izi, ernia, tony boy, digital astro)\",\"mace, izi, ernia, tony boy, astro\"]": {
     "v": 1,
-    "s": 77,
+    "s": 105,
     "t": "LUMIERE = (con Izi, Ernia, Tony Boy, Digital Astro)",
     "a": "MACE, Izi, Ernia, Tony Boy, Astro"
    },
@@ -19327,6 +19327,12 @@
     "t": "NON MI RICONOSCO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "MACE, centomilaicarie, Salmo"
    },
+   "m:2026-12|[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "Sometimes",
+    "a": "Mattyeux, Princess Chelsea, Videoclub"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19400,8 +19406,8 @@
     "a": "Coez"
    },
    "[\"arricchiti (feat. guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
-    "v": 0,
-    "s": 46,
+    "v": 1,
+    "s": 52,
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -19501,11 +19507,11 @@
     "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ",
     "a": "Coez"
    },
-   "m:2026-12|[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
+   "m:2026-12|[\"arricchiti (feat. guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
     "v": 1,
-    "s": 58,
-    "t": "Sometimes",
-    "a": "Mattyeux, Princess Chelsea, Videoclub"
+    "s": 12,
+    "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)",
+    "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19581,7 +19587,7 @@
    },
    "[\"arricchiti (feat. guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 1,
-    "s": 52,
+    "s": 92,
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -19683,9 +19689,15 @@
    },
    "m:2026-12|[\"arricchiti (feat. guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 1,
-    "s": 12,
+    "s": 53,
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
+   },
+   "m:2026-12|[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
+    "v": 1,
+    "s": 59,
+    "t": "rock & rolla (feat. Rkomi)",
+    "a": "thasup, Rkomi"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19879,11 +19891,11 @@
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
+   "m:2026-12|[\"due ali\",\"frah quintale\"]": {
     "v": 1,
-    "s": 59,
-    "t": "rock & rolla (feat. Rkomi)",
-    "a": "thasup, Rkomi"
+    "s": 62,
+    "t": "Due ali",
+    "a": "Frah Quintale"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20077,12 +20089,6 @@
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂ¨"
    },
-   "m:2026-12|[\"due ali\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 62,
-    "t": "Due ali",
-    "a": "Frah Quintale"
-   },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20274,6 +20280,12 @@
     "s": 53,
     "t": "Arricchiti (feat. GuÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂ¨"
+   },
+   "m:2026-12|[\"dancing with the devil pt.2\",\"gemitaiz, neffa, ele a\"]": {
+    "v": 1,
+    "s": 48,
+    "t": "Dancing With The Devil Pt.2",
+    "a": "Gemitaiz, Neffa, Ele A"
    },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20467,12 +20479,6 @@
     "t": "Arricchiti (feat. GuÃÂ¨)",
     "a": "22simba, GuÃÂ¨"
    },
-   "m:2026-12|[\"dancing with the devil pt.2\",\"gemitaiz, neffa, ele a\"]": {
-    "v": 1,
-    "s": 48,
-    "t": "Dancing With The Devil Pt.2",
-    "a": "Gemitaiz, Neffa, Ele A"
-   },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20571,7 +20577,7 @@
    },
    "[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
     "v": 0,
-    "s": 56,
+    "s": 57,
     "t": "Esistere (piÃ¹ di me)",
     "a": "nayt"
    },
@@ -20664,6 +20670,18 @@
     "s": 53,
     "t": "Arricchiti (feat. GuÃ¨)",
     "a": "22simba, GuÃ¨"
+   },
+   "[\"morto mai (piano solo)\",\"lazza\"]": {
+    "v": 0,
+    "s": 1,
+    "t": "Morto Mai (Piano Solo)",
+    "a": "Lazza"
+   },
+   "m:2026-12|[\"lumiere = (con izi, ernia, tony boy, digital astro)\",\"mace, izi, ernia, tony boy, astro\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "LUMIERE = (con Izi, Ernia, Tony Boy, Digital Astro)",
+    "a": "MACE, Izi, Ernia, Tony Boy, Astro"
    },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20857,17 +20875,11 @@
     "t": "Arricchiti (feat. Guè)",
     "a": "22simba, Guè"
    },
-   "[\"morto mai (piano solo)\",\"lazza\"]": {
-    "v": 0,
-    "s": 1,
-    "t": "Morto Mai (Piano Solo)",
-    "a": "Lazza"
-   },
-   "m:2026-12|[\"lumiere = (con izi, ernia, tony boy, digital astro)\",\"mace, izi, ernia, tony boy, astro\"]": {
+   "m:2026-12|[\"come sarebbe il mondo se regnasse l'arte (feat. 22simba)\",\"diss gacha, sala, 22simba\"]": {
     "v": 1,
-    "s": 19,
-    "t": "LUMIERE = (con Izi, Ernia, Tony Boy, Digital Astro)",
-    "a": "MACE, Izi, Ernia, Tony Boy, Astro"
+    "s": 45,
+    "t": "COME SAREBBE IL MONDO SE REGNASSE L'ARTE (feat. 22simba)",
+    "a": "Diss Gacha, Sala, 22simba"
    }
   },
   "Emanuele": {
