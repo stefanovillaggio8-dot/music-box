@@ -17102,8 +17102,8 @@
     "a": "Shawn Mendes"
    },
    "[\"pioggia di vetro (feat. sercho)\",\"mostro, sercho\"]": {
-    "v": 0,
-    "s": 153,
+    "v": 1,
+    "s": 169,
     "t": "Pioggia di vetro (feat. Sercho)",
     "a": "Mostro, Sercho"
    },
@@ -17558,8 +17558,8 @@
     "a": "thasup, Gemitaiz, MadMan"
    },
    "[\"le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
-    "v": 0,
-    "s": 81,
+    "v": 1,
+    "s": 127,
     "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "Coez"
    },
@@ -17967,7 +17967,7 @@
    },
    "[\"dancing with the devil pt.2\",\"gemitaiz, neffa, ele a\"]": {
     "v": 1,
-    "s": 89,
+    "s": 101,
     "t": "Dancing With The Devil Pt.2",
     "a": "Gemitaiz, Neffa, Ele A"
    },
@@ -18152,8 +18152,8 @@
     "a": "tha supreme"
    },
    "m:2026-12|[\"pioggia di vetro (feat. sercho)\",\"mostro, sercho\"]": {
-    "v": 0,
-    "s": 80,
+    "v": 1,
+    "s": 104,
     "t": "Pioggia di vetro (feat. Sercho)",
     "a": "Mostro, Sercho"
    },
@@ -19261,6 +19261,72 @@
     "t": "NON MI RICONOSCO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "MACE, centomilaicarie, Salmo"
    },
+   "[\"happy days\",\"ghali\"]": {
+    "v": 1,
+    "s": 42,
+    "t": "Happy Days",
+    "a": "Ghali"
+   },
+   "m:2026-12|[\"happy days\",\"ghali\"]": {
+    "v": 1,
+    "s": 50,
+    "t": "Happy Days",
+    "a": "Ghali"
+   },
+   "[\"vulcano\",\"chiello\"]": {
+    "v": 1,
+    "s": 40,
+    "t": "Vulcano",
+    "a": "chiello"
+   },
+   "m:2026-12|[\"vulcano\",\"chiello\"]": {
+    "v": 1,
+    "s": 49,
+    "t": "Vulcano",
+    "a": "chiello"
+   },
+   "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
+    "v": 1,
+    "s": 43,
+    "t": "Senza Di Me (feat. Venerus & Franco126)",
+    "a": "Gemitaiz, Venerus, Franco126"
+   },
+   "m:2026-12|[\"stratos\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 10,
+    "t": "Stratos",
+    "a": "Kid Yugi"
+   },
+   "[\"pietÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
+    "v": 0,
+    "s": 0,
+    "t": "PIETÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
+    "a": "Artie 5ive, Kid Yugi"
+   },
+   "[\"hai visto mai\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 44,
+    "t": "Hai visto mai",
+    "a": "Frah Quintale"
+   },
+   "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 51,
+    "t": "Hai visto mai",
+    "a": "Frah Quintale"
+   },
+   "m:2026-12|[\"le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
+    "v": 1,
+    "s": 52,
+    "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"cracovia, pt. 3\",\"il tre\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "Cracovia, Pt. 3",
+    "a": "Il Tre"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19423,71 +19489,17 @@
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "[\"happy days\",\"ghali\"]": {
-    "v": 1,
-    "s": 42,
-    "t": "Happy Days",
-    "a": "Ghali"
-   },
-   "m:2026-12|[\"happy days\",\"ghali\"]": {
-    "v": 1,
-    "s": 50,
-    "t": "Happy Days",
-    "a": "Ghali"
-   },
-   "[\"vulcano\",\"chiello\"]": {
-    "v": 1,
-    "s": 40,
-    "t": "Vulcano",
-    "a": "chiello"
-   },
-   "m:2026-12|[\"vulcano\",\"chiello\"]": {
-    "v": 1,
-    "s": 49,
-    "t": "Vulcano",
-    "a": "chiello"
-   },
-   "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
-    "v": 1,
-    "s": 43,
-    "t": "Senza Di Me (feat. Venerus & Franco126)",
-    "a": "Gemitaiz, Venerus, Franco126"
-   },
-   "m:2026-12|[\"stratos\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 10,
-    "t": "Stratos",
-    "a": "Kid Yugi"
-   },
    "[\"pietÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ  (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
     "v": 0,
     "s": 0,
     "t": "PIETÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
-   "[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 44,
-    "t": "Hai visto mai",
-    "a": "Frah Quintale"
-   },
-   "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 51,
-    "t": "Hai visto mai",
-    "a": "Frah Quintale"
-   },
    "m:2026-12|[\"le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \",\"coez\"]": {
     "v": 1,
     "s": 52,
     "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ",
     "a": "Coez"
-   },
-   "m:2026-12|[\"cracovia, pt. 3\",\"il tre\"]": {
-    "v": 1,
-    "s": 46,
-    "t": "Cracovia, Pt. 3",
-    "a": "Il Tre"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19663,6 +19675,12 @@
     "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ",
     "a": "Coez"
    },
+   "m:2026-12|[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "Sometimes",
+    "a": "Mattyeux, Princess Chelsea, Videoclub"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19736,8 +19754,8 @@
     "a": "Coez"
    },
    "[\"arricchiti (feat. guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 0,
-    "s": 46,
+    "v": 1,
+    "s": 52,
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -19849,11 +19867,11 @@
     "t": "Le luci della cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ",
     "a": "Coez"
    },
-   "m:2026-12|[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
+   "m:2026-12|[\"arricchiti (feat. guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 1,
-    "s": 58,
-    "t": "Sometimes",
-    "a": "Mattyeux, Princess Chelsea, Videoclub"
+    "s": 12,
+    "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨)",
+    "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19929,7 +19947,7 @@
    },
    "[\"arricchiti (feat. guÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 1,
-    "s": 52,
+    "s": 92,
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂ¨"
    },
@@ -20043,9 +20061,15 @@
    },
    "m:2026-12|[\"arricchiti (feat. guÃÂÃÂÃÂÃÂ¨)\",\"22simba, guÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 1,
-    "s": 12,
+    "s": 53,
     "t": "Arricchiti (feat. GuÃÂÃÂÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂÃÂÃÂ¨"
+   },
+   "m:2026-12|[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
+    "v": 1,
+    "s": 59,
+    "t": "rock & rolla (feat. Rkomi)",
+    "a": "thasup, Rkomi"
    },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20239,11 +20263,11 @@
     "t": "Arricchiti (feat. GuÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂ¨"
    },
-   "m:2026-12|[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
+   "m:2026-12|[\"due ali\",\"frah quintale\"]": {
     "v": 1,
-    "s": 59,
-    "t": "rock & rolla (feat. Rkomi)",
-    "a": "thasup, Rkomi"
+    "s": 62,
+    "t": "Due ali",
+    "a": "Frah Quintale"
    },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20437,12 +20461,6 @@
     "t": "Arricchiti (feat. GuÃÂ¨)",
     "a": "22simba, GuÃÂ¨"
    },
-   "m:2026-12|[\"due ali\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 62,
-    "t": "Due ali",
-    "a": "Frah Quintale"
-   },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20635,6 +20653,12 @@
     "t": "Arricchiti (feat. GuÃ¨)",
     "a": "22simba, GuÃ¨"
    },
+   "m:2026-12|[\"dancing with the devil pt.2\",\"gemitaiz, neffa, ele a\"]": {
+    "v": 1,
+    "s": 48,
+    "t": "Dancing With The Devil Pt.2",
+    "a": "Gemitaiz, Neffa, Ele A"
+   },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20826,12 +20850,6 @@
     "s": 53,
     "t": "Arricchiti (feat. Guè)",
     "a": "22simba, Guè"
-   },
-   "m:2026-12|[\"dancing with the devil pt.2\",\"gemitaiz, neffa, ele a\"]": {
-    "v": 1,
-    "s": 36,
-    "t": "Dancing With The Devil Pt.2",
-    "a": "Gemitaiz, Neffa, Ele A"
    }
   },
   "Emanuele": {
