@@ -1644,8 +1644,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"stupido\",\"massimo pericolo\"]": {
-    "v": 12,
-    "s": 1038,
+    "v": 13,
+    "s": 1118,
     "t": "stupido",
     "a": "massimo pericolo"
    },
@@ -3894,8 +3894,8 @@
     "a": "madame"
    },
    "[\"hey there delilah\",\"plain white t's\"]": {
-    "v": 10,
-    "s": 1585,
+    "v": 11,
+    "s": 1613,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
@@ -5280,8 +5280,8 @@
     "a": "Andrea Bocelli"
    },
    "m:2026-12|[\"stupido\",\"massimo pericolo\"]": {
-    "v": 8,
-    "s": 562,
+    "v": 9,
+    "s": 651,
     "t": "stupido",
     "a": "massimo pericolo"
    },
@@ -5658,8 +5658,8 @@
     "a": "MACE, Kid Yugi, IzI, Franco126"
    },
    "m:2026-12|[\"hey there delilah\",\"plain white t's\"]": {
-    "v": 9,
-    "s": 838,
+    "v": 10,
+    "s": 872,
     "t": "Hey There Delilah",
     "a": "Plain White T's"
    },
@@ -11387,6 +11387,12 @@
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂ "
    },
+   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "Autoritratto",
+    "a": "Charlie Charles, nayt"
+   },
    "[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
     "v": 13,
     "s": 1245,
@@ -12550,12 +12556,6 @@
     "s": 198,
     "t": "Passione maledetta",
     "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 1,
-    "s": 87,
-    "t": "Autoritratto",
-    "a": "Charlie Charles, nayt"
    },
    "[\"con te partirÃ²\",\"andrea bocelli\"]": {
     "v": 9,
