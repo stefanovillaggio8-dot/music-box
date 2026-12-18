@@ -3330,8 +3330,8 @@
     "a": "TonyPitony"
    },
    "[\"quanto forte ti pensavo\",\"madame\"]": {
-    "v": 13,
-    "s": 1233,
+    "v": 14,
+    "s": 1290,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
@@ -4063,7 +4063,7 @@
    },
    "[\"doom\",\"nayt, 3d\"]": {
     "v": 13,
-    "s": 906,
+    "s": 929,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -4620,8 +4620,8 @@
     "a": "TonyPitony"
    },
    "m:2026-12|[\"quanto forte ti pensavo\",\"madame\"]": {
-    "v": 5,
-    "s": 555,
+    "v": 6,
+    "s": 617,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
@@ -4681,7 +4681,7 @@
    },
    "m:2026-12|[\"doom\",\"nayt, 3d\"]": {
     "v": 8,
-    "s": 423,
+    "s": 447,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -7907,6 +7907,12 @@
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "Autoritratto",
+    "a": "Charlie Charles, nayt"
+   },
    "[\"con te partirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 15,
     "s": 1388,
@@ -9064,12 +9070,6 @@
     "s": 198,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 1,
-    "s": 87,
-    "t": "Autoritratto",
-    "a": "Charlie Charles, nayt"
    },
    "[\"con te partirÃÂÃÂÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 15,
