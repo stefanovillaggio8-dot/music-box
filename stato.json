@@ -4002,8 +4002,8 @@
     "a": "TonyPitony"
    },
    "[\"poter scegliere\",\"nayt\"]": {
-    "v": 8,
-    "s": 633,
+    "v": 9,
+    "s": 640,
     "t": "Poter scegliere",
     "a": "nayt"
    },
@@ -5358,8 +5358,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "m:2026-12|[\"poter scegliere\",\"nayt\"]": {
-    "v": 6,
-    "s": 396,
+    "v": 7,
+    "s": 410,
     "t": "Poter scegliere",
     "a": "nayt"
    },
@@ -6001,13 +6001,13 @@
    },
    "[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
     "v": 5,
-    "s": 202,
+    "s": 205,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
    "m:2026-12|[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
     "v": 5,
-    "s": 230,
+    "s": 234,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
