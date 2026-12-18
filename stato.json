@@ -2034,8 +2034,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "[\"molecole (interlude)\",\"thasup\"]": {
-    "v": 10,
-    "s": 824,
+    "v": 11,
+    "s": 870,
     "t": "molecole (interlude)",
     "a": "thasup"
    },
@@ -3331,7 +3331,7 @@
    },
    "[\"quanto forte ti pensavo\",\"madame\"]": {
     "v": 14,
-    "s": 1290,
+    "s": 1326,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
@@ -4621,7 +4621,7 @@
    },
    "m:2026-12|[\"quanto forte ti pensavo\",\"madame\"]": {
     "v": 6,
-    "s": 617,
+    "s": 654,
     "t": "QUANTO FORTE TI PENSAVO",
     "a": "Madame"
    },
@@ -5016,8 +5016,8 @@
     "a": "Checco Zalone, Mitili Ignoti"
    },
    "m:2026-12|[\"molecole (interlude)\",\"thasup\"]": {
-    "v": 7,
-    "s": 415,
+    "v": 8,
+    "s": 467,
     "t": "molecole (interlude)",
     "a": "thasup"
    },
@@ -6749,6 +6749,12 @@
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "Autoritratto",
+    "a": "Charlie Charles, nayt"
+   },
    "[\"con te partirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 15,
     "s": 1388,
@@ -7906,12 +7912,6 @@
     "s": 198,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 1,
-    "s": 87,
-    "t": "Autoritratto",
-    "a": "Charlie Charles, nayt"
    },
    "[\"con te partirÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 15,
