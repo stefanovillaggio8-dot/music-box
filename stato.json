@@ -16995,7 +16995,7 @@
    },
    "[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
     "v": 1,
-    "s": 77,
+    "s": 123,
     "t": "Sometimes",
     "a": "Mattyeux, Princess Chelsea, Videoclub"
    },
@@ -19567,6 +19567,12 @@
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
+   "m:2026-12|[\"per il sangue versato\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 72,
+    "t": "Per il Sangue Versato",
+    "a": "Kid Yugi"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19741,10 +19747,16 @@
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "m:2026-12|[\"per il sangue versato\",\"kid yugi\"]": {
+   "[\"amelie\",\"kid yugi\"]": {
     "v": 1,
-    "s": 72,
-    "t": "Per il Sangue Versato",
+    "s": 66,
+    "t": "Amelie",
+    "a": "Kid Yugi"
+   },
+   "m:2026-12|[\"amelie\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 68,
+    "t": "Amelie",
     "a": "Kid Yugi"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
@@ -19921,18 +19933,6 @@
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "[\"amelie\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 66,
-    "t": "Amelie",
-    "a": "Kid Yugi"
-   },
-   "m:2026-12|[\"amelie\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 68,
-    "t": "Amelie",
-    "a": "Kid Yugi"
-   },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19994,8 +19994,8 @@
     "a": "MÃÂÃÂ¥neskin"
    },
    "[\"le luci della cittÃÂÃÂ \",\"coez\"]": {
-    "v": 0,
-    "s": 81,
+    "v": 1,
+    "s": 127,
     "t": "Le luci della cittÃÂÃÂ ",
     "a": "Coez"
    },
@@ -20106,6 +20106,72 @@
     "s": 34,
     "t": "UN UOMO SOLO PUÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
+   },
+   "[\"happy days\",\"ghali\"]": {
+    "v": 1,
+    "s": 42,
+    "t": "Happy Days",
+    "a": "Ghali"
+   },
+   "m:2026-12|[\"happy days\",\"ghali\"]": {
+    "v": 1,
+    "s": 50,
+    "t": "Happy Days",
+    "a": "Ghali"
+   },
+   "[\"vulcano\",\"chiello\"]": {
+    "v": 1,
+    "s": 40,
+    "t": "Vulcano",
+    "a": "chiello"
+   },
+   "m:2026-12|[\"vulcano\",\"chiello\"]": {
+    "v": 1,
+    "s": 49,
+    "t": "Vulcano",
+    "a": "chiello"
+   },
+   "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
+    "v": 1,
+    "s": 43,
+    "t": "Senza Di Me (feat. Venerus & Franco126)",
+    "a": "Gemitaiz, Venerus, Franco126"
+   },
+   "m:2026-12|[\"stratos\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 10,
+    "t": "Stratos",
+    "a": "Kid Yugi"
+   },
+   "[\"pietÃÂÃÂ  (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
+    "v": 0,
+    "s": 0,
+    "t": "PIETÃÂÃÂ (feat. Kid Yugi)",
+    "a": "Artie 5ive, Kid Yugi"
+   },
+   "[\"hai visto mai\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 44,
+    "t": "Hai visto mai",
+    "a": "Frah Quintale"
+   },
+   "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 51,
+    "t": "Hai visto mai",
+    "a": "Frah Quintale"
+   },
+   "m:2026-12|[\"le luci della cittÃÂÃÂ \",\"coez\"]": {
+    "v": 1,
+    "s": 52,
+    "t": "Le luci della cittÃÂÃÂ ",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"cracovia, pt. 3\",\"il tre\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "Cracovia, Pt. 3",
+    "a": "Il Tre"
    },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20281,71 +20347,17 @@
     "t": "UN UOMO SOLO PUÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "[\"happy days\",\"ghali\"]": {
-    "v": 1,
-    "s": 42,
-    "t": "Happy Days",
-    "a": "Ghali"
-   },
-   "m:2026-12|[\"happy days\",\"ghali\"]": {
-    "v": 1,
-    "s": 50,
-    "t": "Happy Days",
-    "a": "Ghali"
-   },
-   "[\"vulcano\",\"chiello\"]": {
-    "v": 1,
-    "s": 40,
-    "t": "Vulcano",
-    "a": "chiello"
-   },
-   "m:2026-12|[\"vulcano\",\"chiello\"]": {
-    "v": 1,
-    "s": 49,
-    "t": "Vulcano",
-    "a": "chiello"
-   },
-   "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
-    "v": 1,
-    "s": 43,
-    "t": "Senza Di Me (feat. Venerus & Franco126)",
-    "a": "Gemitaiz, Venerus, Franco126"
-   },
-   "m:2026-12|[\"stratos\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 10,
-    "t": "Stratos",
-    "a": "Kid Yugi"
-   },
    "[\"pietÃÂ  (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
     "v": 0,
     "s": 0,
     "t": "PIETÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
-   "[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 44,
-    "t": "Hai visto mai",
-    "a": "Frah Quintale"
-   },
-   "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 51,
-    "t": "Hai visto mai",
-    "a": "Frah Quintale"
-   },
    "m:2026-12|[\"le luci della cittÃÂ \",\"coez\"]": {
     "v": 1,
     "s": 52,
     "t": "Le luci della cittÃÂ ",
     "a": "Coez"
-   },
-   "m:2026-12|[\"cracovia, pt. 3\",\"il tre\"]": {
-    "v": 1,
-    "s": 46,
-    "t": "Cracovia, Pt. 3",
-    "a": "Il Tre"
    },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20533,6 +20545,12 @@
     "t": "Le luci della cittÃ ",
     "a": "Coez"
    },
+   "m:2026-12|[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "Sometimes",
+    "a": "Mattyeux, Princess Chelsea, Videoclub"
+   },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20606,8 +20624,8 @@
     "a": "Coez"
    },
    "[\"arricchiti (feat. guè)\",\"22simba, guè\"]": {
-    "v": 0,
-    "s": 46,
+    "v": 1,
+    "s": 52,
     "t": "Arricchiti (feat. Guè)",
     "a": "22simba, Guè"
    },
@@ -20719,11 +20737,11 @@
     "t": "Le luci della città",
     "a": "Coez"
    },
-   "m:2026-12|[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
+   "m:2026-12|[\"arricchiti (feat. guè)\",\"22simba, guè\"]": {
     "v": 1,
     "s": 12,
-    "t": "Sometimes",
-    "a": "Mattyeux, Princess Chelsea, Videoclub"
+    "t": "Arricchiti (feat. Guè)",
+    "a": "22simba, Guè"
    }
   },
   "Emanuele": {
