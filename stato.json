@@ -2323,7 +2323,7 @@
    },
    "[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 10,
-    "s": 1689,
+    "s": 1711,
     "t": "Buon Viaggio (Share The Love)",
     "a": "Cesare Cremonini"
    },
@@ -2802,8 +2802,8 @@
     "a": "Kid Yugi, Artie 5ive"
    },
    "[\"faccio un casino\",\"coez\"]": {
-    "v": 13,
-    "s": 1838,
+    "v": 14,
+    "s": 1864,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -4783,7 +4783,7 @@
    },
    "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 7,
-    "s": 584,
+    "s": 607,
     "t": "Buon Viaggio (Share The Love)",
     "a": "Cesare Cremonini"
    },
@@ -5340,8 +5340,8 @@
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"faccio un casino\",\"coez\"]": {
-    "v": 11,
-    "s": 905,
+    "v": 12,
+    "s": 936,
     "t": "Faccio un casino",
     "a": "Coez"
    },
@@ -6456,8 +6456,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ sempre bello\",\"coez\"]": {
-    "v": 3,
-    "s": 274,
+    "v": 4,
+    "s": 287,
     "t": "ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ sempre bello",
     "a": "Coez"
    },
@@ -7111,7 +7111,7 @@
    },
    "m:2026-12|[\"ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ sempre bello\",\"coez\"]": {
     "v": 4,
-    "s": 287,
+    "s": 365,
     "t": "ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ sempre bello",
     "a": "Coez"
    },
@@ -14866,6 +14866,18 @@
     "s": 92,
     "t": "La musica non c'è",
     "a": "Coez"
+   },
+   "[\"passione maledetta\",\"modà\"]": {
+    "v": 1,
+    "s": 10,
+    "t": "Passione maledetta",
+    "a": "Modà"
+   },
+   "m:2026-12|[\"passione maledetta\",\"modà\"]": {
+    "v": 1,
+    "s": 13,
+    "t": "Passione maledetta",
+    "a": "Modà"
    }
   },
   "Diego": {
