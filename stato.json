@@ -4003,7 +4003,7 @@
    },
    "[\"poter scegliere\",\"nayt\"]": {
     "v": 9,
-    "s": 640,
+    "s": 641,
     "t": "Poter scegliere",
     "a": "nayt"
    },
@@ -5359,7 +5359,7 @@
    },
    "m:2026-12|[\"poter scegliere\",\"nayt\"]": {
     "v": 7,
-    "s": 410,
+    "s": 412,
     "t": "Poter scegliere",
     "a": "nayt"
    },
