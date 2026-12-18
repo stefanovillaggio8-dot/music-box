@@ -6469,7 +6469,7 @@
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 4,
-    "s": 335,
+    "s": 368,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -7123,7 +7123,7 @@
    },
    "m:2026-12|[\"labirinto\",\"luchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨\"]": {
     "v": 4,
-    "s": 368,
+    "s": 404,
     "t": "Labirinto",
     "a": "LuchÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨"
    },
@@ -8700,7 +8700,7 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
    "m:2026-11|[\"tutti il resto ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ noi\",\"nayt, 3d\"]": {
-    "v": 1,
+    "v": 0,
     "s": 767,
     "t": "Tutti il resto ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¨ noi",
     "a": "nayt, 3D"
@@ -10308,8 +10308,8 @@
     "a": "MOSTRO"
    },
    "m:2026-12|[\"la cittÃÂÃÂ \",\"mostro\"]": {
-    "v": 3,
-    "s": 334,
+    "v": 4,
+    "s": 380,
     "t": "LA CITTÃÂÃÂ",
     "a": "MOSTRO"
    },
@@ -11375,576 +11375,6 @@
     "t": "La musica non c'ÃÂÃÂ¨",
     "a": "Coez"
    },
-   "[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
-    "v": 14,
-    "s": 1347,
-    "t": "Con Te PartirÃÂ²",
-    "a": "Andrea Bocelli"
-   },
-   "[\"tutti il resto ÃÂ¨ noi\",\"nayt, 3d\"]": {
-    "v": 3,
-    "s": 1000,
-    "t": "Tutti il resto ÃÂ¨ noi",
-    "a": "nayt, 3D"
-   },
-   "m:2026-12|[\"tutti il resto ÃÂ¨ noi\",\"nayt, 3d\"]": {
-    "v": 3,
-    "s": 248,
-    "t": "Tutti il resto ÃÂ¨ noi",
-    "a": "nayt, 3D"
-   },
-   "[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
-    "v": 4,
-    "s": 1203,
-    "t": "Il Regalo PiÃÂ¹ Grande",
-    "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
-    "v": 4,
-    "s": 423,
-    "t": "Il Regalo PiÃÂ¹ Grande",
-    "a": "Tiziano Ferro"
-   },
-   "[\"voodoo\",\"guÃÂ¨\"]": {
-    "v": 6,
-    "s": 755,
-    "t": "Voodoo",
-    "a": "GuÃÂ¨"
-   },
-   "m:2026-12|[\"voodoo\",\"guÃÂ¨\"]": {
-    "v": 4,
-    "s": 349,
-    "t": "Voodoo",
-    "a": "GuÃÂ¨"
-   },
-   "[\"miami vice\",\"luchÃÂ¨, sfera ebbasta, simba la rue\"]": {
-    "v": 7,
-    "s": 1302,
-    "t": "Miami Vice",
-    "a": "LuchÃÂ¨, Sfera Ebbasta, Simba La Rue"
-   },
-   "m:2026-12|[\"miami vice\",\"luchÃÂ¨, sfera ebbasta, simba la rue\"]": {
-    "v": 3,
-    "s": 336,
-    "t": "Miami Vice",
-    "a": "LuchÃÂ¨, Sfera Ebbasta, Simba La Rue"
-   },
-   "[\"salvami\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 1190,
-    "t": "Salvami",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"salvami\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 576,
-    "t": "Salvami",
-    "a": "ModÃÂ "
-   },
-   "[\"per una notte insieme\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 960,
-    "t": "Per una notte insieme",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"per una notte insieme\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 268,
-    "t": "Per una notte insieme",
-    "a": "ModÃÂ "
-   },
-   "[\"nessuna\",\"luchÃÂ¨\"]": {
-    "v": 7,
-    "s": 938,
-    "t": "Nessuna",
-    "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"nessuna\",\"luchÃÂ¨\"]": {
-    "v": 2,
-    "s": 207,
-    "t": "Nessuna",
-    "a": "LuchÃÂ¨"
-   },
-   "[\"la cittÃÂ \",\"mostro\"]": {
-    "v": 9,
-    "s": 1018,
-    "t": "LA CITTÃÂ",
-    "a": "MOSTRO"
-   },
-   "m:2026-12|[\"la cittÃÂ \",\"mostro\"]": {
-    "v": 4,
-    "s": 380,
-    "t": "LA CITTÃÂ",
-    "a": "MOSTRO"
-   },
-   "[\"quello che non ti ho detto\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 198,
-    "t": "Quello che non ti ho detto",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 210,
-    "t": "Quello che non ti ho detto",
-    "a": "ModÃÂ "
-   },
-   "[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
-    "v": 5,
-    "s": 646,
-    "t": "ZITTI E BUONI",
-    "a": "MÃÂ¥neskin"
-   },
-   "m:2026-12|[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
-    "v": 3,
-    "s": 264,
-    "t": "ZITTI E BUONI",
-    "a": "MÃÂ¥neskin"
-   },
-   "[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 6,
-    "s": 470,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 3,
-    "s": 238,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "[\"ti amo\",\"luchÃÂ¨\"]": {
-    "v": 5,
-    "s": 1102,
-    "t": "Ti Amo",
-    "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"ti amo\",\"luchÃÂ¨\"]": {
-    "v": 3,
-    "s": 437,
-    "t": "Ti Amo",
-    "a": "LuchÃÂ¨"
-   },
-   "[\"ventanni\",\"mÃÂ¥neskin\"]": {
-    "v": 7,
-    "s": 1063,
-    "t": "VENTANNI",
-    "a": "MÃÂ¥neskin"
-   },
-   "m:2026-12|[\"ventanni\",\"mÃÂ¥neskin\"]": {
-    "v": 3,
-    "s": 424,
-    "t": "VENTANNI",
-    "a": "MÃÂ¥neskin"
-   },
-   "[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
-    "v": 9,
-    "s": 904,
-    "t": "BALÃÂ - Acoustic Version",
-    "a": "TonyPitony"
-   },
-   "m:2026-12|[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
-    "v": 4,
-    "s": 298,
-    "t": "BALÃÂ - Acoustic Version",
-    "a": "TonyPitony"
-   },
-   "[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
-    "v": 17,
-    "s": 1100,
-    "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
-    "v": 10,
-    "s": 783,
-    "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
-    "a": "ModÃÂ "
-   },
-   "[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
-    "v": 4,
-    "s": 1082,
-    "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
-    "a": "Rino Gaetano"
-   },
-   "m:2026-12|[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
-    "v": 3,
-    "s": 365,
-    "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
-    "a": "Rino Gaetano"
-   },
-   "[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
-    "v": 6,
-    "s": 1025,
-    "t": "Ti amo ma non posso dirlo",
-    "a": "ModÃÂ , Bianca Atzei"
-   },
-   "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
-    "v": 4,
-    "s": 306,
-    "t": "Ti amo ma non posso dirlo",
-    "a": "ModÃÂ , Bianca Atzei"
-   },
-   "[\"se si potesse non morire\",\"modÃÂ \"]": {
-    "v": 6,
-    "s": 1149,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"se si potesse non morire\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 400,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂ "
-   },
-   "[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
-    "v": 5,
-    "s": 1364,
-    "t": "TiscatterÃÂ² una foto",
-    "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
-    "v": 2,
-    "s": 230,
-    "t": "TiscatterÃÂ² una foto",
-    "a": "Tiziano Ferro"
-   },
-   "[\"star\",\"luchÃÂ¨\"]": {
-    "v": 9,
-    "s": 1435,
-    "t": "Star",
-    "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"star\",\"luchÃÂ¨\"]": {
-    "v": 5,
-    "s": 600,
-    "t": "Star",
-    "a": "LuchÃÂ¨"
-   },
-   "[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
-    "v": 8,
-    "s": 1186,
-    "t": "Che Dio Mi Benedica",
-    "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
-    "v": 6,
-    "s": 500,
-    "t": "Che Dio Mi Benedica",
-    "a": "LuchÃÂ¨"
-   },
-   "[\"e non c'ÃÂ¨ mai una fine\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 776,
-    "t": "E non c'ÃÂ¨ mai una fine",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"e non c'ÃÂ¨ mai una fine\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 347,
-    "t": "E non c'ÃÂ¨ mai una fine",
-    "a": "ModÃÂ "
-   },
-   "[\"non ti dimentico\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 784,
-    "t": "Non ti dimentico",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"non ti dimentico\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 273,
-    "t": "Non ti dimentico",
-    "a": "ModÃÂ "
-   },
-   "[\"mi @mio ÃÂ¨ f@ke\",\"thasup\"]": {
-    "v": 6,
-    "s": 491,
-    "t": "mi @mio ÃÂ¨ f@ke",
-    "a": "thasup"
-   },
-   "m:2026-12|[\"mi @mio ÃÂ¨ f@ke\",\"thasup\"]": {
-    "v": 3,
-    "s": 169,
-    "t": "mi @mio ÃÂ¨ f@ke",
-    "a": "thasup"
-   },
-   "[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 632,
-    "t": "Sono giÃÂ  solo",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 276,
-    "t": "Sono giÃÂ  solo",
-    "a": "ModÃÂ "
-   },
-   "[\"il piÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 5,
-    "s": 877,
-    "t": "Il PiÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
-    "a": "Jovanotti"
-   },
-   "m:2026-12|[\"il piÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 3,
-    "s": 341,
-    "t": "Il PiÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
-    "a": "Jovanotti"
-   },
-   "[\"morirÃÂ² da re\",\"mÃÂ¥neskin\"]": {
-    "v": 9,
-    "s": 886,
-    "t": "MorirÃÂ² da Re",
-    "a": "MÃÂ¥neskin"
-   },
-   "m:2026-12|[\"morirÃÂ² da re\",\"mÃÂ¥neskin\"]": {
-    "v": 7,
-    "s": 507,
-    "t": "MorirÃÂ² da Re",
-    "a": "MÃÂ¥neskin"
-   },
-   "[\"quel sorriso in volto\",\"modÃÂ \"]": {
-    "v": 6,
-    "s": 1373,
-    "t": "Quel sorriso in volto",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"quel sorriso in volto\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 703,
-    "t": "Quel sorriso in volto",
-    "a": "ModÃÂ "
-   },
-   "[\"arriverÃÂ \",\"modÃÂ \"]": {
-    "v": 6,
-    "s": 949,
-    "t": "ArriverÃÂ ",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"arriverÃÂ \",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 335,
-    "t": "ArriverÃÂ ",
-    "a": "ModÃÂ "
-   },
-   "[\"come un pittore\",\"modÃÂ \"]": {
-    "v": 7,
-    "s": 1336,
-    "t": "Come un pittore",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"come un pittore\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 628,
-    "t": "Come un pittore",
-    "a": "ModÃÂ "
-   },
-   "[\"ÃÂ¨ sempre bello\",\"coez\"]": {
-    "v": 5,
-    "s": 1003,
-    "t": "ÃÂ sempre bello",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"ÃÂ¨ sempre bello\",\"coez\"]": {
-    "v": 3,
-    "s": 274,
-    "t": "ÃÂ sempre bello",
-    "a": "Coez"
-   },
-   "[\"labirinto\",\"luchÃÂ¨\"]": {
-    "v": 7,
-    "s": 1111,
-    "t": "Labirinto",
-    "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"labirinto\",\"luchÃÂ¨\"]": {
-    "v": 4,
-    "s": 404,
-    "t": "Labirinto",
-    "a": "LuchÃÂ¨"
-   },
-   "[\"via del campo\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 5,
-    "s": 629,
-    "t": "Via del campo",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "m:2026-12|[\"via del campo\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 2,
-    "s": 237,
-    "t": "Via del campo",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "[\"le parole piÃÂ¹ grandi\",\"coez\"]": {
-    "v": 4,
-    "s": 755,
-    "t": "Le parole piÃÂ¹ grandi",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"le parole piÃÂ¹ grandi\",\"coez\"]": {
-    "v": 2,
-    "s": 283,
-    "t": "Le parole piÃÂ¹ grandi",
-    "a": "Coez"
-   },
-   "[\"vibe\",\"guÃÂ¨\"]": {
-    "v": 9,
-    "s": 681,
-    "t": "Vibe",
-    "a": "GuÃÂ¨"
-   },
-   "m:2026-12|[\"vibe\",\"guÃÂ¨\"]": {
-    "v": 5,
-    "s": 367,
-    "t": "Vibe",
-    "a": "GuÃÂ¨"
-   },
-   "[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 4,
-    "s": 708,
-    "t": "Il pescatore",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 4,
-    "s": 378,
-    "t": "Il pescatore",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "[\"quelli come me\",\"modÃÂ \"]": {
-    "v": 10,
-    "s": 1158,
-    "t": "Quelli come me",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"quelli come me\",\"modÃÂ \"]": {
-    "v": 7,
-    "s": 691,
-    "t": "Quelli come me",
-    "a": "ModÃÂ "
-   },
-   "[\"dove ÃÂ¨ sempre sole\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 879,
-    "t": "Dove ÃÂ¨ sempre sole",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"dove ÃÂ¨ sempre sole\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 380,
-    "t": "Dove ÃÂ¨ sempre sole",
-    "a": "ModÃÂ "
-   },
-   "[\"g&v\",\"ivanbÃÂ¬\"]": {
-    "v": 8,
-    "s": 537,
-    "t": "G&V",
-    "a": "ivanBÃÂ¬"
-   },
-   "m:2026-12|[\"g&v\",\"ivanbÃÂ¬\"]": {
-    "v": 4,
-    "s": 156,
-    "t": "G&V",
-    "a": "ivanBÃÂ¬"
-   },
-   "[\"le luci della cittÃÂ \",\"coez\"]": {
-    "v": 9,
-    "s": 1159,
-    "t": "Le luci della cittÃÂ ",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"le luci della cittÃÂ \",\"coez\"]": {
-    "v": 4,
-    "s": 314,
-    "t": "Le luci della cittÃÂ ",
-    "a": "Coez"
-   },
-   "[\"favola\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 1983,
-    "t": "Favola",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"favola\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 789,
-    "t": "Favola",
-    "a": "ModÃÂ "
-   },
-   "[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 7,
-    "s": 867,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
-    "v": 5,
-    "s": 385,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De AndrÃÂ©"
-   },
-   "[\"la notte\",\"modÃÂ \"]": {
-    "v": 11,
-    "s": 1341,
-    "t": "La notte",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"la notte\",\"modÃÂ \"]": {
-    "v": 7,
-    "s": 689,
-    "t": "La notte",
-    "a": "ModÃÂ "
-   },
-   "[\"coraline\",\"mÃÂ¥neskin\"]": {
-    "v": 11,
-    "s": 1667,
-    "t": "CORALINE",
-    "a": "MÃÂ¥neskin"
-   },
-   "m:2026-12|[\"coraline\",\"mÃÂ¥neskin\"]": {
-    "v": 5,
-    "s": 782,
-    "t": "CORALINE",
-    "a": "MÃÂ¥neskin"
-   },
-   "[\"tappeto di fragole\",\"modÃÂ \"]": {
-    "v": 8,
-    "s": 959,
-    "t": "Tappeto di fragole",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"tappeto di fragole\",\"modÃÂ \"]": {
-    "v": 5,
-    "s": 450,
-    "t": "Tappeto di fragole",
-    "a": "ModÃÂ "
-   },
-   "[\"stella cadente\",\"modÃÂ \"]": {
-    "v": 7,
-    "s": 1282,
-    "t": "Stella Cadente",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"stella cadente\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 388,
-    "t": "Stella Cadente",
-    "a": "ModÃÂ "
-   },
-   "[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
-    "v": 6,
-    "s": 952,
-    "t": "Non Abbiamo EtÃÂ ",
-    "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
-    "v": 3,
-    "s": 250,
-    "t": "Non Abbiamo EtÃÂ ",
-    "a": "LuchÃÂ¨"
-   },
    "m:2026-10|[\"la cittÃÂÃÂ \",\"mostro\"]": {
     "v": 1,
     "s": 0,
@@ -11960,13 +11390,19 @@
    "[\"dimmi che c'ÃÂÃÂ¨\",\"thasup\"]": {
     "v": 1,
     "s": 1,
-    "t": "Dimmi che c'ÃÂÃÂ¨",
+    "t": "Dimmi Che C''",
     "a": "thasup"
    },
    "m:2026-10|[\"dimmi che c'ÃÂÃÂ¨\",\"thasup\"]": {
     "v": 1,
     "s": 1,
     "t": "Dimmi che c'ÃÂÃÂ¨",
+    "a": "thasup"
+   },
+   "m:2026-11|[\"mi @mio ÃÂÃÂ¨ f@ke\",\"thasup\"]": {
+    "v": 3,
+    "s": 340,
+    "t": "mi @mio ÃÂÃÂ¨ f@ke",
     "a": "thasup"
    },
    "[\"cuore e vento (feat. tazenda)\",\"modÃÂÃÂ \"]": {
@@ -12137,12 +11573,6 @@
     "t": "Voglio di piÃÂÃÂ¹",
     "a": "nayt, 3D"
    },
-   "m:2026-11|[\"mi @mio ÃÂÃÂ¨ f@ke\",\"thasup\"]": {
-    "v": 3,
-    "s": 340,
-    "t": "mi @mio ÃÂÃÂ¨ f@ke",
-    "a": "thasup"
-   },
    "m:2026-11|[\"ma il cielo ÃÂÃÂ¨ sempre piÃÂÃÂ¹ blu\",\"rino gaetano\"]": {
     "v": 2,
     "s": 735,
@@ -12191,6 +11621,18 @@
     "t": "Tutti il resto ÃÂÃÂ¨ noi",
     "a": "nayt, 3D"
    },
+   "[\"passione maledetta\",\"modÃÂÃÂ \"]": {
+    "v": 8,
+    "s": 1366,
+    "t": "Passione maledetta",
+    "a": "ModÃÂÃÂ "
+   },
+   "m:2026-11|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
+    "v": 6,
+    "s": 1177,
+    "t": "Passione maledetta",
+    "a": "ModÃÂÃÂ "
+   },
    "m:2026-11|[\"torna da me\",\"luchÃÂÃÂ¨\"]": {
     "v": 2,
     "s": 602,
@@ -12207,18 +11649,6 @@
     "v": 3,
     "s": 632,
     "t": "ArriverÃÂÃÂ ",
-    "a": "ModÃÂÃÂ "
-   },
-   "[\"passione maledetta\",\"modÃÂÃÂ \"]": {
-    "v": 8,
-    "s": 1366,
-    "t": "Passione maledetta",
-    "a": "ModÃÂÃÂ "
-   },
-   "m:2026-11|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
-    "v": 6,
-    "s": 1177,
-    "t": "Passione maledetta",
     "a": "ModÃÂÃÂ "
    },
    "m:2026-11|[\"voodoo\",\"guÃÂÃÂ¨\"]": {
@@ -12320,7 +11750,7 @@
    "[\"fragile\",\"modÃÂÃÂ \"]": {
     "v": 4,
     "s": 736,
-    "t": "fragile",
+    "t": "Quello che non ti ho detto",
     "a": "ModÃÂÃÂ "
    },
    "m:2026-11|[\"fragile\",\"modÃÂÃÂ \"]": {
@@ -12377,6 +11807,24 @@
     "t": "LA CITTÃÂÃÂ",
     "a": "MOSTRO"
    },
+   "m:2026-11|[\"via del campo\",\"fabrizio de andrÃÂÃÂ©\"]": {
+    "v": 3,
+    "s": 403,
+    "t": "Via del campo",
+    "a": "Fabrizio De AndrÃÂÃÂ©"
+   },
+   "[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
+    "v": 15,
+    "s": 1388,
+    "t": "Con Te PartirÃÂ²",
+    "a": "Andrea Bocelli"
+   },
+   "m:2026-11|[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
+    "v": 8,
+    "s": 779,
+    "t": "Con Te PartirÃÂ²",
+    "a": "Andrea Bocelli"
+   },
    "m:2026-11|[\"il pescatore\",\"fabrizio de andrÃÂÃÂ©\"]": {
     "v": 2,
     "s": 471,
@@ -12401,12 +11849,6 @@
     "t": "Nessuna",
     "a": "LuchÃÂÃÂ¨"
    },
-   "m:2026-11|[\"via del campo\",\"fabrizio de andrÃÂÃÂ©\"]": {
-    "v": 3,
-    "s": 403,
-    "t": "Via del campo",
-    "a": "Fabrizio De AndrÃÂÃÂ©"
-   },
    "m:2026-11|[\"il piÃÂÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 2,
     "s": 552,
@@ -12419,125 +11861,23 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂÃÂ©"
    },
-   "m:2026-11|[\"non ÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂ \"]": {
+   "[\"ventanni\",\"mÃÂ¥neskin\"]": {
     "v": 7,
-    "s": 428,
-    "t": "Non ÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
-    "a": "ModÃÂÃÂ "
+    "s": 1063,
+    "t": "VENTANNI",
+    "a": "MÃÂ¥neskin"
    },
-   "[\"dimmi che c'ÃÂÃÂ¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 5,
-    "s": 820,
-    "t": "Dimmi Che C'ÃÂÃÂ¨ (feat. Tedua)",
-    "a": "thasup"
+   "[\"morirÃÂ² da re\",\"mÃÂ¥neskin\"]": {
+    "v": 9,
+    "s": 886,
+    "t": "MorirÃÂ² da Re",
+    "a": "MÃÂ¥neskin"
    },
-   "m:2026-11|[\"dimmi che c'ÃÂÃÂ¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 3,
-    "s": 624,
-    "t": "Dimmi Che C'ÃÂÃÂ¨ (feat. Tedua)",
-    "a": "thasup"
-   },
-   "m:2026-11|[\"quello che non ti ho detto\",\"modÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 52,
-    "t": "Quello che non ti ho detto",
-    "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
-    "v": 2,
-    "s": 198,
-    "t": "Passione maledetta",
-    "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"dimmi che c'ÃÂÃÂ¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 2,
-    "s": 201,
-    "t": "Dimmi Che C'ÃÂÃÂ¨ (feat. Tedua)",
-    "a": "thasup"
-   },
-   "m:2026-12|[\"fragile\",\"modÃÂÃÂ \"]": {
-    "v": 3,
-    "s": 332,
-    "t": "fragile",
-    "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
-    "v": 6,
-    "s": 638,
-    "t": "Con Te PartirÃÂÃÂ²",
-    "a": "Andrea Bocelli"
-   },
-   "[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 5,
-    "s": 684,
-    "t": "Esistere (piÃÂ¹ di me)",
-    "a": "nayt"
-   },
-   "m:2026-12|[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 4,
-    "s": 269,
-    "t": "Esistere (piÃÂ¹ di me)",
-    "a": "nayt"
-   },
-   "[\"scale\",\"night skinny, luchÃÂ¨\"]": {
-    "v": 7,
-    "s": 754,
-    "t": "Scale",
-    "a": "Night Skinny, LuchÃÂ¨"
-   },
-   "m:2026-12|[\"scale\",\"night skinny, luchÃÂ¨\"]": {
-    "v": 5,
-    "s": 340,
-    "t": "Scale",
-    "a": "Night Skinny, LuchÃÂ¨"
-   },
-   "[\"torna da me\",\"luchÃÂ¨\"]": {
-    "v": 4,
-    "s": 776,
-    "t": "Torna Da Me",
-    "a": "LuchÃÂ¨"
-   },
-   "m:2026-12|[\"torna da me\",\"luchÃÂ¨\"]": {
-    "v": 2,
-    "s": 184,
-    "t": "Torna Da Me",
-    "a": "LuchÃÂ¨"
-   },
-   "[\"lasciami\",\"modÃÂ \"]": {
-    "v": 8,
-    "s": 1233,
-    "t": "Lasciami",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"lasciami\",\"modÃÂ \"]": {
-    "v": 4,
-    "s": 293,
-    "t": "Lasciami",
-    "a": "ModÃÂ "
-   },
-   "[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
-    "v": 6,
-    "s": 1150,
-    "t": "Lo Stesso Viso",
-    "a": "LuchÃÂ¨, Da Blonde"
-   },
-   "m:2026-12|[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
-    "v": 4,
-    "s": 468,
-    "t": "Lo Stesso Viso",
-    "a": "LuchÃÂ¨, Da Blonde"
-   },
-   "[\"la musica non c'ÃÂ¨\",\"coez\"]": {
-    "v": 5,
-    "s": 1191,
-    "t": "La musica non c'ÃÂ¨",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
-    "v": 2,
-    "s": 267,
-    "t": "La musica non c'ÃÂ¨",
-    "a": "Coez"
+   "[\"la cittÃÂ \",\"mostro\"]": {
+    "v": 9,
+    "s": 1018,
+    "t": "LA CITTÃÂ",
+    "a": "MOSTRO"
    },
    "m:2026-10|[\"la cittÃÂ \",\"mostro\"]": {
     "v": 1,
@@ -12563,6 +11903,12 @@
     "t": "Dimmi che c'ÃÂ¨",
     "a": "thasup"
    },
+   "[\"mi @mio ÃÂ¨ f@ke\",\"thasup\"]": {
+    "v": 6,
+    "s": 491,
+    "t": "mi @mio ÃÂ¨ f@ke",
+    "a": "thasup"
+   },
    "m:2026-11|[\"mi @mio ÃÂ¨ f@ke\",\"thasup\"]": {
     "v": 3,
     "s": 340,
@@ -12581,6 +11927,12 @@
     "t": "Cuore e vento (feat. Tazenda)",
     "a": "ModÃÂ "
    },
+   "[\"salvami\",\"modÃÂ \"]": {
+    "v": 5,
+    "s": 1190,
+    "t": "Salvami",
+    "a": "ModÃÂ "
+   },
    "m:2026-10|[\"salvami\",\"modÃÂ \"]": {
     "v": 0,
     "s": 1,
@@ -12592,6 +11944,12 @@
     "s": 1,
     "t": "uNa DiReZioNe giÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "thasup"
+   },
+   "[\"ÃÂ¨ sempre bello\",\"coez\"]": {
+    "v": 5,
+    "s": 1003,
+    "t": "ÃÂ sempre bello",
+    "a": "Coez"
    },
    "m:2026-11|[\"ÃÂ¨ sempre bello\",\"coez\"]": {
     "v": 3,
@@ -12611,10 +11969,22 @@
     "t": "Non ÃÂ¨ mai abbastanza",
     "a": "ModÃÂ "
    },
+   "[\"lasciami\",\"modÃÂ \"]": {
+    "v": 8,
+    "s": 1233,
+    "t": "Lasciami",
+    "a": "ModÃÂ "
+   },
    "m:2026-11|[\"lasciami\",\"modÃÂ \"]": {
     "v": 4,
     "s": 947,
     "t": "Lasciami",
+    "a": "ModÃÂ "
+   },
+   "[\"quel sorriso in volto\",\"modÃÂ \"]": {
+    "v": 6,
+    "s": 1373,
+    "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
    "m:2026-11|[\"quel sorriso in volto\",\"modÃÂ \"]": {
@@ -12623,10 +11993,22 @@
     "t": "Quel sorriso in volto",
     "a": "ModÃÂ "
    },
+   "[\"se si potesse non morire\",\"modÃÂ \"]": {
+    "v": 6,
+    "s": 1149,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂ "
+   },
    "m:2026-11|[\"se si potesse non morire\",\"modÃÂ \"]": {
     "v": 3,
     "s": 765,
     "t": "Se si potesse non morire",
+    "a": "ModÃÂ "
+   },
+   "[\"dove ÃÂ¨ sempre sole\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 879,
+    "t": "Dove ÃÂ¨ sempre sole",
     "a": "ModÃÂ "
    },
    "m:2026-11|[\"dove ÃÂ¨ sempre sole\",\"modÃÂ \"]": {
@@ -12635,23 +12017,35 @@
     "t": "Dove ÃÂ¨ sempre sole",
     "a": "ModÃÂ "
    },
+   "[\"la musica non c'ÃÂ¨\",\"coez\"]": {
+    "v": 5,
+    "s": 1191,
+    "t": "La musica non c'ÃÂ¨",
+    "a": "Coez"
+   },
    "m:2026-11|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
     "v": 3,
     "s": 932,
     "t": "La musica non c'ÃÂ¨",
     "a": "Coez"
    },
-   "m:2026-11|[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
-    "v": 8,
-    "s": 779,
-    "t": "Con Te PartirÃÂ²",
-    "a": "Andrea Bocelli"
+   "[\"e non c'ÃÂ¨ mai una fine\",\"modÃÂ \"]": {
+    "v": 5,
+    "s": 776,
+    "t": "E non c'ÃÂ¨ mai una fine",
+    "a": "ModÃÂ "
    },
    "m:2026-11|[\"e non c'ÃÂ¨ mai una fine\",\"modÃÂ \"]": {
     "v": 3,
     "s": 625,
     "t": "E non c'ÃÂ¨ mai una fine",
     "a": "ModÃÂ "
+   },
+   "[\"miami vice\",\"luchÃÂ¨, sfera ebbasta, simba la rue\"]": {
+    "v": 7,
+    "s": 1302,
+    "t": "Miami Vice",
+    "a": "LuchÃÂ¨, Sfera Ebbasta, Simba La Rue"
    },
    "m:2026-11|[\"miami vice\",\"luchÃÂ¨, sfera ebbasta, simba la rue\"]": {
     "v": 4,
@@ -12671,17 +12065,35 @@
     "t": "Torna a casa",
     "a": "MÃÂ¥neskin"
    },
+   "[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
+    "v": 5,
+    "s": 646,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂ¥neskin"
+   },
    "m:2026-11|[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
     "v": 3,
     "s": 524,
     "t": "ZITTI E BUONI",
     "a": "MÃÂ¥neskin"
    },
+   "[\"labirinto\",\"luchÃÂ¨\"]": {
+    "v": 7,
+    "s": 1111,
+    "t": "Labirinto",
+    "a": "LuchÃÂ¨"
+   },
    "m:2026-11|[\"labirinto\",\"luchÃÂ¨\"]": {
     "v": 3,
     "s": 798,
     "t": "Labirinto",
     "a": "LuchÃÂ¨"
+   },
+   "[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
+    "v": 4,
+    "s": 1203,
+    "t": "Il Regalo PiÃÂ¹ Grande",
+    "a": "Tiziano Ferro"
    },
    "m:2026-11|[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
     "v": 1,
@@ -12707,17 +12119,35 @@
     "t": "TUTTO FUORI CONTROLLO Ã¢ÂÂ (con Franco 126, Kid Yugi, Izi)",
     "a": "MACE, Kid Yugi, Izi, Franco126"
    },
+   "[\"ti amo\",\"luchÃÂ¨\"]": {
+    "v": 5,
+    "s": 1102,
+    "t": "Ti Amo",
+    "a": "LuchÃÂ¨"
+   },
    "m:2026-11|[\"ti amo\",\"luchÃÂ¨\"]": {
     "v": 2,
     "s": 681,
     "t": "Ti Amo",
     "a": "LuchÃÂ¨"
    },
+   "[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 7,
+    "s": 867,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
    "m:2026-11|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
     "v": 2,
     "s": 502,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃÂ©"
+   },
+   "[\"star\",\"luchÃÂ¨\"]": {
+    "v": 9,
+    "s": 1435,
+    "t": "Star",
+    "a": "LuchÃÂ¨"
    },
    "m:2026-11|[\"star\",\"luchÃÂ¨\"]": {
     "v": 4,
@@ -12737,11 +12167,23 @@
     "t": "Voglio di piÃÂ¹",
     "a": "nayt, 3D"
    },
+   "[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
+    "v": 4,
+    "s": 1082,
+    "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
+    "a": "Rino Gaetano"
+   },
    "m:2026-11|[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
     "v": 2,
     "s": 735,
     "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
     "a": "Rino Gaetano"
+   },
+   "[\"coraline\",\"mÃÂ¥neskin\"]": {
+    "v": 11,
+    "s": 1667,
+    "t": "CORALINE",
+    "a": "MÃÂ¥neskin"
    },
    "m:2026-11|[\"coraline\",\"mÃÂ¥neskin\"]": {
     "v": 6,
@@ -12749,11 +12191,23 @@
     "t": "CORALINE",
     "a": "MÃÂ¥neskin"
    },
+   "[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
+    "v": 7,
+    "s": 1116,
+    "t": "Ti amo ma non posso dirlo",
+    "a": "ModÃÂ , Bianca Atzei"
+   },
    "m:2026-11|[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
     "v": 2,
     "s": 740,
     "t": "Ti amo ma non posso dirlo",
     "a": "ModÃÂ , Bianca Atzei"
+   },
+   "[\"favola\",\"modÃÂ \"]": {
+    "v": 5,
+    "s": 1983,
+    "t": "Favola",
+    "a": "ModÃÂ "
    },
    "m:2026-11|[\"favola\",\"modÃÂ \"]": {
     "v": 1,
@@ -12767,6 +12221,12 @@
     "t": "Cuore e vento (feat. Tazenda)",
     "a": "ModÃÂ "
    },
+   "[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
+    "v": 4,
+    "s": 632,
+    "t": "Sono giÃÂ  solo",
+    "a": "ModÃÂ "
+   },
    "m:2026-11|[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
     "v": 2,
     "s": 364,
@@ -12778,6 +12238,12 @@
     "s": 629,
     "t": "Salvami",
     "a": "ModÃÂ "
+   },
+   "[\"tutti il resto ÃÂ¨ noi\",\"nayt, 3d\"]": {
+    "v": 4,
+    "s": 1063,
+    "t": "Tutti il resto ÃÂ¨ noi",
+    "a": "nayt, 3D"
    },
    "m:2026-11|[\"tutti il resto ÃÂ¨ noi\",\"nayt, 3d\"]": {
     "v": 0,
@@ -12797,10 +12263,22 @@
     "t": "Passione maledetta",
     "a": "ModÃÂ "
    },
+   "[\"torna da me\",\"luchÃÂ¨\"]": {
+    "v": 4,
+    "s": 776,
+    "t": "Torna Da Me",
+    "a": "LuchÃÂ¨"
+   },
    "m:2026-11|[\"torna da me\",\"luchÃÂ¨\"]": {
     "v": 2,
     "s": 602,
     "t": "Torna Da Me",
+    "a": "LuchÃÂ¨"
+   },
+   "[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
+    "v": 6,
+    "s": 952,
+    "t": "Non Abbiamo EtÃÂ ",
     "a": "LuchÃÂ¨"
    },
    "m:2026-11|[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
@@ -12809,17 +12287,35 @@
     "t": "Non Abbiamo EtÃÂ ",
     "a": "LuchÃÂ¨"
    },
+   "[\"arriverÃÂ \",\"modÃÂ \"]": {
+    "v": 6,
+    "s": 949,
+    "t": "ArriverÃÂ ",
+    "a": "ModÃÂ "
+   },
    "m:2026-11|[\"arriverÃÂ \",\"modÃÂ \"]": {
     "v": 3,
     "s": 632,
     "t": "ArriverÃÂ ",
     "a": "ModÃÂ "
    },
+   "[\"voodoo\",\"guÃÂ¨\"]": {
+    "v": 6,
+    "s": 755,
+    "t": "Voodoo",
+    "a": "GuÃÂ¨"
+   },
    "m:2026-11|[\"voodoo\",\"guÃÂ¨\"]": {
     "v": 2,
     "s": 425,
     "t": "Voodoo",
     "a": "GuÃÂ¨"
+   },
+   "[\"g&v\",\"ivanbÃÂ¬\"]": {
+    "v": 8,
+    "s": 537,
+    "t": "G&V",
+    "a": "ivanBÃÂ¬"
    },
    "m:2026-11|[\"g&v\",\"ivanbÃÂ¬\"]": {
     "v": 4,
@@ -12839,11 +12335,23 @@
     "t": "Dimmi che c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "thasup"
    },
+   "[\"quelli come me\",\"modÃÂ \"]": {
+    "v": 11,
+    "s": 1207,
+    "t": "Quelli come me",
+    "a": "ModÃÂ "
+   },
    "m:2026-11|[\"quelli come me\",\"modÃÂ \"]": {
     "v": 3,
     "s": 497,
     "t": "Quelli come me",
     "a": "ModÃÂ "
+   },
+   "[\"vibe\",\"guÃÂ¨\"]": {
+    "v": 9,
+    "s": 681,
+    "t": "Vibe",
+    "a": "GuÃÂ¨"
    },
    "m:2026-11|[\"vibe\",\"guÃÂ¨\"]": {
     "v": 4,
@@ -12851,11 +12359,23 @@
     "t": "Vibe",
     "a": "GuÃÂ¨"
    },
+   "[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
+    "v": 9,
+    "s": 904,
+    "t": "BALÃÂ - Acoustic Version",
+    "a": "TonyPitony"
+   },
    "m:2026-11|[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
     "v": 5,
     "s": 624,
     "t": "BALÃÂ - Acoustic Version",
     "a": "TonyPitony"
+   },
+   "[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
+    "v": 5,
+    "s": 1364,
+    "t": "TiscatterÃÂ² una foto",
+    "a": "Tiziano Ferro"
    },
    "m:2026-11|[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
     "v": 3,
@@ -12863,11 +12383,23 @@
     "t": "TiscatterÃÂ² una foto",
     "a": "Tiziano Ferro"
    },
+   "[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
+    "v": 6,
+    "s": 1150,
+    "t": "Lo Stesso Viso",
+    "a": "LuchÃÂ¨, Da Blonde"
+   },
    "m:2026-11|[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
     "v": 2,
     "s": 707,
     "t": "Lo Stesso Viso",
     "a": "LuchÃÂ¨, Da Blonde"
+   },
+   "[\"stella cadente\",\"modÃÂ \"]": {
+    "v": 7,
+    "s": 1282,
+    "t": "Stella Cadente",
+    "a": "ModÃÂ "
    },
    "m:2026-11|[\"stella cadente\",\"modÃÂ \"]": {
     "v": 5,
@@ -12875,11 +12407,23 @@
     "t": "Stella Cadente",
     "a": "ModÃÂ "
    },
+   "[\"le luci della cittÃÂ \",\"coez\"]": {
+    "v": 9,
+    "s": 1159,
+    "t": "Le luci della cittÃÂ ",
+    "a": "Coez"
+   },
    "m:2026-11|[\"le luci della cittÃÂ \",\"coez\"]": {
     "v": 5,
     "s": 859,
     "t": "Le luci della cittÃÂ ",
     "a": "Coez"
+   },
+   "[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
+    "v": 8,
+    "s": 1186,
+    "t": "Che Dio Mi Benedica",
+    "a": "LuchÃÂ¨"
    },
    "m:2026-11|[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
     "v": 4,
@@ -12887,11 +12431,23 @@
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂ¨"
    },
+   "[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 5,
+    "s": 684,
+    "t": "Esistere (piÃÂ¹ di me)",
+    "a": "nayt"
+   },
    "m:2026-11|[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
     "s": 439,
     "t": "Esistere (piÃÂ¹ di me)",
     "a": "nayt"
+   },
+   "[\"per una notte insieme\",\"modÃÂ \"]": {
+    "v": 5,
+    "s": 960,
+    "t": "Per una notte insieme",
+    "a": "ModÃÂ "
    },
    "m:2026-11|[\"per una notte insieme\",\"modÃÂ \"]": {
     "v": 2,
@@ -12899,11 +12455,23 @@
     "t": "Per una notte insieme",
     "a": "ModÃÂ "
    },
+   "[\"scale\",\"night skinny, luchÃÂ¨\"]": {
+    "v": 8,
+    "s": 827,
+    "t": "Scale",
+    "a": "Night Skinny, LuchÃÂ¨"
+   },
    "m:2026-11|[\"scale\",\"night skinny, luchÃÂ¨\"]": {
     "v": 2,
     "s": 438,
     "t": "Scale",
     "a": "Night Skinny, LuchÃÂ¨"
+   },
+   "[\"la notte\",\"modÃÂ \"]": {
+    "v": 11,
+    "s": 1341,
+    "t": "La notte",
+    "a": "ModÃÂ "
    },
    "m:2026-11|[\"la notte\",\"modÃÂ \"]": {
     "v": 4,
@@ -12923,11 +12491,23 @@
     "t": "fragile",
     "a": "ModÃÂ "
    },
+   "[\"tappeto di fragole\",\"modÃÂ \"]": {
+    "v": 9,
+    "s": 968,
+    "t": "Tappeto di fragole",
+    "a": "ModÃÂ "
+   },
    "m:2026-11|[\"tappeto di fragole\",\"modÃÂ \"]": {
     "v": 3,
     "s": 527,
     "t": "Tappeto di fragole",
     "a": "ModÃÂ "
+   },
+   "[\"le parole piÃÂ¹ grandi\",\"coez\"]": {
+    "v": 4,
+    "s": 755,
+    "t": "Le parole piÃÂ¹ grandi",
+    "a": "Coez"
    },
    "m:2026-11|[\"le parole piÃÂ¹ grandi\",\"coez\"]": {
     "v": 2,
@@ -12959,6 +12539,12 @@
     "t": "fragile",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
+   "[\"come un pittore\",\"modÃÂ \"]": {
+    "v": 7,
+    "s": 1336,
+    "t": "Come un pittore",
+    "a": "ModÃÂ "
+   },
    "m:2026-11|[\"come un pittore\",\"modÃÂ \"]": {
     "v": 2,
     "s": 733,
@@ -12971,29 +12557,125 @@
     "t": "LA CITTÃÂ",
     "a": "MOSTRO"
    },
+   "[\"via del campo\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 5,
+    "s": 629,
+    "t": "Via del campo",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
    "m:2026-11|[\"via del campo\",\"fabrizio de andrÃÂ©\"]": {
     "v": 3,
     "s": 403,
     "t": "Via del campo",
     "a": "Fabrizio De AndrÃÂ©"
    },
-   "[\"con te partirÃ²\",\"andrea bocelli\"]": {
-    "v": 14,
-    "s": 1347,
-    "t": "Con Te PartirÃ²",
-    "a": "Andrea Bocelli"
+   "m:2026-11|[\"non ÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂ \"]": {
+    "v": 7,
+    "s": 428,
+    "t": "Non ÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
+    "a": "ModÃÂÃÂ "
    },
-   "m:2026-11|[\"con te partirÃ²\",\"andrea bocelli\"]": {
-    "v": 8,
-    "s": 779,
-    "t": "Con Te PartirÃ²",
-    "a": "Andrea Bocelli"
+   "[\"dimmi che c'ÃÂÃÂ¨ (feat. tedua)\",\"thasup\"]": {
+    "v": 5,
+    "s": 820,
+    "t": "Dimmi Che C'ÃÂÃÂ¨ (feat. Tedua)",
+    "a": "thasup"
+   },
+   "m:2026-11|[\"dimmi che c'ÃÂÃÂ¨ (feat. tedua)\",\"thasup\"]": {
+    "v": 3,
+    "s": 624,
+    "t": "Dimmi Che C'ÃÂÃÂ¨ (feat. Tedua)",
+    "a": "thasup"
+   },
+   "[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
+    "v": 18,
+    "s": 1198,
+    "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
+    "a": "ModÃÂ "
+   },
+   "m:2026-11|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
+    "v": 7,
+    "s": 428,
+    "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
+    "a": "ModÃÂ "
+   },
+   "[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 4,
+    "s": 708,
+    "t": "Il pescatore",
+    "a": "Fabrizio De AndrÃÂ©"
    },
    "m:2026-11|[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
     "v": 2,
     "s": 471,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃÂ©"
+   },
+   "[\"quello che non ti ho detto\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 198,
+    "t": "Quello che non ti ho detto",
+    "a": "ModÃÂ "
+   },
+   "m:2026-11|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 52,
+    "t": "Quello che non ti ho detto",
+    "a": "ModÃÂ "
+   },
+   "m:2026-11|[\"quello che non ti ho detto\",\"modÃÂÃÂ \"]": {
+    "v": 2,
+    "s": 52,
+    "t": "Quello che non ti ho detto",
+    "a": "ModÃÂÃÂ "
+   },
+   "[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 7,
+    "s": 583,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-11|[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 3,
+    "s": 241,
+    "t": "Bocca di rosa",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"dimmi che c'ÃÂÃÂ¨ (feat. tedua)\",\"thasup\"]": {
+    "v": 2,
+    "s": 201,
+    "t": "Dimmi Che C'ÃÂÃÂ¨ (feat. Tedua)",
+    "a": "thasup"
+   },
+   "m:2026-12|[\"fragile\",\"modÃÂÃÂ \"]": {
+    "v": 3,
+    "s": 332,
+    "t": "fragile",
+    "a": "ModÃÂÃÂ "
+   },
+   "m:2026-12|[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
+    "v": 6,
+    "s": 638,
+    "t": "Con Te PartirÃÂÃÂ²",
+    "a": "Andrea Bocelli"
+   },
+   "m:2026-12|[\"passione maledetta\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 198,
+    "t": "Passione maledetta",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"passione maledetta\",\"modÃÂÃÂ \"]": {
+    "v": 2,
+    "s": 198,
+    "t": "Passione maledetta",
+    "a": "ModÃÂÃÂ "
+   },
+   "[\"non ti dimentico\",\"modÃÂ \"]": {
+    "v": 5,
+    "s": 784,
+    "t": "Non ti dimentico",
+    "a": "ModÃÂ "
    },
    "m:2026-11|[\"non ti dimentico\",\"modÃÂ \"]": {
     "v": 2,
@@ -13007,11 +12689,23 @@
     "t": "VENTANNI",
     "a": "MÃÂ¥neskin"
    },
+   "[\"nessuna\",\"luchÃÂ¨\"]": {
+    "v": 7,
+    "s": 938,
+    "t": "Nessuna",
+    "a": "LuchÃÂ¨"
+   },
    "m:2026-11|[\"nessuna\",\"luchÃÂ¨\"]": {
     "v": 5,
     "s": 741,
     "t": "Nessuna",
     "a": "LuchÃÂ¨"
+   },
+   "[\"il piÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
+    "v": 5,
+    "s": 877,
+    "t": "Il PiÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
+    "a": "Jovanotti"
    },
    "m:2026-11|[\"il piÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
     "v": 2,
@@ -13019,15 +12713,357 @@
     "t": "Il PiÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
     "a": "Jovanotti"
    },
-   "m:2026-11|[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
+   "[\"dimmi che c'ÃÂ¨ (feat. tedua)\",\"thasup\"]": {
+    "v": 5,
+    "s": 820,
+    "t": "Dimmi Che C'ÃÂ¨ (feat. Tedua)",
+    "a": "thasup"
+   },
+   "m:2026-11|[\"dimmi che c'ÃÂ¨ (feat. tedua)\",\"thasup\"]": {
     "v": 3,
-    "s": 241,
+    "s": 624,
+    "t": "Dimmi Che C'ÃÂ¨ (feat. Tedua)",
+    "a": "thasup"
+   },
+   "m:2026-12|[\"favola\",\"modÃÂ \"]": {
+    "v": 4,
+    "s": 789,
+    "t": "Favola",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"dimmi che c'ÃÂ¨ (feat. tedua)\",\"thasup\"]": {
+    "v": 2,
+    "s": 201,
+    "t": "Dimmi Che C'ÃÂ¨ (feat. Tedua)",
+    "a": "thasup"
+   },
+   "m:2026-12|[\"stella cadente\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 388,
+    "t": "Stella Cadente",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"fragile\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 332,
+    "t": "fragile",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"scale\",\"night skinny, luchÃÂ¨\"]": {
+    "v": 6,
+    "s": 418,
+    "t": "Scale",
+    "a": "Night Skinny, LuchÃÂ¨"
+   },
+   "m:2026-12|[\"quel sorriso in volto\",\"modÃÂ \"]": {
+    "v": 5,
+    "s": 703,
+    "t": "Quel sorriso in volto",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"dove ÃÂ¨ sempre sole\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 380,
+    "t": "Dove ÃÂ¨ sempre sole",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"le luci della cittÃÂ \",\"coez\"]": {
+    "v": 4,
+    "s": 314,
+    "t": "Le luci della cittÃÂ ",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"lasciami\",\"modÃÂ \"]": {
+    "v": 4,
+    "s": 293,
+    "t": "Lasciami",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"e non c'ÃÂ¨ mai una fine\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 347,
+    "t": "E non c'ÃÂ¨ mai una fine",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
+    "v": 11,
+    "s": 809,
+    "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"la notte\",\"modÃÂ \"]": {
+    "v": 7,
+    "s": 689,
+    "t": "La notte",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"il regalo piÃÂ¹ grande\",\"tiziano ferro\"]": {
+    "v": 4,
+    "s": 423,
+    "t": "Il Regalo PiÃÂ¹ Grande",
+    "a": "Tiziano Ferro"
+   },
+   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 5,
+    "s": 385,
+    "t": "La guerra di Piero",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"lo stesso viso\",\"luchÃÂ¨, da blonde\"]": {
+    "v": 4,
+    "s": 468,
+    "t": "Lo Stesso Viso",
+    "a": "LuchÃÂ¨, Da Blonde"
+   },
+   "m:2026-12|[\"via del campo\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 2,
+    "s": 237,
+    "t": "Via del campo",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"salvami\",\"modÃÂ \"]": {
+    "v": 4,
+    "s": 576,
+    "t": "Salvami",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"ventanni\",\"mÃÂ¥neskin\"]": {
+    "v": 3,
+    "s": 424,
+    "t": "VENTANNI",
+    "a": "MÃÂ¥neskin"
+   },
+   "m:2026-12|[\"tappeto di fragole\",\"modÃÂ \"]": {
+    "v": 6,
+    "s": 465,
+    "t": "Tappeto di fragole",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"balÃÂ¹ - acoustic version\",\"tonypitony\"]": {
+    "v": 4,
+    "s": 298,
+    "t": "BALÃÂ - Acoustic Version",
+    "a": "TonyPitony"
+   },
+   "m:2026-12|[\"coraline\",\"mÃÂ¥neskin\"]": {
+    "v": 5,
+    "s": 782,
+    "t": "CORALINE",
+    "a": "MÃÂ¥neskin"
+   },
+   "m:2026-12|[\"morirÃÂ² da re\",\"mÃÂ¥neskin\"]": {
+    "v": 7,
+    "s": 507,
+    "t": "MorirÃÂ² da Re",
+    "a": "MÃÂ¥neskin"
+   },
+   "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 4,
+    "s": 378,
+    "t": "Il pescatore",
+    "a": "Fabrizio De AndrÃÂ©"
+   },
+   "m:2026-12|[\"quelli come me\",\"modÃÂ \"]": {
+    "v": 8,
+    "s": 744,
+    "t": "Quelli come me",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃÂ©\"]": {
+    "v": 4,
+    "s": 357,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃÂ©"
    },
+   "m:2026-12|[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
+    "v": 3,
+    "s": 250,
+    "t": "Non Abbiamo EtÃÂ ",
+    "a": "LuchÃÂ¨"
+   },
+   "m:2026-12|[\"sono giÃÂ  solo\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 276,
+    "t": "Sono giÃÂ  solo",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"come un pittore\",\"modÃÂ \"]": {
+    "v": 5,
+    "s": 628,
+    "t": "Come un pittore",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"ti amo\",\"luchÃÂ¨\"]": {
+    "v": 3,
+    "s": 437,
+    "t": "Ti Amo",
+    "a": "LuchÃÂ¨"
+   },
+   "m:2026-12|[\"se si potesse non morire\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 400,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
+    "v": 6,
+    "s": 638,
+    "t": "Con Te PartirÃÂ²",
+    "a": "Andrea Bocelli"
+   },
+   "m:2026-12|[\"le parole piÃÂ¹ grandi\",\"coez\"]": {
+    "v": 2,
+    "s": 283,
+    "t": "Le parole piÃÂ¹ grandi",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
+    "v": 2,
+    "s": 267,
+    "t": "La musica non c'ÃÂ¨",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"nessuna\",\"luchÃÂ¨\"]": {
+    "v": 2,
+    "s": 207,
+    "t": "Nessuna",
+    "a": "LuchÃÂ¨"
+   },
+   "m:2026-12|[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
+    "v": 6,
+    "s": 500,
+    "t": "Che Dio Mi Benedica",
+    "a": "LuchÃÂ¨"
+   },
+   "m:2026-12|[\"ma il cielo ÃÂ¨ sempre piÃÂ¹ blu\",\"rino gaetano\"]": {
+    "v": 3,
+    "s": 365,
+    "t": "Ma il cielo ÃÂ¨ sempre piÃÂ¹ blu",
+    "a": "Rino Gaetano"
+   },
+   "m:2026-12|[\"g&v\",\"ivanbÃÂ¬\"]": {
+    "v": 4,
+    "s": 156,
+    "t": "G&V",
+    "a": "ivanBÃÂ¬"
+   },
+   "m:2026-12|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
+    "v": 2,
+    "s": 210,
+    "t": "Quello che non ti ho detto",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"ÃÂ¨ sempre bello\",\"coez\"]": {
+    "v": 3,
+    "s": 274,
+    "t": "ÃÂ sempre bello",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"non ti dimentico\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 273,
+    "t": "Non ti dimentico",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"mi @mio ÃÂ¨ f@ke\",\"thasup\"]": {
+    "v": 3,
+    "s": 169,
+    "t": "mi @mio ÃÂ¨ f@ke",
+    "a": "thasup"
+   },
+   "m:2026-12|[\"tutti il resto ÃÂ¨ noi\",\"nayt, 3d\"]": {
+    "v": 4,
+    "s": 316,
+    "t": "Tutti il resto ÃÂ¨ noi",
+    "a": "nayt, 3D"
+   },
+   "m:2026-12|[\"voodoo\",\"guÃÂ¨\"]": {
+    "v": 4,
+    "s": 349,
+    "t": "Voodoo",
+    "a": "GuÃÂ¨"
+   },
+   "m:2026-12|[\"miami vice\",\"luchÃÂ¨, sfera ebbasta, simba la rue\"]": {
+    "v": 3,
+    "s": 336,
+    "t": "Miami Vice",
+    "a": "LuchÃÂ¨, Sfera Ebbasta, Simba La Rue"
+   },
+   "m:2026-12|[\"per una notte insieme\",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 268,
+    "t": "Per una notte insieme",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"la cittÃÂ \",\"mostro\"]": {
+    "v": 4,
+    "s": 380,
+    "t": "LA CITTÃÂ",
+    "a": "MOSTRO"
+   },
+   "m:2026-12|[\"zitti e buoni\",\"mÃÂ¥neskin\"]": {
+    "v": 3,
+    "s": 264,
+    "t": "ZITTI E BUONI",
+    "a": "MÃÂ¥neskin"
+   },
+   "m:2026-12|[\"ti amo ma non posso dirlo\",\"modÃÂ , bianca atzei\"]": {
+    "v": 5,
+    "s": 398,
+    "t": "Ti amo ma non posso dirlo",
+    "a": "ModÃÂ , Bianca Atzei"
+   },
+   "m:2026-12|[\"tiscatterÃÂ² una foto\",\"tiziano ferro\"]": {
+    "v": 2,
+    "s": 230,
+    "t": "TiscatterÃÂ² una foto",
+    "a": "Tiziano Ferro"
+   },
+   "m:2026-12|[\"star\",\"luchÃÂ¨\"]": {
+    "v": 5,
+    "s": 600,
+    "t": "Star",
+    "a": "LuchÃÂ¨"
+   },
+   "m:2026-12|[\"il piÃÂ¹ grande spettacolo dopo il big bang\",\"jovanotti\"]": {
+    "v": 3,
+    "s": 341,
+    "t": "Il PiÃÂ¹ Grande Spettacolo Dopo Il Big Bang",
+    "a": "Jovanotti"
+   },
+   "m:2026-12|[\"arriverÃÂ \",\"modÃÂ \"]": {
+    "v": 3,
+    "s": 335,
+    "t": "ArriverÃÂ ",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"labirinto\",\"luchÃÂ¨\"]": {
+    "v": 4,
+    "s": 404,
+    "t": "Labirinto",
+    "a": "LuchÃÂ¨"
+   },
+   "m:2026-12|[\"vibe\",\"guÃÂ¨\"]": {
+    "v": 5,
+    "s": 367,
+    "t": "Vibe",
+    "a": "GuÃÂ¨"
+   },
+   "[\"con te partirÃ²\",\"andrea bocelli\"]": {
+    "v": 13,
+    "s": 1245,
+    "t": "Con Te PartirÃ²",
+    "a": "Andrea Bocelli"
+   },
+   "m:2026-11|[\"con te partirÃ²\",\"andrea bocelli\"]": {
+    "v": 8,
+    "s": 779,
+    "t": "Con Te PartirÃ²",
+    "a": "Andrea Bocelli"
+   },
    "[\"ventanni\",\"mÃ¥neskin\"]": {
-    "v": 7,
-    "s": 1063,
+    "v": 6,
+    "s": 959,
     "t": "VENTANNI",
     "a": "MÃ¥neskin"
    },
@@ -13038,8 +13074,8 @@
     "a": "MÃ¥neskin"
    },
    "[\"la cittÃ \",\"mostro\"]": {
-    "v": 9,
-    "s": 1018,
+    "v": 8,
+    "s": 919,
     "t": "LA CITTÃ",
     "a": "MOSTRO"
    },
@@ -13158,8 +13194,8 @@
     "a": "ModÃ "
    },
    "[\"se si potesse non morire\",\"modÃ \"]": {
-    "v": 6,
-    "s": 1149,
+    "v": 5,
+    "s": 1052,
     "t": "Se si potesse non morire",
     "a": "ModÃ "
    },
@@ -13206,8 +13242,8 @@
     "a": "ModÃ "
    },
    "[\"miami vice\",\"luchÃ¨, sfera ebbasta, simba la rue\"]": {
-    "v": 7,
-    "s": 1302,
+    "v": 6,
+    "s": 1194,
     "t": "Miami Vice",
     "a": "LuchÃ¨, Sfera Ebbasta, Simba La Rue"
    },
@@ -13254,7 +13290,7 @@
     "a": "LuchÃ¨"
    },
    "[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
-    "v": 4,
+    "v": 3,
     "s": 1203,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
@@ -13296,8 +13332,8 @@
     "a": "LuchÃ¨"
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
-    "v": 7,
-    "s": 867,
+    "v": 6,
+    "s": 788,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -13338,7 +13374,7 @@
     "a": "Rino Gaetano"
    },
    "m:2026-11|[\"ma il cielo Ã¨ sempre piÃ¹ blu\",\"rino gaetano\"]": {
-    "v": 2,
+    "v": 1,
     "s": 735,
     "t": "Ma il cielo Ã¨ sempre piÃ¹ blu",
     "a": "Rino Gaetano"
@@ -13368,8 +13404,8 @@
     "a": "ModÃ , Bianca Atzei"
    },
    "[\"favola\",\"modÃ \"]": {
-    "v": 5,
-    "s": 1983,
+    "v": 4,
+    "s": 1827,
     "t": "Favola",
     "a": "ModÃ "
    },
@@ -13464,8 +13500,8 @@
     "a": "ModÃ "
    },
    "[\"voodoo\",\"guÃ¨\"]": {
-    "v": 6,
-    "s": 755,
+    "v": 5,
+    "s": 675,
     "t": "Voodoo",
     "a": "GuÃ¨"
    },
@@ -13476,8 +13512,8 @@
     "a": "GuÃ¨"
    },
    "[\"g&v\",\"ivanbÃ¬\"]": {
-    "v": 8,
-    "s": 537,
+    "v": 7,
+    "s": 493,
     "t": "G&V",
     "a": "ivanBÃ¬"
    },
@@ -13512,8 +13548,8 @@
     "a": "ModÃ "
    },
    "[\"vibe\",\"guÃ¨\"]": {
-    "v": 9,
-    "s": 681,
+    "v": 8,
+    "s": 612,
     "t": "Vibe",
     "a": "GuÃ¨"
    },
@@ -13548,8 +13584,8 @@
     "a": "Tiziano Ferro"
    },
    "[\"lo stesso viso\",\"luchÃ¨, da blonde\"]": {
-    "v": 6,
-    "s": 1150,
+    "v": 5,
+    "s": 1064,
     "t": "Lo Stesso Viso",
     "a": "LuchÃ¨, Da Blonde"
    },
@@ -13572,8 +13608,8 @@
     "a": "ModÃ "
    },
    "[\"le luci della cittÃ \",\"coez\"]": {
-    "v": 9,
-    "s": 1159,
+    "v": 8,
+    "s": 1088,
     "t": "Le luci della cittÃ ",
     "a": "Coez"
    },
@@ -13584,8 +13620,8 @@
     "a": "Coez"
    },
    "[\"che dio mi benedica\",\"luchÃ¨\"]": {
-    "v": 8,
-    "s": 1186,
+    "v": 7,
+    "s": 1100,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
@@ -13632,8 +13668,8 @@
     "a": "Night Skinny, LuchÃ¨"
    },
    "[\"la notte\",\"modÃ \"]": {
-    "v": 11,
-    "s": 1341,
+    "v": 10,
+    "s": 1239,
     "t": "La notte",
     "a": "ModÃ "
    },
@@ -13733,24 +13769,6 @@
     "t": "Via del campo",
     "a": "Fabrizio De AndrÃ©"
    },
-   "m:2026-11|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
-    "v": 7,
-    "s": 428,
-    "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
-    "a": "ModÃÂ "
-   },
-   "[\"dimmi che c'ÃÂ¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 5,
-    "s": 820,
-    "t": "Dimmi Che C'ÃÂ¨ (feat. Tedua)",
-    "a": "thasup"
-   },
-   "m:2026-11|[\"dimmi che c'ÃÂ¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 3,
-    "s": 624,
-    "t": "Dimmi Che C'ÃÂ¨ (feat. Tedua)",
-    "a": "thasup"
-   },
    "[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 16,
     "s": 1053,
@@ -13764,7 +13782,7 @@
     "a": "ModÃ "
    },
    "[\"il pescatore\",\"fabrizio de andrÃ©\"]": {
-    "v": 4,
+    "v": 3,
     "s": 708,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃ©"
@@ -13787,12 +13805,6 @@
     "t": "Quello che non ti ho detto",
     "a": "ModÃ "
    },
-   "m:2026-11|[\"quello che non ti ho detto\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 52,
-    "t": "Quello che non ti ho detto",
-    "a": "ModÃÂ "
-   },
    "[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
     "v": 6,
     "s": 470,
@@ -13805,39 +13817,15 @@
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
-   "m:2026-12|[\"dimmi che c'ÃÂ¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 2,
-    "s": 201,
-    "t": "Dimmi Che C'ÃÂ¨ (feat. Tedua)",
-    "a": "thasup"
-   },
-   "m:2026-12|[\"fragile\",\"modÃÂ \"]": {
-    "v": 3,
-    "s": 332,
-    "t": "fragile",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"con te partirÃÂ²\",\"andrea bocelli\"]": {
-    "v": 5,
-    "s": 591,
-    "t": "Con Te PartirÃÂ²",
-    "a": "Andrea Bocelli"
-   },
    "m:2026-12|[\"passione maledetta\",\"modÃ \"]": {
     "v": 2,
     "s": 198,
     "t": "Passione maledetta",
     "a": "ModÃ "
    },
-   "m:2026-12|[\"passione maledetta\",\"modÃÂ \"]": {
-    "v": 2,
-    "s": 198,
-    "t": "Passione maledetta",
-    "a": "ModÃÂ "
-   },
    "[\"non ti dimentico\",\"modÃ \"]": {
-    "v": 5,
-    "s": 784,
+    "v": 4,
+    "s": 704,
     "t": "Non ti dimentico",
     "a": "ModÃ "
    },
@@ -13878,8 +13866,8 @@
     "a": "Jovanotti"
    },
    "[\"dimmi che c'Ã¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 5,
-    "s": 820,
+    "v": 4,
+    "s": 716,
     "t": "Dimmi Che C'Ã¨ (feat. Tedua)",
     "a": "thasup"
    },
@@ -13890,14 +13878,14 @@
     "a": "thasup"
    },
    "m:2026-12|[\"favola\",\"modÃ \"]": {
-    "v": 4,
-    "s": 789,
+    "v": 3,
+    "s": 629,
     "t": "Favola",
     "a": "ModÃ "
    },
    "m:2026-12|[\"dimmi che c'Ã¨ (feat. tedua)\",\"thasup\"]": {
-    "v": 2,
-    "s": 201,
+    "v": 1,
+    "s": 92,
     "t": "Dimmi Che C'Ã¨ (feat. Tedua)",
     "a": "thasup"
    },
@@ -13932,8 +13920,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"le luci della cittÃ \",\"coez\"]": {
-    "v": 4,
-    "s": 314,
+    "v": 3,
+    "s": 238,
     "t": "Le luci della cittÃ ",
     "a": "Coez"
    },
@@ -13944,38 +13932,38 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"e non c'Ã¨ mai una fine\",\"modÃ \"]": {
-    "v": 3,
-    "s": 347,
+    "v": 2,
+    "s": 235,
     "t": "E non c'Ã¨ mai una fine",
     "a": "ModÃ "
    },
    "m:2026-12|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 9,
-    "s": 783,
+    "s": 666,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
    "m:2026-12|[\"la notte\",\"modÃ \"]": {
-    "v": 7,
-    "s": 689,
+    "v": 6,
+    "s": 582,
     "t": "La notte",
     "a": "ModÃ "
    },
    "m:2026-12|[\"il regalo piÃ¹ grande\",\"tiziano ferro\"]": {
-    "v": 4,
-    "s": 423,
+    "v": 3,
+    "s": 306,
     "t": "Il Regalo PiÃ¹ Grande",
     "a": "Tiziano Ferro"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
-    "v": 5,
-    "s": 385,
+    "v": 4,
+    "s": 300,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"lo stesso viso\",\"luchÃ¨, da blonde\"]": {
-    "v": 4,
-    "s": 468,
+    "v": 3,
+    "s": 374,
     "t": "Lo Stesso Viso",
     "a": "LuchÃ¨, Da Blonde"
    },
@@ -13993,7 +13981,7 @@
    },
    "m:2026-12|[\"ventanni\",\"mÃ¥neskin\"]": {
     "v": 3,
-    "s": 424,
+    "s": 330,
     "t": "VENTANNI",
     "a": "MÃ¥neskin"
    },
@@ -14022,8 +14010,8 @@
     "a": "MÃ¥neskin"
    },
    "m:2026-12|[\"il pescatore\",\"fabrizio de andrÃ©\"]": {
-    "v": 4,
-    "s": 378,
+    "v": 3,
+    "s": 263,
     "t": "Il pescatore",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -14041,7 +14029,7 @@
    },
    "m:2026-12|[\"non abbiamo etÃ \",\"luchÃ¨\"]": {
     "v": 3,
-    "s": 250,
+    "s": 243,
     "t": "Non Abbiamo EtÃ ",
     "a": "LuchÃ¨"
    },
@@ -14064,14 +14052,14 @@
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"se si potesse non morire\",\"modÃ \"]": {
-    "v": 3,
-    "s": 400,
+    "v": 2,
+    "s": 297,
     "t": "Se si potesse non morire",
     "a": "ModÃ "
    },
    "m:2026-12|[\"con te partirÃ²\",\"andrea bocelli\"]": {
-    "v": 5,
-    "s": 591,
+    "v": 4,
+    "s": 487,
     "t": "Con Te PartirÃ²",
     "a": "Andrea Bocelli"
    },
@@ -14094,8 +14082,8 @@
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃ¨\"]": {
-    "v": 6,
-    "s": 500,
+    "v": 5,
+    "s": 395,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
@@ -14106,8 +14094,8 @@
     "a": "Rino Gaetano"
    },
    "m:2026-12|[\"g&v\",\"ivanbÃ¬\"]": {
-    "v": 4,
-    "s": 156,
+    "v": 3,
+    "s": 107,
     "t": "G&V",
     "a": "ivanBÃ¬"
    },
@@ -14118,14 +14106,14 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"Ã¨ sempre bello\",\"coez\"]": {
-    "v": 3,
-    "s": 274,
+    "v": 2,
+    "s": 189,
     "t": "Ã sempre bello",
     "a": "Coez"
    },
    "m:2026-12|[\"non ti dimentico\",\"modÃ \"]": {
-    "v": 3,
-    "s": 273,
+    "v": 2,
+    "s": 186,
     "t": "Non ti dimentico",
     "a": "ModÃ "
    },
@@ -14135,6 +14123,18 @@
     "t": "mi @mio Ã¨ f@ke",
     "a": "thasup"
    },
+   "m:2026-12|[\"esistere (piÃÂ¹ di me)\",\"nayt\"]": {
+    "v": 4,
+    "s": 269,
+    "t": "Esistere (piÃÂ¹ di me)",
+    "a": "nayt"
+   },
+   "m:2026-12|[\"torna da me\",\"luchÃÂ¨\"]": {
+    "v": 2,
+    "s": 184,
+    "t": "Torna Da Me",
+    "a": "LuchÃÂ¨"
+   },
    "m:2026-12|[\"tutti il resto Ã¨ noi\",\"nayt, 3d\"]": {
     "v": 3,
     "s": 248,
@@ -14142,14 +14142,14 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"voodoo\",\"guÃ¨\"]": {
-    "v": 4,
-    "s": 349,
+    "v": 3,
+    "s": 267,
     "t": "Voodoo",
     "a": "GuÃ¨"
    },
    "m:2026-12|[\"miami vice\",\"luchÃ¨, sfera ebbasta, simba la rue\"]": {
-    "v": 3,
-    "s": 336,
+    "v": 2,
+    "s": 224,
     "t": "Miami Vice",
     "a": "LuchÃ¨, Sfera Ebbasta, Simba La Rue"
    },
@@ -14160,8 +14160,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"la cittÃ \",\"mostro\"]": {
-    "v": 4,
-    "s": 380,
+    "v": 3,
+    "s": 334,
     "t": "LA CITTÃ",
     "a": "MOSTRO"
    },
@@ -14203,1089 +14203,15 @@
    },
    "m:2026-12|[\"labirinto\",\"luchÃ¨\"]": {
     "v": 4,
-    "s": 404,
+    "s": 335,
     "t": "Labirinto",
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"vibe\",\"guÃ¨\"]": {
-    "v": 5,
-    "s": 367,
+    "v": 4,
+    "s": 294,
     "t": "Vibe",
     "a": "GuÃ¨"
-   },
-   "[\"con te partirò\",\"andrea bocelli\"]": {
-    "v": 9,
-    "s": 859,
-    "t": "Con Te Partirò",
-    "a": "Andrea Bocelli"
-   },
-   "m:2026-11|[\"con te partirò\",\"andrea bocelli\"]": {
-    "v": 8,
-    "s": 779,
-    "t": "Con Te Partirò",
-    "a": "Andrea Bocelli"
-   },
-   "[\"ventanni\",\"måneskin\"]": {
-    "v": 4,
-    "s": 750,
-    "t": "VENTANNI",
-    "a": "Måneskin"
-   },
-   "[\"morirò da re\",\"måneskin\"]": {
-    "v": 3,
-    "s": 493,
-    "t": "Morirò da Re",
-    "a": "Måneskin"
-   },
-   "[\"la città\",\"mostro\"]": {
-    "v": 6,
-    "s": 709,
-    "t": "LA CITTÀ",
-    "a": "MOSTRO"
-   },
-   "m:2026-10|[\"la città\",\"mostro\"]": {
-    "v": 1,
-    "s": 0,
-    "t": "LA CITTÀ",
-    "a": "MOSTRO"
-   },
-   "m:2026-10|[\"con te partirò\",\"andrea bocelli\"]": {
-    "v": 1,
-    "s": 2,
-    "t": "Con Te Partirò",
-    "a": "Andrea Bocelli"
-   },
-   "[\"dimmi che c'è\",\"thasup\"]": {
-    "v": 1,
-    "s": 1,
-    "t": "Dimmi Che C''",
-    "a": "thasup"
-   },
-   "m:2026-10|[\"dimmi che c'è\",\"thasup\"]": {
-    "v": 1,
-    "s": 1,
-    "t": "Dimmi che c'è",
-    "a": "thasup"
-   },
-   "[\"mi @mio è f@ke\",\"thasup\"]": {
-    "v": 4,
-    "s": 383,
-    "t": "mi @mio è f@ke",
-    "a": "thasup"
-   },
-   "m:2026-11|[\"mi @mio è f@ke\",\"thasup\"]": {
-    "v": 3,
-    "s": 340,
-    "t": "mi @mio è f@ke",
-    "a": "thasup"
-   },
-   "[\"cuore e vento (feat. tazenda)\",\"modà\"]": {
-    "v": 2,
-    "s": 100,
-    "t": "Cuore e vento (feat. Tazenda)",
-    "a": "Modà"
-   },
-   "m:2026-10|[\"cuore e vento (feat. tazenda)\",\"modà\"]": {
-    "v": 1,
-    "s": 37,
-    "t": "Cuore e vento (feat. Tazenda)",
-    "a": "Modà"
-   },
-   "[\"salvami\",\"modà\"]": {
-    "v": 1,
-    "s": 744,
-    "t": "Salvami",
-    "a": "Modà"
-   },
-   "m:2026-10|[\"salvami\",\"modà\"]": {
-    "v": 0,
-    "s": 1,
-    "t": "Salvami",
-    "a": "Modà"
-   },
-   "m:2026-10|[\"una direzione giÃÂÃÂ£ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ£ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ£ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ£ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ£ÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂ£ÃÂ": {
-    "v": 0,
-    "s": 1,
-    "t": "uNa DiReZioNe giÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
-    "a": "thasup"
-   },
-   "[\"è sempre bello\",\"coez\"]": {
-    "v": 4,
-    "s": 893,
-    "t": "È sempre bello",
-    "a": "Coez"
-   },
-   "m:2026-11|[\"è sempre bello\",\"coez\"]": {
-    "v": 3,
-    "s": 831,
-    "t": "È sempre bello",
-    "a": "Coez"
-   },
-   "[\"non è mai abbastanza\",\"modà\"]": {
-    "v": 1,
-    "s": 333,
-    "t": "Non è mai abbastanza",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"non è mai abbastanza\",\"modà\"]": {
-    "v": 1,
-    "s": 333,
-    "t": "Non è mai abbastanza",
-    "a": "Modà"
-   },
-   "[\"lasciami\",\"modà\"]": {
-    "v": 6,
-    "s": 1034,
-    "t": "Lasciami",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"lasciami\",\"modà\"]": {
-    "v": 4,
-    "s": 947,
-    "t": "Lasciami",
-    "a": "Modà"
-   },
-   "[\"quel sorriso in volto\",\"modà\"]": {
-    "v": 3,
-    "s": 956,
-    "t": "Quel sorriso in volto",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"quel sorriso in volto\",\"modà\"]": {
-    "v": 1,
-    "s": 688,
-    "t": "Quel sorriso in volto",
-    "a": "Modà"
-   },
-   "[\"se si potesse non morire\",\"modà\"]": {
-    "v": 3,
-    "s": 840,
-    "t": "Se si potesse non morire",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"se si potesse non morire\",\"modà\"]": {
-    "v": 3,
-    "s": 765,
-    "t": "Se si potesse non morire",
-    "a": "Modà"
-   },
-   "[\"dove è sempre sole\",\"modà\"]": {
-    "v": 2,
-    "s": 772,
-    "t": "Dove è sempre sole",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"dove è sempre sole\",\"modà\"]": {
-    "v": 1,
-    "s": 504,
-    "t": "Dove è sempre sole",
-    "a": "Modà"
-   },
-   "[\"la musica non c'è\",\"coez\"]": {
-    "v": 3,
-    "s": 997,
-    "t": "La musica non c'è",
-    "a": "Coez"
-   },
-   "m:2026-11|[\"la musica non c'è\",\"coez\"]": {
-    "v": 3,
-    "s": 932,
-    "t": "La musica non c'è",
-    "a": "Coez"
-   },
-   "[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 4,
-    "s": 738,
-    "t": "E non c'è mai una fine",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 3,
-    "s": 625,
-    "t": "E non c'è mai una fine",
-    "a": "Modà"
-   },
-   "[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 4,
-    "s": 976,
-    "t": "Miami Vice",
-    "a": "Luchè, Sfera Ebbasta, Simba La Rue"
-   },
-   "m:2026-11|[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 4,
-    "s": 976,
-    "t": "Miami Vice",
-    "a": "Luchè, Sfera Ebbasta, Simba La Rue"
-   },
-   "[\"torna a casa\",\"måneskin\"]": {
-    "v": 2,
-    "s": 120,
-    "t": "Torna a casa",
-    "a": "Måneskin"
-   },
-   "m:2026-11|[\"torna a casa\",\"måneskin\"]": {
-    "v": 2,
-    "s": 120,
-    "t": "Torna a casa",
-    "a": "Måneskin"
-   },
-   "[\"zitti e buoni\",\"måneskin\"]": {
-    "v": 3,
-    "s": 524,
-    "t": "ZITTI E BUONI",
-    "a": "Måneskin"
-   },
-   "m:2026-11|[\"zitti e buoni\",\"måneskin\"]": {
-    "v": 3,
-    "s": 524,
-    "t": "ZITTI E BUONI",
-    "a": "Måneskin"
-   },
-   "[\"labirinto\",\"luchè\"]": {
-    "v": 3,
-    "s": 798,
-    "t": "Labirinto",
-    "a": "Luchè"
-   },
-   "m:2026-11|[\"labirinto\",\"luchè\"]": {
-    "v": 3,
-    "s": 798,
-    "t": "Labirinto",
-    "a": "Luchè"
-   },
-   "[\"il regalo più grande\",\"tiziano ferro\"]": {
-    "v": 3,
-    "s": 1148,
-    "t": "Il Regalo Più Grande",
-    "a": "Tiziano Ferro"
-   },
-   "m:2026-11|[\"il regalo più grande\",\"tiziano ferro\"]": {
-    "v": 1,
-    "s": 901,
-    "t": "Il Regalo Più Grande",
-    "a": "Tiziano Ferro"
-   },
-   "m:2026-11|[\"morirò da re\",\"måneskin\"]": {
-    "v": 1,
-    "s": 402,
-    "t": "Morirò da Re",
-    "a": "Måneskin"
-   },
-   "[\"tutto fuori controllo ∞ (con franco 126, kid yugi, izi)\",\"mace, kid yugi, izi, franco126\"]": {
-    "v": 5,
-    "s": 792,
-    "t": "TUTTO FUORI CONTROLLO ∞ (con Franco 126, Kid Yugi, Izi)",
-    "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "m:2026-11|[\"tutto fuori controllo ∞ (con franco 126, kid yugi, izi)\",\"mace, kid yugi, izi, franco126\"]": {
-    "v": 5,
-    "s": 792,
-    "t": "TUTTO FUORI CONTROLLO ∞ (con Franco 126, Kid Yugi, Izi)",
-    "a": "MACE, Kid Yugi, Izi, Franco126"
-   },
-   "[\"ti amo\",\"luchè\"]": {
-    "v": 2,
-    "s": 763,
-    "t": "Ti Amo",
-    "a": "Luchè"
-   },
-   "m:2026-11|[\"ti amo\",\"luchè\"]": {
-    "v": 2,
-    "s": 681,
-    "t": "Ti Amo",
-    "a": "Luchè"
-   },
-   "[\"la guerra di piero\",\"fabrizio de andré\"]": {
-    "v": 3,
-    "s": 586,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-11|[\"la guerra di piero\",\"fabrizio de andré\"]": {
-    "v": 2,
-    "s": 502,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De André"
-   },
-   "[\"star\",\"luchè\"]": {
-    "v": 4,
-    "s": 861,
-    "t": "Star",
-    "a": "Luchè"
-   },
-   "m:2026-11|[\"star\",\"luchè\"]": {
-    "v": 4,
-    "s": 861,
-    "t": "Star",
-    "a": "Luchè"
-   },
-   "[\"voglio di più\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 2,
-    "t": "Voglio di più",
-    "a": "nayt, 3D"
-   },
-   "m:2026-11|[\"voglio di più\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 2,
-    "t": "Voglio di più",
-    "a": "nayt, 3D"
-   },
-   "[\"ma il cielo è sempre più blu\",\"rino gaetano\"]": {
-    "v": 2,
-    "s": 827,
-    "t": "Ma il cielo è sempre più blu",
-    "a": "Rino Gaetano"
-   },
-   "m:2026-11|[\"ma il cielo è sempre più blu\",\"rino gaetano\"]": {
-    "v": 1,
-    "s": 735,
-    "t": "Ma il cielo è sempre più blu",
-    "a": "Rino Gaetano"
-   },
-   "[\"coraline\",\"måneskin\"]": {
-    "v": 7,
-    "s": 1066,
-    "t": "CORALINE",
-    "a": "Måneskin"
-   },
-   "m:2026-11|[\"coraline\",\"måneskin\"]": {
-    "v": 6,
-    "s": 910,
-    "t": "CORALINE",
-    "a": "Måneskin"
-   },
-   "[\"ti amo ma non posso dirlo\",\"modà, bianca atzei\"]": {
-    "v": 2,
-    "s": 740,
-    "t": "Ti amo ma non posso dirlo",
-    "a": "Modà, Bianca Atzei"
-   },
-   "m:2026-11|[\"ti amo ma non posso dirlo\",\"modà, bianca atzei\"]": {
-    "v": 2,
-    "s": 740,
-    "t": "Ti amo ma non posso dirlo",
-    "a": "Modà, Bianca Atzei"
-   },
-   "[\"favola\",\"modà\"]": {
-    "v": 2,
-    "s": 1522,
-    "t": "Favola",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"favola\",\"modà\"]": {
-    "v": 1,
-    "s": 1207,
-    "t": "Favola",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"cuore e vento (feat. tazenda)\",\"modà\"]": {
-    "v": 1,
-    "s": 63,
-    "t": "Cuore e vento (feat. Tazenda)",
-    "a": "Modà"
-   },
-   "[\"sono già solo\",\"modà\"]": {
-    "v": 2,
-    "s": 436,
-    "t": "Sono già solo",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"sono già solo\",\"modà\"]": {
-    "v": 2,
-    "s": 364,
-    "t": "Sono già solo",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"salvami\",\"modà\"]": {
-    "v": 1,
-    "s": 629,
-    "t": "Salvami",
-    "a": "Modà"
-   },
-   "[\"tutti il resto è noi\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 767,
-    "t": "Tutti il resto è noi",
-    "a": "nayt, 3D"
-   },
-   "m:2026-11|[\"tutti il resto è noi\",\"nayt, 3d\"]": {
-    "v": 0,
-    "s": 767,
-    "t": "Tutti il resto è noi",
-    "a": "nayt, 3D"
-   },
-   "[\"passione maledetta\",\"modà\"]": {
-    "v": 6,
-    "s": 1177,
-    "t": "Passione maledetta",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"passione maledetta\",\"modà\"]": {
-    "v": 6,
-    "s": 1177,
-    "t": "Passione maledetta",
-    "a": "Modà"
-   },
-   "[\"torna da me\",\"luchè\"]": {
-    "v": 2,
-    "s": 602,
-    "t": "Torna Da Me",
-    "a": "Luchè"
-   },
-   "m:2026-11|[\"torna da me\",\"luchè\"]": {
-    "v": 2,
-    "s": 602,
-    "t": "Torna Da Me",
-    "a": "Luchè"
-   },
-   "[\"non abbiamo età\",\"luchè\"]": {
-    "v": 6,
-    "s": 871,
-    "t": "Non Abbiamo Età",
-    "a": "Luchè"
-   },
-   "m:2026-11|[\"non abbiamo età\",\"luchè\"]": {
-    "v": 3,
-    "s": 720,
-    "t": "Non Abbiamo Età",
-    "a": "Luchè"
-   },
-   "[\"arriverà\",\"modà\"]": {
-    "v": 3,
-    "s": 632,
-    "t": "Arriverà",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"arriverà\",\"modà\"]": {
-    "v": 3,
-    "s": 632,
-    "t": "Arriverà",
-    "a": "Modà"
-   },
-   "[\"voodoo\",\"guè\"]": {
-    "v": 2,
-    "s": 425,
-    "t": "Voodoo",
-    "a": "Guè"
-   },
-   "m:2026-11|[\"voodoo\",\"guè\"]": {
-    "v": 2,
-    "s": 425,
-    "t": "Voodoo",
-    "a": "Guè"
-   },
-   "[\"g&v\",\"ivanbì\"]": {
-    "v": 5,
-    "s": 422,
-    "t": "G&V",
-    "a": "ivanBì"
-   },
-   "m:2026-11|[\"g&v\",\"ivanbì\"]": {
-    "v": 4,
-    "s": 401,
-    "t": "G&V",
-    "a": "ivanBì"
-   },
-   "[\"dimmi che c'ãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâ\",\"thasup\"]": {
-    "v": 1,
-    "s": 183,
-    "t": "Dimmi che c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
-    "a": "thasup"
-   },
-   "m:2026-11|[\"dimmi che c'ãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâ\",\"thasup\"]": {
-    "v": 1,
-    "s": 183,
-    "t": "Dimmi che c'ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
-    "a": "thasup"
-   },
-   "[\"quelli come me\",\"modà\"]": {
-    "v": 5,
-    "s": 652,
-    "t": "Quelli come me",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"quelli come me\",\"modà\"]": {
-    "v": 3,
-    "s": 497,
-    "t": "Quelli come me",
-    "a": "Modà"
-   },
-   "[\"vibe\",\"guè\"]": {
-    "v": 4,
-    "s": 339,
-    "t": "Vibe",
-    "a": "Guè"
-   },
-   "m:2026-11|[\"vibe\",\"guè\"]": {
-    "v": 4,
-    "s": 339,
-    "t": "Vibe",
-    "a": "Guè"
-   },
-   "[\"balù - acoustic version\",\"tonypitony\"]": {
-    "v": 6,
-    "s": 690,
-    "t": "BALÙ - Acoustic Version",
-    "a": "TonyPitony"
-   },
-   "m:2026-11|[\"balù - acoustic version\",\"tonypitony\"]": {
-    "v": 5,
-    "s": 624,
-    "t": "BALÙ - Acoustic Version",
-    "a": "TonyPitony"
-   },
-   "[\"tiscatterò una foto\",\"tiziano ferro\"]": {
-    "v": 3,
-    "s": 1143,
-    "t": "Tiscatterò una foto",
-    "a": "Tiziano Ferro"
-   },
-   "m:2026-11|[\"tiscatterò una foto\",\"tiziano ferro\"]": {
-    "v": 3,
-    "s": 1143,
-    "t": "Tiscatterò una foto",
-    "a": "Tiziano Ferro"
-   },
-   "[\"lo stesso viso\",\"luchè, da blonde\"]": {
-    "v": 2,
-    "s": 794,
-    "t": "Lo Stesso Viso",
-    "a": "Luchè, Da Blonde"
-   },
-   "m:2026-11|[\"lo stesso viso\",\"luchè, da blonde\"]": {
-    "v": 2,
-    "s": 707,
-    "t": "Lo Stesso Viso",
-    "a": "Luchè, Da Blonde"
-   },
-   "[\"stella cadente\",\"modà\"]": {
-    "v": 5,
-    "s": 1035,
-    "t": "Stella Cadente",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"stella cadente\",\"modà\"]": {
-    "v": 5,
-    "s": 904,
-    "t": "Stella Cadente",
-    "a": "Modà"
-   },
-   "[\"le luci della città\",\"coez\"]": {
-    "v": 6,
-    "s": 932,
-    "t": "Le luci della città",
-    "a": "Coez"
-   },
-   "m:2026-11|[\"le luci della città\",\"coez\"]": {
-    "v": 5,
-    "s": 859,
-    "t": "Le luci della città",
-    "a": "Coez"
-   },
-   "[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 5,
-    "s": 917,
-    "t": "Che Dio Mi Benedica",
-    "a": "Luchè"
-   },
-   "m:2026-11|[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 4,
-    "s": 830,
-    "t": "Che Dio Mi Benedica",
-    "a": "Luchè"
-   },
-   "[\"esistere (più di me)\",\"nayt\"]": {
-    "v": 1,
-    "s": 439,
-    "t": "Esistere (più di me)",
-    "a": "nayt"
-   },
-   "m:2026-11|[\"esistere (più di me)\",\"nayt\"]": {
-    "v": 1,
-    "s": 439,
-    "t": "Esistere (più di me)",
-    "a": "nayt"
-   },
-   "[\"per una notte insieme\",\"modà\"]": {
-    "v": 2,
-    "s": 712,
-    "t": "Per una notte insieme",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"per una notte insieme\",\"modà\"]": {
-    "v": 2,
-    "s": 712,
-    "t": "Per una notte insieme",
-    "a": "Modà"
-   },
-   "[\"scale\",\"night skinny, luchè\"]": {
-    "v": 4,
-    "s": 571,
-    "t": "Scale",
-    "a": "Night Skinny, Luchè"
-   },
-   "m:2026-11|[\"scale\",\"night skinny, luchè\"]": {
-    "v": 2,
-    "s": 438,
-    "t": "Scale",
-    "a": "Night Skinny, Luchè"
-   },
-   "[\"la notte\",\"modà\"]": {
-    "v": 6,
-    "s": 878,
-    "t": "La notte",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"la notte\",\"modà\"]": {
-    "v": 4,
-    "s": 682,
-    "t": "La notte",
-    "a": "Modà"
-   },
-   "[\"fragile\",\"modà\"]": {
-    "v": 1,
-    "s": 523,
-    "t": "Quello che non ti ho detto",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"fragile\",\"modà\"]": {
-    "v": 1,
-    "s": 421,
-    "t": "fragile",
-    "a": "Modà"
-   },
-   "[\"tappeto di fragole\",\"modà\"]": {
-    "v": 5,
-    "s": 656,
-    "t": "Tappeto di fragole",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"tappeto di fragole\",\"modà\"]": {
-    "v": 3,
-    "s": 527,
-    "t": "Tappeto di fragole",
-    "a": "Modà"
-   },
-   "[\"le parole più grandi\",\"coez\"]": {
-    "v": 3,
-    "s": 652,
-    "t": "Le parole più grandi",
-    "a": "Coez"
-   },
-   "m:2026-11|[\"le parole più grandi\",\"coez\"]": {
-    "v": 2,
-    "s": 481,
-    "t": "Le parole più grandi",
-    "a": "Coez"
-   },
-   "[\"una direzione giãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâ\",\"thasup\"]": {
-    "v": 0,
-    "s": 23,
-    "t": "uNa DiReZioNe giÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
-    "a": "thasup"
-   },
-   "m:2026-11|[\"una direzione giãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâ\",\"thasup\"]": {
-    "v": 0,
-    "s": 23,
-    "t": "uNa DiReZioNe giÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
-    "a": "thasup"
-   },
-   "[\"fragile\",\"modãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâã\"]": {
-    "v": 1,
-    "s": 341,
-    "t": "fragile",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
-   },
-   "m:2026-11|[\"fragile\",\"modãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâãâã\"]": {
-    "v": 1,
-    "s": 341,
-    "t": "fragile",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
-   },
-   "[\"come un pittore\",\"modà\"]": {
-    "v": 3,
-    "s": 923,
-    "t": "Come un pittore",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"come un pittore\",\"modà\"]": {
-    "v": 2,
-    "s": 733,
-    "t": "Come un pittore",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"la città\",\"mostro\"]": {
-    "v": 5,
-    "s": 709,
-    "t": "LA CITTÀ",
-    "a": "MOSTRO"
-   },
-   "[\"via del campo\",\"fabrizio de andré\"]": {
-    "v": 3,
-    "s": 477,
-    "t": "Via del campo",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-11|[\"via del campo\",\"fabrizio de andré\"]": {
-    "v": 3,
-    "s": 403,
-    "t": "Via del campo",
-    "a": "Fabrizio De André"
-   },
-   "[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
-    "v": 11,
-    "s": 446,
-    "t": "Non è mai abbastanza - Videoclip Ufficiale",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
-    "v": 7,
-    "s": 428,
-    "t": "Non è mai abbastanza - Videoclip Ufficiale",
-    "a": "Modà"
-   },
-   "[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 3,
-    "s": 666,
-    "t": "Il pescatore",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-11|[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 2,
-    "s": 471,
-    "t": "Il pescatore",
-    "a": "Fabrizio De André"
-   },
-   "[\"quello che non ti ho detto\",\"modà\"]": {
-    "v": 3,
-    "s": 106,
-    "t": "Quello che non ti ho detto",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"quello che non ti ho detto\",\"modà\"]": {
-    "v": 2,
-    "s": 52,
-    "t": "Quello che non ti ho detto",
-    "a": "Modà"
-   },
-   "[\"bocca di rosa\",\"fabrizio de andré\"]": {
-    "v": 4,
-    "s": 350,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-11|[\"bocca di rosa\",\"fabrizio de andré\"]": {
-    "v": 3,
-    "s": 241,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-12|[\"passione maledetta\",\"modà\"]": {
-    "v": 0,
-    "s": 25,
-    "t": "Passione maledetta",
-    "a": "Modà"
-   },
-   "[\"non ti dimentico\",\"modà\"]": {
-    "v": 3,
-    "s": 567,
-    "t": "Non ti dimentico",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"non ti dimentico\",\"modà\"]": {
-    "v": 2,
-    "s": 524,
-    "t": "Non ti dimentico",
-    "a": "Modà"
-   },
-   "m:2026-11|[\"ventanni\",\"måneskin\"]": {
-    "v": 3,
-    "s": 650,
-    "t": "VENTANNI",
-    "a": "Måneskin"
-   },
-   "[\"nessuna\",\"luchè\"]": {
-    "v": 7,
-    "s": 840,
-    "t": "Nessuna",
-    "a": "Luchè"
-   },
-   "m:2026-11|[\"nessuna\",\"luchè\"]": {
-    "v": 5,
-    "s": 741,
-    "t": "Nessuna",
-    "a": "Luchè"
-   },
-   "[\"il più grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 2,
-    "s": 552,
-    "t": "Il Più Grande Spettacolo Dopo Il Big Bang",
-    "a": "Jovanotti"
-   },
-   "m:2026-11|[\"il più grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 2,
-    "s": 552,
-    "t": "Il Più Grande Spettacolo Dopo Il Big Bang",
-    "a": "Jovanotti"
-   },
-   "[\"dimmi che c'è (feat. tedua)\",\"thasup\"]": {
-    "v": 4,
-    "s": 716,
-    "t": "Dimmi Che C'è (feat. Tedua)",
-    "a": "thasup"
-   },
-   "m:2026-11|[\"dimmi che c'è (feat. tedua)\",\"thasup\"]": {
-    "v": 3,
-    "s": 624,
-    "t": "Dimmi Che C'è (feat. Tedua)",
-    "a": "thasup"
-   },
-   "m:2026-12|[\"favola\",\"modà\"]": {
-    "v": 1,
-    "s": 317,
-    "t": "Favola",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"dimmi che c'è (feat. tedua)\",\"thasup\"]": {
-    "v": 1,
-    "s": 92,
-    "t": "Dimmi Che C'è (feat. Tedua)",
-    "a": "thasup"
-   },
-   "m:2026-12|[\"stella cadente\",\"modà\"]": {
-    "v": 0,
-    "s": 131,
-    "t": "Stella Cadente",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"fragile\",\"modà\"]": {
-    "v": 0,
-    "s": 102,
-    "t": "fragile",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"scale\",\"night skinny, luchè\"]": {
-    "v": 2,
-    "s": 139,
-    "t": "Scale",
-    "a": "Night Skinny, Luchè"
-   },
-   "m:2026-12|[\"quel sorriso in volto\",\"modà\"]": {
-    "v": 2,
-    "s": 273,
-    "t": "Quel sorriso in volto",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"dove è sempre sole\",\"modà\"]": {
-    "v": 1,
-    "s": 268,
-    "t": "Dove è sempre sole",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"le luci della città\",\"coez\"]": {
-    "v": 1,
-    "s": 79,
-    "t": "Le luci della città",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"lasciami\",\"modà\"]": {
-    "v": 2,
-    "s": 87,
-    "t": "Lasciami",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 1,
-    "s": 122,
-    "t": "E non c'è mai una fine",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
-    "v": 4,
-    "s": 213,
-    "t": "Non è mai abbastanza - Videoclip Ufficiale",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"la notte\",\"modà\"]": {
-    "v": 2,
-    "s": 200,
-    "t": "La notte",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"il regalo più grande\",\"tiziano ferro\"]": {
-    "v": 2,
-    "s": 250,
-    "t": "Il Regalo Più Grande",
-    "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
-    "v": 1,
-    "s": 94,
-    "t": "La guerra di Piero",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-12|[\"lo stesso viso\",\"luchè, da blonde\"]": {
-    "v": 0,
-    "s": 87,
-    "t": "Lo Stesso Viso",
-    "a": "Luchè, Da Blonde"
-   },
-   "m:2026-12|[\"via del campo\",\"fabrizio de andré\"]": {
-    "v": 1,
-    "s": 83,
-    "t": "Via del campo",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-12|[\"salvami\",\"modà\"]": {
-    "v": 1,
-    "s": 116,
-    "t": "Salvami",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"ventanni\",\"måneskin\"]": {
-    "v": 1,
-    "s": 102,
-    "t": "VENTANNI",
-    "a": "Måneskin"
-   },
-   "m:2026-12|[\"tappeto di fragole\",\"modà\"]": {
-    "v": 2,
-    "s": 136,
-    "t": "Tappeto di fragole",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"balù - acoustic version\",\"tonypitony\"]": {
-    "v": 1,
-    "s": 82,
-    "t": "BALÙ - Acoustic Version",
-    "a": "TonyPitony"
-   },
-   "m:2026-12|[\"coraline\",\"måneskin\"]": {
-    "v": 1,
-    "s": 162,
-    "t": "CORALINE",
-    "a": "Måneskin"
-   },
-   "m:2026-12|[\"morirò da re\",\"måneskin\"]": {
-    "v": 2,
-    "s": 101,
-    "t": "Morirò da Re",
-    "a": "Måneskin"
-   },
-   "m:2026-12|[\"il pescatore\",\"fabrizio de andré\"]": {
-    "v": 2,
-    "s": 202,
-    "t": "Il pescatore",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-12|[\"quelli come me\",\"modà\"]": {
-    "v": 2,
-    "s": 160,
-    "t": "Quelli come me",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"bocca di rosa\",\"fabrizio de andré\"]": {
-    "v": 1,
-    "s": 109,
-    "t": "Bocca di rosa",
-    "a": "Fabrizio De André"
-   },
-   "m:2026-12|[\"non abbiamo età\",\"luchè\"]": {
-    "v": 3,
-    "s": 173,
-    "t": "Non Abbiamo Età",
-    "a": "Luchè"
-   },
-   "m:2026-12|[\"sono già solo\",\"modà\"]": {
-    "v": 1,
-    "s": 94,
-    "t": "Sono già solo",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"come un pittore\",\"modà\"]": {
-    "v": 1,
-    "s": 194,
-    "t": "Come un pittore",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"ti amo\",\"luchè\"]": {
-    "v": 1,
-    "s": 113,
-    "t": "Ti Amo",
-    "a": "Luchè"
-   },
-   "m:2026-12|[\"se si potesse non morire\",\"modà\"]": {
-    "v": 1,
-    "s": 104,
-    "t": "Se si potesse non morire",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"con te partirò\",\"andrea bocelli\"]": {
-    "v": 0,
-    "s": 77,
-    "t": "Con Te Partirò",
-    "a": "Andrea Bocelli"
-   },
-   "m:2026-12|[\"le parole più grandi\",\"coez\"]": {
-    "v": 1,
-    "s": 178,
-    "t": "Le parole più grandi",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"la musica non c'è\",\"coez\"]": {
-    "v": 0,
-    "s": 65,
-    "t": "La musica non c'è",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"nessuna\",\"luchè\"]": {
-    "v": 2,
-    "s": 109,
-    "t": "Nessuna",
-    "a": "Luchè"
-   },
-   "m:2026-12|[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 1,
-    "s": 100,
-    "t": "Che Dio Mi Benedica",
-    "a": "Luchè"
-   },
-   "m:2026-12|[\"ma il cielo è sempre più blu\",\"rino gaetano\"]": {
-    "v": 1,
-    "s": 118,
-    "t": "Ma il cielo è sempre più blu",
-    "a": "Rino Gaetano"
-   },
-   "m:2026-12|[\"g&v\",\"ivanbì\"]": {
-    "v": 1,
-    "s": 54,
-    "t": "G&V",
-    "a": "ivanBì"
-   },
-   "m:2026-12|[\"quello che non ti ho detto\",\"modà\"]": {
-    "v": 1,
-    "s": 107,
-    "t": "Quello che non ti ho detto",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"è sempre bello\",\"coez\"]": {
-    "v": 2,
-    "s": 189,
-    "t": "È sempre bello",
-    "a": "Coez"
-   },
-   "m:2026-12|[\"non ti dimentico\",\"modà\"]": {
-    "v": 1,
-    "s": 86,
-    "t": "Non ti dimentico",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"mi @mio è f@ke\",\"thasup\"]": {
-    "v": 1,
-    "s": 60,
-    "t": "mi @mio è f@ke",
-    "a": "thasup"
    },
    "m:2026-12|[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
     "v": 4,
@@ -15298,84 +14224,6 @@
     "s": 184,
     "t": "Torna Da Me",
     "a": "LuchÃ¨"
-   },
-   "m:2026-12|[\"tutti il resto è noi\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 64,
-    "t": "Tutti il resto è noi",
-    "a": "nayt, 3D"
-   },
-   "m:2026-12|[\"voodoo\",\"guè\"]": {
-    "v": 1,
-    "s": 86,
-    "t": "Voodoo",
-    "a": "Guè"
-   },
-   "m:2026-12|[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 1,
-    "s": 104,
-    "t": "Miami Vice",
-    "a": "Luchè, Sfera Ebbasta, Simba La Rue"
-   },
-   "m:2026-12|[\"per una notte insieme\",\"modà\"]": {
-    "v": 1,
-    "s": 89,
-    "t": "Per una notte insieme",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"la città\",\"mostro\"]": {
-    "v": 1,
-    "s": 123,
-    "t": "LA CITTÀ",
-    "a": "MOSTRO"
-   },
-   "m:2026-12|[\"zitti e buoni\",\"måneskin\"]": {
-    "v": 1,
-    "s": 89,
-    "t": "ZITTI E BUONI",
-    "a": "Måneskin"
-   },
-   "m:2026-12|[\"ti amo ma non posso dirlo\",\"modà, bianca atzei\"]": {
-    "v": 1,
-    "s": 105,
-    "t": "Ti amo ma non posso dirlo",
-    "a": "Modà, Bianca Atzei"
-   },
-   "m:2026-12|[\"tiscatterò una foto\",\"tiziano ferro\"]": {
-    "v": 1,
-    "s": 114,
-    "t": "Tiscatterò una foto",
-    "a": "Tiziano Ferro"
-   },
-   "m:2026-12|[\"star\",\"luchè\"]": {
-    "v": 1,
-    "s": 115,
-    "t": "Star",
-    "a": "Luchè"
-   },
-   "m:2026-12|[\"il più grande spettacolo dopo il big bang\",\"jovanotti\"]": {
-    "v": 1,
-    "s": 103,
-    "t": "Il Più Grande Spettacolo Dopo Il Big Bang",
-    "a": "Jovanotti"
-   },
-   "m:2026-12|[\"arriverà\",\"modà\"]": {
-    "v": 1,
-    "s": 113,
-    "t": "Arriverà",
-    "a": "Modà"
-   },
-   "m:2026-12|[\"labirinto\",\"luchè\"]": {
-    "v": 1,
-    "s": 104,
-    "t": "Labirinto",
-    "a": "Luchè"
-   },
-   "m:2026-12|[\"vibe\",\"guè\"]": {
-    "v": 2,
-    "s": 86,
-    "t": "Vibe",
-    "a": "Guè"
    }
   },
   "Diego": {
@@ -16874,8 +15722,8 @@
     "a": "Silent Bob, Sick Budd"
    },
    "m:2026-11|[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
-    "v": 1,
-    "s": 6,
+    "v": 0,
+    "s": 0,
     "t": "Voglio Di PiÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "Silent Bob, Sick Budd"
    },
@@ -19939,18 +18787,6 @@
     "t": "Lamborghini",
     "a": "GuÃÂÃÂÃÂÃÂ¨, Sfera Ebbasta"
    },
-   "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 84,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
-    "v": 1,
-    "s": 89,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
-   },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19961,6 +18797,18 @@
     "v": 1,
     "s": 67,
     "t": "Voglio di piÃÂÃÂ¹",
+    "a": "nayt, 3D"
+   },
+   "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 67,
+    "t": "Voglio di piÃÂ¹",
+    "a": "nayt, 3D"
+   },
+   "m:2026-11|[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 67,
+    "t": "Voglio di piÃÂ¹",
     "a": "nayt, 3D"
    },
    "[\"voglio di piÃÂÃÂ¹\",\"silent bob, sick budd\"]": {
@@ -20059,65 +18907,29 @@
     "t": "Esistere (piÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
-   "[\"quelli come me\",\"modÃÂÃÂ \"]": {
+   "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 1,
-    "s": 77,
-    "t": "Quelli come me",
-    "a": "ModÃÂÃÂ "
+    "s": 84,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"quelli come me\",\"modÃÂÃÂ \"]": {
+   "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ \"]": {
     "v": 1,
-    "s": 83,
-    "t": "Quelli come me",
-    "a": "ModÃÂÃÂ "
+    "s": 89,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
-   "[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
+   "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 1,
-    "s": 26,
-    "t": "CORALINE",
-    "a": "MÃÂÃÂ¥neskin"
+    "s": 84,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂÃÂÃÂÃÂ "
    },
-   "m:2026-12|[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
+   "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂ \"]": {
     "v": 1,
-    "s": 34,
-    "t": "CORALINE",
-    "a": "MÃÂÃÂ¥neskin"
-   },
-   "m:2026-12|[\"voglio di piÃÂÃÂ¹\",\"silent bob, sick budd\"]": {
-    "v": 1,
-    "s": 55,
-    "t": "Voglio Di PiÃÂÃÂ¹",
-    "a": "Silent Bob, Sick Budd"
-   },
-   "m:2026-12|[\"morirÃÂÃÂ² da re\",\"mÃÂÃÂ¥neskin\"]": {
-    "v": 1,
-    "s": 64,
-    "t": "MorirÃÂÃÂ² da Re",
-    "a": "MÃÂÃÂ¥neskin"
-   },
-   "[\"lamborghini\",\"guÃÂÃÂ¨, sfera ebbasta\"]": {
-    "v": 1,
-    "s": 74,
-    "t": "Lamborghini",
-    "a": "GuÃÂÃÂ¨, Sfera Ebbasta"
-   },
-   "m:2026-12|[\"lamborghini\",\"guÃÂÃÂ¨, sfera ebbasta\"]": {
-    "v": 1,
-    "s": 80,
-    "t": "Lamborghini",
-    "a": "GuÃÂÃÂ¨, Sfera Ebbasta"
-   },
-   "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 67,
-    "t": "Voglio di piÃÂ¹",
-    "a": "nayt, 3D"
-   },
-   "m:2026-11|[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 67,
-    "t": "Voglio di piÃÂ¹",
-    "a": "nayt, 3D"
+    "s": 89,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂÃÂÃÂÃÂ "
    },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20227,17 +19039,35 @@
     "t": "Esistere (piÃÂ¹ di me)",
     "a": "nayt"
    },
-   "[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂ \"]": {
+   "[\"quelli come me\",\"modÃÂÃÂ \"]": {
     "v": 1,
-    "s": 84,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂÃÂÃÂÃÂ "
+    "s": 77,
+    "t": "Quelli come me",
+    "a": "ModÃÂÃÂ "
    },
-   "m:2026-12|[\"se si potesse non morire\",\"modÃÂÃÂÃÂÃÂ \"]": {
+   "m:2026-12|[\"quelli come me\",\"modÃÂÃÂ \"]": {
     "v": 1,
-    "s": 89,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂÃÂÃÂÃÂ "
+    "s": 83,
+    "t": "Quelli come me",
+    "a": "ModÃÂÃÂ "
+   },
+   "[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
+    "v": 1,
+    "s": 26,
+    "t": "CORALINE",
+    "a": "MÃÂÃÂ¥neskin"
+   },
+   "m:2026-12|[\"coraline\",\"mÃÂÃÂ¥neskin\"]": {
+    "v": 1,
+    "s": 34,
+    "t": "CORALINE",
+    "a": "MÃÂÃÂ¥neskin"
+   },
+   "m:2026-12|[\"voglio di piÃÂÃÂ¹\",\"silent bob, sick budd\"]": {
+    "v": 1,
+    "s": 55,
+    "t": "Voglio Di PiÃÂÃÂ¹",
+    "a": "Silent Bob, Sick Budd"
    },
    "[\"se si potesse non morire\",\"modÃÂÃÂ \"]": {
     "v": 1,
@@ -20251,21 +19081,39 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂ "
    },
-   "[\"voglio di più\",\"nayt, 3d\"]": {
+   "m:2026-12|[\"morirÃÂÃÂ² da re\",\"mÃÂÃÂ¥neskin\"]": {
     "v": 1,
-    "s": 6,
-    "t": "Voglio di più",
-    "a": "nayt, 3D"
+    "s": 64,
+    "t": "MorirÃÂÃÂ² da Re",
+    "a": "MÃÂÃÂ¥neskin"
    },
-   "m:2026-11|[\"voglio di più\",\"nayt, 3d\"]": {
+   "[\"lamborghini\",\"guÃÂÃÂ¨, sfera ebbasta\"]": {
     "v": 1,
-    "s": 6,
-    "t": "Voglio di più",
-    "a": "nayt, 3D"
+    "s": 74,
+    "t": "Lamborghini",
+    "a": "GuÃÂÃÂ¨, Sfera Ebbasta"
+   },
+   "m:2026-12|[\"lamborghini\",\"guÃÂÃÂ¨, sfera ebbasta\"]": {
+    "v": 1,
+    "s": 80,
+    "t": "Lamborghini",
+    "a": "GuÃÂÃÂ¨, Sfera Ebbasta"
+   },
+   "[\"se si potesse non morire\",\"modÃÂ \"]": {
+    "v": 1,
+    "s": 84,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂ "
+   },
+   "m:2026-12|[\"se si potesse non morire\",\"modÃÂ \"]": {
+    "v": 1,
+    "s": 89,
+    "t": "Se si potesse non morire",
+    "a": "ModÃÂ "
    },
    "[\"voglio di piÃ¹\",\"silent bob, sick budd\"]": {
-    "v": 0,
-    "s": 0,
+    "v": 1,
+    "s": 48,
     "t": "Voglio Di PiÃ¹",
     "a": "Silent Bob, Sick Budd"
    },
@@ -20359,6 +19207,36 @@
     "t": "Esistere (piÃ¹ di me)",
     "a": "nayt"
    },
+   "[\"quelli come me\",\"modÃ \"]": {
+    "v": 1,
+    "s": 77,
+    "t": "Quelli come me",
+    "a": "ModÃ "
+   },
+   "m:2026-12|[\"quelli come me\",\"modÃ \"]": {
+    "v": 1,
+    "s": 83,
+    "t": "Quelli come me",
+    "a": "ModÃ "
+   },
+   "[\"coraline\",\"mÃ¥neskin\"]": {
+    "v": 1,
+    "s": 26,
+    "t": "CORALINE",
+    "a": "MÃ¥neskin"
+   },
+   "m:2026-12|[\"coraline\",\"mÃ¥neskin\"]": {
+    "v": 1,
+    "s": 34,
+    "t": "CORALINE",
+    "a": "MÃ¥neskin"
+   },
+   "m:2026-12|[\"voglio di piÃ¹\",\"silent bob, sick budd\"]": {
+    "v": 1,
+    "s": 55,
+    "t": "Voglio Di PiÃ¹",
+    "a": "Silent Bob, Sick Budd"
+   },
    "[\"quelli come me\",\"modÃÂ \"]": {
     "v": 1,
     "s": 77,
@@ -20388,18 +19266,6 @@
     "s": 55,
     "t": "Voglio Di PiÃÂ¹",
     "a": "Silent Bob, Sick Budd"
-   },
-   "[\"se si potesse non morire\",\"modÃÂ \"]": {
-    "v": 1,
-    "s": 84,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂ "
-   },
-   "m:2026-12|[\"se si potesse non morire\",\"modÃÂ \"]": {
-    "v": 1,
-    "s": 89,
-    "t": "Se si potesse non morire",
-    "a": "ModÃÂ "
    },
    "m:2026-12|[\"morirÃÂ² da re\",\"mÃÂ¥neskin\"]": {
     "v": 1,
@@ -20642,18 +19508,6 @@
     "s": 7,
     "t": "Vidrado Em VocÃª",
     "a": "Dj Guuga, Mc Livinho"
-   },
-   "e-reset-20261031|[\"vidrado em você\",\"dj guuga, mc livinho\"]": {
-    "v": 0,
-    "s": 7,
-    "t": "Vidrado Em Você",
-    "a": "Dj Guuga, Mc Livinho"
-   },
-   "m:2026-10|e-reset-20261031|[\"vidrado em você\",\"dj guuga, mc livinho\"]": {
-    "v": 0,
-    "s": 7,
-    "t": "Vidrado Em Você",
-    "a": "Dj Guuga, Mc Livinho"
    }
   },
   "Damiano": {
@@ -20755,7 +19609,7 @@
    },
    "[\"22 settembre\",\"ultimo\"]": {
     "v": 22,
-    "s": 1046,
+    "s": 1048,
     "t": "22 settembre",
     "a": "Ultimo"
    },
@@ -20803,13 +19657,13 @@
    },
    "[\"piccola stella\",\"ultimo\"]": {
     "v": 9,
-    "s": 497,
+    "s": 513,
     "t": "Piccola Stella",
     "a": "Ultimo"
    },
    "m:2026-12|[\"piccola stella\",\"ultimo\"]": {
     "v": 9,
-    "s": 555,
+    "s": 572,
     "t": "Piccola Stella",
     "a": "Ultimo"
    },
@@ -21467,6 +20321,12 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
+   "[\"modÃÂÃÂ  - non ÃÂÃÂ¨ mai abbastanza\",\"03\"]": {
+    "v": 1,
+    "s": 91,
+    "t": "03 - ModÃÂÃÂ  - Non ÃÂÃÂ¨ mai abbastanza",
+    "a": ""
+   },
    "[\"modÃÂÃÂÃÂÃÂ  - non ÃÂÃÂÃÂÃÂ¨ mai abbastanza\",\"03\"]": {
     "v": 1,
     "s": 91,
@@ -21477,6 +20337,12 @@
     "v": 1,
     "s": 98,
     "t": "03 - ModÃÂÃÂÃÂÃÂ  - Non ÃÂÃÂÃÂÃÂ¨ mai abbastanza",
+    "a": ""
+   },
+   "m:2026-12|[\"modÃÂÃÂ  - non ÃÂÃÂ¨ mai abbastanza\",\"03\"]": {
+    "v": 1,
+    "s": 98,
+    "t": "03 - ModÃÂÃÂ  - Non ÃÂÃÂ¨ mai abbastanza",
     "a": ""
    },
    "[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
@@ -21545,18 +20411,6 @@
     "t": "03 - ModÃÂ  - Non ÃÂ¨ mai abbastanza",
     "a": ""
    },
-   "[\"modÃÂÃÂ  - non ÃÂÃÂ¨ mai abbastanza\",\"03\"]": {
-    "v": 1,
-    "s": 91,
-    "t": "03 - ModÃÂÃÂ  - Non ÃÂÃÂ¨ mai abbastanza",
-    "a": ""
-   },
-   "m:2026-12|[\"modÃÂÃÂ  - non ÃÂÃÂ¨ mai abbastanza\",\"03\"]": {
-    "v": 1,
-    "s": 98,
-    "t": "03 - ModÃÂÃÂ  - Non ÃÂÃÂ¨ mai abbastanza",
-    "a": ""
-   },
    "m:2026-12|[\"modÃÂ  - non ÃÂ¨ mai abbastanza\",\"03\"]": {
     "v": 1,
     "s": 98,
@@ -21564,14 +20418,14 @@
     "a": ""
    },
    "[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
-    "v": 26,
-    "s": 1464,
+    "v": 25,
+    "s": 1433,
     "t": "La stella piÃÂ¹ fragile dell'universo",
     "a": "Ultimo"
    },
    "m:2026-12|[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
-    "v": 26,
-    "s": 1619,
+    "v": 25,
+    "s": 1582,
     "t": "La stella piÃÂ¹ fragile dell'universo",
     "a": "Ultimo"
    },
@@ -21623,6 +20477,30 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂ "
    },
+   "[\"la stella piÃ¹ fragile dell'universo\",\"ultimo\"]": {
+    "v": 26,
+    "s": 1464,
+    "t": "La stella piÃ¹ fragile dell'universo",
+    "a": "Ultimo"
+   },
+   "m:2026-12|[\"la stella piÃ¹ fragile dell'universo\",\"ultimo\"]": {
+    "v": 26,
+    "s": 1619,
+    "t": "La stella piÃ¹ fragile dell'universo",
+    "a": "Ultimo"
+   },
+   "[\"la stella più fragile dell'universo\",\"ultimo\"]": {
+    "v": 26,
+    "s": 1464,
+    "t": "La stella più fragile dell'universo",
+    "a": "Ultimo"
+   },
+   "m:2026-12|[\"la stella più fragile dell'universo\",\"ultimo\"]": {
+    "v": 26,
+    "s": 1619,
+    "t": "La stella più fragile dell'universo",
+    "a": "Ultimo"
+   },
    "[\"modÃ  - non Ã¨ mai abbastanza\",\"03\"]": {
     "v": 1,
     "s": 91,
@@ -21635,17 +20513,17 @@
     "t": "03 - ModÃ  - Non Ã¨ mai abbastanza",
     "a": ""
    },
-   "[\"la stella piÃ¹ fragile dell'universo\",\"ultimo\"]": {
-    "v": 24,
-    "s": 1378,
-    "t": "La stella piÃ¹ fragile dell'universo",
-    "a": "Ultimo"
+   "[\"stella cadente\",\"modà\"]": {
+    "v": 4,
+    "s": 482,
+    "t": "Stella cadente",
+    "a": "Modà"
    },
-   "m:2026-12|[\"la stella piÃ¹ fragile dell'universo\",\"ultimo\"]": {
-    "v": 24,
-    "s": 1521,
-    "t": "La stella piÃ¹ fragile dell'universo",
-    "a": "Ultimo"
+   "m:2026-12|[\"stella cadente\",\"modà\"]": {
+    "v": 4,
+    "s": 507,
+    "t": "Stella cadente",
+    "a": "Modà"
    },
    "[\"stella cadente\",\"modÃ \"]": {
     "v": 4,
@@ -21658,6 +20536,42 @@
     "s": 507,
     "t": "Stella cadente",
     "a": "ModÃ "
+   },
+   "[\"e non c'è mai una fine\",\"modà\"]": {
+    "v": 1,
+    "s": 55,
+    "t": "E non c'è mai una fine",
+    "a": "Modà"
+   },
+   "m:2026-12|[\"e non c'è mai una fine\",\"modà\"]": {
+    "v": 1,
+    "s": 61,
+    "t": "E non c'è mai una fine",
+    "a": "Modà"
+   },
+   "[\"non è mai abbastanza\",\"modà\"]": {
+    "v": 1,
+    "s": 52,
+    "t": "Non è mai abbastanza",
+    "a": "Modà"
+   },
+   "m:2026-12|[\"non è mai abbastanza\",\"modà\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "Non è mai abbastanza",
+    "a": "Modà"
+   },
+   "[\"se si potesse non morire\",\"modà\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "Se si potesse non morire",
+    "a": "Modà"
+   },
+   "m:2026-12|[\"se si potesse non morire\",\"modà\"]": {
+    "v": 1,
+    "s": 65,
+    "t": "Se si potesse non morire",
+    "a": "Modà"
    },
    "[\"e non c'Ã¨ mai una fine\",\"modÃ \"]": {
     "v": 1,
