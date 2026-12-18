@@ -4357,7 +4357,7 @@
    },
    "[\"carusi do sud\",\"l'elfo\"]": {
     "v": 11,
-    "s": 879,
+    "s": 939,
     "t": "carusi do sud",
     "a": "l'elfo"
    },
@@ -4536,8 +4536,8 @@
     "a": "nayt"
    },
    "[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 3,
-    "s": 632,
+    "v": 4,
+    "s": 653,
     "t": "Autoritratto",
     "a": "Charlie Charles, nayt"
    },
@@ -5209,7 +5209,7 @@
    },
    "m:2026-12|[\"carusi do sud\",\"l'elfo\"]": {
     "v": 6,
-    "s": 336,
+    "s": 396,
     "t": "carusi do sud",
     "a": "l'elfo"
    },
@@ -13033,7 +13033,7 @@
    },
    "m:2026-12|[\"le luci della cittÃ \",\"coez\"]": {
     "v": 2,
-    "s": 97,
+    "s": 162,
     "t": "Le luci della cittÃ ",
     "a": "Coez"
    },
@@ -14878,6 +14878,12 @@
     "s": 13,
     "t": "Passione maledetta",
     "a": "Modà"
+   },
+   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
+    "v": 1,
+    "s": 24,
+    "t": "Autoritratto",
+    "a": "Charlie Charles, nayt"
    }
   },
   "Diego": {
