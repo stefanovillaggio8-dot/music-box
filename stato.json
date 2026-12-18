@@ -1123,7 +1123,7 @@
    },
    "[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
     "v": 91,
-    "s": 2876,
+    "s": 2891,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -5761,7 +5761,7 @@
    },
    "m:2026-12|[\"l'emozione non ha voce (io non so parlar d'amore)\",\"adriano celentano\"]": {
     "v": 6,
-    "s": 621,
+    "s": 636,
     "t": "L'Emozione Non Ha Voce (Io Non So Parlar D'Amore)",
     "a": "Adriano Celentano"
    },
@@ -14040,14 +14040,14 @@
     "a": "Jovanotti"
    },
    "[\"morirò da re\",\"måneskin\"]": {
-    "v": 2,
-    "s": 90,
+    "v": 3,
+    "s": 151,
     "t": "Morirò da Re",
     "a": "Måneskin"
    },
    "m:2026-12|[\"morirò da re\",\"måneskin\"]": {
-    "v": 2,
-    "s": 101,
+    "v": 3,
+    "s": 167,
     "t": "Morirò da Re",
     "a": "Måneskin"
    },
