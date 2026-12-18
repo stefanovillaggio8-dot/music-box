@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.838";
+  const APP_VERSION = "6.839";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -10129,7 +10129,11 @@ function playNext() {
     if(!_usaControlliNativiIos()||!_puoRiprendereUscitaIos(player)||
        Date.now()-_ultimoRipristinoCategoria<500||
        navigator.audioSession?.state!=="interrupted")return false;
-    _interruzioneIos={player,id:currentId,src:player.src};
+    if(_interruzioneIos?.player===player&&_interruzioneIos.id===currentId&&
+       _interruzioneIos.src===player.src)return true;
+    const riproduzioneInFondo=typeof document!=="undefined"&&document.hidden&&
+      typeof _iosInstallataComeApp==="function"&&_iosInstallataComeApp()&&!player.paused;
+    _interruzioneIos={player,id:currentId,src:player.src,riproduzioneInFondo,ripresaTentata:false};
     return true;
   }
   function _riprendiUscitaDopoInterruzioneIos(player){
@@ -10139,7 +10143,19 @@ function playNext() {
        interruzione.src!==player.src||!_puoRiprendereUscitaIos(player)){
       _annullaInterruzioneIos();return;
     }
-    if(player.paused||navigator.audioSession?.state==="interrupted")return;
+    const statoUscita=navigator.audioSession?.state;
+    if(statoUscita==="interrupted")return;
+    if(player.paused){
+      // In an installed iOS web app the generic retry deliberately waits
+      // for foreground. Only recover after a confirmed route release for
+      // the same track that was playing when this interruption began.
+      if(statoUscita!=="active"||!interruzione.riproduzioneInFondo||
+         interruzione.ripresaTentata||typeof document==="undefined"||!document.hidden||
+         player.seeking||player.error)return;
+      interruzione.ripresaTentata=true;
+      try{Promise.resolve(player.play()).catch(()=>{});}catch(_){}
+      return;
+    }
     // Instagram can release the route and WebKit can resume by ITSELF.
     // No MediaSession Play handler runs then, even if currentTime moves
     // while CoreAudio remains silent. Repair just the route, not the decoder.
