@@ -2712,8 +2712,8 @@
     "a": "Gemitaiz, Venerus, Franco126"
    },
    "[\"culo\",\"tonypitony\"]": {
-    "v": 10,
-    "s": 1321,
+    "v": 11,
+    "s": 1380,
     "t": "CULO",
     "a": "TonyPitony"
    },
@@ -5670,8 +5670,8 @@
     "a": "Coldplay"
    },
    "m:2026-12|[\"culo\",\"tonypitony\"]": {
-    "v": 7,
-    "s": 573,
+    "v": 8,
+    "s": 637,
     "t": "CULO",
     "a": "TonyPitony"
    },
@@ -12882,8 +12882,8 @@
     "a": "MÃ¥neskin"
    },
    "m:2026-12|[\"morirÃ² da re\",\"mÃ¥neskin\"]": {
-    "v": 2,
-    "s": 101,
+    "v": 3,
+    "s": 167,
     "t": "MorirÃ² da Re",
     "a": "MÃ¥neskin"
    },
@@ -14041,13 +14041,13 @@
    },
    "[\"morirò da re\",\"måneskin\"]": {
     "v": 3,
-    "s": 151,
+    "s": 162,
     "t": "Morirò da Re",
     "a": "Måneskin"
    },
    "m:2026-12|[\"morirò da re\",\"måneskin\"]": {
     "v": 3,
-    "s": 167,
+    "s": 178,
     "t": "Morirò da Re",
     "a": "Måneskin"
    },
