@@ -1368,8 +1368,8 @@
     "a": "Frah Quintale"
    },
    "[\"essere noi\",\"nayt\"]": {
-    "v": 8,
-    "s": 1104,
+    "v": 9,
+    "s": 1169,
     "t": "Essere noi",
     "a": "nayt"
    },
@@ -4746,8 +4746,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"essere noi\",\"nayt\"]": {
-    "v": 5,
-    "s": 643,
+    "v": 6,
+    "s": 716,
     "t": "Essere noi",
     "a": "nayt"
    },
@@ -13950,14 +13950,14 @@
     "a": "Luchè"
    },
    "[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 6,
-    "s": 466,
+    "v": 7,
+    "s": 472,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchè\"]": {
-    "v": 6,
-    "s": 500,
+    "v": 7,
+    "s": 510,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
