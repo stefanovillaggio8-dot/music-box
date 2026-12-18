@@ -4038,8 +4038,8 @@
     "a": "Artie 5ive"
    },
    "[\"non mi riconosco\",\"mace\"]": {
-    "v": 10,
-    "s": 954,
+    "v": 11,
+    "s": 997,
     "t": "NON MI RICONOSCO",
     "a": "MACE"
    },
@@ -5826,8 +5826,8 @@
     "a": "thasup"
    },
    "m:2026-12|[\"non mi riconosco\",\"mace\"]": {
-    "v": 5,
-    "s": 499,
+    "v": 6,
+    "s": 548,
     "t": "NON MI RICONOSCO",
     "a": "MACE"
    },
@@ -6001,13 +6001,13 @@
    },
    "[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
     "v": 6,
-    "s": 233,
+    "s": 264,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
    "m:2026-12|[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
     "v": 6,
-    "s": 268,
+    "s": 299,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
@@ -11748,8 +11748,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"ÃÂ¨ sempre bello\",\"coez\"]": {
-    "v": 3,
-    "s": 274,
+    "v": 4,
+    "s": 287,
     "t": "ÃÂ sempre bello",
     "a": "Coez"
    },
@@ -12913,7 +12913,7 @@
    },
    "m:2026-12|[\"Ã¨ sempre bello\",\"coez\"]": {
     "v": 4,
-    "s": 287,
+    "s": 365,
     "t": "Ã sempre bello",
     "a": "Coez"
    },
