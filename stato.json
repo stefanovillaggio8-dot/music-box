@@ -2472,8 +2472,8 @@
     "a": "nayt, 3D"
    },
    "[\"malpensa\",\"g.mineiro, flatpearl, succo\"]": {
-    "v": 11,
-    "s": 561,
+    "v": 12,
+    "s": 614,
     "t": "Malpensa",
     "a": "G.Mineiro, Flatpearl, Succo"
    },
@@ -4128,8 +4128,8 @@
     "a": "Kid Yugi"
    },
    "[\"oh 9od\",\"thasup, nayt\"]": {
-    "v": 9,
-    "s": 855,
+    "v": 10,
+    "s": 872,
     "t": "oh 9od",
     "a": "thasup, nayt"
    },
@@ -5070,8 +5070,8 @@
     "a": "Artie 5ive"
    },
    "m:2026-12|[\"oh 9od\",\"thasup, nayt\"]": {
-    "v": 5,
-    "s": 529,
+    "v": 6,
+    "s": 553,
     "t": "oh 9od",
     "a": "thasup, nayt"
    },
@@ -5520,8 +5520,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"malpensa\",\"g.mineiro, flatpearl, succo\"]": {
-    "v": 8,
-    "s": 343,
+    "v": 9,
+    "s": 401,
     "t": "Malpensa",
     "a": "G.Mineiro, Flatpearl, Succo"
    },
@@ -11628,8 +11628,8 @@
     "a": "LuchÃÂ¨"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃÂ¨\"]": {
-    "v": 6,
-    "s": 500,
+    "v": 7,
+    "s": 510,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃÂ¨"
    },
@@ -12793,7 +12793,7 @@
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchÃ¨\"]": {
     "v": 7,
-    "s": 510,
+    "s": 587,
     "t": "Che Dio Mi Benedica",
     "a": "LuchÃ¨"
    },
@@ -13951,13 +13951,13 @@
    },
    "[\"che dio mi benedica\",\"luchè\"]": {
     "v": 7,
-    "s": 549,
+    "s": 555,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
    "m:2026-12|[\"che dio mi benedica\",\"luchè\"]": {
     "v": 7,
-    "s": 587,
+    "s": 593,
     "t": "Che Dio Mi Benedica",
     "a": "Luchè"
    },
