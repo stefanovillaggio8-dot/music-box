@@ -16994,8 +16994,8 @@
     "a": "Promessa, Don Joe"
    },
    "[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
-    "v": 0,
-    "s": 72,
+    "v": 1,
+    "s": 77,
     "t": "Sometimes",
     "a": "Mattyeux, Princess Chelsea, Videoclub"
    },
@@ -17283,7 +17283,7 @@
    },
    "[\"un uomo solo puÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
     "v": 2,
-    "s": 55,
+    "s": 65,
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "PRACI, 22simba"
    },
@@ -19016,14 +19016,14 @@
     "a": "Coez"
    },
    "[\"il filmografo\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 45,
+    "v": 2,
+    "s": 99,
     "t": "Il Filmografo",
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 53,
+    "v": 2,
+    "s": 114,
     "t": "Il Filmografo",
     "a": "Kid Yugi"
    },
@@ -19137,13 +19137,13 @@
    },
    "[\"oltre\",\"tony boy\"]": {
     "v": 2,
-    "s": 88,
+    "s": 93,
     "t": "Oltre",
     "a": "Tony Boy"
    },
    "m:2026-12|[\"oltre\",\"tony boy\"]": {
     "v": 2,
-    "s": 101,
+    "s": 106,
     "t": "Oltre",
     "a": "Tony Boy"
    },
@@ -19225,6 +19225,12 @@
     "t": "Demoni (feat. 22simba)",
     "a": "Sgribaz, 22simba"
    },
+   "m:2026-12|[\"un uomo solo puÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
+    "v": 1,
+    "s": 34,
+    "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
+    "a": "PRACI, 22simba"
+   },
    "[\"non mi riconosco ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
     "v": 0,
     "s": 66,
@@ -19236,12 +19242,6 @@
     "s": 66,
     "t": "NON MI RICONOSCO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "MACE, centomilaicarie, Salmo"
-   },
-   "m:2026-12|[\"un uomo solo puÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
-    "v": 1,
-    "s": 24,
-    "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
-    "a": "PRACI, 22simba"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19741,6 +19741,12 @@
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
+   "m:2026-12|[\"per il sangue versato\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 72,
+    "t": "Per il Sangue Versato",
+    "a": "Kid Yugi"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19915,10 +19921,16 @@
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "m:2026-12|[\"per il sangue versato\",\"kid yugi\"]": {
+   "[\"amelie\",\"kid yugi\"]": {
     "v": 1,
-    "s": 72,
-    "t": "Per il Sangue Versato",
+    "s": 66,
+    "t": "Amelie",
+    "a": "Kid Yugi"
+   },
+   "m:2026-12|[\"amelie\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 68,
+    "t": "Amelie",
     "a": "Kid Yugi"
    },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
@@ -20095,18 +20107,6 @@
     "t": "UN UOMO SOLO PUÃÂÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "[\"amelie\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 66,
-    "t": "Amelie",
-    "a": "Kid Yugi"
-   },
-   "m:2026-12|[\"amelie\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 68,
-    "t": "Amelie",
-    "a": "Kid Yugi"
-   },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20168,8 +20168,8 @@
     "a": "MÃÂ¥neskin"
    },
    "[\"le luci della cittÃÂ \",\"coez\"]": {
-    "v": 0,
-    "s": 81,
+    "v": 1,
+    "s": 127,
     "t": "Le luci della cittÃÂ ",
     "a": "Coez"
    },
@@ -20280,6 +20280,72 @@
     "s": 34,
     "t": "UN UOMO SOLO PUÃÂ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
+   },
+   "[\"happy days\",\"ghali\"]": {
+    "v": 1,
+    "s": 42,
+    "t": "Happy Days",
+    "a": "Ghali"
+   },
+   "m:2026-12|[\"happy days\",\"ghali\"]": {
+    "v": 1,
+    "s": 50,
+    "t": "Happy Days",
+    "a": "Ghali"
+   },
+   "[\"vulcano\",\"chiello\"]": {
+    "v": 1,
+    "s": 40,
+    "t": "Vulcano",
+    "a": "chiello"
+   },
+   "m:2026-12|[\"vulcano\",\"chiello\"]": {
+    "v": 1,
+    "s": 49,
+    "t": "Vulcano",
+    "a": "chiello"
+   },
+   "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
+    "v": 1,
+    "s": 43,
+    "t": "Senza Di Me (feat. Venerus & Franco126)",
+    "a": "Gemitaiz, Venerus, Franco126"
+   },
+   "m:2026-12|[\"stratos\",\"kid yugi\"]": {
+    "v": 1,
+    "s": 10,
+    "t": "Stratos",
+    "a": "Kid Yugi"
+   },
+   "[\"pietÃÂ  (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
+    "v": 0,
+    "s": 0,
+    "t": "PIETÃÂ (feat. Kid Yugi)",
+    "a": "Artie 5ive, Kid Yugi"
+   },
+   "[\"hai visto mai\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 44,
+    "t": "Hai visto mai",
+    "a": "Frah Quintale"
+   },
+   "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
+    "v": 1,
+    "s": 51,
+    "t": "Hai visto mai",
+    "a": "Frah Quintale"
+   },
+   "m:2026-12|[\"le luci della cittÃÂ \",\"coez\"]": {
+    "v": 1,
+    "s": 52,
+    "t": "Le luci della cittÃÂ ",
+    "a": "Coez"
+   },
+   "m:2026-12|[\"cracovia, pt. 3\",\"il tre\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "Cracovia, Pt. 3",
+    "a": "Il Tre"
    },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20455,71 +20521,17 @@
     "t": "UN UOMO SOLO PUÃ CAMBIARE IL MONDO",
     "a": "PRACI, 22simba"
    },
-   "[\"happy days\",\"ghali\"]": {
-    "v": 1,
-    "s": 42,
-    "t": "Happy Days",
-    "a": "Ghali"
-   },
-   "m:2026-12|[\"happy days\",\"ghali\"]": {
-    "v": 1,
-    "s": 50,
-    "t": "Happy Days",
-    "a": "Ghali"
-   },
-   "[\"vulcano\",\"chiello\"]": {
-    "v": 1,
-    "s": 40,
-    "t": "Vulcano",
-    "a": "chiello"
-   },
-   "m:2026-12|[\"vulcano\",\"chiello\"]": {
-    "v": 1,
-    "s": 49,
-    "t": "Vulcano",
-    "a": "chiello"
-   },
-   "m:2026-12|[\"senza di me (feat. venerus & franco126)\",\"gemitaiz, venerus, franco126\"]": {
-    "v": 1,
-    "s": 43,
-    "t": "Senza Di Me (feat. Venerus & Franco126)",
-    "a": "Gemitaiz, Venerus, Franco126"
-   },
-   "m:2026-12|[\"stratos\",\"kid yugi\"]": {
-    "v": 1,
-    "s": 10,
-    "t": "Stratos",
-    "a": "Kid Yugi"
-   },
    "[\"pietÃ  (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
     "v": 0,
     "s": 0,
     "t": "PIETÃ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
-   "[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 44,
-    "t": "Hai visto mai",
-    "a": "Frah Quintale"
-   },
-   "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
-    "v": 1,
-    "s": 51,
-    "t": "Hai visto mai",
-    "a": "Frah Quintale"
-   },
    "m:2026-12|[\"le luci della cittÃ \",\"coez\"]": {
     "v": 1,
     "s": 52,
     "t": "Le luci della cittÃ ",
     "a": "Coez"
-   },
-   "m:2026-12|[\"cracovia, pt. 3\",\"il tre\"]": {
-    "v": 1,
-    "s": 46,
-    "t": "Cracovia, Pt. 3",
-    "a": "Il Tre"
    },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20706,6 +20718,12 @@
     "s": 52,
     "t": "Le luci della città",
     "a": "Coez"
+   },
+   "m:2026-12|[\"sometimes\",\"mattyeux, princess chelsea, videoclub\"]": {
+    "v": 1,
+    "s": 12,
+    "t": "Sometimes",
+    "a": "Mattyeux, Princess Chelsea, Videoclub"
    }
   },
   "Emanuele": {
