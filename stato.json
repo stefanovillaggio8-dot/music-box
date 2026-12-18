@@ -2911,7 +2911,7 @@
    },
    "[\"addio xx\",\"nayt\"]": {
     "v": 11,
-    "s": 1041,
+    "s": 1089,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -4062,8 +4062,8 @@
     "a": "Kid Yugi, Night Skinny & Artie 5ive"
    },
    "[\"doom\",\"nayt, 3d\"]": {
-    "v": 12,
-    "s": 880,
+    "v": 13,
+    "s": 906,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -4680,8 +4680,8 @@
     "a": "Lil Peep"
    },
    "m:2026-12|[\"doom\",\"nayt, 3d\"]": {
-    "v": 7,
-    "s": 392,
+    "v": 8,
+    "s": 423,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -4897,7 +4897,7 @@
    },
    "m:2026-12|[\"addio xx\",\"nayt\"]": {
     "v": 7,
-    "s": 501,
+    "s": 549,
     "t": "Addio xx",
     "a": "nayt"
    },
@@ -9065,6 +9065,12 @@
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
+    "v": 1,
+    "s": 87,
+    "t": "Autoritratto",
+    "a": "Charlie Charles, nayt"
+   },
    "[\"con te partirÃÂÃÂÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 15,
     "s": 1388,
@@ -10222,12 +10228,6 @@
     "s": 198,
     "t": "Passione maledetta",
     "a": "ModÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 1,
-    "s": 87,
-    "t": "Autoritratto",
-    "a": "Charlie Charles, nayt"
    },
    "[\"con te partirÃÂÃÂ²\",\"andrea bocelli\"]": {
     "v": 15,
