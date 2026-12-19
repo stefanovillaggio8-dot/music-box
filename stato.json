@@ -2594,8 +2594,8 @@
     "a": "Jovanotti"
    },
    "[\"davide e golia\",\"kid yugi\"]": {
-    "v": 13,
-    "s": 1633,
+    "v": 14,
+    "s": 1699,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -3297,7 +3297,7 @@
    },
    "[\"dimenticare\",\"nayt, 3d\"]": {
     "v": 11,
-    "s": 1100,
+    "s": 1113,
     "t": "Dimenticare",
     "a": "nayt, 3D"
    },
@@ -5240,8 +5240,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"davide e golia\",\"kid yugi\"]": {
-    "v": 10,
-    "s": 1085,
+    "v": 11,
+    "s": 1156,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -5913,7 +5913,7 @@
    },
    "m:2026-12|[\"dimenticare\",\"nayt, 3d\"]": {
     "v": 5,
-    "s": 365,
+    "s": 378,
     "t": "Dimenticare",
     "a": "nayt, 3D"
    },
