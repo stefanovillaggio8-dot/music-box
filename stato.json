@@ -1449,7 +1449,7 @@
    },
    "[\"il tuo sorriso\",\"medy\"]": {
     "v": 10,
-    "s": 920,
+    "s": 932,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
@@ -1610,8 +1610,8 @@
     "a": "thasup"
    },
    "[\"lastronauta (visual)\",\"nayt\"]": {
-    "v": 9,
-    "s": 1055,
+    "v": 10,
+    "s": 1115,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
@@ -5228,8 +5228,8 @@
     "a": "Negromaro"
    },
    "m:2026-12|[\"lastronauta (visual)\",\"nayt\"]": {
-    "v": 7,
-    "s": 602,
+    "v": 8,
+    "s": 668,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
@@ -5925,7 +5925,7 @@
    },
    "m:2026-12|[\"il tuo sorriso\",\"medy\"]": {
     "v": 8,
-    "s": 542,
+    "s": 554,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
