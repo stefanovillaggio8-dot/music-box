@@ -3075,7 +3075,7 @@
    },
    "[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
     "v": 9,
-    "s": 1084,
+    "s": 1105,
     "t": "QUELLI CHE NON PENSANO - Il cervello",
     "a": "Marracash, Coez"
    },
@@ -5175,7 +5175,7 @@
    },
    "m:2026-12|[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
     "v": 6,
-    "s": 400,
+    "s": 421,
     "t": "QUELLI CHE NON PENSANO - Il cervello",
     "a": "Marracash, Coez"
    },
@@ -13826,14 +13826,14 @@
     "a": "MOSTRO"
    },
    "[\"quello che non ti ho detto\",\"modà\"]": {
-    "v": 2,
-    "s": 198,
+    "v": 3,
+    "s": 264,
     "t": "Quello che non ti ho detto",
     "a": "Modà"
    },
    "m:2026-12|[\"quello che non ti ho detto\",\"modà\"]": {
-    "v": 2,
-    "s": 210,
+    "v": 3,
+    "s": 280,
     "t": "Quello che non ti ho detto",
     "a": "Modà"
    },
