@@ -3465,7 +3465,7 @@
    },
    "[\"sailor song\",\"gigi perez\"]": {
     "v": 10,
-    "s": 1439,
+    "s": 1469,
     "t": "sailor song",
     "a": "gigi perez"
    },
@@ -5937,7 +5937,7 @@
    },
    "m:2026-12|[\"sailor song\",\"gigi perez\"]": {
     "v": 6,
-    "s": 559,
+    "s": 590,
     "t": "sailor song",
     "a": "gigi perez"
    },
@@ -12543,7 +12543,7 @@
    },
    "m:2026-12|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
     "v": 2,
-    "s": 176,
+    "s": 195,
     "t": "La musica non c'ÃÂ¨",
     "a": "Coez"
    },
@@ -13802,14 +13802,14 @@
     "a": "Modà"
    },
    "[\"nessuna\",\"luchè\"]": {
-    "v": 2,
-    "s": 195,
+    "v": 3,
+    "s": 253,
     "t": "Nessuna",
     "a": "Luchè"
    },
    "m:2026-12|[\"nessuna\",\"luchè\"]": {
-    "v": 2,
-    "s": 203,
+    "v": 3,
+    "s": 264,
     "t": "Nessuna",
     "a": "Luchè"
    },
