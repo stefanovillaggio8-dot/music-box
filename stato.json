@@ -20095,13 +20095,13 @@
    },
    "[\"solo per te\",\"negramaro\"]": {
     "v": 3,
-    "s": 141,
+    "s": 168,
     "t": "Solo Per Te",
     "a": "Negramaro"
    },
    "m:2026-12|[\"solo per te\",\"negramaro\"]": {
     "v": 3,
-    "s": 161,
+    "s": 189,
     "t": "Solo Per Te",
     "a": "Negramaro"
    },
@@ -20886,14 +20886,14 @@
     "a": "Modà"
    },
    "[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 1,
-    "s": 55,
+    "v": 2,
+    "s": 87,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
    "m:2026-12|[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 1,
-    "s": 61,
+    "v": 2,
+    "s": 99,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
