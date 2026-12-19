@@ -1461,7 +1461,7 @@
    },
    "[\"lilith\",\"kid yugi\"]": {
     "v": 18,
-    "s": 1158,
+    "s": 1184,
     "t": "Lilith",
     "a": "Kid Yugi"
    },
@@ -3674,8 +3674,8 @@
     "a": "MOSTRO"
    },
    "[\"solo per te\",\"negromaro\"]": {
-    "v": 10,
-    "s": 1333,
+    "v": 11,
+    "s": 1423,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -4731,7 +4731,7 @@
    },
    "m:2026-12|[\"lilith\",\"kid yugi\"]": {
     "v": 10,
-    "s": 766,
+    "s": 792,
     "t": "Lilith",
     "a": "Kid Yugi"
    },
@@ -5126,8 +5126,8 @@
     "a": "Blake el Diablo"
    },
    "m:2026-12|[\"solo per te\",\"negromaro\"]": {
-    "v": 6,
-    "s": 745,
+    "v": 7,
+    "s": 838,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -12692,8 +12692,8 @@
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"bocca di rosa\",\"fabrizio de andrÃ©\"]": {
-    "v": 1,
-    "s": 109,
+    "v": 2,
+    "s": 126,
     "t": "Bocca di rosa",
     "a": "Fabrizio De AndrÃ©"
    },
