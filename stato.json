@@ -1611,7 +1611,7 @@
    },
    "[\"lastronauta (visual)\",\"nayt\"]": {
     "v": 10,
-    "s": 1115,
+    "s": 1131,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
@@ -3074,8 +3074,8 @@
     "a": "Negromaro"
    },
    "[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
-    "v": 8,
-    "s": 1030,
+    "v": 9,
+    "s": 1084,
     "t": "QUELLI CHE NON PENSANO - Il cervello",
     "a": "Marracash, Coez"
    },
@@ -5174,8 +5174,8 @@
     "a": "Fabrizio De AndrÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ"
    },
    "m:2026-12|[\"quelli che non pensano - il cervello\",\"marracash, coez\"]": {
-    "v": 5,
-    "s": 340,
+    "v": 6,
+    "s": 400,
     "t": "QUELLI CHE NON PENSANO - Il cervello",
     "a": "Marracash, Coez"
    },
@@ -5229,7 +5229,7 @@
    },
    "m:2026-12|[\"lastronauta (visual)\",\"nayt\"]": {
     "v": 8,
-    "s": 668,
+    "s": 684,
     "t": "Lastronauta (Visual)",
     "a": "nayt"
    },
