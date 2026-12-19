@@ -2288,8 +2288,8 @@
     "a": "Chiello"
    },
    "[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 6,
-    "s": 1081,
+    "v": 7,
+    "s": 1116,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -5948,8 +5948,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"memoria di uno sconfitto, pt. 2\",\"mostro\"]": {
-    "v": 5,
-    "s": 417,
+    "v": 6,
+    "s": 456,
     "t": "Memoria di uno sconfitto, pt. 2",
     "a": "Mostro"
    },
@@ -12644,8 +12644,8 @@
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"nessuna\",\"luchÃ¨\"]": {
-    "v": 2,
-    "s": 203,
+    "v": 3,
+    "s": 264,
     "t": "Nessuna",
     "a": "LuchÃ¨"
    },
@@ -13803,13 +13803,13 @@
    },
    "[\"nessuna\",\"luchè\"]": {
     "v": 3,
-    "s": 253,
+    "s": 295,
     "t": "Nessuna",
     "a": "Luchè"
    },
    "m:2026-12|[\"nessuna\",\"luchè\"]": {
     "v": 3,
-    "s": 264,
+    "s": 307,
     "t": "Nessuna",
     "a": "Luchè"
    },
