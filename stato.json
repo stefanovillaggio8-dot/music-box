@@ -1831,7 +1831,7 @@
    },
    "[\"mortale\",\"nayt, 3d\"]": {
     "v": 10,
-    "s": 1139,
+    "s": 1195,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
@@ -5407,7 +5407,7 @@
    },
    "m:2026-12|[\"mortale\",\"nayt, 3d\"]": {
     "v": 7,
-    "s": 449,
+    "s": 506,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
@@ -10411,7 +10411,7 @@
    },
    "m:2026-12|[\"non ÃÂÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂÃÂ \"]": {
     "v": 11,
-    "s": 809,
+    "s": 838,
     "t": "Non ÃÂÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂÃÂ "
    },
@@ -11575,7 +11575,7 @@
    },
    "m:2026-12|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
     "v": 9,
-    "s": 838,
+    "s": 890,
     "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
@@ -14052,14 +14052,14 @@
     "a": "Måneskin"
    },
    "[\"quel sorriso in volto\",\"modà\"]": {
-    "v": 2,
-    "s": 271,
+    "v": 3,
+    "s": 292,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modà\"]": {
-    "v": 2,
-    "s": 279,
+    "v": 3,
+    "s": 304,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
