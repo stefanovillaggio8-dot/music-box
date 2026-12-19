@@ -2323,7 +2323,7 @@
    },
    "[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 11,
-    "s": 1759,
+    "s": 1805,
     "t": "Buon Viaggio (Share The Love)",
     "a": "Cesare Cremonini"
    },
@@ -4200,8 +4200,8 @@
     "a": "thasup"
    },
    "[\"favola (live)\",\"moda\"]": {
-    "v": 18,
-    "s": 1054,
+    "v": 19,
+    "s": 1086,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4783,7 +4783,7 @@
    },
    "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 8,
-    "s": 660,
+    "s": 705,
     "t": "Buon Viaggio (Share The Love)",
     "a": "Cesare Cremonini"
    },
@@ -4932,8 +4932,8 @@
     "a": "Tony Boy"
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
-    "v": 11,
-    "s": 732,
+    "v": 12,
+    "s": 767,
     "t": "Favola (Live)",
     "a": "Moda"
    },
