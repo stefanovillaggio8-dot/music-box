@@ -1830,8 +1830,8 @@
     "a": "nayt, 3D"
    },
    "[\"mortale\",\"nayt, 3d\"]": {
-    "v": 9,
-    "s": 1125,
+    "v": 10,
+    "s": 1139,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
@@ -4333,7 +4333,7 @@
    },
    "[\"lost on you\",\"lp\"]": {
     "v": 22,
-    "s": 1746,
+    "s": 1810,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -5395,7 +5395,7 @@
    },
    "m:2026-12|[\"lost on you\",\"lp\"]": {
     "v": 17,
-    "s": 1409,
+    "s": 1473,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -5406,8 +5406,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"mortale\",\"nayt, 3d\"]": {
-    "v": 6,
-    "s": 430,
+    "v": 7,
+    "s": 449,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
@@ -11575,7 +11575,7 @@
    },
    "m:2026-12|[\"non ÃÂ¨ mai abbastanza - videoclip ufficiale\",\"modÃÂ \"]": {
     "v": 9,
-    "s": 783,
+    "s": 838,
     "t": "Non ÃÂ¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃÂ "
    },
@@ -12733,13 +12733,13 @@
    },
    "[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 10,
-    "s": 803,
+    "s": 855,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
    "m:2026-12|[\"non Ã¨ mai abbastanza - videoclip ufficiale\",\"modÃ \"]": {
     "v": 8,
-    "s": 838,
+    "s": 890,
     "t": "Non Ã¨ mai abbastanza - Videoclip Ufficiale",
     "a": "ModÃ "
    },
