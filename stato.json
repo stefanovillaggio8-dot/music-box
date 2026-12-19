@@ -1296,8 +1296,8 @@
     "a": "nayt, 3D"
    },
    "[\"wonderwall\",\"oasis\"]": {
-    "v": 8,
-    "s": 1545,
+    "v": 9,
+    "s": 1605,
     "t": "Wonderwall",
     "a": "Oasis"
    },
@@ -4201,7 +4201,7 @@
    },
    "[\"favola (live)\",\"moda\"]": {
     "v": 19,
-    "s": 1086,
+    "s": 1116,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4933,7 +4933,7 @@
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
     "v": 12,
-    "s": 767,
+    "s": 797,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -5634,8 +5634,8 @@
     "a": "Jovanotti"
    },
    "m:2026-12|[\"wonderwall\",\"oasis\"]": {
-    "v": 6,
-    "s": 721,
+    "v": 7,
+    "s": 786,
     "t": "Wonderwall",
     "a": "Oasis"
    },
