@@ -1394,8 +1394,8 @@
     "a": "Max Pezzali"
    },
    "[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
-    "v": 14,
-    "s": 2360,
+    "v": 15,
+    "s": 2402,
     "t": "la mia storia tra le dita",
     "a": "gianluca grignani"
    },
@@ -2595,7 +2595,7 @@
    },
    "[\"davide e golia\",\"kid yugi\"]": {
     "v": 14,
-    "s": 1699,
+    "s": 1730,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -5241,7 +5241,7 @@
    },
    "m:2026-12|[\"davide e golia\",\"kid yugi\"]": {
     "v": 11,
-    "s": 1156,
+    "s": 1187,
     "t": "Davide e Golia",
     "a": "Kid Yugi"
    },
@@ -5690,8 +5690,8 @@
     "a": "Dominic Fike"
    },
    "m:2026-12|[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
-    "v": 10,
-    "s": 1201,
+    "v": 11,
+    "s": 1250,
     "t": "la mia storia tra le dita",
     "a": "gianluca grignani"
    },
