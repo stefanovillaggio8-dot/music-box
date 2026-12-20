@@ -1238,8 +1238,8 @@
     "a": "Andrea Bocelli"
    },
    "[\"fix you\",\"coldplay\"]": {
-    "v": 10,
-    "s": 1987,
+    "v": 11,
+    "s": 2052,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -4089,7 +4089,7 @@
    },
    "[\"non avere paura\",\"tommaso paradiso\"]": {
     "v": 14,
-    "s": 1825,
+    "s": 1848,
     "t": "non avere paura",
     "a": "tommaso paradiso"
    },
@@ -5666,8 +5666,8 @@
     "a": "Plain White T's"
    },
    "m:2026-12|[\"fix you\",\"coldplay\"]": {
-    "v": 7,
-    "s": 917,
+    "v": 8,
+    "s": 988,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -5883,7 +5883,7 @@
    },
    "m:2026-12|[\"non avere paura\",\"tommaso paradiso\"]": {
     "v": 11,
-    "s": 1232,
+    "s": 1255,
     "t": "non avere paura",
     "a": "tommaso paradiso"
    },
