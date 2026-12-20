@@ -2222,8 +2222,8 @@
     "a": "Marracash"
    },
    "[\"gli occhi della tigre\",\"nayt\"]": {
-    "v": 8,
-    "s": 963,
+    "v": 9,
+    "s": 1001,
     "t": "Gli occhi della tigre",
     "a": "nayt"
    },
@@ -3687,7 +3687,7 @@
    },
    "[\"verdi nei viola\",\"lazza\"]": {
     "v": 12,
-    "s": 1284,
+    "s": 1323,
     "t": "verdi nei viola",
     "a": "lazza"
    },
@@ -5151,7 +5151,7 @@
    },
    "m:2026-12|[\"verdi nei viola\",\"lazza\"]": {
     "v": 9,
-    "s": 687,
+    "s": 725,
     "t": "verdi nei viola",
     "a": "lazza"
    },
@@ -5312,8 +5312,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"gli occhi della tigre\",\"nayt\"]": {
-    "v": 7,
-    "s": 593,
+    "v": 8,
+    "s": 635,
     "t": "Gli occhi della tigre",
     "a": "nayt"
    },
