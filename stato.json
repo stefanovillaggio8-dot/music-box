@@ -3561,7 +3561,7 @@
    },
    "[\"un'idea\",\"nayt, 3d\"]": {
     "v": 11,
-    "s": 821,
+    "s": 825,
     "t": "un'idea",
     "a": "nayt, 3D"
    },
@@ -5391,7 +5391,7 @@
    },
    "m:2026-12|[\"un'idea\",\"nayt, 3d\"]": {
     "v": 6,
-    "s": 291,
+    "s": 295,
     "t": "un'idea",
     "a": "nayt, 3D"
    },
@@ -6074,14 +6074,14 @@
     "a": "uNa DiReZioNe giUsTa"
    },
    "[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
-    "v": 4,
-    "s": 352,
+    "v": 5,
+    "s": 356,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
    "m:2026-12|[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
-    "v": 4,
-    "s": 371,
+    "v": 5,
+    "s": 382,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
@@ -14834,8 +14834,8 @@
     "a": "Modà"
    },
    "[\"scale\",\"night skinny, luchè\"]": {
-    "v": 4,
-    "s": 571,
+    "v": 5,
+    "s": 605,
     "t": "Scale",
     "a": "Night Skinny, Luchè"
    },
@@ -15080,8 +15080,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"scale\",\"night skinny, luchè\"]": {
-    "v": 2,
-    "s": 139,
+    "v": 3,
+    "s": 178,
     "t": "Scale",
     "a": "Night Skinny, Luchè"
    },
