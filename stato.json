@@ -2223,7 +2223,7 @@
    },
    "[\"gli occhi della tigre\",\"nayt\"]": {
     "v": 9,
-    "s": 1001,
+    "s": 1045,
     "t": "Gli occhi della tigre",
     "a": "nayt"
    },
@@ -5313,7 +5313,7 @@
    },
    "m:2026-12|[\"gli occhi della tigre\",\"nayt\"]": {
     "v": 8,
-    "s": 635,
+    "s": 680,
     "t": "Gli occhi della tigre",
     "a": "nayt"
    },
@@ -14864,14 +14864,14 @@
     "a": "Luchè, Da Blonde"
    },
    "[\"la musica non c'è\",\"coez\"]": {
-    "v": 2,
-    "s": 186,
+    "v": 3,
+    "s": 229,
     "t": "La musica non c'è",
     "a": "Coez"
    },
    "m:2026-12|[\"la musica non c'è\",\"coez\"]": {
-    "v": 2,
-    "s": 195,
+    "v": 3,
+    "s": 245,
     "t": "La musica non c'è",
     "a": "Coez"
    },
