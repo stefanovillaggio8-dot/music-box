@@ -2013,7 +2013,7 @@
    },
    "[\"sogno americano\",\"artie 5ive\"]": {
     "v": 12,
-    "s": 1267,
+    "s": 1281,
     "t": "SOGNO AMERICANO",
     "a": "Artie 5ive"
    },
@@ -3206,8 +3206,8 @@
     "a": "Ultimo"
    },
    "[\"scrivendo\",\"nayt\"]": {
-    "v": 8,
-    "s": 1090,
+    "v": 9,
+    "s": 1162,
     "t": "Scrivendo",
     "a": "nayt"
    },
@@ -4910,8 +4910,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"scrivendo\",\"nayt\"]": {
-    "v": 5,
-    "s": 549,
+    "v": 6,
+    "s": 626,
     "t": "Scrivendo",
     "a": "nayt"
    },
@@ -5067,7 +5067,7 @@
    },
    "m:2026-12|[\"sogno americano\",\"artie 5ive\"]": {
     "v": 7,
-    "s": 549,
+    "s": 563,
     "t": "SOGNO AMERICANO",
     "a": "Artie 5ive"
    },
