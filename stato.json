@@ -20085,25 +20085,25 @@
    },
    "[\"touch\",\"sleeping at last\"]": {
     "v": 7,
-    "s": 446,
+    "s": 457,
     "t": "Touch",
     "a": "Sleeping At Last"
    },
    "m:2026-12|[\"touch\",\"sleeping at last\"]": {
     "v": 7,
-    "s": 494,
+    "s": 505,
     "t": "Touch",
     "a": "Sleeping At Last"
    },
    "[\"solo per te\",\"negramaro\"]": {
-    "v": 5,
-    "s": 278,
+    "v": 6,
+    "s": 302,
     "t": "Solo Per Te",
     "a": "Negramaro"
    },
    "m:2026-12|[\"solo per te\",\"negramaro\"]": {
-    "v": 5,
-    "s": 309,
+    "v": 6,
+    "s": 341,
     "t": "Solo Per Te",
     "a": "Negramaro"
    },
@@ -20683,6 +20683,12 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"perfect\",\"ed sheeran\"]": {
+    "v": 1,
+    "s": 70,
+    "t": "Perfect",
+    "a": "Ed Sheeran"
+   },
    "[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 28,
     "s": 1598,
@@ -20754,12 +20760,6 @@
     "s": 65,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂ "
-   },
-   "m:2026-12|[\"perfect\",\"ed sheeran\"]": {
-    "v": 1,
-    "s": 70,
-    "t": "Perfect",
-    "a": "Ed Sheeran"
    },
    "[\"la stella piÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 28,
