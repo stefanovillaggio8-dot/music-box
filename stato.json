@@ -1647,7 +1647,7 @@
    },
    "[\"stupido\",\"massimo pericolo\"]": {
     "v": 15,
-    "s": 1229,
+    "s": 1281,
     "t": "stupido",
     "a": "massimo pericolo"
    },
@@ -3848,8 +3848,8 @@
     "a": "nayt, 3D"
    },
    "[\"chic\",\"izi\"]": {
-    "v": 15,
-    "s": 1613,
+    "v": 16,
+    "s": 1636,
     "t": "Chic",
     "a": "Izi"
    },
@@ -5054,8 +5054,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"chic\",\"izi\"]": {
-    "v": 10,
-    "s": 961,
+    "v": 11,
+    "s": 991,
     "t": "Chic",
     "a": "Izi"
    },
@@ -5283,7 +5283,7 @@
    },
    "m:2026-12|[\"stupido\",\"massimo pericolo\"]": {
     "v": 11,
-    "s": 770,
+    "s": 822,
     "t": "stupido",
     "a": "massimo pericolo"
    },
@@ -11960,8 +11960,8 @@
     "a": "LuchÃÂ¨"
    },
    "m:2026-12|[\"non abbiamo etÃÂ \",\"luchÃÂ¨\"]": {
-    "v": 3,
-    "s": 250,
+    "v": 4,
+    "s": 276,
     "t": "Non Abbiamo EtÃÂ ",
     "a": "LuchÃÂ¨"
    },
@@ -13125,7 +13125,7 @@
    },
    "m:2026-12|[\"non abbiamo etÃ \",\"luchÃ¨\"]": {
     "v": 4,
-    "s": 276,
+    "s": 327,
     "t": "Non Abbiamo EtÃ ",
     "a": "LuchÃ¨"
    },
