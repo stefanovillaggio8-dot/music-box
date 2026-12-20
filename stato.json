@@ -20337,13 +20337,13 @@
    },
    "[\"photograph\",\"ed sheeran\"]": {
     "v": 3,
-    "s": 167,
+    "s": 218,
     "t": "Photograph",
     "a": "Ed Sheeran"
    },
    "m:2026-12|[\"photograph\",\"ed sheeran\"]": {
     "v": 3,
-    "s": 185,
+    "s": 236,
     "t": "Photograph",
     "a": "Ed Sheeran"
    },
@@ -20605,6 +20605,12 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "[\"perfect\",\"ed sheeran\"]": {
+    "v": 0,
+    "s": 0,
+    "t": "Perfect",
+    "a": "Ed Sheeran"
+   },
    "[\"la stella piÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 28,
     "s": 1598,
@@ -20630,14 +20636,14 @@
     "a": ""
    },
    "[\"stella cadente\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 5,
-    "s": 537,
+    "v": 6,
+    "s": 556,
     "t": "Stella cadente",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
    "m:2026-12|[\"stella cadente\",\"modÃÂÃÂÃÂÃÂ \"]": {
-    "v": 5,
-    "s": 570,
+    "v": 6,
+    "s": 597,
     "t": "Stella cadente",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
@@ -20677,12 +20683,6 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂ "
    },
-   "[\"perfect\",\"ed sheeran\"]": {
-    "v": 0,
-    "s": 0,
-    "t": "Perfect",
-    "a": "Ed Sheeran"
-   },
    "[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 28,
     "s": 1598,
@@ -20709,13 +20709,13 @@
    },
    "[\"stella cadente\",\"modÃÂÃÂ \"]": {
     "v": 6,
-    "s": 556,
+    "s": 582,
     "t": "Stella cadente",
     "a": "ModÃÂÃÂ "
    },
    "m:2026-12|[\"stella cadente\",\"modÃÂÃÂ \"]": {
     "v": 6,
-    "s": 597,
+    "s": 623,
     "t": "Stella cadente",
     "a": "ModÃÂÃÂ "
    },
