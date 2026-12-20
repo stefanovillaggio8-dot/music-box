@@ -9638,8 +9638,8 @@
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
    "m:2026-12|[\"non abbiamo etÃÂÃÂÃÂÃÂ \",\"luchÃÂÃÂÃÂÃÂ¨\"]": {
-    "v": 3,
-    "s": 250,
+    "v": 4,
+    "s": 276,
     "t": "Non Abbiamo EtÃÂÃÂÃÂÃÂ ",
     "a": "LuchÃÂÃÂÃÂÃÂ¨"
    },
@@ -10797,7 +10797,7 @@
    },
    "m:2026-12|[\"non abbiamo etÃÂÃÂ \",\"luchÃÂÃÂ¨\"]": {
     "v": 4,
-    "s": 276,
+    "s": 327,
     "t": "Non Abbiamo EtÃÂÃÂ ",
     "a": "LuchÃÂÃÂ¨"
    },
@@ -12878,14 +12878,14 @@
     "a": "Jovanotti"
    },
    "[\"morirÃ² da re\",\"mÃ¥neskin\"]": {
-    "v": 3,
+    "v": 4,
     "s": 493,
     "t": "MorirÃ² da Re",
     "a": "MÃ¥neskin"
    },
    "m:2026-12|[\"morirÃ² da re\",\"mÃ¥neskin\"]": {
-    "v": 3,
-    "s": 178,
+    "v": 4,
+    "s": 196,
     "t": "MorirÃ² da Re",
     "a": "MÃ¥neskin"
    },
@@ -14043,13 +14043,13 @@
    },
    "[\"morirò da re\",\"måneskin\"]": {
     "v": 4,
-    "s": 175,
+    "s": 243,
     "t": "Morirò da Re",
     "a": "Måneskin"
    },
    "m:2026-12|[\"morirò da re\",\"måneskin\"]": {
     "v": 4,
-    "s": 196,
+    "s": 264,
     "t": "Morirò da Re",
     "a": "Måneskin"
    },
@@ -14816,14 +14816,14 @@
     "a": "nayt"
    },
    "[\"scale\",\"night skinny, luchè\"]": {
-    "v": 2,
-    "s": 121,
+    "v": 3,
+    "s": 133,
     "t": "Scale",
     "a": "Night Skinny, Luchè"
    },
    "m:2026-12|[\"scale\",\"night skinny, luchè\"]": {
-    "v": 2,
-    "s": 133,
+    "v": 3,
+    "s": 150,
     "t": "Scale",
     "a": "Night Skinny, Luchè"
    },
