@@ -1395,7 +1395,7 @@
    },
    "[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
     "v": 16,
-    "s": 2572,
+    "s": 2594,
     "t": "la mia storia tra le dita",
     "a": "gianluca grignani"
    },
@@ -4346,8 +4346,8 @@
     "a": "LP"
    },
    "[\"il filmografo\",\"kid yugi\"]": {
-    "v": 17,
-    "s": 855,
+    "v": 18,
+    "s": 905,
     "t": "Il Filmografo",
     "a": "Kid Yugi"
    },
@@ -5691,7 +5691,7 @@
    },
    "m:2026-12|[\"la mia storia tra le dita\",\"gianluca grignani\"]": {
     "v": 12,
-    "s": 1425,
+    "s": 1448,
     "t": "la mia storia tra le dita",
     "a": "gianluca grignani"
    },
@@ -5858,8 +5858,8 @@
     "a": "PierreLa"
    },
    "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
-    "v": 4,
-    "s": 273,
+    "v": 5,
+    "s": 328,
     "t": "Il Filmografo",
     "a": "Kid Yugi"
    },
