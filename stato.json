@@ -2325,7 +2325,7 @@
    },
    "[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 12,
-    "s": 1876,
+    "s": 1892,
     "t": "Buon Viaggio (Share The Love)",
     "a": "Cesare Cremonini"
    },
@@ -2414,8 +2414,8 @@
     "a": "girl in red"
    },
    "[\"paraguai\",\"nayt, canova\"]": {
-    "v": 12,
-    "s": 909,
+    "v": 13,
+    "s": 963,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
@@ -4089,7 +4089,7 @@
    },
    "[\"non avere paura\",\"tommaso paradiso\"]": {
     "v": 13,
-    "s": 1748,
+    "s": 1751,
     "t": "non avere paura",
     "a": "tommaso paradiso"
    },
@@ -4688,8 +4688,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"paraguai\",\"nayt, canova\"]": {
-    "v": 6,
-    "s": 401,
+    "v": 7,
+    "s": 460,
     "t": "Paraguai",
     "a": "nayt, Canova"
    },
@@ -4785,7 +4785,7 @@
    },
    "m:2026-12|[\"buon viaggio (share the love)\",\"cesare cremonini\"]": {
     "v": 9,
-    "s": 782,
+    "s": 798,
     "t": "Buon Viaggio (Share The Love)",
     "a": "Cesare Cremonini"
    },
