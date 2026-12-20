@@ -2439,7 +2439,7 @@
    },
    "[\"occhi lucidi\",\"leon faun, duffy\"]": {
     "v": 10,
-    "s": 924,
+    "s": 969,
     "t": "Occhi Lucidi",
     "a": "Leon Faun, Duffy"
    },
@@ -3674,8 +3674,8 @@
     "a": "MOSTRO"
    },
    "[\"solo per te\",\"negromaro\"]": {
-    "v": 11,
-    "s": 1449,
+    "v": 12,
+    "s": 1486,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -5126,8 +5126,8 @@
     "a": "Blake el Diablo"
    },
    "m:2026-12|[\"solo per te\",\"negromaro\"]": {
-    "v": 7,
-    "s": 865,
+    "v": 8,
+    "s": 906,
     "t": "Solo Per Te",
     "a": "Negromaro"
    },
@@ -5727,7 +5727,7 @@
    },
    "m:2026-12|[\"occhi lucidi\",\"leon faun, duffy\"]": {
     "v": 4,
-    "s": 184,
+    "s": 229,
     "t": "Occhi Lucidi",
     "a": "Leon Faun, Duffy"
    },
