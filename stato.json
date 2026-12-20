@@ -2372,8 +2372,8 @@
     "a": "Jovanotti"
    },
    "[\"sintetico\",\"kid yugi\"]": {
-    "v": 18,
-    "s": 1277,
+    "v": 19,
+    "s": 1339,
     "t": "Sintetico",
     "a": "Kid Yugi"
    },
@@ -4347,7 +4347,7 @@
    },
    "[\"il filmografo\",\"kid yugi\"]": {
     "v": 18,
-    "s": 905,
+    "s": 914,
     "t": "Il Filmografo",
     "a": "Kid Yugi"
    },
@@ -4838,8 +4838,8 @@
     "a": "thasup, Lazza, Sfera Ebbasta"
    },
    "m:2026-12|[\"sintetico\",\"kid yugi\"]": {
-    "v": 8,
-    "s": 480,
+    "v": 9,
+    "s": 547,
     "t": "Sintetico",
     "a": "Kid Yugi"
    },
@@ -5859,7 +5859,7 @@
    },
    "m:2026-12|[\"il filmografo\",\"kid yugi\"]": {
     "v": 5,
-    "s": 328,
+    "s": 337,
     "t": "Il Filmografo",
     "a": "Kid Yugi"
    },
@@ -13730,14 +13730,14 @@
     "a": "Andrea Bocelli"
    },
    "[\"tutti il resto è noi\",\"nayt, 3d\"]": {
-    "v": 2,
-    "s": 123,
+    "v": 3,
+    "s": 129,
     "t": "Tutti il resto è noi",
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"tutti il resto è noi\",\"nayt, 3d\"]": {
-    "v": 2,
-    "s": 132,
+    "v": 3,
+    "s": 144,
     "t": "Tutti il resto è noi",
     "a": "nayt, 3D"
    },
