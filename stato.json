@@ -1239,7 +1239,7 @@
    },
    "[\"fix you\",\"coldplay\"]": {
     "v": 11,
-    "s": 2052,
+    "s": 2115,
     "t": "Fix You",
     "a": "Coldplay"
    },
@@ -3710,8 +3710,8 @@
     "a": "thasup, Coez"
    },
    "[\"romantici\",\"tommaso paradiso\"]": {
-    "v": 7,
-    "s": 1599,
+    "v": 8,
+    "s": 1612,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -4940,8 +4940,8 @@
     "a": "Moda"
    },
    "m:2026-12|[\"romantici\",\"tommaso paradiso\"]": {
-    "v": 5,
-    "s": 765,
+    "v": 6,
+    "s": 782,
     "t": "romantici",
     "a": "Tommaso Paradiso"
    },
@@ -5667,7 +5667,7 @@
    },
    "m:2026-12|[\"fix you\",\"coldplay\"]": {
     "v": 8,
-    "s": 988,
+    "s": 1051,
     "t": "Fix You",
     "a": "Coldplay"
    },
