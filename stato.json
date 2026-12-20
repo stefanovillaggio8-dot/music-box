@@ -2487,7 +2487,7 @@
    },
    "[\"la tua canzone\",\"coez\"]": {
     "v": 8,
-    "s": 919,
+    "s": 996,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -4605,7 +4605,7 @@
    },
    "m:2026-12|[\"la tua canzone\",\"coez\"]": {
     "v": 8,
-    "s": 612,
+    "s": 689,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -14090,14 +14090,14 @@
     "a": "Modà"
    },
    "[\"è sempre bello\",\"coez\"]": {
-    "v": 4,
-    "s": 345,
+    "v": 5,
+    "s": 357,
     "t": "È sempre bello",
     "a": "Coez"
    },
    "m:2026-12|[\"è sempre bello\",\"coez\"]": {
-    "v": 4,
-    "s": 365,
+    "v": 5,
+    "s": 382,
     "t": "È sempre bello",
     "a": "Coez"
    },
