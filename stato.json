@@ -6002,14 +6002,14 @@
     "a": "Iggy Azalea, Rita Ora"
    },
    "[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
-    "v": 6,
-    "s": 264,
+    "v": 7,
+    "s": 317,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
    "m:2026-12|[\"grazie a dio\",\"yungest moonstar, thasup\"]": {
-    "v": 6,
-    "s": 299,
+    "v": 7,
+    "s": 358,
     "t": "gRAZie A Dio",
     "a": "yungest Moonstar, thasup"
    },
@@ -12902,14 +12902,14 @@
     "a": "ModÃ "
    },
    "[\"arriverÃ \",\"modÃ \"]": {
-    "v": 3,
+    "v": 4,
     "s": 632,
     "t": "ArriverÃ ",
     "a": "ModÃ "
    },
    "m:2026-12|[\"arriverÃ \",\"modÃ \"]": {
-    "v": 3,
-    "s": 325,
+    "v": 4,
+    "s": 419,
     "t": "ArriverÃ ",
     "a": "ModÃ "
    },
@@ -14067,13 +14067,13 @@
    },
    "[\"arriverà\",\"modà\"]": {
     "v": 4,
-    "s": 397,
+    "s": 419,
     "t": "Arriverà",
     "a": "Modà"
    },
    "m:2026-12|[\"arriverà\",\"modà\"]": {
     "v": 4,
-    "s": 419,
+    "s": 441,
     "t": "Arriverà",
     "a": "Modà"
    },
@@ -14103,7 +14103,7 @@
    },
    "[\"labirinto\",\"luchè\"]": {
     "v": 4,
-    "s": 382,
+    "s": 388,
     "t": "Labirinto",
     "a": "Luchè"
    },
