@@ -20097,13 +20097,13 @@
    },
    "[\"solo per te\",\"negramaro\"]": {
     "v": 6,
-    "s": 302,
+    "s": 333,
     "t": "Solo Per Te",
     "a": "Negramaro"
    },
    "m:2026-12|[\"solo per te\",\"negramaro\"]": {
     "v": 6,
-    "s": 341,
+    "s": 372,
     "t": "Solo Per Te",
     "a": "Negramaro"
    },
@@ -20611,6 +20611,12 @@
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ "
    },
+   "m:2026-12|[\"perfect\",\"ed sheeran\"]": {
+    "v": 1,
+    "s": 70,
+    "t": "Perfect",
+    "a": "Ed Sheeran"
+   },
    "[\"la stella piÃÂÃÂÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 28,
     "s": 1598,
@@ -20682,12 +20688,6 @@
     "s": 65,
     "t": "Se si potesse non morire",
     "a": "ModÃÂÃÂÃÂÃÂ "
-   },
-   "m:2026-12|[\"perfect\",\"ed sheeran\"]": {
-    "v": 1,
-    "s": 70,
-    "t": "Perfect",
-    "a": "Ed Sheeran"
    },
    "[\"la stella piÃÂÃÂ¹ fragile dell'universo\",\"ultimo\"]": {
     "v": 28,
@@ -20942,14 +20942,14 @@
     "a": "Modà"
    },
    "[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 4,
-    "s": 213,
+    "v": 5,
+    "s": 228,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
    "m:2026-12|[\"e non c'è mai una fine\",\"modà\"]": {
-    "v": 4,
-    "s": 237,
+    "v": 5,
+    "s": 256,
     "t": "E non c'è mai una fine",
     "a": "Modà"
    },
