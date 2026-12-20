@@ -3932,8 +3932,8 @@
     "a": "XCarme"
    },
    "[\"lucifero\",\"kid yugi\"]": {
-    "v": 11,
-    "s": 1062,
+    "v": 12,
+    "s": 1080,
     "t": "Lucifero",
     "a": "Kid Yugi"
    },
@@ -4167,7 +4167,7 @@
    },
    "[\"hai visto mai\",\"frah quintale\"]": {
     "v": 22,
-    "s": 2532,
+    "s": 2602,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -4971,7 +4971,7 @@
    },
    "m:2026-12|[\"hai visto mai\",\"frah quintale\"]": {
     "v": 15,
-    "s": 1424,
+    "s": 1494,
     "t": "Hai visto mai",
     "a": "Frah Quintale"
    },
@@ -5720,8 +5720,8 @@
     "a": "Kid Yugi & Shiva"
    },
    "m:2026-12|[\"lucifero\",\"kid yugi\"]": {
-    "v": 7,
-    "s": 571,
+    "v": 8,
+    "s": 596,
     "t": "Lucifero",
     "a": "Kid Yugi"
    },
@@ -12542,8 +12542,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"la musica non c'ÃÂ¨\",\"coez\"]": {
-    "v": 2,
-    "s": 195,
+    "v": 3,
+    "s": 245,
     "t": "La musica non c'ÃÂ¨",
     "a": "Coez"
    },
@@ -13707,7 +13707,7 @@
    },
    "m:2026-12|[\"la musica non c'Ã¨\",\"coez\"]": {
     "v": 3,
-    "s": 245,
+    "s": 305,
     "t": "La musica non c'Ã¨",
     "a": "Coez"
    },
