@@ -16919,7 +16919,7 @@
    },
    "[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
     "v": 6,
-    "s": 376,
+    "s": 399,
     "t": "A Lei",
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
@@ -17398,8 +17398,8 @@
     "a": "NERONE"
    },
    "[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
-    "v": 2,
-    "s": 108,
+    "v": 3,
+    "s": 139,
     "t": "rock & rolla (feat. Rkomi)",
     "a": "thasup, Rkomi"
    },
@@ -18677,7 +18677,7 @@
    },
    "m:2026-12|[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
     "v": 3,
-    "s": 140,
+    "s": 163,
     "t": "A Lei",
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
@@ -19336,8 +19336,8 @@
     "a": "22simba, GuÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "m:2026-12|[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
-    "v": 1,
-    "s": 59,
+    "v": 2,
+    "s": 95,
     "t": "rock & rolla (feat. Rkomi)",
     "a": "thasup, Rkomi"
    },
@@ -20535,6 +20535,12 @@
     "t": "Arricchiti (feat. GuÃÂ¨)",
     "a": "22simba, GuÃÂ¨"
    },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 47,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
+   },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20726,12 +20732,6 @@
     "s": 53,
     "t": "Arricchiti (feat. GuÃ¨)",
     "a": "22simba, GuÃ¨"
-   },
-   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 1,
-    "s": 47,
-    "t": "Ci nasci, ci muori",
-    "a": "nayt"
    },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
