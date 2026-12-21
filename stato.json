@@ -1581,7 +1581,7 @@
    },
    "[\"ballon d'or\",\"gemitaiz, nayt\"]": {
     "v": 9,
-    "s": 1033,
+    "s": 1050,
     "t": "Ballon d'Or",
     "a": "Gemitaiz, nayt"
    },
@@ -5265,7 +5265,7 @@
    },
    "m:2026-12|[\"ballon d'or\",\"gemitaiz, nayt\"]": {
     "v": 5,
-    "s": 436,
+    "s": 454,
     "t": "Ballon d'Or",
     "a": "Gemitaiz, nayt"
    },
@@ -15020,8 +15020,8 @@
     "a": "Måneskin"
    },
    "[\"nessuna\",\"luchè\"]": {
-    "v": 7,
-    "s": 840,
+    "v": 8,
+    "s": 878,
     "t": "Nessuna",
     "a": "Luchè"
    },
@@ -15254,8 +15254,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"nessuna\",\"luchè\"]": {
-    "v": 2,
-    "s": 109,
+    "v": 3,
+    "s": 152,
     "t": "Nessuna",
     "a": "Luchè"
    },
