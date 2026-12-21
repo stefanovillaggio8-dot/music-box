@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.840";
+  const APP_VERSION = "6.841";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -1875,7 +1875,7 @@ const PROFILI = [
     ];
   /* ANDREA_G_BEGIN */
   const ANDREA_G_NAME="Andrea G.";
-  const ANDREA_G_TRACK_IDS=Object.freeze(["b-track-628","b-track-582","b-track-657","b-track-674","b-track-656","b-track-761","b-track-652","b-track-645","b-track-567","b-track-1016","b-track-1135","b-track-676","b-track-468","b-track-558","b-track-607","b-track-743","b-track-653","b-track-559","b-track-760","b-track-336","b-track-983"]);
+  const ANDREA_G_TRACK_IDS=Object.freeze(["b-youtube-mGaxJeMlTfI","b-youtube-meLxYHR9k7U","b-youtube-3jtSy0vYpJ0","b-youtube-3xjo8h14gCI","b-youtube-6nfbbwJNwow","b-youtube-7vhsvIm6kTk","b-youtube-zFaCz6HO408","b-youtube-I2DIS-eefFg","b-track-628","b-youtube-KeoDn4yqPVc","b-track-582","b-youtube-Wm1kyTEp1Os","b-youtube-eVAKSC4eYBg","b-youtube-QaaEI4T--Wg","b-youtube-ct8s2uH3mTc","b-youtube-LD3twV19uAo","b-youtube-H_7DiZVSVRE","b-youtube-zzEY6lb8PA4","b-track-657","b-track-674","b-track-656","b-youtube-YmsRK2bE0RE","b-youtube-GS1uIbUw0E8","b-youtube-IFpCda-lgQI","b-youtube-PDfLdSYejAo","b-track-761","b-youtube-7aRgXgsmTJY","b-track-652","b-youtube-uMfCL6YMRUw","b-track-645","b-youtube-POrV00iNquY","b-track-567","b-track-1016","b-track-1135","b-youtube-LRueTdMWz8s","b-track-676","b-track-468","b-track-558","b-track-607","b-youtube-6hBA-Jv2xdA","b-track-743","b-track-653","b-youtube-S3bMj_9-hKA","b-youtube-caBqk21yius","b-youtube-KVq1rfzquSw","b-youtube-uz7zec67Byk","b-youtube-UlujNih48D0","b-track-559","b-youtube-qdMoktR6zoI","b-youtube-_l6y_rNgTj4","b-youtube-oPyc230ndhg","b-youtube-aof2ZPGPDng","b-youtube-0U_P7k9XtFo","b-youtube-4XiXWxWCy_U","b-youtube-5oRc6oqn4nA","b-track-760","b-youtube-H4kf0hJKH1U","b-youtube-gGmJPGVWh7w","b-youtube-RXVkzd3ixfo","b-track-336","b-youtube-pOfFRoqoGGU","b-youtube-0-zeLnvZ8cY","b-youtube-IygjfarITns","b-youtube-5gpOy_TuZ-s","b-track-983","b-youtube-R_vhQyDkL1E","b-youtube-qZcnBdXVb6Q"]);
   function _isAndreaG(name){return String(name||"").trim().toLowerCase()===ANDREA_G_NAME.toLowerCase();}
   function _andreaSortMode(){return LS.get("mb.ordine.Andrea G.","originale");}
   function _andreaOrder(rows){const byId=new Map(ANDREA_G_TRACK_IDS.map((id,i)=>[id,i]));return rows.slice().sort((a,b)=>(byId.get(a.id)??1e9)-(byId.get(b.id)??1e9));}
@@ -3350,7 +3350,7 @@ function _salvaStatistiche() {
     return String(s||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
   }
   function _statNomeRotto(s){
-    return /[ÃÂ][\u0080-\u00bfÃÂ\uFFFD]|[\u0080-\u009f\uFFFD]/u.test(String(s||""))||_metadatiIlleggibili(s);
+    return /[ÃÂ][^@-\u00bfÃÂ\uFFFD]|[^@-^_\uFFFD]/u.test(String(s||""))||_metadatiIlleggibili(s);
   }
 
   function _statDecodifica(raw){
@@ -3394,7 +3394,7 @@ function _salvaStatistiche() {
     const target=_statNomeNormalizzato(canonical);
     if(_statNomeNormalizzato(_riparaTestoMetadati(raw))===target)return true;
     if(!_statNomeRotto(raw))return false;
-    const parts=String(raw).split(/(?:[ÃÂ\u0080-\u009f\uFFFD\u25A1][ÃÂ\u0080-\u00bf\uFFFD\u25A1]*)+/u).map(_statNomeNormalizzato).filter(Boolean);
+    const parts=String(raw).split(/(?:[ÃÂ^@-^_\uFFFD\u25A1][ÃÂ^@-\u00bf\uFFFD\u25A1]*)+/u).map(_statNomeNormalizzato).filter(Boolean);
     if(parts.join("").length<3||!target.startsWith(parts[0]))return false;
     let pos=0;
     for(const part of parts){const i=target.indexOf(part,pos);if(i<0)return false;pos=i+part.length;}
@@ -3432,7 +3432,7 @@ function _salvaStatistiche() {
       if(matches.size===1){const row=matches.values().next().value;if(brokenT)title=row.title;if(brokenA)artist=row.artist;}
       else if(brokenA&&matches.size>1){const artists=new Map([...matches.values()].map(row=>[_statNomeNormalizzato(row.artist),row.artist]));if(artists.size===1)artist=artists.values().next().value;}
     }
-    const safe=(s,fallback)=>String(s||"").replace(/[\u0000-\u001f\u007f-\u009f]/g,"").trim()||fallback;
+    const safe=(s,fallback)=>String(s||"").replace(/[^@-^_\u007f-^_]/g,"").trim()||fallback;
     title=safe(title,"Brano senza titolo");artist=safe(artist,"Artista sconosciuto");
     const resolved=!_statNomeRotto(title)&&!_statNomeRotto(artist)&&!title.includes("…")&&!artist.includes("…");
     return {titolo:title,artista:artist,id:resolved?JSON.stringify([_statNomeNormalizzato(title),_statNomeNormalizzato(artist)]):id,artistId:_statNomeNormalizzato(artist)||artist};
@@ -6553,11 +6553,11 @@ function _titoloPerSchermo(value, canonical="") {
   // Repair ONLY the visible text. Track IDs, saved titles, artist typography
   // and MP3s stay byte-for-byte unchanged on every device.
   const clean=input=>String(input??"")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"")
+    .replace(/[^@-^H\u000B^L^N-^_\u007F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"")
     .replace(/(\p{M}{2})\p{M}+/gu,"$1")
     .normalize("NFC");
   let text=clean(value);
-  const run=/(?:[ÃÂ][ÃÂ\u0080-\u00BF\uFFFD\u25A1]){3,}/gu;
+  const run=/(?:[ÃÂ][ÃÂ^@-\u00BF\uFFFD\u25A1]){3,}/gu;
   const broken=input=>new RegExp(run.source,"u").test(input)||
     ((input.match(/[ÃÂ\uFFFD\u25A1]/gu)||[]).length>=5&&input.length>=36);
   // Very long mojibake (e.g. giÃ�Ã�Ã�...) can arrive from local metadata.
@@ -6614,7 +6614,7 @@ function _artistaOriginalePerSchermo(t, originalRows) {
 
 function _metadatiIlleggibili(value){
  const s=String(value??"");
- return /(?:[ÃÂ][ÃÂ\u0080-\u00BF\uFFFD\u25A1]){3,}/u.test(s)||
+ return /(?:[ÃÂ][ÃÂ^@-\u00BF\uFFFD\u25A1]){3,}/u.test(s)||
   ((s.match(/[ÃÂ\uFFFD\u25A1]/gu)||[]).length>=5&&s.length>=36);
 }
 function _riparaTestoMetadati(value,original=""){
@@ -6809,8 +6809,8 @@ emptyEl.textContent = !total
         t.builtin,t.preview,
         rowStates[i].favorite,rowStates[i].selected,rowStates[i].cached,
         rowStates[i].gym,rowStates[i].karaoke?.title||""
-      ].join("\u001f"));
-    const rowsSignature=rowScope+"|"+displayed.length+"|"+list.length+"|"+rowKeys.join("\u001e");
+      ].join("^_"));
+    const rowsSignature=rowScope+"|"+displayed.length+"|"+list.length+"|"+rowKeys.join("^^");
     if(_renderRowsSignature===rowsSignature && (!isPhone||_renderRowsPrefix?.context===pageContext) &&
        playlistEl.childElementCount===displayed.length+(page.more?1:0)){
       const old=playlistEl.querySelector(".track.active");
