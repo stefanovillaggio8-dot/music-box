@@ -2901,7 +2901,7 @@
    },
    "[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
     "v": 18,
-    "s": 1534,
+    "s": 1567,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -5181,7 +5181,7 @@
    },
    "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
     "v": 11,
-    "s": 808,
+    "s": 841,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -14918,8 +14918,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"come un pittore\",\"modà\"]": {
-    "v": 3,
-    "s": 923,
+    "v": 4,
+    "s": 951,
     "t": "Come un pittore",
     "a": "Modà"
    },
@@ -15218,8 +15218,8 @@
     "a": "Modà"
    },
    "m:2026-12|[\"come un pittore\",\"modà\"]": {
-    "v": 1,
-    "s": 194,
+    "v": 2,
+    "s": 227,
     "t": "Come un pittore",
     "a": "Modà"
    },
