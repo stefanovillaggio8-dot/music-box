@@ -1581,7 +1581,7 @@
    },
    "[\"ballon d'or\",\"gemitaiz, nayt\"]": {
     "v": 7,
-    "s": 930,
+    "s": 932,
     "t": "Ballon d'Or",
     "a": "Gemitaiz, nayt"
    },
@@ -3375,7 +3375,7 @@
    },
    "[\"lullu - acoustic version\",\"nayt, 3d\"]": {
     "v": 5,
-    "s": 310,
+    "s": 391,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -5979,7 +5979,7 @@
    },
    "m:2026-12|[\"lullu - acoustic version\",\"nayt, 3d\"]": {
     "v": 5,
-    "s": 338,
+    "s": 419,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -12897,7 +12897,7 @@
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃ \"]": {
     "v": 5,
-    "s": 623,
+    "s": 687,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
