@@ -1448,8 +1448,8 @@
     "a": "Franco126"
    },
    "[\"il tuo sorriso\",\"medy\"]": {
-    "v": 10,
-    "s": 932,
+    "v": 11,
+    "s": 994,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
@@ -2013,7 +2013,7 @@
    },
    "[\"sogno americano\",\"artie 5ive\"]": {
     "v": 13,
-    "s": 1343,
+    "s": 1365,
     "t": "SOGNO AMERICANO",
     "a": "Artie 5ive"
    },
@@ -5067,7 +5067,7 @@
    },
    "m:2026-12|[\"sogno americano\",\"artie 5ive\"]": {
     "v": 8,
-    "s": 629,
+    "s": 651,
     "t": "SOGNO AMERICANO",
     "a": "Artie 5ive"
    },
@@ -5924,8 +5924,8 @@
     "a": "Vasco Rossi"
    },
    "m:2026-12|[\"il tuo sorriso\",\"medy\"]": {
-    "v": 8,
-    "s": 554,
+    "v": 9,
+    "s": 622,
     "t": "Il Tuo Sorriso",
     "a": "Medy"
    },
@@ -13101,7 +13101,7 @@
    },
    "m:2026-12|[\"tappeto di fragole\",\"modÃ \"]": {
     "v": 4,
-    "s": 338,
+    "s": 360,
     "t": "Tappeto di fragole",
     "a": "ModÃ "
    },
