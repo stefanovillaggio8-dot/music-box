@@ -2012,8 +2012,8 @@
     "a": "Rino Gaetano"
    },
    "[\"sogno americano\",\"artie 5ive\"]": {
-    "v": 12,
-    "s": 1281,
+    "v": 13,
+    "s": 1343,
     "t": "SOGNO AMERICANO",
     "a": "Artie 5ive"
    },
@@ -5066,8 +5066,8 @@
     "a": "Jovanotti"
    },
    "m:2026-12|[\"sogno americano\",\"artie 5ive\"]": {
-    "v": 7,
-    "s": 563,
+    "v": 8,
+    "s": 629,
     "t": "SOGNO AMERICANO",
     "a": "Artie 5ive"
    },
@@ -13100,8 +13100,8 @@
     "a": "ModÃ "
    },
    "m:2026-12|[\"tappeto di fragole\",\"modÃ \"]": {
-    "v": 3,
-    "s": 264,
+    "v": 4,
+    "s": 338,
     "t": "Tappeto di fragole",
     "a": "ModÃ "
    },
@@ -14259,13 +14259,13 @@
    },
    "[\"tappeto di fragole\",\"modà\"]": {
     "v": 4,
-    "s": 314,
+    "s": 336,
     "t": "Tappeto di fragole",
     "a": "Modà"
    },
    "m:2026-12|[\"tappeto di fragole\",\"modà\"]": {
     "v": 4,
-    "s": 338,
+    "s": 360,
     "t": "Tappeto di fragole",
     "a": "Modà"
    },
