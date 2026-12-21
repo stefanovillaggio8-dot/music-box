@@ -17290,8 +17290,8 @@
     "a": "THYNA, Nuova Scena"
    },
    "[\"un uomo solo puÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ": {
-    "v": 2,
-    "s": 65,
+    "v": 3,
+    "s": 125,
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "PRACI, 22simba"
    },
@@ -18220,14 +18220,14 @@
     "a": "Il Tre"
    },
    "[\"funghi in salsa rosa\",\"l'elfo, funkymann\"]": {
-    "v": 0,
-    "s": 29,
+    "v": 1,
+    "s": 65,
     "t": "Funghi in salsa rosa",
     "a": "L'Elfo, Funkymann"
    },
    "m:2026-12|[\"funghi in salsa rosa\",\"l'elfo, funkymann\"]": {
-    "v": 0,
-    "s": 26,
+    "v": 1,
+    "s": 74,
     "t": "Funghi in salsa rosa",
     "a": "L'Elfo, Funkymann"
    },
@@ -19234,8 +19234,8 @@
     "a": "Sgribaz, 22simba"
    },
    "m:2026-12|[\"un uomo solo puÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
-    "v": 1,
-    "s": 34,
+    "v": 2,
+    "s": 100,
     "t": "UN UOMO SOLO PUÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ",
     "a": "PRACI, 22simba"
    },
@@ -19683,6 +19683,18 @@
     "t": "PIETÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
+   "[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
+    "v": 1,
+    "s": 33,
+    "t": "Occhi",
+    "a": "Close Listen, G Ferrari, Tony Boy"
+   },
+   "m:2026-12|[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
+    "v": 1,
+    "s": 40,
+    "t": "Occhi",
+    "a": "Close Listen, G Ferrari, Tony Boy"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19780,14 +19792,14 @@
     "a": "MACE, centomilaicarie, Salmo"
    },
    "[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 0,
-    "s": 57,
+    "v": 1,
+    "s": 64,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 0,
-    "s": 56,
+    "v": 1,
+    "s": 70,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
@@ -19880,18 +19892,6 @@
     "s": 70,
     "t": "PIETÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
-   },
-   "[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
-    "v": 1,
-    "s": 33,
-    "t": "Occhi",
-    "a": "Close Listen, G Ferrari, Tony Boy"
-   },
-   "m:2026-12|[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
-    "v": 1,
-    "s": 40,
-    "t": "Occhi",
-    "a": "Close Listen, G Ferrari, Tony Boy"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19991,13 +19991,13 @@
    },
    "[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 64,
+    "s": 89,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 70,
+    "s": 95,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
@@ -20733,6 +20733,18 @@
     "t": "PIETÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
+   "[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
+    "v": 1,
+    "s": 49,
+    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
+    "a": "Dark Polo Gang, Sfera Ebbasta"
+   },
+   "m:2026-12|[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
+    "v": 1,
+    "s": 56,
+    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
+    "a": "Dark Polo Gang, Sfera Ebbasta"
+   },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20942,18 +20954,6 @@
     "s": 70,
     "t": "PIETÃ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
-   },
-   "[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
-    "v": 1,
-    "s": 49,
-    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
-    "a": "Dark Polo Gang, Sfera Ebbasta"
-   },
-   "m:2026-12|[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
-    "v": 1,
-    "s": 56,
-    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
-    "a": "Dark Polo Gang, Sfera Ebbasta"
    },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
