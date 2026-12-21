@@ -2768,8 +2768,8 @@
     "a": "Kid Yugi"
    },
    "[\"putt**a (from the netflix rap show \\\"nuova scena\\\")\",\"thyna, nuova scena\"]": {
-    "v": 6,
-    "s": 1005,
+    "v": 7,
+    "s": 1052,
     "t": "PUTT**A (From the Netflix Rap Show \"Nuova Scena\")",
     "a": "THYNA, Nuova Scena"
    },
@@ -4712,8 +4712,8 @@
     "a": "JVKE"
    },
    "m:2026-12|[\"putt**a (from the netflix rap show \\\"nuova scena\\\")\",\"thyna, nuova scena\"]": {
-    "v": 5,
-    "s": 509,
+    "v": 6,
+    "s": 561,
     "t": "PUTT**A (From the Netflix Rap Show \"Nuova Scena\")",
     "a": "THYNA, Nuova Scena"
    },
@@ -12800,8 +12800,8 @@
     "a": "LuchÃ¨"
    },
    "m:2026-12|[\"star\",\"luchÃ¨\"]": {
-    "v": 3,
-    "s": 359,
+    "v": 4,
+    "s": 438,
     "t": "Star",
     "a": "LuchÃ¨"
    },
@@ -13959,13 +13959,13 @@
    },
    "[\"star\",\"luchè\"]": {
     "v": 4,
-    "s": 421,
+    "s": 458,
     "t": "Star",
     "a": "Luchè"
    },
    "m:2026-12|[\"star\",\"luchè\"]": {
     "v": 4,
-    "s": 438,
+    "s": 475,
     "t": "Star",
     "a": "Luchè"
    },
