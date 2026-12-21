@@ -2360,8 +2360,8 @@
     "a": "Dominic Fike"
    },
    "[\"mi fido di te\",\"jovanotti\"]": {
-    "v": 17,
-    "s": 1816,
+    "v": 18,
+    "s": 1823,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
@@ -2498,8 +2498,8 @@
     "a": "Coez"
    },
    "[\"da zero\",\"nayt\"]": {
-    "v": 13,
-    "s": 1109,
+    "v": 14,
+    "s": 1166,
     "t": "Da zero",
     "a": "nayt"
    },
@@ -4335,7 +4335,7 @@
    },
    "[\"lost on you\",\"lp\"]": {
     "v": 24,
-    "s": 1953,
+    "s": 1967,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -5186,8 +5186,8 @@
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
    "m:2026-12|[\"da zero\",\"nayt\"]": {
-    "v": 7,
-    "s": 572,
+    "v": 8,
+    "s": 634,
     "t": "Da zero",
     "a": "nayt"
    },
@@ -5397,7 +5397,7 @@
    },
    "m:2026-12|[\"lost on you\",\"lp\"]": {
     "v": 19,
-    "s": 1626,
+    "s": 1640,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -5576,8 +5576,8 @@
     "a": "frah quintale"
    },
    "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
-    "v": 6,
-    "s": 739,
+    "v": 7,
+    "s": 751,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
