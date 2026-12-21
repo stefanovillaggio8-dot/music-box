@@ -1833,7 +1833,7 @@
    },
    "[\"mortale\",\"nayt, 3d\"]": {
     "v": 11,
-    "s": 1263,
+    "s": 1278,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
@@ -5409,7 +5409,7 @@
    },
    "m:2026-12|[\"mortale\",\"nayt, 3d\"]": {
     "v": 8,
-    "s": 578,
+    "s": 594,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
@@ -14804,14 +14804,14 @@
     "a": "Andrea Bocelli"
    },
    "[\"esistere (più di me)\",\"nayt\"]": {
-    "v": 1,
-    "s": 74,
+    "v": 2,
+    "s": 137,
     "t": "Esistere (più di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (più di me)\",\"nayt\"]": {
-    "v": 1,
-    "s": 79,
+    "v": 2,
+    "s": 145,
     "t": "Esistere (più di me)",
     "a": "nayt"
    },
