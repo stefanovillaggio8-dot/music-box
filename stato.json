@@ -1989,7 +1989,7 @@
    },
    "[\"cigno nero\",\"fedez, francesca michelini\"]": {
     "v": 11,
-    "s": 1073,
+    "s": 1077,
     "t": "Cigno nero",
     "a": "Fedez, Francesca Michelini"
    },
@@ -2198,8 +2198,8 @@
     "a": "ModÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ"
    },
    "[\"bad vibes\",\"nayt\"]": {
-    "v": 9,
-    "s": 836,
+    "v": 10,
+    "s": 899,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -5085,7 +5085,7 @@
    },
    "m:2026-12|[\"cigno nero\",\"fedez, francesca michelini\"]": {
     "v": 7,
-    "s": 635,
+    "s": 639,
     "t": "Cigno nero",
     "a": "Fedez, Francesca Michelini"
    },
@@ -5804,8 +5804,8 @@
     "a": "Negromaro"
    },
    "m:2026-12|[\"bad vibes\",\"nayt\"]": {
-    "v": 5,
-    "s": 379,
+    "v": 6,
+    "s": 446,
     "t": "Bad vibes",
     "a": "nayt"
    },
@@ -14222,14 +14222,14 @@
     "a": "Modà"
    },
    "[\"la guerra di piero\",\"fabrizio de andré\"]": {
-    "v": 5,
-    "s": 426,
+    "v": 6,
+    "s": 451,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
-    "v": 5,
-    "s": 449,
+    "v": 6,
+    "s": 479,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
