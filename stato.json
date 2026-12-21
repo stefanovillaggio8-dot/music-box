@@ -17399,7 +17399,7 @@
    },
    "[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
     "v": 3,
-    "s": 139,
+    "s": 152,
     "t": "rock & rolla (feat. Rkomi)",
     "a": "thasup, Rkomi"
    },
@@ -19337,7 +19337,7 @@
    },
    "m:2026-12|[\"rock & rolla (feat. rkomi)\",\"thasup, rkomi\"]": {
     "v": 2,
-    "s": 95,
+    "s": 109,
     "t": "rock & rolla (feat. Rkomi)",
     "a": "thasup, Rkomi"
    },
@@ -20343,6 +20343,12 @@
     "t": "Arricchiti (feat. GuÃÂÃÂ¨)",
     "a": "22simba, GuÃÂÃÂ¨"
    },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 47,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
+   },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20534,12 +20540,6 @@
     "s": 53,
     "t": "Arricchiti (feat. GuÃÂ¨)",
     "a": "22simba, GuÃÂ¨"
-   },
-   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 1,
-    "s": 47,
-    "t": "Ci nasci, ci muori",
-    "a": "nayt"
    },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20924,6 +20924,18 @@
     "s": 53,
     "t": "Arricchiti (feat. Guè)",
     "a": "22simba, Guè"
+   },
+   "[\"poesia senza veli\",\"ultimo\"]": {
+    "v": 1,
+    "s": 32,
+    "t": "Poesia senza veli",
+    "a": "Ultimo"
+   },
+   "m:2026-12|[\"poesia senza veli\",\"ultimo\"]": {
+    "v": 1,
+    "s": 38,
+    "t": "Poesia senza veli",
+    "a": "Ultimo"
    }
   },
   "Emanuele": {
