@@ -1071,7 +1071,7 @@
    },
    "[\"davverodavvero\",\"artie 5ive\"]": {
     "v": 16,
-    "s": 1067,
+    "s": 1070,
     "t": "DAVVERODAVVERO",
     "a": "Artie 5ive"
    },
@@ -11528,7 +11528,7 @@
     "a": "MÃÂÃÂ¥neskin"
    },
    "[\"nessuna\",\"luchÃÂÃÂ¨\"]": {
-    "v": 7,
+    "v": 8,
     "s": 938,
     "t": "Nessuna",
     "a": "LuchÃÂÃÂ¨"
@@ -22148,6 +22148,18 @@
     "s": 2,
     "t": "Soldi in Nero - feat. Sfera Ebbasta",
     "a": "Shiva, Sfera Ebbasta"
+   },
+   "[\"ricchi x sempre\",\"sfera ebbasta\"]": {
+    "v": 0,
+    "s": 2,
+    "t": "Ricchi x Sempre",
+    "a": "Sfera Ebbasta"
+   },
+   "[\"d&g\",\"sfera ebbasta, shiva\"]": {
+    "v": 0,
+    "s": 1,
+    "t": "D&G",
+    "a": "Sfera Ebbasta, Shiva"
    }
   }
  }
