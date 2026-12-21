@@ -2488,7 +2488,7 @@
    },
    "[\"la tua canzone\",\"coez\"]": {
     "v": 9,
-    "s": 1077,
+    "s": 1083,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -4606,7 +4606,7 @@
    },
    "m:2026-12|[\"la tua canzone\",\"coez\"]": {
     "v": 9,
-    "s": 774,
+    "s": 781,
     "t": "La tua canzone",
     "a": "Coez"
    },
@@ -13899,14 +13899,14 @@
     "a": "TonyPitony"
    },
    "[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
-    "v": 10,
-    "s": 964,
+    "v": 11,
+    "s": 1043,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
    "m:2026-12|[\"non è mai abbastanza - videoclip ufficiale\",\"modà\"]": {
-    "v": 10,
-    "s": 1011,
+    "v": 11,
+    "s": 1094,
     "t": "Non è mai abbastanza - Videoclip Ufficiale",
     "a": "Modà"
    },
