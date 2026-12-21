@@ -4203,7 +4203,7 @@
    },
    "[\"favola (live)\",\"moda\"]": {
     "v": 22,
-    "s": 1251,
+    "s": 1257,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -4935,7 +4935,7 @@
    },
    "m:2026-12|[\"favola (live)\",\"moda\"]": {
     "v": 15,
-    "s": 950,
+    "s": 956,
     "t": "Favola (Live)",
     "a": "Moda"
    },
@@ -6074,14 +6074,14 @@
     "a": "uNa DiReZioNe giUsTa"
    },
    "[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
-    "v": 6,
-    "s": 562,
+    "v": 7,
+    "s": 605,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
    "m:2026-12|[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
-    "v": 6,
-    "s": 593,
+    "v": 7,
+    "s": 641,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
