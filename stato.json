@@ -4064,8 +4064,8 @@
     "a": "Kid Yugi, Night Skinny & Artie 5ive"
    },
    "[\"doom\",\"nayt, 3d\"]": {
-    "v": 13,
-    "s": 929,
+    "v": 14,
+    "s": 953,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -4179,7 +4179,7 @@
    },
    "[\"punto d'incontro\",\"nayt\"]": {
     "v": 10,
-    "s": 1207,
+    "s": 1234,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
@@ -4682,8 +4682,8 @@
     "a": "Lil Peep"
    },
    "m:2026-12|[\"doom\",\"nayt, 3d\"]": {
-    "v": 8,
-    "s": 447,
+    "v": 9,
+    "s": 476,
     "t": "Doom",
     "a": "nayt, 3D"
    },
@@ -5403,7 +5403,7 @@
    },
    "m:2026-12|[\"punto d'incontro\",\"nayt\"]": {
     "v": 8,
-    "s": 658,
+    "s": 684,
     "t": "Punto d'incontro",
     "a": "nayt"
    },
