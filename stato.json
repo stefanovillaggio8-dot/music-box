@@ -18796,14 +18796,14 @@
     "a": "Nayt"
    },
    "[\"musica ovunque\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 74,
+    "v": 2,
+    "s": 88,
     "t": "Musica Ovunque",
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"musica ovunque\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 80,
+    "v": 2,
+    "s": 101,
     "t": "Musica Ovunque",
     "a": "nayt, 3D"
    },
@@ -20055,6 +20055,18 @@
     "t": "La cittÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ ",
     "a": "Mostro"
    },
+   "[\"come fare\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 38,
+    "t": "Come fare",
+    "a": "nayt, 3D"
+   },
+   "m:2026-12|[\"come fare\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "Come fare",
+    "a": "nayt, 3D"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20258,18 +20270,6 @@
     "s": 83,
     "t": "La cittÃÂÃÂÃÂÃÂ ",
     "a": "Mostro"
-   },
-   "[\"come fare\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 38,
-    "t": "Come fare",
-    "a": "nayt, 3D"
-   },
-   "m:2026-12|[\"come fare\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 46,
-    "t": "Come fare",
-    "a": "nayt, 3D"
    },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20854,8 +20854,8 @@
     "a": "PRACI, 22simba"
    },
    "[\"pietÃ  (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
-    "v": 0,
-    "s": 0,
+    "v": 1,
+    "s": 24,
     "t": "PIETÃ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
@@ -20882,6 +20882,12 @@
     "s": 83,
     "t": "La cittÃ ",
     "a": "Mostro"
+   },
+   "m:2026-12|[\"pietÃ  (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
+    "v": 1,
+    "s": 31,
+    "t": "PIETÃ (feat. Kid Yugi)",
+    "a": "Artie 5ive, Kid Yugi"
    },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
@@ -21059,7 +21065,7 @@
    },
    "[\"pietà (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
     "v": 1,
-    "s": 24,
+    "s": 63,
     "t": "PIETÀ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
@@ -21089,7 +21095,7 @@
    },
    "m:2026-12|[\"pietà (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
     "v": 1,
-    "s": 31,
+    "s": 70,
     "t": "PIETÀ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    }
