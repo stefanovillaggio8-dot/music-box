@@ -3573,7 +3573,7 @@
    },
    "[\"mentre tutto score\",\"negromaro\"]": {
     "v": 12,
-    "s": 1200,
+    "s": 1201,
     "t": "Mentre Tutto Score",
     "a": "Negromaro"
    },
@@ -5253,7 +5253,7 @@
    },
    "m:2026-12|[\"mentre tutto score\",\"negromaro\"]": {
     "v": 8,
-    "s": 744,
+    "s": 746,
     "t": "Mentre Tutto Score",
     "a": "Negromaro"
    },
@@ -13766,14 +13766,14 @@
     "a": "Guè"
    },
    "[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 3,
-    "s": 294,
+    "v": 4,
+    "s": 375,
     "t": "Miami Vice",
     "a": "Luchè, Sfera Ebbasta, Simba La Rue"
    },
    "m:2026-12|[\"miami vice\",\"luchè, sfera ebbasta, simba la rue\"]": {
-    "v": 3,
-    "s": 312,
+    "v": 4,
+    "s": 396,
     "t": "Miami Vice",
     "a": "Luchè, Sfera Ebbasta, Simba La Rue"
    },
