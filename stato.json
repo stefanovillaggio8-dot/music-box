@@ -1599,7 +1599,7 @@
    },
    "[\"marte\",\"thasup\"]": {
     "v": 15,
-    "s": 1180,
+    "s": 1185,
     "t": "marte",
     "a": "thasup"
    },
@@ -2000,8 +2000,8 @@
     "a": "Fedez, Francesca Michelini"
    },
    "[\"a mano a mano\",\"rino gaetano\"]": {
-    "v": 7,
-    "s": 842,
+    "v": 8,
+    "s": 914,
     "t": "A mano a mano",
     "a": "Rino Gaetano"
    },
@@ -4755,7 +4755,7 @@
    },
    "m:2026-12|[\"marte\",\"thasup\"]": {
     "v": 9,
-    "s": 662,
+    "s": 666,
     "t": "marte",
     "a": "thasup"
    },
@@ -5096,8 +5096,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"a mano a mano\",\"rino gaetano\"]": {
-    "v": 6,
-    "s": 568,
+    "v": 7,
+    "s": 647,
     "t": "A mano a mano",
     "a": "Rino Gaetano"
    },
