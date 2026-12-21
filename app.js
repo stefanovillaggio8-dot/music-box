@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.839";
+  const APP_VERSION = "6.840";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -1870,8 +1870,16 @@ const PROFILI = [
       { nome: "Emanuele", cartella: "emanuela" },
       { nome: "Ari", cartella: "ari" },
       { nome: "Diego", cartella: "diego" },
-  { nome: "Francesco", cartella: "francesco" }
+  { nome: "Francesco", cartella: "francesco" },
+      { nome: "Andrea G.", cartella: "" }
     ];
+  /* ANDREA_G_BEGIN */
+  const ANDREA_G_NAME="Andrea G.";
+  const ANDREA_G_TRACK_IDS=Object.freeze(["b-track-628","b-track-582","b-track-657","b-track-674","b-track-656","b-track-761","b-track-652","b-track-645","b-track-567","b-track-1016","b-track-1135","b-track-676","b-track-468","b-track-558","b-track-607","b-track-743","b-track-653","b-track-559","b-track-760","b-track-336","b-track-983"]);
+  function _isAndreaG(name){return String(name||"").trim().toLowerCase()===ANDREA_G_NAME.toLowerCase();}
+  function _andreaSortMode(){return LS.get("mb.ordine.Andrea G.","originale");}
+  function _andreaOrder(rows){const byId=new Map(ANDREA_G_TRACK_IDS.map((id,i)=>[id,i]));return rows.slice().sort((a,b)=>(byId.get(a.id)??1e9)-(byId.get(b.id)??1e9));}
+  /* ANDREA_G_END */
   const DEFAULT_PROFILE = PROFILI[0].nome;
   /* Il tasto semplice "Scarica l'mp3 col PC" adesso salva anche una copia
      nella cartella del profilo: cosi' il brano finisce nella libreria
@@ -4327,8 +4335,9 @@ function _mieiCopiatiDi(nome) {
     const v = JSON.parse(LS.get(LS_MIEI, "{}"));
     const miei = (v && typeof v === "object") ? v : {};
     const lista = Array.isArray(miei[nome]) ? miei[nome] : [];
-    return new Set(lista.map((x) => String(x || "")).filter(Boolean));
-  } catch (e) { return new Set(); }
+    const ids=lista.map((x) => String(x || "")).filter(Boolean);
+    return new Set(_isAndreaG(nome)?[...ANDREA_G_TRACK_IDS,...ids]:ids);
+  } catch (e) { return new Set(_isAndreaG(nome)?ANDREA_G_TRACK_IDS:[]); }
 }
 
 function _mieiCopiati() {
@@ -5609,10 +5618,12 @@ const ORDINAMENTI = [
     return String(a && a.id || "").localeCompare(String(b && b.id || ""));
   }
   function ordinaLista(lista) {
-    if (ordinamento === "titolo") {
+    const ordine=_isAndreaG(profile)?_andreaSortMode():ordinamento;
+    if(_isAndreaG(profile)&&ordine==="originale")return _andreaOrder(lista);
+    if (ordine === "titolo") {
       return lista.slice().sort((a, b) => titoloOrdinato(a) < titoloOrdinato(b) ? -1 : 1);
     }
-    if (ordinamento === "aggiunti") {
+    if (ordine === "aggiunti") {
       return lista.slice().sort(_confrontaAggiunte);
     }
     /* Ordinamento per ascolto: nel primo i piu' sentiti in cima, nel
@@ -5620,8 +5631,8 @@ const ORDINAMENTI = [
        fuori dai due gruppi (dopo se ordini per "piu' ascoltati", prima se
        ordini per "meno ascoltati"): cosi' i mai ascoltati non si
        mescolano con gli altri e restano riconoscibili. */
-    if (ordinamento === "ascoltati" || ordinamento === "maiascoltati") {
-      const su = ordinamento === "ascoltati";
+    if (ordine === "ascoltati" || ordine === "maiascoltati") {
+      const su = ordine === "ascoltati";
       const dentro = lista.filter((t) => _ascoltoDi(t).s > 0);
       const fuori = lista.filter((t) => _ascoltoDi(t).s <= 0);
       const perTempo = dentro.slice().sort((a, b) => {
@@ -6748,7 +6759,8 @@ function _quantiEliminati() {
     /* Il bottone dell'ordinamento mostra sempre la scelta attuale. */
     const bt = $("btnOrdina");
     if (bt) {
-      const scelta = ORDINAMENTI.find((o) => o.id === ordinamento) || ORDINAMENTI[0];
+      const mode=_isAndreaG(profile)?_andreaSortMode():ordinamento;
+      const scelta = _isAndreaG(profile)&&mode==="originale"?{nome:"Ordine originale"}:ORDINAMENTI.find((o) => o.id === mode) || ORDINAMENTI[0];
       bt.textContent = scelta.nome;
       bt.title = "Cambia ordinamento (ora: " + scelta.nome.toLowerCase() + ")";
     }
@@ -10700,6 +10712,7 @@ function _aggiornaPosizioneSchermo() {
   function _aggiungiProfiloLocale(nome) {
     const n = String(nome || "").trim().slice(0, 24);
     if (!n) return "";
+    if(_isAndreaG(n))return ANDREA_G_NAME;
     const gia = profiliLocali();
     const tutti = PROFILI.map((p) => p.nome);
     if (tutti.some((x) => x.toLowerCase() === n.toLowerCase())) return n;
@@ -10711,8 +10724,9 @@ function _aggiornaPosizioneSchermo() {
   function profileList() {
     // il profilo aperto per primo, poi tutti gli altri
     const base = PROFILI.map((p) => p.nome);
-    const nomi = base.concat(profiliLocali().filter((n) => !base.includes(n)));
-    return [profile].concat(nomi.filter((n) => n !== profile));
+    const nomi = base.concat(profiliLocali().filter((n) => !_isAndreaG(n) && !base.includes(n)));
+    const attivo=_isAndreaG(profile)?ANDREA_G_NAME:profile;
+    return [attivo].concat(nomi.filter((n) => n !== attivo));
   }
 
   function cartellaDi(nome) {
@@ -10765,6 +10779,7 @@ if (!sceltaCopia) updateProfileButton();
   }
 
   async function switchProfile(name) {
+    if(_isAndreaG(name))name=ANDREA_G_NAME;
     if (switching) return;
     if (name === profile) {
       closeProfile();
@@ -16167,6 +16182,11 @@ $("fabMenu").addEventListener("click", (e) => {
   const btOrdina = $("btnOrdina");
   if (btOrdina) {
     btOrdina.addEventListener("click", () => {
+      if(_isAndreaG(profile)){
+        const options=[{id:"originale",nome:"Ordine originale"},...ORDINAMENTI];
+        const next=options[(options.findIndex(o=>o.id===_andreaSortMode())+1)%options.length];
+        LS.set("mb.ordine.Andrea G.",next.id);render();return;
+      }
       const i = ORDINAMENTI.findIndex((o) => o.id === ordinamento);
       const prossimo = ORDINAMENTI[(i + 1) % ORDINAMENTI.length];
       ordinamento = prossimo.id;
@@ -23241,6 +23261,7 @@ for (const p of playlists) {
     setPlaybackState("none");
     _resetEmanueleSeNecessario();
     profile = LS.get("mb.profile", DEFAULT_PROFILE) || DEFAULT_PROFILE;
+    if(_isAndreaG(profile))profile=ANDREA_G_NAME;
     if (profile === "Fratello") profile = OTHER_PROFILE;
     profiles = LS.get("mb.profiles", [DEFAULT_PROFILE]);
     _caricaStorico();
