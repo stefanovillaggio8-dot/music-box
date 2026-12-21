@@ -2312,8 +2312,8 @@
     "a": "Negromaro"
    },
    "[\"se ne va\",\"nayt, 3d\"]": {
-    "v": 13,
-    "s": 882,
+    "v": 14,
+    "s": 933,
     "t": "se ne va",
     "a": "nayt, 3D"
    },
@@ -2361,7 +2361,7 @@
    },
    "[\"mi fido di te\",\"jovanotti\"]": {
     "v": 18,
-    "s": 1902,
+    "s": 1936,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
@@ -5577,7 +5577,7 @@
    },
    "m:2026-12|[\"mi fido di te\",\"jovanotti\"]": {
     "v": 7,
-    "s": 830,
+    "s": 863,
     "t": "Mi Fido Di Te",
     "a": "Jovanotti"
    },
@@ -5846,8 +5846,8 @@
     "a": "Cesare Cremonini"
    },
    "m:2026-12|[\"se ne va\",\"nayt, 3d\"]": {
-    "v": 5,
-    "s": 356,
+    "v": 6,
+    "s": 412,
     "t": "se ne va",
     "a": "nayt, 3D"
    },
