@@ -3374,8 +3374,8 @@
     "a": "Kid Yugi"
    },
    "[\"lullu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 4,
-    "s": 298,
+    "v": 5,
+    "s": 310,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -5978,8 +5978,8 @@
     "a": "Franco126"
    },
    "m:2026-12|[\"lullu - acoustic version\",\"nayt, 3d\"]": {
-    "v": 4,
-    "s": 320,
+    "v": 5,
+    "s": 338,
     "t": "Lullu - Acoustic Version",
     "a": "nayt, 3D"
    },
@@ -12890,14 +12890,14 @@
     "a": "MÃ¥neskin"
    },
    "[\"quel sorriso in volto\",\"modÃ \"]": {
-    "v": 4,
+    "v": 5,
     "s": 956,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modÃ \"]": {
-    "v": 4,
-    "s": 551,
+    "v": 5,
+    "s": 623,
     "t": "Quel sorriso in volto",
     "a": "ModÃ "
    },
@@ -14055,13 +14055,13 @@
    },
    "[\"quel sorriso in volto\",\"modà\"]": {
     "v": 5,
-    "s": 600,
+    "s": 664,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modà\"]": {
     "v": 5,
-    "s": 623,
+    "s": 687,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
