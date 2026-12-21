@@ -3560,8 +3560,8 @@
     "a": "frah quintale"
    },
    "[\"un'idea\",\"nayt, 3d\"]": {
-    "v": 11,
-    "s": 825,
+    "v": 12,
+    "s": 862,
     "t": "un'idea",
     "a": "nayt, 3D"
    },
@@ -4539,7 +4539,7 @@
    },
    "[\"autoritratto\",\"charlie charles, nayt\"]": {
     "v": 6,
-    "s": 838,
+    "s": 869,
     "t": "Autoritratto",
     "a": "Charlie Charles, nayt"
    },
@@ -5390,8 +5390,8 @@
     "a": "Kid Yugi"
    },
    "m:2026-12|[\"un'idea\",\"nayt, 3d\"]": {
-    "v": 6,
-    "s": 295,
+    "v": 7,
+    "s": 337,
     "t": "un'idea",
     "a": "nayt, 3D"
    },
@@ -6087,7 +6087,7 @@
    },
    "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
     "v": 3,
-    "s": 223,
+    "s": 254,
     "t": "Autoritratto",
     "a": "Charlie Charles, nayt"
    },
