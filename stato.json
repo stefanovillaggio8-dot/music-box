@@ -3848,8 +3848,8 @@
     "a": "nayt, 3D"
    },
    "[\"chic\",\"izi\"]": {
-    "v": 16,
-    "s": 1711,
+    "v": 17,
+    "s": 1736,
     "t": "Chic",
     "a": "Izi"
    },
@@ -5054,8 +5054,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"chic\",\"izi\"]": {
-    "v": 11,
-    "s": 1066,
+    "v": 12,
+    "s": 1094,
     "t": "Chic",
     "a": "Izi"
    },
@@ -13058,14 +13058,14 @@
     "a": "ModÃ "
    },
    "[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
-    "v": 5,
+    "v": 6,
     "s": 644,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andrÃ©\"]": {
-    "v": 5,
-    "s": 449,
+    "v": 6,
+    "s": 479,
     "t": "La guerra di Piero",
     "a": "Fabrizio De AndrÃ©"
    },
@@ -14223,13 +14223,13 @@
    },
    "[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 6,
-    "s": 451,
+    "s": 511,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
    "m:2026-12|[\"la guerra di piero\",\"fabrizio de andré\"]": {
     "v": 6,
-    "s": 479,
+    "s": 539,
     "t": "La guerra di Piero",
     "a": "Fabrizio De André"
    },
