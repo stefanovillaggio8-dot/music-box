@@ -6075,13 +6075,13 @@
    },
    "[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
     "v": 7,
-    "s": 605,
+    "s": 628,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
    "m:2026-12|[\"jovanotti - a te\",\"le tasche piene di sassi\"]": {
     "v": 7,
-    "s": 641,
+    "s": 665,
     "t": "Jovanotti - A Te",
     "a": "le tasche piene di sassi"
    },
@@ -15020,8 +15020,8 @@
     "a": "Måneskin"
    },
    "[\"nessuna\",\"luchè\"]": {
-    "v": 8,
-    "s": 878,
+    "v": 9,
+    "s": 903,
     "t": "Nessuna",
     "a": "Luchè"
    },
@@ -15254,8 +15254,8 @@
     "a": "Coez"
    },
    "m:2026-12|[\"nessuna\",\"luchè\"]": {
-    "v": 3,
-    "s": 152,
+    "v": 4,
+    "s": 183,
     "t": "Nessuna",
     "a": "Luchè"
    },
