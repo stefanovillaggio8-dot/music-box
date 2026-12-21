@@ -1598,8 +1598,8 @@
     "a": "Artie 5ive"
    },
    "[\"marte\",\"thasup\"]": {
-    "v": 14,
-    "s": 1123,
+    "v": 15,
+    "s": 1180,
     "t": "marte",
     "a": "thasup"
    },
@@ -2337,7 +2337,7 @@
    },
    "[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
     "v": 10,
-    "s": 1007,
+    "s": 1019,
     "t": "A Lei",
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
@@ -4754,8 +4754,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"marte\",\"thasup\"]": {
-    "v": 8,
-    "s": 599,
+    "v": 9,
+    "s": 662,
     "t": "marte",
     "a": "thasup"
    },
@@ -5865,7 +5865,7 @@
    },
    "m:2026-12|[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
     "v": 5,
-    "s": 365,
+    "s": 377,
     "t": "A Lei",
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
