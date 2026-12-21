@@ -16918,8 +16918,8 @@
     "a": "Rancore"
    },
    "[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
-    "v": 5,
-    "s": 328,
+    "v": 6,
+    "s": 376,
     "t": "A Lei",
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
@@ -18143,7 +18143,7 @@
    },
    "[\"ci nasci, ci muori\",\"nayt\"]": {
     "v": 1,
-    "s": 55,
+    "s": 66,
     "t": "Ci nasci, ci muori",
     "a": "nayt"
    },
@@ -18676,8 +18676,8 @@
     "a": "MadMan, nayt, Johnny Marsiglia"
    },
    "m:2026-12|[\"a lei\",\"papa v, nerissima serpe, fritu\"]": {
-    "v": 2,
-    "s": 86,
+    "v": 3,
+    "s": 140,
     "t": "A Lei",
     "a": "Papa V, Nerissima Serpe, Fritu"
    },
@@ -20727,6 +20727,12 @@
     "t": "Arricchiti (feat. GuÃ¨)",
     "a": "22simba, GuÃ¨"
    },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 47,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
+   },
    "[\"voglio di più\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20918,12 +20924,6 @@
     "s": 53,
     "t": "Arricchiti (feat. Guè)",
     "a": "22simba, Guè"
-   },
-   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 1,
-    "s": 35,
-    "t": "Ci nasci, ci muori",
-    "a": "nayt"
    }
   },
   "Emanuele": {
