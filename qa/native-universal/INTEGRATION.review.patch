@@ -1,0 +1,296 @@
+# QA review-only candidate, apply only to an isolated temporary checkout.
+--- a/cloud/musicbox-sync/worker.mjs
++++ b/cloud/musicbox-sync/worker.mjs
+@@ -1,3 +1,4 @@
++import { resolveYouTubeBatch } from "./resolver.mjs";
+ import {officialIncompetechProof,pinnedLicensedSource,pinnedLicensedProof,pinnedLicensedSeed} from "./licensed-audio-policy.mjs";
+ import {cloudOidcProfile,verifyCloudRun,isolatedLauncherIdentity} from "./github-cloud-oidc.mjs";
+ import {exactPilotEnabled,readExactPilot,pilotReservationKey,pilotReservationOpen,originalExactReservation,exactRecoveryEnabled,exactRecoveryEpoch,exactClaimGeneration,isExactLauncher,isExactSecondLease} from "./exact-cloud-pilot.mjs";
+@@ -159,6 +160,59 @@
+   return {data:{ok:true,id:job.id,plan:updated}};
+ }
+ const publicPlans=index=>index.map(p=>isLicensedPlan(p)?{...p,follow:p.follow===true}:p);
++// Local QA review seam. Not an HTTP action, no enqueue/publish grant.
++// In a deployed implementation this must run only in the authenticated DO,
++// using a trusted catalog binding, never a provider/config from the client.
++export async function stageUniversalReviewPlan({storage,profileScope,env,token,request,providers}){
++  if(env.UNIVERSAL_YOUTUBE_REVIEW_ONLY!=="enabled"||!request||
++     Object.keys(request).some(k=>!["profile","rights","links"].includes(k))||
++     request.rights!==true||request.profile!==profileScope||
++     !PROFILE.test(profileScope||""))throw Error("QA scope rejected");
++  const registry=profileTokens(env);
++  if(!Object.hasOwn(registry,profileScope)||!independentRecapProfile(registry,profileScope)||
++     !await secretMatch(token,registry[profileScope]))throw Error("QA scope rejected");
++  const observe=async()=>{
++    const s=await providers.catalogSnapshot(profileScope);
++    if(s?.profile!==profileScope||s.complete!==true||typeof s.revision!=="string"||!s.revision)
++      throw Error("Catalogo incompleto");
++    return s.revision;
++  };
++  const revision=await observe();
++  const result=await resolveYouTubeBatch({links:request.links,profile:profileScope,catalogRevision:revision},{
++    authenticatedProfile:profileScope,resolveRecording:providers.resolveRecording,
++    findAssets:providers.findAssets,resolveAuthorizedSource:providers.resolveAuthorizedSource});
++  const rows=result.map(r=>{
++    const base={position:r.position,videoId:r.videoId,catalogRevision:revision,universalAction:r.action};
++    if(r.action==="review")return {...base,unavailable:true,reason:r.reason};
++    const clean=cleanManualTrack(r.row,r.position);
++    if(!clean||clean.isrc!==r.row.isrc||clean.title!==r.row.title||
++      clean.album!==r.row.album||JSON.stringify(clean.artists)!==JSON.stringify(r.row.artists))
++      throw Error("Identità persa durante normalizzazione");
++    return {...clean,...base,recordingId:r.recordingId,...(r.action==="reuse"?
++      {reuseWitness:{trackId:r.trackId,sha256:r.sha256,bytes:r.bytes}}:{sourceWitness:r.sourceWitness})};
++  });
++  if(await observe()!==revision)throw Error("Revisione catalogo cambiata");
++  const fingerprint=await hash(JSON.stringify(["native-youtube-review/v1",profileScope,revision,rows]));
++  const id=fingerprint.slice(0,40);
++  return storage.transaction(async tx=>{
++    const existing=await tx.get(planKey(id));
++    if(existing){
++      if(existing.universalReviewOnly!==true||existing.fingerprint!==fingerprint||
++        existing.profile!==profileScope||existing.state!=="review-only")throw Error("Conflitto piano");
++      for(let page=0;page<Math.ceil(rows.length/6);page++)
++        if(JSON.stringify(await tx.get(rowKey(id,page)))!==JSON.stringify(rows.slice(page*6,page*6+6)))throw Error("Piano alterato");
++      return {plan:existing,existing:true};
++    }
++    const index=(await tx.get("plan-index"))||[];
++    if(index.length>=8)throw Error("Indice piani pieno");
++    const plan={id,title:"YouTube QA review",origin:"manual",state:"review-only",
++      total:rows.length,received:rows.length,created:Date.now(),published:0,review:0,follow:false,
++      universalReviewOnly:true,profile:profileScope,catalogRevision:revision,fingerprint};
++    for(let page=0;page<Math.ceil(rows.length/6);page++)await tx.put(rowKey(id,page),rows.slice(page*6,page*6+6));
++    await tx.put(planKey(id),plan);await tx.put("plan-index",[plan,...index]);
++    return {plan,existing:false};
++  });
++}
+ async function planRequest(tx,b,now){
+   const index=(await tx.get("plan-index"))||[];
+   const valid=typeof b.id==="string"&&planID.test(b.id);
+@@ -166,6 +220,7 @@
+     return {data:{ok:true,plans:publicPlans(index)}};
+   if(!valid)return {message:"Piano non valido",status:400};
+   let saved=await tx.get(planKey(b.id));
++  if(saved?.universalReviewOnly===true&&!["plan-read","plan-results"].includes(b.action))return {message:"Piano QA in sola revisione",status:409};
+   if(b.action==="plan-create"){
+     const origin=b.origin??"spotify",manual=origin==="manual",embed=origin==="spotify-embed",spotifyExport=origin==="spotify-export";
+     const ref=b.link==null?null:normalizeLink(b.link);
+--- /dev/null
++++ b/cloud/musicbox-sync/resolver.mjs
+@@ -0,0 +1,100 @@
++/** Review-only preflight. No HTTP, download, account mutation or queue writes. */
++const ID=/^[A-Za-z0-9_-]{11}$/;
++const HEX=/^[a-f0-9]{64}$/;
++const ISRC=/^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/;
++const profiles=new Set(['Ste','Diego','Emanuele','Damiano','Thomas']);
++const hosts=new Set(['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com','youtu.be']);
++const safeText=(s,max=180)=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=max&&!/[\u0000-\u001f\u007f<>]/.test(s);
++const positive=n=>Number.isSafeInteger(n)&&n>0;
++const same=(a,b)=>a===b;
++const equalArtists=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>same(x,b[i]));
++const validDuration=n=>positive(n)&&n<=86400000;
++function publicHttps(s){
++  if(typeof s!=='string')return null;
++  try {const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u:null;}catch{return null;}
++}
++export function parseYouTubeId(raw){
++  const u=publicHttps(raw);
++  if(!u||u.hash||!hosts.has(u.hostname))throw Error('invalid YouTube URL');
++  let id;
++  if(u.hostname==='youtu.be'){id=u.pathname.slice(1);if(u.searchParams.has('v'))throw Error('ambiguous video');}
++  else if(u.pathname==='/watch'&&u.searchParams.getAll('v').length===1)id=u.searchParams.get('v');
++  else throw Error('individual video required');
++  if(!ID.test(id||''))throw Error('invalid video identifier');
++  return id;
++}
++function validTrack(t,id,revision){
++  return t?.verified===true&&t.videoId===id&&t.catalogRevision===revision&&safeText(t.recordingId,128)&&safeText(t.title)&&
++    Array.isArray(t.artists)&&t.artists.length>0&&t.artists.length<=12&&t.artists.every(a=>safeText(a,80))&&
++    typeof t.album==='string'&&t.album.length<=160&&(!t.album||safeText(t.album,160))&&validDuration(t.durationMs)&&
++    ISRC.test(t.isrc||'');
++}
++function validAsset(a,t,profile,revision){
++  return a?.verified===true&&a.visible===true&&a.profile===profile&&a.recordingId===t.recordingId&&a.revision===revision&&
++    /^b-track-[1-9][0-9]{0,9}$/.test(a.trackId||'')&&HEX.test(a.sha256||'')&&positive(a.bytes)&&
++    same(a.title,t.title)&&equalArtists(a.artists,t.artists)&&same(a.isrc,t.isrc)&&same(a.album,t.album)&&same(a.durationMs,t.durationMs);
++}
++function validSource(s,t){
++  const u=publicHttps(s?.downloadUrl), p=publicHttps(s?.sourceUrl);
++  const by=/^CC-BY-(3\.0|4\.0)$/.exec(s?.license||'');
++  const license=by?'https://creativecommons.org/licenses/by/'+by[1]+'/':s?.license==='CC0-1.0'?'https://creativecommons.org/publicdomain/zero/1.0/':null;
++  return !!u&&!!p&&!/(^|\.)youtube\.com$|(^|\.)youtu\.be$|(^|\.)googlevideo\.com$/.test(u.hostname)&&
++    /\.(?:mp3|wav|flac|ogg|m4a|opus)$/i.test(u.pathname)&&
++    s?.verified===true&&s.recordingId===t.recordingId&&HEX.test(s.sha256||'')&&positive(s.bytes)&&license!==null&&
++    s.licenseUrl===license&&(!by||safeText(s.credit,500));
++}
++/**
++ * Providers MUST be trusted authenticated native QA server-side adapters, not
++ * browser-supplied data. verified marks already checked proof (not a claim
++ * this module can establish). A snapshot revision is mandatory. Missing or
++ * conflicting evidence fails closed. Returns proposed actions, not receipts;
++ * native authorization and checks must run again immediately before use.
++ */
++export async function resolveYouTubeBatch({links,profile,catalogRevision},deps){
++  if(!Array.isArray(links)||links.length<1||links.length>2200||!(deps?.authenticatedProfile===profile||profiles.has(profile))||!safeText(catalogRevision,128))throw Error('invalid batch scope');
++  if(typeof deps?.resolveRecording!=='function'||typeof deps.findAssets!=='function'||typeof deps.resolveAuthorizedSource!=='function')throw Error('missing trusted provider');
++  const ids=links.map(parseYouTubeId); // validate full batch before any reads
++  const out=[],memo=new Map(),recordingMemo=new Map();
++  for(let i=0;i<ids.length;i++){
++    const videoId=ids[i],position=i+1;
++    let action=memo.get(videoId);
++    if(!action) {
++      action=await resolveOne(videoId,profile,catalogRevision,deps,recordingMemo);
++      memo.set(videoId,action);
++    }
++    const emitted=structuredClone({...action,position,videoId,profile,catalogRevision});
++    out.push(emitted);
++    if(deps.onResult)await deps.onResult(structuredClone(emitted));
++  }
++  return out;
++}
++async function resolveOne(id,profile,revision,deps,recordingMemo){
++  const review=reason=>({action:'review',reason});
++  try {
++    const t=await deps.resolveRecording(id,{profile,revision});
++    if(!validTrack(t,id,revision))return review('recording-unverified');
++    const signature=JSON.stringify([t.title,t.artists,t.album,t.durationMs,t.isrc]);
++    const prior=recordingMemo.get(t.recordingId);
++    if(prior)return prior.signature===signature?prior.action:review('identity-conflict');
++    const action=await resolveExact(t,profile,revision,deps);
++    recordingMemo.set(t.recordingId,{signature,action});
++    return action;
++  }catch{return review('lookup-uncertain');}
++}
++async function resolveExact(t,profile,revision,deps){
++  const review=reason=>({action:'review',reason});
++  try {
++    const assets=await deps.findAssets(t.recordingId,{profile,revision});
++    if(!Array.isArray(assets))return review('lookup-uncertain');
++    if(assets.length){
++      if(assets.length!==1||!validAsset(assets[0],t,profile,revision))return review('catalogue-conflict');
++      const a=assets[0];
++      return {action:'reuse',recordingId:t.recordingId,trackId:a.trackId,sha256:a.sha256,bytes:a.bytes,row:{title:t.title,artists:t.artists,album:t.album,durationMs:t.durationMs,isrc:t.isrc,origin:'manual'}};
++    }
++    const s=await deps.resolveAuthorizedSource(t,{profile,revision});
++    if(!validSource(s,t))return review('source-unverified');
++    return {action:'native-manual',recordingId:t.recordingId,
++      row:{title:t.title,artists:t.artists,album:t.album,durationMs:t.durationMs,isrc:t.isrc,origin:'manual'},
++      sourceWitness:{sha256:s.sha256,bytes:s.bytes,license:s.license,licenseUrl:s.licenseUrl,sourceUrl:s.sourceUrl,credit:s.credit||''}};
++  }catch{return review('lookup-uncertain');}
++}
+--- /dev/null
++++ b/cloud/musicbox-sync/resolver.test.mjs
+@@ -0,0 +1,70 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {resolveYouTubeBatch,parseYouTubeId} from './resolver.mjs';
++const a='A1234567890', b='B1234567890';
++const url=id=>'https://www.youtube.com/watch?v='+id;
++const hash='1'.repeat(64), h2='2'.repeat(64);
++const track=(id=a)=>({videoId:id,recordingId:id===a?'recording-A':'recording-B',title:id===a?'Titolo A':'Titolo B',artists:['Autore'],album:'Album',durationMs:120000,isrc:'ITABC2600001',catalogRevision:'rev-1',verified:true});
++const asset=(t=track(),profile='Ste')=>({recordingId:t.recordingId,profile,trackId:'b-track-42',sha256:hash,bytes:1000,verified:true,visible:true,revision:'rev-1',title:t.title,artists:t.artists,durationMs:t.durationMs,isrc:t.isrc,album:t.album});
++const ctx={profile:'Ste',catalogRevision:'rev-1'};
++const batch=(links,overrides={})=>resolveYouTubeBatch({links,...ctx,...overrides},{
++  resolveRecording:async id=>track(id),
++  findAssets:async id=>id==='recording-A'?[asset()]:[],
++  resolveAuthorizedSource:async t=>({recordingId:t.recordingId,verified:true,sha256:h2,bytes:1000,
++    downloadUrl:'https://example.org/song.mp3',license:'CC-BY-4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',sourceUrl:'https://example.org/song',credit:'Artist'}),
++  ...overrides.deps
++});
++test('accepts known public video URLs as identifiers, rejects misleading links',()=>{
++  assert.equal(parseYouTubeId(url(a)),a);
++  assert.equal(parseYouTubeId('https://youtu.be/'+a+'?si=example'),a);
++  for(const u of ['http://youtube.com/watch?v='+a,'https://youtube.com.evil/watch?v='+a,'https://youtube.com/watch?v='+a+'&v='+b,'https://youtube.com@evil.example/watch?v='+a,'https://www.youtube.com/playlist?list=X','https://youtube.com:444/watch?v='+a])assert.throws(()=>parseYouTubeId(u));
++});
++test('A B A preserves position; exact existing audio before authorized source',async()=>{
++  let sourceCalls=0, events=[];
++  const r=await batch([url(a),url(b),url(a)],{deps:{resolveAuthorizedSource:async t=>{sourceCalls++;return {recordingId:t.recordingId,verified:true,sha256:h2,bytes:9,downloadUrl:'https://example.org/b.mp3',license:'CC0-1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',sourceUrl:'https://example.org/b'};},onResult:x=>events.push(x.position)}});
++  assert.deepEqual(r.map(x=>[x.position,x.action]),[[1,'reuse'],[2,'native-manual'],[3,'reuse']]);
++  assert.equal(r[0].trackId,r[2].trackId);assert.equal(sourceCalls,1);assert.deepEqual(events,[1,2,3]);assert.equal(r[1].row.origin,'manual');
++});
++test('same recording but unverified, hidden, mismatched digest evidence or foreign profile blocks with no fallback',async()=>{
++  let calls=0;
++  for(const bad of [{verified:false},{profile:'Diego'},{visible:false},{revision:'stale'},{isrc:'ITABC2600002'},{album:'Remaster'},{sha256:'bad'}]){
++    const r=await batch([url(a)],{deps:{findAssets:async()=>[{...asset(),...bad}],resolveAuthorizedSource:async()=>{calls++;return null;}}});
++    assert.equal(r[0].action,'review');assert.equal(r[0].reason,'catalogue-conflict');
++  }
++  assert.equal(calls,0);
++});
++test('metadata insufficient or unverified refuses download',async()=>{
++  const r=await batch([url(a)],{deps:{resolveRecording:async()=>({...track(),durationMs:0}),resolveAuthorizedSource:async()=>assert.fail()}});
++  assert.equal(r[0].action,'review');
++});
++test('video is not an authorized audio source',async()=>{
++  const r=await batch([url(b)],{deps:{resolveAuthorizedSource:async t=>({recordingId:t.recordingId,verified:true,sha256:h2,bytes:1000,downloadUrl:url(b),license:'CC0-1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',sourceUrl:url(b)})}});
++  assert.equal(r[0].action,'review');
++});
++test('conflicting exact candidates cannot silently choose one',async()=>{
++  const r=await batch([url(a)],{deps:{findAssets:async()=>[asset(),{...asset(),trackId:'b-track-43',sha256:h2}]}});
++  assert.equal(r[0].action,'review');
++});
++test('no file/download calls after uncertain provider or stale snapshot',async()=>{
++  let calls=0;
++  const r=await batch([url(a)],{deps:{findAssets:async()=>{throw Error('timeout')},resolveAuthorizedSource:async()=>{calls++;return null;}}});
++  assert.equal(r[0].reason,'lookup-uncertain');assert.equal(calls,0);
++});
++test('two links identifying same recording share one source resolution without losing positions',async()=>{
++  let calls=0;
++  const r=await batch([url(a),url(b)],{deps:{
++    resolveRecording:async id=>({...track(a),videoId:id}),
++    findAssets:async()=>[],
++    resolveAuthorizedSource:async t=>{calls++;return {recordingId:t.recordingId,verified:true,sha256:h2,bytes:9,downloadUrl:'https://example.org/b.mp3',license:'CC0-1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',sourceUrl:'https://example.org/b'};}
++  }});
++  assert.equal(calls,1);assert.deepEqual(r.map(x=>[x.position,x.recordingId]),[[1,'recording-A'],[2,'recording-A']]);
++});
++test('same canonical ID but different album, recording evidence is not merged',async()=>{
++  const r=await batch([url(a),url(b)],{deps:{resolveRecording:async id=>({...track(a),videoId:id,album:id===a?'Album':'Remaster'})}});
++  assert.equal(r[0].action,'reuse');assert.equal(r[1].reason,'identity-conflict');
++});
++test('all invalid link validation precedes any provider read',async()=>{
++  let called=0;
++  await assert.rejects(batch([url(a),'https://evil.example/x'],{deps:{resolveRecording:async()=>{called++;}}}));
++  assert.equal(called,0);
++});
+--- /dev/null
++++ b/cloud/musicbox-sync/native-stage.test.mjs
+@@ -0,0 +1,18 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import * as native from './worker.mjs';
++const A='AAAAAAAAAAA',B='BBBBBBBBBBB',C='CCCCCCCCCCC';
++const url=id=>'https://youtu.be/'+id;
++const profile='Andrea G.', token='qa-fixture-'+ 'x'.repeat(48);
++const env={UNIVERSAL_YOUTUBE_REVIEW_ONLY:'enabled',PROFILE_TOKENS:JSON.stringify({[profile]:token,Ste:'qa-fixture-'+ 's'.repeat(48)})};
++function fixture(){const data=new Map();const storage={async transaction(fn){const copy=new Map(structuredClone([...data]));const result=await fn({get:async k=>structuredClone(copy.get(k)),put:async(k,v)=>copy.set(k,structuredClone(v)),delete:async k=>copy.delete(k)});data.clear();for(const [k,v] of copy)data.set(k,v);return result}};return {data,storage,queue:new native.SyncQueue({id:{name:profile},storage},env)}}
++const track=(id)=>({videoId:id,recordingId:id===C?A:id,title:id===B?'B':'A',artists:['Autore QA'],album:'Album',durationMs:1000,isrc:id===B?'ITABC2600002':'ITABC2600001',catalogRevision:'rev-1',verified:true});
++function deps(extra={}){return {catalogSnapshot:async()=>({profile,revision:'rev-1',complete:true}),resolveRecording:async id=>track(id),findAssets:async id=>id===A?[{...track(A),revision:'rev-1',profile,verified:true,visible:true,trackId:'b-track-42',sha256:'1'.repeat(64),bytes:123}]:[],resolveAuthorizedSource:async t=>({recordingId:t.recordingId,verified:true,sha256:'2'.repeat(64),bytes:456,downloadUrl:'https://example.org/a.wav',license:'CC0-1.0',licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',sourceUrl:'https://example.org/audio'}),...extra}}
++const request={profile,rights:true,links:[url(A),url(B),url(C),url(A)]};
++async function stage(f,requestOverride={},extra={},auth=token){return native.stageUniversalReviewPlan({storage:f.storage,profileScope:profile,env,token:auth,request:{...request,...requestOverride},providers:deps(extra)})}
++async function command(f,b){let r=await f.queue.fetch(new Request('https://queue.internal/',{method:'POST',body:JSON.stringify({profile,...b})}));return [r.status,await r.json()]}
++test('native plan retains exact order, aliases and witnessed metadata for future profile',async()=>{const f=fixture();const p=await stage(f);assert.equal(p.plan.state,'review-only');assert.equal(p.plan.total,4);let [status,r]=await command(f,{action:'plan-read',id:p.plan.id,page:0});assert.equal(status,200);assert.deepEqual(r.tracks.map(t=>[t.position,t.videoId,t.recordingId,t.universalAction]),[[1,A,A,'reuse'],[2,B,B,'native-manual'],[3,C,A,'reuse'],[4,A,A,'reuse']]);assert.equal(r.tracks[1].sourceWitness.sha256,'2'.repeat(64));assert.equal(r.tracks[0].reuseWitness.trackId,'b-track-42');assert.equal(f.data.has('v1'),false)});
++test('native stage cannot be queued and repeats are idempotent',async()=>{const f=fixture();const p=await stage(f);let q=await stage(f);assert.equal(p.plan.id,q.plan.id);assert.equal(f.data.get('plan-index').length,1);assert.equal((await command(f,{action:'batch-queue',id:p.plan.id,rights:true}))[0],404);assert.equal(f.data.has('v1'),false);assert.equal((await command(f,{action:'plan-write',id:p.plan.id,page:0,tracks:[{}, {}, {}, {}]}))[0],409)});
++test('auth and consent checked before provider, no client evidence',async()=>{for(const r of [{rights:false},{profile:'Ste'},{sourceWitness:{verified:true}}]){const f=fixture();await assert.rejects(stage(f,r,{catalogSnapshot:()=>assert.fail('provider called')}));assert.equal(f.data.size,0)}const f=fixture();await assert.rejects(stage(f,{}, {catalogSnapshot:()=>assert.fail('provider called')},'bad'));assert.equal(f.data.size,0)});
++test('partial catalog and revision movement prevent staging; no native plan',async()=>{let f=fixture();await assert.rejects(stage(f,{}, {catalogSnapshot:async()=>({profile,revision:'rev-1',complete:false})}));assert.equal(f.data.size,0);let n=0;await assert.rejects(stage(f,{}, {catalogSnapshot:async()=>({profile,revision:++n===1?'rev-1':'rev-2',complete:true})}));assert.equal(f.data.size,0)});
++test('review stays in original slot and cannot silently become source download',async()=>{const f=fixture();const p=await stage(f,{}, {resolveRecording:async id=>id===B?null:track(id)});const [,r]=await command(f,{action:'plan-read',id:p.plan.id,page:0});assert.equal(r.tracks[1].universalAction,'review');assert.equal(r.tracks[1].unavailable,true);assert.equal(r.tracks[2].position,3)});
+--- /dev/null
++++ b/qa/native-universal/INTEGRATION.md
+@@ -0,0 +1,20 @@
++# Handoff di ritorno — Music Box, 21 dicembre 2026
++
++Ramo del pilota ChatGPT `qa/universal-youtube-isolated-20261221`: fixture congelata, non servizio da installare. Handoff letto (blob b3b13aa879777126d41d7bd159223c840809a49b). Non unire il publisher Python al convertitore.
++
++## Canonico
++Base nativa GitHub main osservata: 1bb1bee0370c40d8226210868e50c11dcb48677f.
++Worker originale: blob 34f5de40df77eb49e82276ea277f156fea8057fe.
++Runner originale: blob 37c76d245c3040a083c5a52825265a4867487803.
++Checkpoint cloud preflight GianMarlon: MusicBox_YouTube_Resolution_QA_20261221.zip (SHA-256 80d6a671cd0ed7a2b938c337f5bb15f0b4f487f2e2c98e9467cd8053067e27f5).
++
++## Integrazione verificata
++Patch sul codice **nativo**, non sul pilota Python: stageUniversalReviewPlan usa autentica verifica Bearer e registry PROFILE_TOKENS, formato chiavi/pagine native, transazione del piano, lettura tramite SyncQueue.fetch / plan-read. Registro dinamico: fixture Andrea G. autorizzata, non elenco hardcoded e nessuna nuova credenziale. Preflight legato al profilo e alla revisione, conserva videoId, recordingId, sourceWitness o reuseWitness e tutte le posizioni, comprese review e A-B-A/alias. Match incompleti non diventano download. Ripetizione identica idempotente; un piano alterato non viene accettato. Scrittura soltanto in memoria nei test. Nessun HTTP pubblico nuovo: funzione interna chiamabile da un futuro binding autenticato. Stato **review-only**, non ready: batch-queue fallisce, plan-write/follow/remove bloccati, nessuna ricevuta inventata, nessun job. Non installare né distribuire questa patch; manca il collegamento al provider autorevole e il rilascio del nuovo contratto nel runner effettivo.
++
++## Come riprodurre
++In copia temporanea isolata del checkout al commit base, controllare il blob Git di worker.mjs. Applicare native-review-worker.patch solo alla copia e copiare resolver.mjs e i due test nella stessa directory cloud/musicbox-sync. Eseguire `node --test cloud/musicbox-sync/native-stage.test.mjs cloud/musicbox-sync/resolver.test.mjs`. Non avviare runner.mjs (URL produzione fisso). Non effettuare push, deploy, install, né usare token reali per questi test.
++
++15 test passati: 5 nuove integrazioni, 10 regressioni del precedente risolutore. Red dimostra assenza dello stage. Test su memoria transazionale/fixture, non Cloudflare DO live. I 9 test del pilota Python restano fixture documentate, non ripetuti. Il pilot reale QEMU e le ricevute precedenti restano acquisiti.
++
++## Prossimo passo condiviso, senza duplicare lavoro
++ChatGPT: mantenere fixture/UI prototipo e prove audio/copertine, non sviluppare un nuovo runner. GianMarlon: collegare la UI di lotto già prevista al provider autenticato e alla stessa pipeline nativa. Far passare la prova sorgente dal piano al runner protetto sotto lease; verificare revisione aggiornata e byte SHA-256 prima della conversione; reuse con prova e readback, nessuna scrittura dal client; recovery tramite publisher-recover prima di un nuovo invio. In caso di ricevuta incerta o perdita lease non reinviare. Non usare il normalizzatore di righe manuali ordinario per accettare prove fornite dal browser. Verificare anche la gestione copertina separatamente. La patch è una preparazione concreta del contratto, non autorizza alcuna conversione live, nessuna coda attiva e non prova l'intero flusso. Il PC resta spento; quando riacceso, integrare nel checkpoint esatto QA Windows dopo confronto e chiedere i consensi separati pilot/UAC. Nessun Spotify API, nessuna modifica produzione o MusicBoxSync, zero costi.
