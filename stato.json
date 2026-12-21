@@ -2535,7 +2535,7 @@
    },
    "[\"sogni appesi\",\"ultimo\"]": {
     "v": 12,
-    "s": 1306,
+    "s": 1341,
     "t": "Sogni Appesi",
     "a": "Ultimo"
    },
@@ -4538,8 +4538,8 @@
     "a": "nayt"
    },
    "[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 5,
-    "s": 797,
+    "v": 6,
+    "s": 838,
     "t": "Autoritratto",
     "a": "Charlie Charles, nayt"
    },
@@ -4767,7 +4767,7 @@
    },
    "m:2026-12|[\"sogni appesi\",\"ultimo\"]": {
     "v": 10,
-    "s": 888,
+    "s": 923,
     "t": "Sogni Appesi",
     "a": "Ultimo"
    },
@@ -6086,8 +6086,8 @@
     "a": "le tasche piene di sassi"
    },
    "m:2026-12|[\"autoritratto\",\"charlie charles, nayt\"]": {
-    "v": 2,
-    "s": 175,
+    "v": 3,
+    "s": 223,
     "t": "Autoritratto",
     "a": "Charlie Charles, nayt"
    },
