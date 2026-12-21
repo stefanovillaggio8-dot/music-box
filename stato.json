@@ -3219,7 +3219,7 @@
    },
    "[\"il giorno che aspettavo\",\"ultimo\"]": {
     "v": 7,
-    "s": 1009,
+    "s": 1014,
     "t": "IL GIORNO CHE ASPETTAVO",
     "a": "Ultimo"
    },
@@ -5787,7 +5787,7 @@
    },
    "m:2026-12|[\"il giorno che aspettavo\",\"ultimo\"]": {
     "v": 6,
-    "s": 546,
+    "s": 552,
     "t": "IL GIORNO CHE ASPETTAVO",
     "a": "Ultimo"
    },
@@ -14054,14 +14054,14 @@
     "a": "Måneskin"
    },
    "[\"quel sorriso in volto\",\"modà\"]": {
-    "v": 4,
-    "s": 533,
+    "v": 5,
+    "s": 600,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
    "m:2026-12|[\"quel sorriso in volto\",\"modà\"]": {
-    "v": 4,
-    "s": 551,
+    "v": 5,
+    "s": 623,
     "t": "Quel sorriso in volto",
     "a": "Modà"
    },
