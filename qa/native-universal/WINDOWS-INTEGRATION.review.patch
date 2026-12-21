@@ -1,0 +1,288 @@
+# QA Windows review patch; only against pinned QA checkout, not main or installed service.
+diff --git a/cloud/musicbox-sync/native-youtube-exact-qa.mjs b/cloud/musicbox-sync/native-youtube-exact-qa.mjs
+index e96081f..d23f912 100644
+--- a/cloud/musicbox-sync/native-youtube-exact-qa.mjs
++++ b/cloud/musicbox-sync/native-youtube-exact-qa.mjs
+@@ -32,12 +32,19 @@ export async function resolveExactQa(env,profile,videoId){
+  const url=httpsFile(s.url,'https://upload.wikimedia.org','/wikipedia/commons/'),sourceUrl=httpsFile(s.sourceUrl,'https://commons.wikimedia.org','/wiki/File:');
+  if(!url||!sourceUrl)return null;
+  const source={url,sourceUrl,sha1:s.sha1,license:s.license,licenseUrl:licenseUrls[s.license],credit:s.credit.trim()};
++ // Enhanced universal witness is optional only for pre-existing frozen QA pins.
++ // If present, both fields must be valid; revision binds all source fields.
++ const enhanced=Object.hasOwn(s,'sha256')||Object.hasOwn(s,'bytes');
++ if(enhanced){
++   if(!/^[a-f0-9]{64}$/.test(s.sha256||'')||!Number.isSafeInteger(s.bytes)||s.bytes<512||s.bytes>=25*1024*1024)return null;
++   source.sha256=s.sha256;source.bytes=s.bytes;
++ }
+  const row={videoId,recordingId:x.recordingId.trim(),title:x.title.trim(),artists:x.artists.map(a=>a.trim()),album:x.album?.trim()||'',durationMs:x.durationMs};
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([profile,row,source])));
+  const revision=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  return {...row,revision,source};
+ }
+-export function exactQaPublic({source,...row}){return row;}
++export function exactQaPublic({source,...row}){return {...row,...(source?.sha256?{sourceWitness:{sha256:source.sha256,bytes:source.bytes,sha1:source.sha1,license:source.license,licenseUrl:source.licenseUrl,sourceUrl:source.sourceUrl,credit:source.credit}}:{})};}
+ export async function readExactQaPin(env,profile,pin){
+  if(!pin||Object.keys(pin).sort().join(',')!=='revision,videoId')return null;
+  const proof=await resolveExactQa(env,profile,pin.videoId);
+diff --git a/cloud/musicbox-sync/runner.mjs b/cloud/musicbox-sync/runner.mjs
+index 7041923..bb246b7 100644
+--- a/cloud/musicbox-sync/runner.mjs
++++ b/cloud/musicbox-sync/runner.mjs
+@@ -1,3 +1,4 @@
++import {sourceWitnessMatches} from './native-youtube-source-witness.mjs';
+ import { setPriority } from "node:os";
+ import { createHash } from "node:crypto";
+ import { mkdir, readFile, writeFile, rename, stat, statfs, unlink } from "node:fs/promises";
+@@ -168,13 +169,13 @@ async function downloadAndPublish(profile,job){
+       if(!(await stat(source).catch(()=>null))?.size){
+         await requireSpace(2*MAX);
+         const body=await readAudio(link,ctl.signal);
+-        if(m.sha1&&createHash("sha1").update(body).digest("hex")!==m.sha1)
++        if(m.sha1&&!sourceWitnessMatches(body,m))
+           throw fail("Il file non coincide con la revisione autorizzata.",true);
+         if(ctl.signal.aborted)throw fail("Invio sospeso",true);
+         await requireSpace(body.length+MAX);
+         await writeFile(source+".tmp",body,{flush:true});await rename(source+".tmp",source);
+       }
+-      if(m.sha1&&createHash("sha1").update(await readFile(source)).digest("hex")!==m.sha1){
++      if(m.sha1&&!sourceWitnessMatches(await readFile(source),m)){
+         await unlink(source).catch(()=>{});
+         throw fail("Il file temporaneo non coincide con la fonte autorizzata.",true);
+       }
+@@ -292,7 +293,7 @@ async function downloadAndPublish(profile,job){
+             batch.tracks.length!==batch.results.length||!batch.tracks.length)throw fail("Lista indipendente non valida");
+         const exactPage=batch.plan.origin==="youtube-exact-qa";
+         const preparedByPosition=new Map();
+-        const idFor=t=>sha(JSON.stringify([t.title,t.artists,t.durationMs,t.album||"",t.isrc||"",...(exactPage?[t.recordingId,t.source?.sha1]:[])]));
++        const idFor=t=>sha(JSON.stringify([t.title,t.artists,t.durationMs,t.album||"",t.isrc||"",...(exactPage?[t.recordingId,t.source?.sha1,...(t.source?.sha256?[t.source.sha256]:[])]:[])]));
+         const prefixFor=t=>base+"-"+t.position+(exactPage?"-"+t.revision.slice(0,20):"");
+         const licensed=t=>{
+           const x=t?.source;
+@@ -305,7 +306,7 @@ async function downloadAndPublish(profile,job){
+              (by&&(typeof x.credit!=="string"||!x.credit.trim()||x.credit.length>500||/[\u0000-\u001f\u007f<>]/.test(x.credit)))||
+              !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:[^?#]+$/.test(x.sourceUrl||""))return null;
+           return {...t,total:batch.plan.total,license:x.license,licenseUrl,sourceUrl:x.sourceUrl,credit:x.credit||"",
+-            changes:"Converted to MP3",exactQa:true,sha1:x.sha1.toLowerCase()};
++            changes:"Converted to MP3",exactQa:true,sha1:x.sha1.toLowerCase(),...(Object.hasOwn(x,"sha256")||Object.hasOwn(x,"bytes")?{sha256:x.sha256,bytes:x.bytes}:{})};
+         };
+         function prefetch(t){
+           if(!t||preparedByPosition.has(t.position)||completed[idFor(t)]||inFlightPrep.size>=2)return;
+@@ -364,7 +365,7 @@ async function downloadAndPublish(profile,job){
+               }
+             }
+           }
+-          const identity=sha(JSON.stringify([track.title,track.artists,track.durationMs,track.album||"",track.isrc||"",...(exact?[track.recordingId,track.source.sha1]:[])]));
++          const identity=sha(JSON.stringify([track.title,track.artists,track.durationMs,track.album||"",track.isrc||"",...(exact?[track.recordingId,track.source.sha1,...(track.source.sha256?[track.source.sha256]:[])]:[])]));
+           // Exact repeated metadata in this same profile/batch denotes the same
+           // recording after a unique licensed match. Keep both playlist positions,
+           // but never send a second MP3 with a different positional ID3 tag.
+@@ -408,7 +409,7 @@ async function downloadAndPublish(profile,job){
+                 const attribution={license:source.license,licenseUrl:expected,sourceUrl:source.sourceUrl,
+                   credit:source.credit||"",changes:"Converted to MP3"};
+                 finished=await publishTrack(prefix,source.url,track.artists.join(", ")+" - "+track.title,
+-                  {...track,total:batch.plan.total,...attribution,exactQa:exact,sha1:source.sha1.toLowerCase()},track.position,preparedByPosition.get(track.position));
++                  {...track,total:batch.plan.total,...attribution,exactQa:exact,sha1:source.sha1.toLowerCase(),...(exact&&(Object.hasOwn(source,"sha256")||Object.hasOwn(source,"bytes"))?{sha256:source.sha256,bytes:source.bytes}:{})},track.position,preparedByPosition.get(track.position));
+                 if(finished.delivery.trackId)result={state:"published",trackId:finished.delivery.trackId,
+                   detail:exact?"Fonte esatta "+source.license+" · accettata":"Fonte "+source.license+" · affidabilità "+source.confidence+"/100 · accettato",attribution};
+               }catch(e){
+diff --git a/cloud/musicbox-sync/native-youtube-source-witness.mjs b/cloud/musicbox-sync/native-youtube-source-witness.mjs
+new file mode 100644
+index 0000000..826d7a0
+--- /dev/null
++++ b/cloud/musicbox-sync/native-youtube-source-witness.mjs
+@@ -0,0 +1,9 @@
++import {createHash} from 'node:crypto';
++const hex=/^[a-f0-9]{64}$/;
++export function sourceWitnessMatches(bytes,source){
++ if(!(bytes instanceof Uint8Array)||!/^[a-f0-9]{40}$/.test(source?.sha1||'')||
++    createHash('sha1').update(bytes).digest('hex')!==source.sha1)return false;
++ const enhanced=Object.hasOwn(source,'sha256')||Object.hasOwn(source,'bytes');
++ return !enhanced||hex.test(source.sha256||'')&&Number.isSafeInteger(source.bytes)&&source.bytes===bytes.length&&
++   createHash('sha256').update(bytes).digest('hex')===source.sha256;
++}
+\ No newline at end of file
+diff --git a/native-youtube-batch.mjs b/native-youtube-batch.mjs
+index fa26f93..ad7b8de 100644
+--- a/native-youtube-batch.mjs
++++ b/native-youtube-batch.mjs
+@@ -27,7 +27,10 @@ export async function submitAuthorizedYoutubeBatch({profile,title,references,cre
+    // recordings would collapse into the same work item.
+    if(earlier&&earlier!==proof.recordingId)throw Error('Distinct recordings share native metadata');
+    byMetadata.set(metadata,proof.recordingId);
+-   verified.set(id,{track,recordingId:proof.recordingId,revision:proof.revision});
++      if(proof.sourceWitness!==undefined&&(!digestPattern.test(proof.sourceWitness?.sha256||"")||
++      !Number.isSafeInteger(proof.sourceWitness.bytes)||proof.sourceWitness.bytes<512||proof.sourceWitness.bytes>=25*1024*1024))
++     throw Error('Provenienza audio non verificata');
++   verified.set(id,{track,recordingId:proof.recordingId,revision:proof.revision,sourceWitness:proof.sourceWitness});
+  }
+  const tracks=positions.map(videoId=>({videoId,revision:verified.get(videoId).revision}));
+  const total=tracks.length, safeTitle=title.trim();
+@@ -43,12 +46,18 @@ export async function submitAuthorizedYoutubeBatch({profile,title,references,cre
+  // Verify already durable pages before resuming; job ID alone does not prove
+  // the saved positions and source revisions match the approved paste.
+  const received=plan.received;
++ const witnessMatches=(r,pin)=>{
++   const proof=verified.get(pin.videoId),w=proof.sourceWitness;
++   if(!w)return r.sourceWitness===undefined;
++   const keys=['sha256','bytes','sha1','license','licenseUrl','sourceUrl','credit'];
++   return r.recordingId===proof.recordingId&&r.sourceWitness&&keys.every(k=>r.sourceWitness[k]===w[k]);
++ };
+  for(let offset=0;offset<received;offset+=pageSize){
+    const saved=await invoke('plan-read',{id,page:offset/pageSize});
+    validate(saved.plan);
+    const expected=tracks.slice(offset,Math.min(offset+pageSize,received));
+    if(!Array.isArray(saved.tracks)||saved.tracks.length!==expected.length||
+-      saved.tracks.some((r,i)=>r.position!==offset+i+1||r.videoId!==expected[i].videoId||r.revision!==expected[i].revision))
++      saved.tracks.some((r,i)=>r.position!==offset+i+1||r.videoId!==expected[i].videoId||r.revision!==expected[i].revision||!witnessMatches(r,expected[i])))
+      throw Error('Ordine o provenienza delle posizioni salvate non verificabili; nessun ulteriore invio.');
+  }
+  while(plan.received<total){
+@@ -56,6 +65,16 @@ export async function submitAuthorizedYoutubeBatch({profile,title,references,cre
+    plan=validate((await invoke('plan-write',{id,page:offset/pageSize,tracks:tracks.slice(offset,offset+pageSize)})).plan);
+    if(plan.received!==Math.min(offset+pageSize,total))throw Error('Avanzamento inatteso della coda QA; riprova dopo la verifica delle posizioni.');
+  }
++ // Verify newly written native pages too: a successful plan-write is not a
++ // readback of source witness, position or recording identity.
++ for(let offset=received;offset<total;offset+=pageSize){
++   const saved=await invoke('plan-read',{id,page:offset/pageSize});validate(saved.plan);
++   const expected=tracks.slice(offset,offset+pageSize);
++   if(!Array.isArray(saved.tracks)||saved.tracks.length!==expected.length||
++      saved.tracks.some((r,i)=>r.position!==offset+i+1||r.videoId!==expected[i].videoId||
++        r.revision!==expected[i].revision||!witnessMatches(r,expected[i])))
++     throw Error('Ordine o provenienza delle nuove posizioni non verificabili; nessun invio.');
++ }
+  if(createPlaylist&&!plan.follow){
+    const followed=validate((await invoke('plan-follow',{id,enabled:true})).plan);
+    if(followed.follow!==true)throw Error('Playlist following not confirmed');
+diff --git a/tests/native-universal-provider.test.mjs b/tests/native-universal-provider.test.mjs
+new file mode 100644
+index 0000000..df6f820
+--- /dev/null
++++ b/tests/native-universal-provider.test.mjs
+@@ -0,0 +1,70 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import path from 'node:path';
++import worker,{SyncQueue} from '../cloud/musicbox-sync/worker.mjs';
++import {resolveExactQa,readExactQaPin} from '../cloud/musicbox-sync/native-youtube-exact-qa.mjs';
++import {sourceWitnessMatches} from '../cloud/musicbox-sync/native-youtube-source-witness.mjs';
++const sourceDir=process.env.MB_AUTHORIZED_FIXTURE_PATH;
++const A='CJeGZaKESQs', B='BWnwJrQ6GXY', profile='ImportQA-Ste', token='s'.repeat(48), other='ImportQA-Diego', otherToken='d'.repeat(48);
++const registry=JSON.parse((await readFile(path.join(sourceDir,'authorized-commons-qa.json'),'utf8')).replace(/^\uFEFF/,''));
++const bytes={};
++for(const [id,file] of [[A,'fluffing-source.mp3'],[B,'moving-landscapes-source.ogg']]){
++ bytes[id]=await readFile(path.join(sourceDir,file));assert.equal(createHash('sha1').update(bytes[id]).digest('hex'),registry[id].source.sha1);
++ Object.assign(registry[id].source,{sha256:createHash('sha256').update(bytes[id]).digest('hex'),bytes:bytes[id].length});
++}
++function fixture(){
++ const env={MB_YOUTUBE_EXACT_QA:'enabled',PROFILE_TOKENS:JSON.stringify({[profile]:token,[other]:otherToken}),MB_YOUTUBE_EXACT_REGISTRY:JSON.stringify(registry)};
++ const backing=new Map();
++ env.QUEUE={idFromName:v=>v,get(name){if(!backing.has(name))backing.set(name,new Map());const map=backing.get(name);
++ const q=new SyncQueue({id:{name},storage:{transaction:work=>work({get:async k=>structuredClone(map.get(k)),put:async(k,val)=>map.set(k,structuredClone(val)),delete:async k=>map.delete(k)})}},env);
++ return {fetch:(url,init)=>q.fetch(new Request(url,init))}}};
++ const call=async(action,body={},p=profile,key=token)=>{
++ const r=await worker.fetch(new Request('https://musicbox-import-stage-sync.stefanovillaggio8.workers.dev/v1',{method:'POST',headers:{origin:'https://stefanovillaggio8-dot.github.io',authorization:'Bearer '+key},body:JSON.stringify({action,profile:p,...body})}),env);
++ return [r.status,await r.json()]};
++ return {env,call,backing};
++}
++test('real pinned audio is resolved by existing authenticated QA Worker; SHA256 and size are server bound without direct source URL',async()=>{
++ const {env,call}=fixture();const [status,result]=await call('youtube-exact-resolve',{videoId:B});
++ assert.equal(status,200);assert.equal(result.recording.recordingId,registry[B].recordingId);assert.equal(result.recording.sourceWitness.sha256,registry[B].source.sha256);
++ assert.equal(result.recording.sourceWitness.bytes,bytes[B].length);
++ assert.equal(JSON.stringify(result).includes('upload.wikimedia'),false);
++ const proof=await readExactQaPin(env,profile,{videoId:B,revision:result.recording.revision});
++ assert(sourceWitnessMatches(bytes[B],proof.source));
++ assert.equal((await call('youtube-exact-resolve',{videoId:B},other,otherToken))[0],404);
++ assert.equal((await call('youtube-exact-resolve',{videoId:B},profile,otherToken))[0],401);
++});
++test('native plan-read preserves exact proof through A-B-A, corrupted proof not accepted',async()=>{
++ const {env,call,backing}=fixture();let pins=[];
++ for(const id of [A,B,A]){let [status,r]=await call('youtube-exact-resolve',{videoId:id});assert.equal(status,200);pins.push({videoId:id,revision:r.recording.revision})}
++ const id='4'.repeat(40);assert.equal((await call('plan-create',{id,title:'Native universal QA',total:3,origin:'youtube-exact-qa',createPlaylist:true}))[0],200);
++ assert.equal((await call('plan-write',{id,page:0,tracks:pins}))[0],200);
++ const [status,r]=await call('plan-read',{id,page:0});assert.equal(status,200);
++ assert.deepEqual(r.tracks.map(t=>[t.position,t.videoId,t.recordingId,t.sourceWitness.sha256]),[A,B,A].map((x,i)=>[i+1,x,registry[x].recordingId,registry[x].source.sha256]));
++ assert(!backing.get(profile).has('v1'));
++ const changed=structuredClone(registry);changed[B].source.bytes++;env.MB_YOUTUBE_EXACT_REGISTRY=JSON.stringify(changed);
++ assert.equal(await readExactQaPin(env,profile,pins[1]),null);
++});
++test('same audio bytes with changed hash/length, tampering and incomplete witness all rejected',async()=>{
++ const {env}=fixture();const p=await resolveExactQa(env,profile,A);
++ assert(sourceWitnessMatches(bytes[A],p.source));let corrupt=Buffer.from(bytes[A]);corrupt[50]^=1;
++ assert(!sourceWitnessMatches(corrupt,p.source));
++ assert(!sourceWitnessMatches(bytes[A],{...p.source,sha256:'0'.repeat(64)}));
++ assert(!sourceWitnessMatches(bytes[A],{...p.source,bytes:p.source.bytes+1}));
++ const bad=structuredClone(registry);delete bad[A].source.bytes;env.MB_YOUTUBE_EXACT_REGISTRY=JSON.stringify(bad);
++ assert.equal(await resolveExactQa(env,profile,A),null);
++});import {submitAuthorizedYoutubeBatch,parseYoutubePaste} from '../native-youtube-batch.mjs';
++test('the existing multi-link form path verifies persisted source witnesses before queueing',async()=>{
++ const {call,backing}=fixture();
++ const invoke=async(action,body)=>{const [status,r]=await call(action,body);if(status!==200)throw Error('QA status '+status);return r;};
++ const refs=parseYoutubePaste('https://youtu.be/'+A+'\nhttps://www.youtube.com/watch?v='+B+'\nhttps://youtu.be/'+A);
++ const args={profile,title:'Universal native QA',references:refs,createPlaylist:true,active:()=>true};
++ let queued=0;
++ const tampered=async(action,body)=>{const r=await invoke(action,body);if(action==='plan-read')r.tracks[0].sourceWitness.sha256='0'.repeat(64);if(action==='batch-queue')queued++;return r;};
++ await assert.rejects(submitAuthorizedYoutubeBatch({...args,call:tampered}),/provenienza|witness/i);
++ assert.equal(queued,0);assert(!backing.get(profile).has('v1'));
++ const out=await submitAuthorizedYoutubeBatch({...args,call:invoke});assert.equal(out.total,3);
++ const [status,r]=await call('plan-read',{id:out.id,page:0});assert.equal(status,200);
++ assert.deepEqual(r.tracks.map(t=>t.videoId),[A,B,A]);
++});
+diff --git a/tests/native-youtube-exact-queue.test.mjs b/tests/native-youtube-exact-queue.test.mjs
+index dcc5167..9f976cd 100644
+--- a/tests/native-youtube-exact-queue.test.mjs
++++ b/tests/native-youtube-exact-queue.test.mjs
+@@ -62,7 +62,7 @@ test('approved identity persists per position; old runner cannot claim; revoked
+  const [granted,response]=await grant();assert.equal(granted,200);
+  const claims=JSON.parse(Buffer.from(response.token.split('.')[1],'base64url'));
+  const scope=await inspectQaPublisherGrant(env,claims);
+- assert.deepEqual(scope,{profile:user,job:id,position:1,leaseHash:claims.leaseHash,revision:pin.revision,generation:1,title:fixture.title,artist:fixture.artists.join(", "),album:fixture.album,durationMs:fixture.durationMs,license:fixture.source.license,credit:fixture.source.credit,sourceUrl:fixture.source.sourceUrl});
++ assert.deepEqual(scope,{profile:user,job:id,position:1,leaseHash:claims.leaseHash,revision:pin.revision,generation:1,runner:"importqa-runner",sourceSha1:fixture.source.sha1,title:fixture.title,artist:fixture.artists.join(", "),album:fixture.album,durationMs:fixture.durationMs,license:fixture.source.license,credit:fixture.source.credit,sourceUrl:fixture.source.sourceUrl});
+  assert.equal(await inspectQaPublisherGrant(env,{...claims,sub:other}),null);
+  assert.equal(await inspectQaPublisherGrant(env,{...claims,aud:'musicbox-dal-telefono'}),null);
+  env.MB_YOUTUBE_EXACT_REGISTRY='{}';
+diff --git a/tests/native-qa-progressive-runner.test.mjs b/tests/native-qa-progressive-runner.test.mjs
+index 64ea456..f7c55eb 100644
+--- a/tests/native-qa-progressive-runner.test.mjs
++++ b/tests/native-qa-progressive-runner.test.mjs
+@@ -8,7 +8,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
+ import {tmpdir} from 'node:os';
+ import {setTimeout as delay} from 'node:timers/promises';
+ const local=path.dirname(fileURLToPath(import.meta.url)), authorized=process.env.MB_QA_LICENSED_WORKDIR||'';
+-async function runNativeQaFixture(crash=false,tamper=false){
++async function runNativeQaFixture(crash=false,tamper=false,badWitness=false){
+  const ff=process.env.MB_TEST_FFMPEG,probe=process.env.MB_TEST_FFPROBE;
+  assert(ff&&probe,'Set explicit native FFmpeg and ffprobe binaries');
+  const root=await mkdtemp(path.join(tmpdir(),'mb-youtube-exact-qa-'));
+@@ -37,8 +37,9 @@ async function runNativeQaFixture(crash=false,tamper=false){
+   }
+   for(const [x,f] of [[A,f1],[B,f2]]){
+    const actual=createHash('sha1').update(await readFile(f)).digest('hex');
+-   if(authorized)assert.equal(actual,x.source.sha1);else x.source.sha1=actual;
++   if(authorized)assert.equal(actual,x.source.sha1);else x.source.sha1=actual; const real=await readFile(f); x.source.sha256=createHash("sha256").update(real).digest("hex");x.source.bytes=real.length;
+   }
++  if(badWitness)B.source.sha256='0'.repeat(64);
+   const output=path.join(root,'result.json'),setup=path.join(root,'intercept.mjs'),cfg=path.join(root,'qa.json');
+   const id='9'.repeat(40),lease='11111111-2222-4333-8444-555555555555',secondLease='22222222-3333-4444-8555-666666666666';
+   await writeFile(cfg,JSON.stringify({endpoint,runnerToken:'x'.repeat(43),profiles:[scope],qaExecutionJob:id,minFreeBytes:64*1024*1024,games:[]}));
+@@ -84,6 +85,11 @@ async function runNativeQaFixture(crash=false,tamper=false){
+    assert.fail(errors||JSON.stringify(state)||'Runner did not report');
+    }finally{if(child.exitCode===null&&child.signalCode===null)await new Promise(r=>{child.once('close',r);child.kill();});}
+   }
++  if(badWitness){
++    const end=await run(s=>s.detail&&s.downloads.includes(2));
++    assert(!end.stages.includes(2));assert(!end.finishes.includes(2));assert(!end.receipts.some(x=>x[0]===2));
++    return;
++  }
+   if(crash){
+    const interrupted=await run(s=>s.crashes===1,86);
+    assert.equal(interrupted.crashPosition,2); // first ready position, while first track is slow
+@@ -142,3 +148,5 @@ test('native QA real worker exit after queue acceptance reconciles and removes i
+ test('native QA keeps conflicting local evidence instead of deleting checkpoint after queue acceptance',()=>runNativeQaFixture('after-accept',true));
+ 
+ test('native QA refuses conflicting local receipts before native queue accepts the row',()=>runNativeQaFixture('before-accept','before-accept-conflict'));
++
++test('native QA enhanced source witness rejects a wrong SHA256 despite matching SHA1, without publishing B',()=>runNativeQaFixture(false,false,true));
+\ No newline at end of file
