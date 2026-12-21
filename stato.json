@@ -16955,7 +16955,7 @@
    },
    "[\"due ali\",\"frah quintale\"]": {
     "v": 2,
-    "s": 119,
+    "s": 138,
     "t": "Due ali",
     "a": "Frah Quintale"
    },
@@ -19343,7 +19343,7 @@
    },
    "m:2026-12|[\"due ali\",\"frah quintale\"]": {
     "v": 2,
-    "s": 100,
+    "s": 119,
     "t": "Due ali",
     "a": "Frah Quintale"
    },
@@ -20259,6 +20259,18 @@
     "t": "La cittÃÂÃÂÃÂÃÂ ",
     "a": "Mostro"
    },
+   "[\"come fare\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 38,
+    "t": "Come fare",
+    "a": "nayt, 3D"
+   },
+   "m:2026-12|[\"come fare\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 46,
+    "t": "Come fare",
+    "a": "nayt, 3D"
+   },
    "[\"voglio di piÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20462,18 +20474,6 @@
     "s": 83,
     "t": "La cittÃÂÃÂ ",
     "a": "Mostro"
-   },
-   "[\"come fare\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 38,
-    "t": "Come fare",
-    "a": "nayt, 3D"
-   },
-   "m:2026-12|[\"come fare\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 46,
-    "t": "Come fare",
-    "a": "nayt, 3D"
    },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -21058,8 +21058,8 @@
     "a": "PRACI, 22simba"
    },
    "[\"pietà (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
-    "v": 0,
-    "s": 0,
+    "v": 1,
+    "s": 24,
     "t": "PIETÀ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
@@ -21086,6 +21086,12 @@
     "s": 83,
     "t": "La città",
     "a": "Mostro"
+   },
+   "m:2026-12|[\"pietà (feat. kid yugi)\",\"artie 5ive, kid yugi\"]": {
+    "v": 1,
+    "s": 31,
+    "t": "PIETÀ (feat. Kid Yugi)",
+    "a": "Artie 5ive, Kid Yugi"
    }
   },
   "Emanuele": {
