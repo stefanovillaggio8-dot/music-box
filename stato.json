@@ -4359,7 +4359,7 @@
    },
    "[\"carusi do sud\",\"l'elfo\"]": {
     "v": 12,
-    "s": 1013,
+    "s": 1016,
     "t": "carusi do sud",
     "a": "l'elfo"
    },
@@ -14919,7 +14919,7 @@
    },
    "[\"come un pittore\",\"modà\"]": {
     "v": 4,
-    "s": 951,
+    "s": 999,
     "t": "Come un pittore",
     "a": "Modà"
    },
@@ -15219,7 +15219,7 @@
    },
    "m:2026-12|[\"come un pittore\",\"modà\"]": {
     "v": 2,
-    "s": 227,
+    "s": 275,
     "t": "Come un pittore",
     "a": "Modà"
    },
