@@ -18142,8 +18142,8 @@
     "a": "Astro, Tony Boy"
    },
    "[\"ci nasci, ci muori\",\"nayt\"]": {
-    "v": 0,
-    "s": 26,
+    "v": 1,
+    "s": 55,
     "t": "Ci nasci, ci muori",
     "a": "nayt"
    },
@@ -18293,13 +18293,13 @@
    },
    "[\"homicide (feat. eminem)\",\"logic, eminem\"]": {
     "v": 1,
-    "s": 155,
+    "s": 170,
     "t": "Homicide (feat. Eminem)",
     "a": "Logic, Eminem"
    },
    "m:2026-12|[\"homicide (feat. eminem)\",\"logic, eminem\"]": {
     "v": 1,
-    "s": 158,
+    "s": 173,
     "t": "Homicide (feat. Eminem)",
     "a": "Logic, Eminem"
    },
@@ -19389,6 +19389,12 @@
     "t": "ALTALENE (feat. Mara Sattei & Coez)",
     "a": "BLOODY VINYL, Slait, thasup, Mara Sattei, Coez"
    },
+   "m:2026-12|[\"per essere vivi\",\"nayt, 3d\"]": {
+    "v": 1,
+    "s": 43,
+    "t": "Per essere vivi",
+    "a": "nayt, 3D"
+   },
    "[\"non mi riconosco ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃ": {
     "v": 0,
     "s": 66,
@@ -19400,12 +19406,6 @@
     "s": 66,
     "t": "NON MI RICONOSCO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "MACE, centomilaicarie, Salmo"
-   },
-   "m:2026-12|[\"per essere vivi\",\"nayt, 3d\"]": {
-    "v": 1,
-    "s": 43,
-    "t": "Per essere vivi",
-    "a": "nayt, 3D"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -20918,6 +20918,12 @@
     "s": 53,
     "t": "Arricchiti (feat. Guè)",
     "a": "22simba, Guè"
+   },
+   "m:2026-12|[\"ci nasci, ci muori\",\"nayt\"]": {
+    "v": 1,
+    "s": 35,
+    "t": "Ci nasci, ci muori",
+    "a": "nayt"
    }
   },
   "Emanuele": {
