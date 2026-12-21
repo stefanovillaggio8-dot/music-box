@@ -19485,6 +19485,18 @@
     "t": "NON MI RICONOSCO ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ",
     "a": "MACE, centomilaicarie, Salmo"
    },
+   "[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
+    "v": 1,
+    "s": 33,
+    "t": "Occhi",
+    "a": "Close Listen, G Ferrari, Tony Boy"
+   },
+   "m:2026-12|[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
+    "v": 1,
+    "s": 40,
+    "t": "Occhi",
+    "a": "Close Listen, G Ferrari, Tony Boy"
+   },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -19582,14 +19594,14 @@
     "a": "MACE, centomilaicarie, Salmo"
    },
    "[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 0,
-    "s": 57,
+    "v": 1,
+    "s": 64,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
-    "v": 0,
-    "s": 56,
+    "v": 1,
+    "s": 70,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
@@ -19682,18 +19694,6 @@
     "s": 70,
     "t": "PIETÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
-   },
-   "[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
-    "v": 1,
-    "s": 33,
-    "t": "Occhi",
-    "a": "Close Listen, G Ferrari, Tony Boy"
-   },
-   "m:2026-12|[\"occhi\",\"close listen, g ferrari, tony boy\"]": {
-    "v": 1,
-    "s": 40,
-    "t": "Occhi",
-    "a": "Close Listen, G Ferrari, Tony Boy"
    },
    "[\"voglio di piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -19793,13 +19793,13 @@
    },
    "[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 64,
+    "s": 89,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)\",\"nayt\"]": {
     "v": 1,
-    "s": 70,
+    "s": 95,
     "t": "Esistere (piÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¹ di me)",
     "a": "nayt"
    },
@@ -20523,6 +20523,18 @@
     "t": "PIETÃÂÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
    },
+   "[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
+    "v": 1,
+    "s": 49,
+    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
+    "a": "Dark Polo Gang, Sfera Ebbasta"
+   },
+   "m:2026-12|[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
+    "v": 1,
+    "s": 56,
+    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
+    "a": "Dark Polo Gang, Sfera Ebbasta"
+   },
    "[\"voglio di piÃÂ¹\",\"nayt, 3d\"]": {
     "v": 1,
     "s": 67,
@@ -20732,18 +20744,6 @@
     "s": 70,
     "t": "PIETÃÂ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
-   },
-   "[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
-    "v": 1,
-    "s": 49,
-    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
-    "a": "Dark Polo Gang, Sfera Ebbasta"
-   },
-   "m:2026-12|[\"fiori del male (feat. sfera ebbasta)\",\"dark polo gang, sfera ebbasta\"]": {
-    "v": 1,
-    "s": 56,
-    "t": "Fiori Del Male (feat. Sfera Ebbasta)",
-    "a": "Dark Polo Gang, Sfera Ebbasta"
    },
    "[\"voglio di piÃ¹\",\"nayt, 3d\"]": {
     "v": 1,
@@ -21164,6 +21164,18 @@
     "s": 70,
     "t": "PIETÀ (feat. Kid Yugi)",
     "a": "Artie 5ive, Kid Yugi"
+   },
+   "[\"ventanni\",\"måneskin\"]": {
+    "v": 1,
+    "s": 51,
+    "t": "VENTANNI",
+    "a": "Måneskin"
+   },
+   "m:2026-12|[\"ventanni\",\"måneskin\"]": {
+    "v": 1,
+    "s": 58,
+    "t": "VENTANNI",
+    "a": "Måneskin"
    }
   },
   "Emanuele": {
