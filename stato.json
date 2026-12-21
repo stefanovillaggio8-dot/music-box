@@ -1832,8 +1832,8 @@
     "a": "nayt, 3D"
    },
    "[\"mortale\",\"nayt, 3d\"]": {
-    "v": 10,
-    "s": 1195,
+    "v": 11,
+    "s": 1263,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
@@ -1989,7 +1989,7 @@
    },
    "[\"cigno nero\",\"fedez, francesca michelini\"]": {
     "v": 10,
-    "s": 980,
+    "s": 998,
     "t": "Cigno nero",
     "a": "Fedez, Francesca Michelini"
    },
@@ -5085,7 +5085,7 @@
    },
    "m:2026-12|[\"cigno nero\",\"fedez, francesca michelini\"]": {
     "v": 6,
-    "s": 537,
+    "s": 556,
     "t": "Cigno nero",
     "a": "Fedez, Francesca Michelini"
    },
@@ -5408,8 +5408,8 @@
     "a": "nayt"
    },
    "m:2026-12|[\"mortale\",\"nayt, 3d\"]": {
-    "v": 7,
-    "s": 506,
+    "v": 8,
+    "s": 578,
     "t": "Mortale",
     "a": "nayt, 3D"
    },
