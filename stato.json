@@ -2900,8 +2900,8 @@
     "a": "nayt"
    },
    "[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
-    "v": 16,
-    "s": 1447,
+    "v": 17,
+    "s": 1509,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -5180,8 +5180,8 @@
     "a": "Marracash, Coez"
    },
    "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
-    "v": 9,
-    "s": 710,
+    "v": 10,
+    "s": 777,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -13640,14 +13640,14 @@
     "a": "Andrea Bocelli"
    },
    "[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
-    "v": 1,
+    "v": 2,
     "s": 439,
     "t": "Esistere (piÃ¹ di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
-    "v": 1,
-    "s": 79,
+    "v": 2,
+    "s": 145,
     "t": "Esistere (piÃ¹ di me)",
     "a": "nayt"
    },
@@ -14805,13 +14805,13 @@
    },
    "[\"esistere (più di me)\",\"nayt\"]": {
     "v": 2,
-    "s": 137,
+    "s": 143,
     "t": "Esistere (più di me)",
     "a": "nayt"
    },
    "m:2026-12|[\"esistere (più di me)\",\"nayt\"]": {
     "v": 2,
-    "s": 145,
+    "s": 150,
     "t": "Esistere (più di me)",
     "a": "nayt"
    },
