@@ -2901,7 +2901,7 @@
    },
    "[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
     "v": 17,
-    "s": 1509,
+    "s": 1514,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -4334,8 +4334,8 @@
     "a": "MACE, chiello, Coez"
    },
    "[\"lost on you\",\"lp\"]": {
-    "v": 23,
-    "s": 1874,
+    "v": 24,
+    "s": 1953,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -5181,7 +5181,7 @@
    },
    "m:2026-12|[\"ex angelo\",\"kid yugi, sfera ebbasta, shablo\"]": {
     "v": 10,
-    "s": 777,
+    "s": 782,
     "t": "Ex Angelo",
     "a": "Kid Yugi, Sfera Ebbasta, Shablo"
    },
@@ -5396,8 +5396,8 @@
     "a": "nayt, 3D"
    },
    "m:2026-12|[\"lost on you\",\"lp\"]": {
-    "v": 18,
-    "s": 1541,
+    "v": 19,
+    "s": 1626,
     "t": "Lost On You",
     "a": "LP"
    },
@@ -13647,7 +13647,7 @@
    },
    "m:2026-12|[\"esistere (piÃ¹ di me)\",\"nayt\"]": {
     "v": 2,
-    "s": 145,
+    "s": 150,
     "t": "Esistere (piÃ¹ di me)",
     "a": "nayt"
    },
