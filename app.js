@@ -1513,7 +1513,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.841";
+  const APP_VERSION = "6.842";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -3350,7 +3350,7 @@ function _salvaStatistiche() {
     return String(s||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
   }
   function _statNomeRotto(s){
-    return /[ÃÂ][^@-\u00bfÃÂ\uFFFD]|[^@-^_\uFFFD]/u.test(String(s||""))||_metadatiIlleggibili(s);
+    return /[ÃÂ][\u0080-\u00bfÃÂ\uFFFD]|[\u0080-\u009f\uFFFD]/u.test(String(s||""))||_metadatiIlleggibili(s);
   }
 
   function _statDecodifica(raw){
@@ -3394,7 +3394,7 @@ function _salvaStatistiche() {
     const target=_statNomeNormalizzato(canonical);
     if(_statNomeNormalizzato(_riparaTestoMetadati(raw))===target)return true;
     if(!_statNomeRotto(raw))return false;
-    const parts=String(raw).split(/(?:[ÃÂ^@-^_\uFFFD\u25A1][ÃÂ^@-\u00bf\uFFFD\u25A1]*)+/u).map(_statNomeNormalizzato).filter(Boolean);
+    const parts=String(raw).split(/(?:[ÃÂ\u0080-\u009f\uFFFD\u25A1][ÃÂ\u0080-\u00bf\uFFFD\u25A1]*)+/u).map(_statNomeNormalizzato).filter(Boolean);
     if(parts.join("").length<3||!target.startsWith(parts[0]))return false;
     let pos=0;
     for(const part of parts){const i=target.indexOf(part,pos);if(i<0)return false;pos=i+part.length;}
@@ -3432,7 +3432,7 @@ function _salvaStatistiche() {
       if(matches.size===1){const row=matches.values().next().value;if(brokenT)title=row.title;if(brokenA)artist=row.artist;}
       else if(brokenA&&matches.size>1){const artists=new Map([...matches.values()].map(row=>[_statNomeNormalizzato(row.artist),row.artist]));if(artists.size===1)artist=artists.values().next().value;}
     }
-    const safe=(s,fallback)=>String(s||"").replace(/[^@-^_\u007f-^_]/g,"").trim()||fallback;
+    const safe=(s,fallback)=>String(s||"").replace(/[\u0000-\u001f\u007f-\u009f]/g,"").trim()||fallback;
     title=safe(title,"Brano senza titolo");artist=safe(artist,"Artista sconosciuto");
     const resolved=!_statNomeRotto(title)&&!_statNomeRotto(artist)&&!title.includes("…")&&!artist.includes("…");
     return {titolo:title,artista:artist,id:resolved?JSON.stringify([_statNomeNormalizzato(title),_statNomeNormalizzato(artist)]):id,artistId:_statNomeNormalizzato(artist)||artist};
@@ -6553,11 +6553,11 @@ function _titoloPerSchermo(value, canonical="") {
   // Repair ONLY the visible text. Track IDs, saved titles, artist typography
   // and MP3s stay byte-for-byte unchanged on every device.
   const clean=input=>String(input??"")
-    .replace(/[^@-^H\u000B^L^N-^_\u007F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,"")
     .replace(/(\p{M}{2})\p{M}+/gu,"$1")
     .normalize("NFC");
   let text=clean(value);
-  const run=/(?:[ÃÂ][ÃÂ^@-\u00BF\uFFFD\u25A1]){3,}/gu;
+  const run=/(?:[ÃÂ][ÃÂ\u0080-\u00BF\uFFFD\u25A1]){3,}/gu;
   const broken=input=>new RegExp(run.source,"u").test(input)||
     ((input.match(/[ÃÂ\uFFFD\u25A1]/gu)||[]).length>=5&&input.length>=36);
   // Very long mojibake (e.g. giÃ�Ã�Ã�...) can arrive from local metadata.
@@ -6614,7 +6614,7 @@ function _artistaOriginalePerSchermo(t, originalRows) {
 
 function _metadatiIlleggibili(value){
  const s=String(value??"");
- return /(?:[ÃÂ][ÃÂ^@-\u00BF\uFFFD\u25A1]){3,}/u.test(s)||
+ return /(?:[ÃÂ][ÃÂ\u0080-\u00BF\uFFFD\u25A1]){3,}/u.test(s)||
   ((s.match(/[ÃÂ\uFFFD\u25A1]/gu)||[]).length>=5&&s.length>=36);
 }
 function _riparaTestoMetadati(value,original=""){
@@ -6809,8 +6809,8 @@ emptyEl.textContent = !total
         t.builtin,t.preview,
         rowStates[i].favorite,rowStates[i].selected,rowStates[i].cached,
         rowStates[i].gym,rowStates[i].karaoke?.title||""
-      ].join("^_"));
-    const rowsSignature=rowScope+"|"+displayed.length+"|"+list.length+"|"+rowKeys.join("^^");
+      ].join("\u001f"));
+    const rowsSignature=rowScope+"|"+displayed.length+"|"+list.length+"|"+rowKeys.join("\u001e");
     if(_renderRowsSignature===rowsSignature && (!isPhone||_renderRowsPrefix?.context===pageContext) &&
        playlistEl.childElementCount===displayed.length+(page.more?1:0)){
       const old=playlistEl.querySelector(".track.active");
