@@ -12692,7 +12692,7 @@
     "a": "MÃÂ¥neskin"
    },
    "[\"nessuna\",\"luchÃÂ¨\"]": {
-    "v": 7,
+    "v": 8,
     "s": 938,
     "t": "Nessuna",
     "a": "LuchÃÂ¨"
@@ -22140,6 +22140,14 @@
     "s": 65,
     "t": "Se si potesse non morire",
     "a": "ModÃ "
+   }
+  },
+  "Andrea G.": {
+   "[\"soldi in nero - feat. sfera ebbasta\",\"shiva, sfera ebbasta\"]": {
+    "v": 0,
+    "s": 2,
+    "t": "Soldi in Nero - feat. Sfera Ebbasta",
+    "a": "Shiva, Sfera Ebbasta"
    }
   }
  }
