@@ -14,7 +14,7 @@ const liveText=source.slice(source.indexOf("function liveQuietOutroReady("),
 const ready=new Function(liveText+"return liveQuietOutroReady")();
 test('normal EOF and queued playback retain quiet pickups through the public intro API',()=>{
  const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
- const plain=app.slice(app.indexOf('  function _riproduciSenzaIntro('),app.indexOf('  function handleEnded('));
+ const plain=app.slice(app.indexOf('  function _riproduciSenzaIntro('),app.indexOf('  let _offlineNextWait = null;'));
  const route=source.slice(source.indexOf(' introStart:(id)=>{'),source.indexOf(' onSeek:(',source.indexOf(' introStart:(id)=>{')));
  const track={id:'next',url:'next.mp3'},data={sha:'a'.repeat(40),safeIntroAt:5.2,first:5.5,introDrive:.8,beatConfidence:.4};
  const bridge=()=>({allTracks:()=>[track],mixUrl:t=>t.url});

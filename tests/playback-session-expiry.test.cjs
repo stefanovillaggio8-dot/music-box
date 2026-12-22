@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 const start=app.indexOf('  function _decisioneSessione('),end=app.indexOf('  let queue = [];',start),source=app.slice(start,end);
 const pauseStart=app.indexOf('  function _memorizzaPausaCorrente()'),pauseEnd=app.indexOf('  // Safari can show',pauseStart),pauseSource=app.slice(pauseStart,pauseEnd);
-const volumeStart=app.indexOf('  function _applicaAudio() {'),volumeEnd=app.indexOf('  function updateVolumeUI()',volumeStart),volumeSource=app.slice(volumeStart,volumeEnd);
+const volumeStart=app.indexOf('  function _riparaMuteMixOrfano() {'),volumeEnd=app.indexOf('  function updateVolumeUI()',volumeStart),volumeSource=app.slice(volumeStart,volumeEnd);
 assert.ok(start>0&&end>start&&volumeStart>0&&volumeEnd>volumeStart);
 const decision=new Function(source+'return _decisioneSessione;')();
 const now=1795350000000,hour=3600000;
@@ -32,7 +32,7 @@ function fixture(age=3*hour,ios=false){
  const api=new Function('f',`let profile='Ste',currentId='b-ste',resumeAt=0,pendingSeek=null,_pausaCheckpoint=null,
  _vuoleSuonare=false,_pausaEsplicita=true,volumePct=70,_gain=null,_filtroBassi=null,_ultimoAvanzamentoReale=${now-age};
  const {audio,store,events,timers}=f,LS={get:(k,d)=>store.has(k)?store.get(k):d,set:(k,v)=>store.set(k,v)},
- Date={now:()=>${now}},profileState=()=>({last:'b-ste',time:125,quando:${now-age}}),window={MusicBoxMix:{cancel:()=>events.push('cancel')}},
+ Date={now:()=>${now}},profileState=()=>({last:'b-ste',time:125,quando:${now-age}}),window={MusicBoxMix:{cancel:()=>events.push('cancel')},MusicBoxCompositeMix:{active:()=>f.mixActive}},
  document={hidden:false},setTimeout=cb=>{const id=f.next();timers.set(id,cb);return id},clearTimeout=id=>timers.delete(id),
  requestAnimationFrame=cb=>{f.frame=cb;return 1},cancelAnimationFrame=()=>{},
  _azzeraCasuale=()=>events.push('reset-shuffle'),_annullaBloccoRipresaAudio=()=>{},_segnaRigaAttiva=()=>events.push('render'),
@@ -47,7 +47,7 @@ ${volumeSource}
   savePause:_memorizzaPausaCorrente,
   pending:()=>_ripresaAvvio,id:()=>currentId,live:()=>{_ultimoAvanzamentoReale=${now};audio.paused=false;audio.readyState=4;audio.currentTime=200},
   prepare:()=>{_ripresaAvvio={id:currentId,profile,player:audio,target:125,armed:false,seekConfirmed:false}},
-  setVolume:v=>volumePct=v,applyVolume:_applicaAudio,hide:()=>document.hidden=true,setId:id=>currentId=id};` )({audio,store,events,timers,ios,next:()=>++serial});
+  setMixActive:v=>f.mixActive=v,setVolume:v=>volumePct=v,applyVolume:_applicaAudio,hide:()=>document.hidden=true,setId:id=>currentId=id};` )({audio,store,events,timers,ios,next:()=>++serial});
  return {api,audio,store,events,timers};
 }
 test('expiry clears selection at two hours but preserves shuffle, downloads, favorites, playlists and other accounts',()=>{
@@ -108,7 +108,9 @@ test('volume controls cannot unmute unconfirmed startup audio or an active commo
  f.audio.readyState=4;f.audio.currentTime=125;f.api.trySeek();
  f.audio.paused=false;f.audio.currentTime=125.1;f.api.trySeek();
  assert.equal(f.api.pending(),null);assert.equal(f.audio.muted,false);assert.equal(f.audio.volume,.37);
- f.audio._mbCommonMixMuted=true;f.api.applyVolume();assert.equal(f.audio.muted,true);
+ f.api.setMixActive(true);f.audio._mbCommonMixMuted=true;f.api.applyVolume();assert.equal(f.audio.muted,true);
+ f.api.setMixActive(false);f.api.applyVolume();assert.equal(f.audio.muted,false);assert.equal(f.audio._mbCommonMixMuted,false);
+ f.api.setVolume(0);f.audio._mbCommonMixMuted=true;f.api.applyVolume();assert.equal(f.audio.muted,true,'explicit zero volume must remain muted');
 });
 
 
