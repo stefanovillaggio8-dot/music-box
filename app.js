@@ -1393,6 +1393,7 @@
     { title: "GAS", file: "songs/track-1441.mp3", artist: "PSICOLOGI", profile: "Diego" },
     { title: "FORTUNA (feat. 22simba)", file: "songs/track-1442.mp3", artist: "Sayf, 22simba", profile: "Diego" },
     { title: "Crash Test", file: "songs/track-1443.mp3", artist: "22simba, Timon, Mr. Monkey", profile: "Diego" },
+    { title: "POSTO MIO", file: "songs/track-1444.mp3", artist: "tha Supreme, Mara Sattei", profile: "Diego" },
 ];
 
   const PALETTE = [
