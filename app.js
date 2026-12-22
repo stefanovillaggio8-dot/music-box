@@ -1426,6 +1426,7 @@
     { title: "Amnesia", file: "songs/track-1474.mp3", artist: "Tony Boy", profile: "Diego" },
     { title: "SOLTANTO SE (feat. Sayf)", file: "songs/track-1475.mp3", artist: "Promessa, Sayf, IDUA", profile: "Diego" },
     { title: "TR*P", file: "songs/track-1476.mp3", artist: "Sayf, Sgribaz", profile: "Diego" },
+    { title: "l%p (feat. Mara Sattei)", file: "songs/track-1477.mp3", artist: "tha Supreme, Mara Sattei", profile: "Diego" },
 ];
 
   const PALETTE = [
