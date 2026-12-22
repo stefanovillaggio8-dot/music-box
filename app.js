@@ -1516,6 +1516,7 @@
     { title: "Gli Ostacoli Del Cuore", file: "songs/track-1564.mp3", artist: "Elisa, Ligabue", profile: "Ari" },
     { title: "Una Poesia Anche Per Te", file: "songs/track-1565.mp3", artist: "Elisa", profile: "Ari" },
     { title: "Eppure Sentire (un senso di te)", file: "songs/track-1566.mp3", artist: "Elisa", profile: "Ari" },
+    { title: "Ti Vorrei Sollevare", file: "songs/track-1567.mp3", artist: "Elisa, Giuliano Sangiorgi", profile: "Ari" },
 ];
 
   const PALETTE = [
