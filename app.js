@@ -1411,6 +1411,7 @@
     { title: "Outro In The Night", file: "songs/track-1459.mp3", artist: "Gemitaiz", profile: "Diego" },
     { title: "Maledetto tempo", file: "songs/track-1460.mp3", artist: "Franco126", profile: "Diego" },
     { title: "Stare Senza (feat. Fashion Forty)", file: "songs/track-1461.mp3", artist: "Glocky, Fashion Forty", profile: "Diego" },
+    { title: "Lampo", file: "songs/track-1462.mp3", artist: "Frah Quintale", profile: "Diego" },
 ];
 
   const PALETTE = [
