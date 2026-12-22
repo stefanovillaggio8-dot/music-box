@@ -1407,6 +1407,7 @@
     { title: "L'acqua der tevere", file: "songs/track-1455.mp3", artist: "Rancore", profile: "Diego" },
     { title: "Colpa del vino", file: "songs/track-1456.mp3", artist: "Frah Quintale", profile: "Diego" },
     { title: "Ciao Baby", file: "songs/track-1457.mp3", artist: "Gemitaiz", profile: "Diego" },
+    { title: "give u the moon", file: "songs/track-1458.mp3", artist: "Lil Peep", profile: "Diego" },
 ];
 
   const PALETTE = [
