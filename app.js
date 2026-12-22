@@ -1387,6 +1387,7 @@
     { title: "Bussola", file: "songs/track-1435.mp3", artist: "Silent Bob, Sick Budd", profile: "Diego" },
     { title: "_bilico_", file: "songs/track-1436.mp3", artist: "tha Supreme", profile: "Diego" },
     { title: "Indaco", file: "songs/track-1437.mp3", artist: "Drast", profile: "Diego" },
+    { title: "Anche Se Ti Amo (con Frah Quintale, nayt & prima stanza a destra)", file: "songs/track-1438.mp3", artist: "Golden Years, Frah Quintale, nayt, prima stanza a destra", profile: "Diego" },
 ];
 
   const PALETTE = [
