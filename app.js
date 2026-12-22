@@ -1512,6 +1512,7 @@
     { title: "MULAN (feat. Tony Effe)", file: "songs/track-1560.mp3", artist: "ANNA, Tony Effe", profile: "Ari" },
     { title: "WHY U MAD", file: "songs/track-1561.mp3", artist: "ANNA", profile: "Ari" },
     { title: "1 MOMENTO (feat. ANNA)", file: "songs/track-1562.mp3", artist: "Astro, ANNA", profile: "Ari" },
+    { title: "Confident", file: "songs/track-1563.mp3", artist: "Demi Lovato", profile: "Ari" },
 ];
 
   const PALETTE = [
