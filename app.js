@@ -1492,6 +1492,7 @@
     { title: "NUVOLE IN TESTA - Live Stadi 2024", file: "songs/track-1540.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "TI VA DI STARE BENE - Live Stadi 2024", file: "songs/track-1541.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "L'ETERNITÀ (IL MIO QUARTIERE) - Live Tor Vergata", file: "songs/track-1542.mp3", artist: "Ultimo, Fabrizio Moro", profile: "Ari" },
+    { title: "QUESTA INSENSATA VOGLIA DI TE - PIANO E VOCE - Live Tor Vergata", file: "songs/track-1543.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
