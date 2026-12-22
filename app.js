@@ -1398,6 +1398,7 @@
     { title: "Le cose sbagliate", file: "songs/track-1446.mp3", artist: "Frah Quintale", profile: "Diego" },
     { title: "Alta marea", file: "songs/track-1447.mp3", artist: "Coez, Frah Quintale", profile: "Diego" },
     { title: "Gabbiani", file: "songs/track-1448.mp3", artist: "Frah Quintale", profile: "Diego" },
+    { title: "Sostituite (outro)", file: "songs/track-1449.mp3", artist: "yungest Moonstar, tha Supreme", profile: "Diego" },
 ];
 
   const PALETTE = [
