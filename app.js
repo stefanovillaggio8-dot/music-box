@@ -1432,6 +1432,7 @@
     { title: "Moonlight (feat. Tony Boy)", file: "songs/track-1480.mp3", artist: "Sfera Ebbasta, Tony Boy", profile: "Diego" },
     { title: "Comethe (feat. Pyrex)", file: "songs/track-1481.mp3", artist: "Sfera Ebbasta, Pyrex", profile: "Diego" },
     { title: "Satellite ◑ (con Gemitaiz, Venerus, Promessa, iako, Izi)", file: "songs/track-1482.mp3", artist: "MACE, Gemitaiz, Venerus, Promessa, iako, Izi", profile: "Diego" },
+    { title: "Velluto nero ᯥ (con Gemitaiz, nayt, centomilacarie)", file: "songs/track-1483.mp3", artist: "MACE, Gemitaiz, nayt, centomilacarie", profile: "Diego" },
 ];
 
   const PALETTE = [
