@@ -1444,6 +1444,7 @@
     { title: "LA VITA CHE VIVO", file: "songs/track-1492.mp3", artist: "Promessa, IDUA", profile: "Diego" },
     { title: "Guai", file: "songs/track-1493.mp3", artist: "Nerissima Serpe", profile: "Diego" },
     { title: "VAFFANCULO", file: "songs/track-1494.mp3", artist: "Latrelle, N'", profile: "Diego" },
+    { title: "AMAMI X CHI SONO (feat. Glocky & Side Baby)", file: "songs/track-1495.mp3", artist: "Sick Luke, Glocky, Side Baby", profile: "Diego" },
 ];
 
   const PALETTE = [
