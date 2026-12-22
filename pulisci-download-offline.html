@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Music Box · Pulizia vecchi download</title>
+<style>
+:root{color-scheme:dark;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101522;color:#f4f6ff}*{box-sizing:border-box}main{max-width:530px;margin:auto;padding:30px 19px}h1{font-size:29px;letter-spacing:-.03em;margin:8px 0 12px}p{color:#c3ccde;line-height:1.55}.status{border:1px solid #3c4b65;border-radius:14px;background:#1b2234;padding:18px;margin:20px 0}#summary{font-size:23px;font-weight:750;color:#8debd8;margin:0}small{display:block;color:#b1bacd;margin-top:8px;line-height:1.5}label{display:flex;align-items:flex-start;gap:12px;line-height:1.5;color:#e3e9f8;margin:18px 0}input{width:20px;height:20px;flex-shrink:0;accent-color:#8debd8}button{width:100%;border:0;border-radius:12px;min-height:48px;padding:13px;font:inherit;font-weight:750;background:#aeb8ff;color:#151c36;cursor:pointer}button:disabled{opacity:.45;cursor:default}#message{min-height:1.5em;color:#dce4f9;font-size:14px}
+</style>
+</head>
+<body><main>
+<h1>Vecchi download Music Box</h1>
+<p>Rimuovi solo le copie audio condivise del vecchio sito, su questo dispositivo. Il tuo account, le playlist, i preferiti e il nuovo Music Box non vengono modificati.</p>
+<div class="status"><p id="summary" role="status">Controllo le copie locali…</p><small id="detail">I dati rimangono sul telefono: non vengono inviati a nessun server.</small></div>
+<p>Prima di continuare, scarica i brani che vuoi conservare nel nuovo Music Box e verifica che suonino senza internet. Chiudi il vecchio lettore mentre esegui la pulizia.</p>
+<label><input id="confirm" type="checkbox" disabled>Ho verificato il nuovo Music Box e voglio rimuovere le copie offline condivise del vecchio sito, solo da questo dispositivo.</label>
+<button id="remove" disabled>Rimuovi vecchie copie</button><p id="message" aria-live="polite"></p>
+<script>
+'use strict';
+const OLD_ORIGIN='https://stefanovillaggio8-dot.github.io',OLD_PATH='/music-box/pulisci-download-offline.html',CACHE='spotifynonavraiimieisoldi-brani';
+const summary=document.getElementById('summary'),detail=document.getElementById('detail'),confirmBox=document.getElementById('confirm'),button=document.getElementById('remove'),message=document.getElementById('message');
+let busy=false,items=[];
+function oldPage(){return location.origin===OLD_ORIGIN&&location.pathname===OLD_PATH}
+function isAudio(req){try{const u=new URL(req.url);return /\.mp3$/i.test(u.pathname)||(u.protocol==='https:'&&u.hostname==='adnteitlhopehllutlua.supabase.co'&&u.pathname==='/functions/v1/musicbox-import-queue'&&u.searchParams.get('action')==='audio'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(u.searchParams.get('id')||''));}catch{return false}}
+function renderButton(){button.disabled=busy||!oldPage()||!items.length||!confirmBox.checked}
+async function scan(){
+ if(!oldPage()||!('caches' in window))throw Error('Apri il link del vecchio Music Box in Safari.');
+ items=[];let total=0,unknown=0;
+ if((await caches.keys()).includes(CACHE)){
+  const c=await caches.open(CACHE);
+  items=(await c.keys()).filter(isAudio);
+  for(const q of items){const r=await c.match(q),n=Number(r?.headers.get('Content-Length')||0);if(Number.isFinite(n)&&n>0)total+=n;else unknown++}
+ }
+ summary.textContent=items.length+' file audio condivisi';
+ detail.textContent=items.length?((total/1024/1024).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB dichiarati'+(unknown?' (+ '+unknown+' file senza dimensione dichiarata)':'')+'. Nessun file verrà eliminato senza conferma.'):'In questa memoria del vecchio sito non ci sono copie condivise da rimuovere. Se le vedevi in un’altra app, apri questo link nello stesso contesto.';
+ confirmBox.disabled=busy||!items.length;
+ renderButton();
+}
+confirmBox.addEventListener('change',renderButton);
+button.addEventListener('click',async()=>{
+ if(busy||!oldPage()||!confirmBox.checked||!items.length)return;
+ if(!window.confirm('Rimuovere le vecchie copie audio condivise da questo dispositivo? Le librerie e il nuovo Music Box non verranno modificati.'))return;
+ busy=true;confirmBox.disabled=true;renderButton();message.textContent='Pulizia in corso…';
+ try{
+  let removed=0;
+  if((await caches.keys()).includes(CACHE)){
+   const c=await caches.open(CACHE);
+   for(const q of items)if(isAudio(q)&&await c.delete(q))removed++;
+  }
+  confirmBox.checked=false;busy=false;await scan();
+  message.textContent=removed+' file rimossi. '+(items.length?'Alcune copie sono ancora presenti: puoi riprovare.':'Pulizia completata. Non riaprire il vecchio lettore se non vuoi creare nuove copie.');
+ }catch{busy=false;message.textContent='Non sono riuscito a completare la pulizia. Ricontrolla e riprova.';try{await scan()}catch{}}
+});
+scan().catch(e=>{summary.textContent='Controllo non disponibile';detail.textContent=e.message;confirmBox.disabled=true;button.disabled=true});
+</script></main></body></html>
