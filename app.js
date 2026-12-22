@@ -1513,6 +1513,7 @@
     { title: "WHY U MAD", file: "songs/track-1561.mp3", artist: "ANNA", profile: "Ari" },
     { title: "1 MOMENTO (feat. ANNA)", file: "songs/track-1562.mp3", artist: "Astro, ANNA", profile: "Ari" },
     { title: "Confident", file: "songs/track-1563.mp3", artist: "Demi Lovato", profile: "Ari" },
+    { title: "Gli Ostacoli Del Cuore", file: "songs/track-1564.mp3", artist: "Elisa, Ligabue", profile: "Ari" },
 ];
 
   const PALETTE = [
