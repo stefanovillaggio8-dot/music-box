@@ -1533,6 +1533,7 @@
     { title: "Legendary Lovers", file: "songs/track-1581.mp3", artist: "Katy Perry", profile: "Ari" },
     { title: "DUE SETTIMANE", file: "songs/track-1582.mp3", artist: "SETTEMBRE", profile: "Ari" },
     { title: "LENTIGGINI", file: "songs/track-1583.mp3", artist: "SETTEMBRE", profile: "Ari" },
+    { title: "VERTEBRE", file: "songs/track-1584.mp3", artist: "SETTEMBRE", profile: "Ari" },
 ];
 
   const PALETTE = [
