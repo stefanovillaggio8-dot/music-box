@@ -1546,6 +1546,7 @@
     { title: "Treat You Better", file: "songs/track-1594.mp3", artist: "Shawn Mendes", profile: "Ari" },
     { title: "Vita da adulti", file: "songs/track-1595.mp3", artist: "Angelina Mango", profile: "Ari" },
     { title: "Che Bella Vita (con Angelina Mango)", file: "songs/track-1596.mp3", artist: "ARIETE, Angelina Mango", profile: "Ari" },
+    { title: "Be Alright", file: "songs/track-1597.mp3", artist: "Dean Lewis", profile: "Ari" },
 ];
 
   const PALETTE = [
