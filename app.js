@@ -1364,6 +1364,7 @@
     { title: "La canzone dell'amore perduto (feat. Joan Thiele)", file: "songs/track-1412.mp3", artist: "nayt, Joan Thiele", profile: "Diego" },
     { title: "Faccio un casino", file: "songs/track-1413.mp3", artist: "Coez", profile: "Diego" },
     { title: "Forte", file: "songs/track-1414.mp3", artist: "Gemitaiz", profile: "Diego" },
+    { title: "Memorie di uno sconfitto, pt. 2", file: "songs/track-1415.mp3", artist: "Mostro", profile: "Diego" },
 ];
 
   const PALETTE = [
