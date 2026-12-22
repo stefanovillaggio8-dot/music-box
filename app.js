@@ -1539,6 +1539,7 @@
     { title: "the cure", file: "songs/track-1587.mp3", artist: "Olivia Rodrigo", profile: "Ari" },
     { title: "Sign of the Times", file: "songs/track-1588.mp3", artist: "Harry Styles", profile: "Ari" },
     { title: "Una finestra tra le stelle", file: "songs/track-1589.mp3", artist: "Annalisa", profile: "Ari" },
+    { title: "LABOUR - the cacophony", file: "songs/track-1590.mp3", artist: "Paris Paloma", profile: "Ari" },
 ];
 
   const PALETTE = [
