@@ -1424,6 +1424,7 @@
     { title: "200 MOTIVI (feat. Ernia)", file: "songs/track-1472.mp3", artist: "Promessa, Ernia, IDUA", profile: "Diego" },
     { title: "Quello che eravamo prima", file: "songs/track-1473.mp3", artist: "Gazzelle, tha Supreme", profile: "Diego" },
     { title: "Amnesia", file: "songs/track-1474.mp3", artist: "Tony Boy", profile: "Diego" },
+    { title: "SOLTANTO SE (feat. Sayf)", file: "songs/track-1475.mp3", artist: "Promessa, Sayf, IDUA", profile: "Diego" },
 ];
 
   const PALETTE = [
