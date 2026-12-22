@@ -46,7 +46,12 @@ test("normal handoff is clearly distinguished from real beat mix",()=>{
  assert.match(dj,/Sovrapposizione audio avviata/);
  assert.match(dj,/audio\.duration-audio\.currentTime<=45&&/);
  const version=JSON.parse(fs.readFileSync(path.join(__dirname,"..","versione.json"),"utf8")).versione;
- assert.ok(dj.includes('musicBoxVersion:"'+version+'"'),"DJ diagnostics must match the app release");
+ const field=dj.match(/musicBoxVersion:([^,]+),capturedAt:/)?.[1];
+ assert.ok(field,"diagnostic version field exists");
+ const resolve=new Function("bridge","return "+field+";");
+ assert.equal(resolve(()=>({librarySnapshot:()=>({version})})),version,"DJ diagnostics must match the app release");
+ assert.equal(resolve(()=>({librarySnapshot:()=>({version:"6.999"})})),"6.999","diagnostics follow future app versions"); 
+ assert.match(app,/profile,version:APP_VERSION,origin:location.origin/);
 });
 
 
@@ -314,8 +319,9 @@ test("word-synced karaoke persists locally, upgrades on demand and renders in bo
  assert.match(app,/wordSyncOnly:true,syncedOnly:true/);
  assert.match(app,/requestWordLyrics:\(id\)=>\{/);
  assert.match(app,/Promise\.resolve\(_verificaParoleKaraoke\(song\)\)/);
- assert.match(app,/engine\?\.fromRecord\(j\)/);
+ assert.match(app,/engine\?\.fromRecord\(j,\{useCorrectedLrc:pilot\}\)/);
  assert.doesNotMatch(app,/window\.MusicBoxWordKaraoke\?\.spanWords\(document,line,p\)/);
+ assert.match(app,/_karaokePilotaSte\(\)&&words&&line\.estimated!==true&&\(_haTempiParole\(line\)\|\|words\.hasPartialTiming\?\.\(line\)\)/);
  assert.match(app,/p\.textContent=line\.text/);
  assert.match(immersive,/window\.MusicBoxWordKaraoke\?\.paintWords/);
  assert.match(immersive,/SINCRONIZZATO PER FRASI/);
@@ -399,7 +405,7 @@ test("automatic audio analysis samples at most one window on iPhone when no word
  const bridge={
   currentId:()=>track.id,
   audio:()=>({currentTime:4}),
-  profile:()=>"Ste",
+  profile:()=>"Emanuele",
   allTracks:()=>[track],
   lyricsData:()=>({synced:lines}),
   mixUrl:()=>track.url,
@@ -484,7 +490,7 @@ test("mobile refuses oversized MP3 before decode and preserves the live music se
   AudioContext:class {constructor(){throw Error("would steal music audio session")}},
   MusicBoxBridge:{
    currentId:()=>music.id,allTracks:()=>[music],lyricsData:()=>({synced:rows}),
-   mixUrl:()=>music.url,audio:()=>({duration:180,currentTime:2}),profile:()=>"Ste"
+   mixUrl:()=>music.url,audio:()=>({duration:180,currentTime:2}),profile:()=>"Emanuele"
   }};
  const fakeNav={gpu:{},onLine:true,userAgent:"iPhone",connection:{saveData:false}};
  const fakeDoc={hidden:false,baseURI:"https://example.org/",
@@ -526,7 +532,7 @@ test("Whisper timeout terminates a hung worker without freezing playback",async(
  const rows=[{t:3,text:"Some words now"},{t:9,text:"Some other words"},{t:18,text:"Another lyric line"}];
  const win={Worker:HangWorker,OfflineAudioContext:Offline,MusicBoxBridge:{
   currentId:()=>music.id,allTracks:()=>[music],lyricsData:()=>({synced:rows}),
-  mixUrl:()=>music.url,audio:()=>({currentTime:3,duration:40}),profile:()=>"Ste"
+  mixUrl:()=>music.url,audio:()=>({currentTime:3,duration:40}),profile:()=>"Emanuele"
  }};
  const nav={gpu:{},userAgent:"iPhone",onLine:true,connection:{saveData:false}};
  const doc={hidden:false,baseURI:"https://example.org/",getElementById:()=>
@@ -544,13 +550,13 @@ test("Whisper timeout terminates a hung worker without freezing playback",async(
  // Wait for the observable timeout result, rather than assuming the
  // initial decode and idle callback have run within 70 ms on a busy host.
  const deadline=Date.now()+2000;
- while(!mem.has("mb.audioWords.fail.Ste."+music.id)&&Date.now()<deadline)
+ while(!mem.has("mb.audioWords.fail.Emanuele."+music.id)&&Date.now()<deadline)
   await new Promise(resolve=>setTimeout(resolve,5));
  assert.equal(launched,1);
  assert.equal(terminated,1);
  assert.equal(closed,1);
  assert.match(stage,/non disponibile/);
- assert.ok(mem.has("mb.audioWords.fail.Ste."+music.id));
+ assert.ok(mem.has("mb.audioWords.fail.Emanuele."+music.id));
 });
 test("AI timing provenance survives browser restart and does not masquerade as LRCLIB",()=>{
  assert.match(app,/audioWordSynced:r\.audioWordSynced===true/);
@@ -684,19 +690,19 @@ test("estimated words never suppress Whisper or contaminate verified saved timin
  assert.doesNotMatch(app,/KARAOKE · PAROLE STIMATE, NON VERIFICATE/);
  assert.match(app,/KARAOKE · FRASI SINCRONIZZATE/);
  assert.match(app,/track-badge-karaoke/);
- assert.match(app,/_statoKaraokeBrano\(t\.id\)\?\.label\|\|""/);
+ assert.match(app,/karaoke:_statoKaraokeBrano\(t\.id\)/);
+ assert.match(app,/const karaoke=rowState\.karaoke;[\s\S]{1,250}badge\.textContent=karaoke\.label/);
  assert.match(app,/LS\.set\("mb\.lyricsFullView",_vistaTestiCompleta\)/);
  const release=JSON.parse(fs.readFileSync(
   path.join(__dirname,"..","versione.json"),"utf8")).versione.replace(".","");
  for(const file of ["app.js","word-karaoke.js","immersive.js","style.css"]){
   // The main player follows the release; unchanged karaoke/CSS assets
   // deliberately keep their own revision in both online and offline URLs.
-  const revision=file==="app.js"||file==="style.css"?release:"6734";
-  const cacheSuffix=file==="style.css"?"lyrics=22":
-    file==="word-karaoke.js"?"words=13":file==="immersive.js"?"words=41":"words=22";
-  const assetUrl=file+"?v="+revision+"&"+cacheSuffix;
-  assert.ok(html.includes(assetUrl.replace("&","&amp;")));
-  assert.equal(sw.split(assetUrl).length-1,2);
+  const prefix=file+"?v=";
+  const assetUrl=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]).find(url=>url.startsWith(prefix))?.replaceAll("&amp;","&");
+  assert.ok(assetUrl,"HTML contains the exact versioned URL of "+file);
+  if(file==="app.js"||file==="style.css")assert.ok(assetUrl.startsWith(prefix+release+"&"));
+  assert.equal(sw.split(assetUrl).length-1,2,"both offline references match "+assetUrl);
  }
 });
 
@@ -738,7 +744,8 @@ test("wrong-song lyrics cannot replace Amelie with Paganini or Jolly",()=>{
  const first=app.indexOf("const _testoIdentitaCache=new WeakMap()");
  const end=app.indexOf("// A foreground, rate-limited upgrade",first);
  assert.ok(first>0&&end>first,"read the actual lyric identity and selection code");
- const code="const _testoCoerenteConBrano=()=>true;\n"+app.slice(first,end);
+ const pilotCode=app.slice(app.indexOf("  function _karaokePilotaSte()"),app.indexOf("  function syncedToText("));
+ const code="const _testoCoerenteConBrano=()=>true;const profile='Ste',_testiKaraokeSte={};\n"+pilotCode+app.slice(first,end);
  const am=builtin["b-track-205"],pa=builtin["b-track-28"],jo=builtin["b-track-213"];
  assert.equal(am.title,"Amelie");
  assert.equal(pa.title,"Paganini");
@@ -1168,7 +1175,7 @@ test("iPhone karaoke may inspect several different passages on later requests wi
   {t:35,text:"And we will see the world tonight"},
   {t:60,text:"I wanna know where you are now"}
  ];
- let current=4,now=Date.now(),clips=0,downloads=0,closed=0,profile="Ste";
+ let current=4,now=Date.now(),clips=0,downloads=0,closed=0,profile="Emanuele";
  const pcm=new Float32Array(16000*80),memory=new Map();
  class WorkerMock{
   postMessage(m){
@@ -1204,6 +1211,7 @@ test("iPhone karaoke may inspect several different passages on later requests wi
   code+";return window.MusicBoxAudioAlign;")(
    win,nav,doc,storage,fetchMock,WorkerMock,fn=>fn(),{now:()=>now},URL);
  assert.equal(api.languageFromLyrics(lyrics),"en");
+ profile="Ste";assert.equal(api.request(track.id),false,"Ste iPhone uses precomputed cues, not local ASR");assert.equal(downloads,0);assert.equal(clips,0);profile="Emanuele";
  for(const [i,position] of [4,36,61].entries()){
   current=position;now+=16000;
   assert.equal(api.request(track.id),true);
@@ -1223,7 +1231,7 @@ test("iPhone karaoke may inspect several different passages on later requests wi
  assert.equal(clips,4);
  assert.equal(downloads,4);
  assert.equal(closed,4);
- assert.ok(!memory.has("mb.audioWords.fail.Ste."+track.id),
+ assert.ok(!memory.has("mb.audioWords.fail.Emanuele."+track.id),
   "healthy analysis does not create another profile's error cooldown");
 });
 

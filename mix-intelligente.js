@@ -8776,7 +8776,7 @@ function start(){
   const status=$("mixCopyDiagnosticsStatus"),output=$("mixDiagnosticsOutput");
   const snapshot=window.MusicBoxMix?.diagnostics?.()||{};
   const report=JSON.stringify({
-   musicBoxVersion:"6.766",capturedAt:new Date().toISOString(),
+   musicBoxVersion:String(bridge()?.librarySnapshot?.()?.version||"non disponibile"),capturedAt:new Date().toISOString(),
    device:navigator.userAgent.slice(0,180),
    ...snapshot
   },null,2);
