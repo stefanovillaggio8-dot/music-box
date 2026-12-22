@@ -53,6 +53,9 @@ on:
       - 'tests/harmonic-transitions.test.cjs'
       - 'app.js'
       - 'tests/initial-seek-readiness.test.cjs'
+      - 'tools/published-personal-catalog.cjs'
+      - 'tests/published-personal-catalog.test.cjs'
+      - 'tests/iphone-offline-shell.test.cjs'
       - 'audio-lyrics-align.js'
       - 'karaoke-acoustic-proof.js'
       - 'tests/karaoke-acoustic-proof.test.cjs'
@@ -135,6 +138,9 @@ on:
       - 'tests/harmonic-transitions.test.cjs'
       - 'app.js'
       - 'tests/initial-seek-readiness.test.cjs'
+      - 'tools/published-personal-catalog.cjs'
+      - 'tests/published-personal-catalog.test.cjs'
+      - 'tests/iphone-offline-shell.test.cjs'
       - 'audio-lyrics-align.js'
       - 'karaoke-acoustic-proof.js'
       - 'tests/karaoke-acoustic-proof.test.cjs'
@@ -184,8 +190,13 @@ jobs:
           node --check audio-lyrics-worker.js
           node --check word-karaoke.js
           node --check immersive.js
-      - name: Test DJ transition safety
-        run: node --test tests/*.test.cjs
+      - name: Test DJ transition safety (no browser dependency)
+        run: |
+          tests=()
+          for f in tests/*.test.cjs; do
+            if [[ "$f" != "tests/iphone-offline-shell.test.cjs" ]]; then tests+=("$f"); fi
+          done
+          node --test "${tests[@]}"
   preserve-offline:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -202,3 +213,5 @@ jobs:
           npx playwright install --with-deps webkit
       - name: Preserve saved music and personal data through a real worker update
         run: node tests/offline-upgrade.cjs
+      - name: Verify iPhone app shell with actual WebKit while offline
+        run: node --test tests/iphone-offline-shell.test.cjs
