@@ -1436,6 +1436,7 @@
     { title: "Paranoia ༦ (con 22simba, nayt, prima stanza a destra)", file: "songs/track-1484.mp3", artist: "MACE, nayt, 22simba, prima stanza a destra", profile: "Diego" },
     { title: "Tutto il resto ‡ (con Promessa, centomilacarie)", file: "songs/track-1485.mp3", artist: "MACE, Promessa, centomilacarie", profile: "Diego" },
     { title: "Levitating high 𓁹 (con Papa V, Pitta, JoJo Abot)", file: "songs/track-1486.mp3", artist: "MACE, Papa V, Pitta, Jojo Abot", profile: "Diego" },
+    { title: "ORDINARIA FOLLIA (feat. Franco126)", file: "songs/track-1487.mp3", artist: "Promessa, Franco126, IDUA", profile: "Diego" },
 ];
 
   const PALETTE = [
