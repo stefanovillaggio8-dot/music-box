@@ -1394,6 +1394,7 @@
     { title: "FORTUNA (feat. 22simba)", file: "songs/track-1442.mp3", artist: "Sayf, 22simba", profile: "Diego" },
     { title: "Crash Test", file: "songs/track-1443.mp3", artist: "22simba, Timon, Mr. Monkey", profile: "Diego" },
     { title: "POSTO MIO", file: "songs/track-1444.mp3", artist: "tha Supreme, Mara Sattei", profile: "Diego" },
+    { title: "Missili", file: "songs/track-1445.mp3", artist: "Frah Quintale, Giorgio Poi", profile: "Diego" },
 ];
 
   const PALETTE = [
