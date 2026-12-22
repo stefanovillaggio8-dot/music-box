@@ -1385,6 +1385,7 @@
     { title: "r!va (feat. Pinguini Tattici Nucleari)", file: "songs/track-1433.mp3", artist: "tha Supreme, Pinguini Tattici Nucleari", profile: "Diego" },
     { title: "HO SBAGLIATO ANCORA", file: "songs/track-1434.mp3", artist: "chiello", profile: "Diego" },
     { title: "Bussola", file: "songs/track-1435.mp3", artist: "Silent Bob, Sick Budd", profile: "Diego" },
+    { title: "_bilico_", file: "songs/track-1436.mp3", artist: "tha Supreme", profile: "Diego" },
 ];
 
   const PALETTE = [
