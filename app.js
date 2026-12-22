@@ -1507,6 +1507,7 @@
     { title: "CRYSTAL COLLO", file: "songs/track-1555.mp3", artist: "ANNA", profile: "Ari" },
     { title: "VELENO", file: "songs/track-1556.mp3", artist: "ANNA", profile: "Ari" },
     { title: "BENIHANA", file: "songs/track-1557.mp3", artist: "ANNA", profile: "Ari" },
+    { title: "UNA TIPA COME ME", file: "songs/track-1558.mp3", artist: "ANNA", profile: "Ari" },
 ];
 
   const PALETTE = [
