@@ -151,3 +151,15 @@ test('MP3 clocks use SHA-bound declared priming only at an exact known container
  const ambiguous={...p,rawFrames:10061672,primingFrames:1,paddingFrames:0};
  assert.equal(f.api.nativeClockOffset(ambiguous,sha,p.decodedFrames/48000),null);
 });
+
+test('a clock callback exception releases an already-muted outgoing native player',async t=>{
+ const f=fixture(),p=await cue(f);await f.api.prepare(p,f.ctx);t.after(()=>f.api.stop());
+ const calls=[];f.environment.setTimeout=cb=>{calls.push(cb);return calls.length};f.environment.clearTimeout=()=>{};
+ const audio={...f.ctx,paused:false,seeking:false,muted:false,currentTime:31.7,volume:1};let fail=false;
+ const app={audio:()=>audio,currentId:()=> 'a',mixNext:()=>({id:'b'}),volume:()=>1,wantsPlayback:()=>true,mixSourceMatches:()=>true,
+  mixVocalCutSafe:()=>{if(fail)throw Error('transient analysis exception');return true}};
+ assert.equal(f.api.tryStart(p,audio,app,'b',f.ctx),true);assert.equal(audio.muted,true);
+ fail=true;f.ctx.currentTime=.25;audio.currentTime=31.95;
+ assert.doesNotThrow(()=>calls.shift()());
+ assert.equal(f.api.active(),false);assert.equal(audio._mbCommonMixMuted,false);assert.equal(audio.muted,false);
+});

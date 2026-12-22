@@ -7,6 +7,8 @@ on:
       - index.html
       - style.css
       - mix-intelligente.js
+      - audio-composite-mix.js
+      - tests/composite-mix.test.cjs
       - tests/offline-reconnect-guard.test.cjs
       - tests/playback-continuity-guard.test.cjs
       - .github/workflows/musicbox-reconnect-guard.yml
@@ -17,6 +19,8 @@ on:
       - index.html
       - style.css
       - mix-intelligente.js
+      - audio-composite-mix.js
+      - tests/composite-mix.test.cjs
       - tests/offline-reconnect-guard.test.cjs
       - tests/playback-continuity-guard.test.cjs
       - .github/workflows/musicbox-reconnect-guard.yml
@@ -41,5 +45,6 @@ jobs:
         run: |
           node --check app.js
           node --check sw.js
+          node --check audio-composite-mix.js
       - name: Verifica disconnessione, ripresa, cache e isolamento profili
-        run: node --test tests/offline-reconnect-guard.test.cjs tests/playback-continuity-guard.test.cjs
+        run: node --test tests/offline-reconnect-guard.test.cjs tests/playback-continuity-guard.test.cjs tests/composite-mix.test.cjs

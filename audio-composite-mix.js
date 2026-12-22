@@ -133,6 +133,10 @@ function tryStart(cue,old,app,toId,ctx){
  source.onended=abort;current=act;
  const advance=()=>{
   if(current!==act)return;
+  try{advanceTick()}catch(_){if(current===act)stop('advance-exception')}
+ };
+ const advanceTick=()=>{
+  if(current!==act)return;
   const elapsed=ctx.currentTime-started+offset,post=limit(elapsed-cue.fade,0,.85);
   const position=cue.composite.handoffPosition+post*cue.tempo+(1-cue.tempo)*post*post/1.7+Math.max(0,elapsed-cue.fade-.85);
   const expectedId=act.handingOff?toId:fromId;
