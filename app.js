@@ -1373,6 +1373,7 @@
     { title: "mar+e", file: "songs/track-1421.mp3", artist: "tha Supreme", profile: "Diego" },
     { title: "!ly (feat. Coez)", file: "songs/track-1422.mp3", artist: "tha Supreme, Coez", profile: "Diego" },
     { title: "mi @mi o è f@ke", file: "songs/track-1423.mp3", artist: "tha Supreme", profile: "Diego" },
+    { title: "occh1 purpl3 - feat. Marracash", file: "songs/track-1424.mp3", artist: "tha Supreme, Marracash", profile: "Diego" },
 ];
 
   const PALETTE = [
