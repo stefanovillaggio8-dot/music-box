@@ -11,7 +11,10 @@ function publishedCatalog(app,builtin,data){
  const validate=new Function('data','_riparaTestoMetadati','let _ytOnlineCache;'+app.slice(start,end)+'return _ytOnlineCache;');
  const published=validate(data,x=>x);
  const expression=app.slice(mergeStart,mergeEnd).replace('const builtin = ','return ')
-  .replace('(await _braniYouTubePubblicati(forceRemote))','published');
+  .replace('(await _braniYouTubePubblicati(forceRemote))','published')
+  // In the current player, the local-first branch and the awaited branch
+  // represent the same supplied validated snapshot for a deterministic audit.
+  .replace('(localFirst?_ytOnlineCache:await _braniYouTubePubblicati(forceRemote))','published');
  if(expression.includes('await '))throw Error('Unrecognized application catalog merge');
  return new Function('BUILTIN','published','DEFAULT_PROFILE',expression+';')(builtin,published,'Ste');
 }
