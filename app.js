@@ -1453,6 +1453,7 @@
     { title: "Primo Giorno D'Inverno", file: "songs/track-1501.mp3", artist: "Silent Bob, Sick Budd, 22simba", profile: "Diego" },
     { title: "Fuga Da Genova", file: "songs/track-1502.mp3", artist: "Leon Faun", profile: "Diego" },
     { title: "Le mie note (feat. Ernia)", file: "songs/track-1503.mp3", artist: "Leon Faun, Duffy, Ernia", profile: "Diego" },
+    { title: "4MEGA SHOO", file: "songs/track-1504.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
 ];
 
   const PALETTE = [
