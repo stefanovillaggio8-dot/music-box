@@ -1392,6 +1392,7 @@
     { title: "Nei treni la notte (feat. Frah Quintale)", file: "songs/track-1440.mp3", artist: "Coez, Frah Quintale", profile: "Diego" },
     { title: "GAS", file: "songs/track-1441.mp3", artist: "PSICOLOGI", profile: "Diego" },
     { title: "FORTUNA (feat. 22simba)", file: "songs/track-1442.mp3", artist: "Sayf, 22simba", profile: "Diego" },
+    { title: "Crash Test", file: "songs/track-1443.mp3", artist: "22simba, Timon, Mr. Monkey", profile: "Diego" },
 ];
 
   const PALETTE = [
