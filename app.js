@@ -4495,9 +4495,12 @@ function _devoVedereBrano(eMio, b) {
      Rete disattivata: conserva l'ultima lista in memoria; non blocca la PWA. */
   let _ytOnlineCache = [];
   let _ytOnlineFetchedAt = 0;
+  let _ytOnlineInFlight=null;
   async function _braniYouTubePubblicati(force=false) {
+    // All callers share the pending request, never a false fresh empty list.
+    if(_ytOnlineInFlight)return _ytOnlineInFlight;
     if (!force && Date.now() - _ytOnlineFetchedAt < 45000) return _ytOnlineCache;
-    _ytOnlineFetchedAt = Date.now();
+    const job=(async()=>{
     // Same-origin first: Safari, standalone PWA and desktop all see the
     // published online-imports manifest, including the offline copy.
     const urls=["./online-imports.json?v="+APP_VERSION,
@@ -4518,11 +4521,17 @@ function _devoVedereBrano(eMio, b) {
             audioSource:x.audioSource==="Internet Archive"?"Internet Archive":"",
             license:x.license==="CC0-1.0"?"CC0-1.0":"",
             sourceUrl:typeof x.sourceUrl==="string" && /^https:\/\/archive\.org\/details\/[\w.-]+$/.test(x.sourceUrl)?x.sourceUrl:""}));
+        _ytOnlineFetchedAt=Date.now();
         return _ytOnlineCache;
       }catch(_){/* Alternate origin retry, preserve existing catalog. */}
       finally{clearTimeout(timeout)}
     }
+    _ytOnlineFetchedAt=0; // failure is immediately retryable; retain last good data
     return _ytOnlineCache;
+    })();
+    _ytOnlineInFlight=job;
+    try{return await job}
+    finally{if(_ytOnlineInFlight===job)_ytOnlineInFlight=null}
   }
 
   // Per i link YouTube mostriamo voci nella libreria senza fingere che siano MP3.
@@ -4719,7 +4728,10 @@ function _devoVedereBrano(eMio, b) {
         _programmaTestiKaraoke();
     }
   }
+  let _libraryLoadGeneration=0;
   async function loadAll(forceRemote=false,localFirst=false) {
+  const ownerAtStart=profile,loadGeneration=++_libraryLoadGeneration;
+  const stillCurrent=()=>profile===ownerAtStart&&loadGeneration===_libraryLoadGeneration;
   _diag("loadAll");
   _indiceCondiviso=null;
   /* Copertine che ho cercato io dal browser per questi brani (vedi
@@ -4728,6 +4740,7 @@ function _devoVedereBrano(eMio, b) {
   let copertineMie = {};
   try {
     const salvate = await dbAllCover();
+    if(!stillCurrent())return;
     for (const c of salvate) {
       if (!c || !c.id || !c.cover) continue;
       let cover = c.cover;
@@ -4740,6 +4753,7 @@ function _devoVedereBrano(eMio, b) {
       copertineMie[c.id] = { ...c, cover };
     }
   } catch (e) { /* noop */ }
+  if(!stillCurrent())return;
 
 /* Ognuno vede la sua libreria, non quella degli altri: le canzoni di Ste
      sono sue. Per sentire qualche canzone degli altri si puo' accendere
@@ -4779,6 +4793,7 @@ function _devoVedereBrano(eMio, b) {
   /* MB_REVIEW_VISIBLE_SAFE_20261030 */
   const builtin = BUILTIN.concat((localFirst?_ytOnlineCache:await _braniYouTubePubblicati(forceRemote)).filter(x =>
     !BUILTIN.some(b => b.file === x.file && (b.profile || DEFAULT_PROFILE) === x.profile)))
+  .filter(()=>stillCurrent())
   .filter((b) => !_branoEliminato(_idBranoStabile(b),profile,eliminati))
   /* Ste: "cancello, spariscono e ricompaiono dopo 5 secondi".
      Metto una traccia: quante canzoni ho scartato e con che chiave, cosi'
@@ -4841,11 +4856,13 @@ function _devoVedereBrano(eMio, b) {
       };
     });
 
+  if(!stillCurrent())return;
   let added = [];
   let doppioni = 0;
   const daSegnareCondivisi=[];
   try {
     const records = (await dbAll()).filter((r) => r && r.id && r.blob);
+    if(!stillCurrent())return;
     _cloudRememberLoaded(records,profile);
     added = records
   .filter((r) => (r.profile || DEFAULT_PROFILE) === profile)
@@ -4860,7 +4877,8 @@ function _devoVedereBrano(eMio, b) {
       if(!r.condiviso)daSegnareCondivisi.push(r.id);
       /* Non mostro la riga, ma segno il brano come "gia' in lista" cosi'
          handleError puo' usare questa copia se il file online non parte. */
-      _copieLocali.set(_chiaveBrano({ artist: r.artist, title: r.title }), r);
+      const localKey=_chiaveCopiaLocale(r,ownerAtStart);
+      if(localKey)_copieLocali.set(localKey,r);
       return false;
     }
     return true;
@@ -4906,6 +4924,7 @@ function _devoVedereBrano(eMio, b) {
   } catch (e) {
     console.warn("IndexedDB non disponibile", e);
   }
+  if(!stillCurrent())return;
   if (doppioni) {
     _ultimiDuplicati = doppioni;
     /* Lo segno come condivisi cosi' non li cerco piu' da condividere e
@@ -4963,9 +4982,12 @@ function _devoVedereBrano(eMio, b) {
       const _nomeYT=String(profile||DEFAULT_PROFILE);
       const cachedLinks=LS.get("mb.youtube.links."+_nomeYT,[]);
       const ownLinks=localFirst?(Array.isArray(cachedLinks)?cachedLinks:[]):await _ytBraniDalCloud(_nomeYT,forceRemote);
+      if(!stillCurrent())return;
       if(!localFirst)await _ytCopieDaAltriProfili(_nomeYT,forceRemote);
+      if(!stillCurrent())return;
       if(_nomeYT===profile)_ytAggiornaVociLibreria(ownLinks,_nomeYT,false);
     } catch (_) { /* il caricamento dei link non deve fermare gli MP3 */ }
+    if(!stillCurrent())return;
     /* un brano che avevo segnato come "non scaricato" e' comparso in
        libreria: non lo riprovo piu' e lo tolgo dalla lista */
 try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
@@ -6387,6 +6409,10 @@ function quasiUguali(x, y) {
   function _chiaveBrano(t) {
   return _identitaBrano(t);
   }
+  function _chiaveCopiaLocale(t,owner) {
+    const identity=_chiaveBrano(t);
+    return identity?JSON.stringify([owner,identity]):"";
+  }
 
   /* Ste: alcune canzoni si duplicavano piu' volte. Il motivo e' che due brani
    identici salvati sul telefono hanno due id diversi (l'id nasce da data e
@@ -7709,9 +7735,10 @@ function handleMetadata() {
     /* A previous async fallback must never stop the NEW track selected
        while its IndexedDB lookup is pending. */
     t._provatoLocale = true;
-    const failingId=currentId,failingAudio=audio;
+    const failingId=currentId,failingAudio=audio,failingOwner=profile;
     usaCopiaLocale(t).then((blob) => {
-      if(currentId!==failingId||audio!==failingAudio)return;
+      if(currentId!==failingId||audio!==failingAudio||profile!==failingOwner)return;
+      if(!_vuoleSuonare||_pausaEsplicita){t._provatoLocale=false;return;}
       if (!blob) {
         t._mbAudioMancante = true;
         _vuoleSuonare = false;
@@ -7736,14 +7763,17 @@ function handleMetadata() {
      non e' ancora stato pubblicato), provo con la copia che ho nel browser. */
   async function usaCopiaLocale(brano) {
     try {
-      const k = _chiaveBrano(brano);
-      let rec = _copieLocali.get(k);
-      if (rec === undefined) {
-        const tutti = await dbAll();
-        rec = (tutti || []).find((r) => r && r.blob && _chiaveBrano({ artist: r.artist, title: r.title }) === k) || null;
-        _copieLocali.set(k, rec);
+      const owner=profile,k=_chiaveCopiaLocale(brano,owner);
+      if(!k)return null;
+      const eligible=r=>r&&r.blob&&(r.profile||DEFAULT_PROFILE)===owner&&_chiaveCopiaLocale(r,owner)===k;
+      let rec=_copieLocali.get(k);
+      if(!eligible(rec)){
+        const tutti=await dbAll();
+        if(profile!==owner)return null;
+        rec=(tutti||[]).find(eligible)||null;
+        if(rec)_copieLocali.set(k,rec); // never pin a negative lookup
       }
-      return (rec && rec.blob) ? rec.blob : null;
+      return profile===owner&&eligible(rec)?rec.blob:null;
     } catch (e) {
       return null;
     }
