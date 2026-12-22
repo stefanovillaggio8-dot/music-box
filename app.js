@@ -1487,6 +1487,7 @@
     { title: "Non sapere mai dove si va", file: "songs/track-1535.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Equilibrio mentale - Home piano session", file: "songs/track-1536.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "NEVE AL SOLE", file: "songs/track-1537.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "OCCHI LUCIDI", file: "songs/track-1538.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
