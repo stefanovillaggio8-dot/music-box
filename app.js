@@ -1433,6 +1433,7 @@
     { title: "Comethe (feat. Pyrex)", file: "songs/track-1481.mp3", artist: "Sfera Ebbasta, Pyrex", profile: "Diego" },
     { title: "Satellite ◑ (con Gemitaiz, Venerus, Promessa, iako, Izi)", file: "songs/track-1482.mp3", artist: "MACE, Gemitaiz, Venerus, Promessa, iako, Izi", profile: "Diego" },
     { title: "Velluto nero ᯥ (con Gemitaiz, nayt, centomilacarie)", file: "songs/track-1483.mp3", artist: "MACE, Gemitaiz, nayt, centomilacarie", profile: "Diego" },
+    { title: "Paranoia ༦ (con 22simba, nayt, prima stanza a destra)", file: "songs/track-1484.mp3", artist: "MACE, nayt, 22simba, prima stanza a destra", profile: "Diego" },
 ];
 
   const PALETTE = [
