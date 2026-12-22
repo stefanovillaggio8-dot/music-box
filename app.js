@@ -1530,6 +1530,7 @@
     { title: "yes, and?", file: "songs/track-1578.mp3", artist: "Ariana Grande", profile: "Ari" },
     { title: "we can't be friends (wait for your love)", file: "songs/track-1579.mp3", artist: "Ariana Grande", profile: "Ari" },
     { title: "UNETHICAL", file: "songs/track-1580.mp3", artist: "Faouzia", profile: "Ari" },
+    { title: "Legendary Lovers", file: "songs/track-1581.mp3", artist: "Katy Perry", profile: "Ari" },
 ];
 
   const PALETTE = [
