@@ -1391,6 +1391,7 @@
     { title: "TEMPESTA (feat. Lil Busso & PSICOLOGI)", file: "songs/track-1439.mp3", artist: "Tredici Pietro, Lil Busso, PSICOLOGI", profile: "Diego" },
     { title: "Nei treni la notte (feat. Frah Quintale)", file: "songs/track-1440.mp3", artist: "Coez, Frah Quintale", profile: "Diego" },
     { title: "GAS", file: "songs/track-1441.mp3", artist: "PSICOLOGI", profile: "Diego" },
+    { title: "FORTUNA (feat. 22simba)", file: "songs/track-1442.mp3", artist: "Sayf, 22simba", profile: "Diego" },
 ];
 
   const PALETTE = [
