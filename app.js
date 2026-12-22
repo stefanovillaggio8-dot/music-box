@@ -1549,6 +1549,7 @@
     { title: "Be Alright", file: "songs/track-1597.mp3", artist: "Dean Lewis", profile: "Ari" },
     { title: "Paracetamolo", file: "songs/track-1598.mp3", artist: "Calcutta", profile: "Ari" },
     { title: "Destri", file: "songs/track-1599.mp3", artist: "Gazzelle", profile: "Ari" },
+    { title: "Sentire La Musica", file: "songs/track-1600.mp3", artist: "Kid Yugi", profile: "Ari" },
 ];
 
   const PALETTE = [
