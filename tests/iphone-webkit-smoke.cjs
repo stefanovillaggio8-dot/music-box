@@ -61,11 +61,34 @@ async function run(){
    route.fulfill({status:204,headers:{
     "Access-Control-Allow-Origin":"*",
     "Access-Control-Allow-Methods":"GET,POST,OPTIONS"}}));
+  // This is a localhost foreground fixture, not an authenticated cloud
+  // account. Never send its startup diagnostics or state to real Workers.
+  // Model an unavailable backend with an ordinary CORS-visible HTTP 503,
+  // so real JS exceptions and fallback regressions are still detectable.
+  const workerRequests=[];
+  const fixtureOrigin="http://127.0.0.1:"+port;
+  await page.route(/^https:\/\/musicbox-(?:dal-telefono|sync)\.stefanovillaggio8\.workers\.dev\//,route=>{
+   const request=route.request(),method=request.method();
+   workerRequests.push({method,path:new URL(request.url()).pathname});
+   return route.fulfill({status:method==="OPTIONS"?204:503,
+    headers:{"Access-Control-Allow-Origin":fixtureOrigin,
+     "Access-Control-Allow-Credentials":"true",
+     "Access-Control-Allow-Methods":"GET,POST,OPTIONS",
+     "Access-Control-Allow-Headers":request.headers()["access-control-request-headers"]||"Content-Type,Authorization"},
+    ...(method==="OPTIONS"?{}:{contentType:"application/json",body:'{"ok":false,"error":"QA backend unavailable"}'})});
+  });
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
   await page.goto("http://127.0.0.1:"+port+"/index.html",{waitUntil:"domcontentloaded",timeout:45000});
   await page.waitForFunction(()=>!!window.MusicBoxBridge&&!!window.MusicBoxMix,
    {timeout:25000});
+  const unavailable=await page.evaluate(async()=> {
+   const response=await fetch("https://musicbox-dal-telefono.stefanovillaggio8.workers.dev/stato",{cache:"no-store"});
+   return {status:response.status,body:await response.json()};
+  });
+  assert.equal(unavailable.status,503);
+  assert.equal(unavailable.body.error,"QA backend unavailable");
+  assert.ok(workerRequests.some(r=>r.path==="/stato"&&r.method==="GET"));
   const initial=await page.evaluate(()=>({
    hasMix:typeof window.MusicBoxMix?.diagnostics==="function",
    hasBridge:typeof window.MusicBoxBridge?.mixHandoff==="function",
