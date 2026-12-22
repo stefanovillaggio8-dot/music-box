@@ -1494,6 +1494,7 @@
     { title: "L'ETERNITÀ (IL MIO QUARTIERE) - Live Tor Vergata", file: "songs/track-1542.mp3", artist: "Ultimo, Fabrizio Moro", profile: "Ari" },
     { title: "QUESTA INSENSATA VOGLIA DI TE - PIANO E VOCE - Live Tor Vergata", file: "songs/track-1543.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "SOGNI APPESI - Live Tor Vergata", file: "songs/track-1544.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "STASERA - Live Tor Vergata", file: "songs/track-1545.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
