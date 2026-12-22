@@ -1555,6 +1555,7 @@
     { title: "MILANO TESTAROSSA (feat. Guè)", file: "songs/track-1603.mp3", artist: "Artie 5ive, Guè", profile: "Ari" },
     { title: "NUOVO RANGE (con SFERA EBBASTA)", file: "songs/track-1604.mp3", artist: "Rkomi, Sfera Ebbasta, Junior K", profile: "Ari" },
     { title: "CANZONE D'AMORE", file: "songs/track-1605.mp3", artist: "Geolier", profile: "Ari" },
+    { title: "uNa DiReZioNe giUsTa", file: "songs/track-1606.mp3", artist: "yungest Moonstar, Neffa, tha Supreme", profile: "Ari" },
 ];
 
   const PALETTE = [
