@@ -1506,6 +1506,7 @@
     { title: "SCONTROSA (feat. G.Mineiro)", file: "songs/track-1554.mp3", artist: "ANNA, G.Mineiro", profile: "Ari" },
     { title: "CRYSTAL COLLO", file: "songs/track-1555.mp3", artist: "ANNA", profile: "Ari" },
     { title: "VELENO", file: "songs/track-1556.mp3", artist: "ANNA", profile: "Ari" },
+    { title: "BENIHANA", file: "songs/track-1557.mp3", artist: "ANNA", profile: "Ari" },
 ];
 
   const PALETTE = [
