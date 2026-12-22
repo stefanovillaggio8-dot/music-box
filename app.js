@@ -1523,6 +1523,7 @@
     { title: "Oxytocin", file: "songs/track-1571.mp3", artist: "Billie Eilish", profile: "Ari" },
     { title: "Therefore I Am", file: "songs/track-1572.mp3", artist: "Billie Eilish", profile: "Ari" },
     { title: "Happier Than Ever", file: "songs/track-1573.mp3", artist: "Billie Eilish", profile: "Ari" },
+    { title: "Male Fantasy", file: "songs/track-1574.mp3", artist: "Billie Eilish", profile: "Ari" },
 ];
 
   const PALETTE = [
