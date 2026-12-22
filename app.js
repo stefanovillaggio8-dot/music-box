@@ -1475,6 +1475,7 @@
     { title: "Vorrei soltanto amarti", file: "songs/track-1523.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Chiave", file: "songs/track-1524.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Sabbia", file: "songs/track-1525.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "Racconterò di te", file: "songs/track-1526.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
