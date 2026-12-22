@@ -4496,6 +4496,7 @@ function _devoVedereBrano(eMio, b) {
   let _ytOnlineCache = [];
   let _ytOnlineFetchedAt = 0;
   let _ytOnlineInFlight=null;
+  let _libraryLoadGeneration=0;
   async function _braniYouTubePubblicati(force=false) {
     // All callers share the pending request, never a false fresh empty list.
     if(_ytOnlineInFlight)return _ytOnlineInFlight;
@@ -4728,7 +4729,6 @@ function _devoVedereBrano(eMio, b) {
         _programmaTestiKaraoke();
     }
   }
-  let _libraryLoadGeneration=0;
   async function loadAll(forceRemote=false,localFirst=false) {
   const ownerAtStart=profile,loadGeneration=++_libraryLoadGeneration;
   const stillCurrent=()=>profile===ownerAtStart&&loadGeneration===_libraryLoadGeneration;
@@ -4793,8 +4793,8 @@ function _devoVedereBrano(eMio, b) {
   /* MB_REVIEW_VISIBLE_SAFE_20261030 */
   const builtin = BUILTIN.concat((localFirst?_ytOnlineCache:await _braniYouTubePubblicati(forceRemote)).filter(x =>
     !BUILTIN.some(b => b.file === x.file && (b.profile || DEFAULT_PROFILE) === x.profile)))
-  .filter(()=>stillCurrent())
   .filter((b) => !_branoEliminato(_idBranoStabile(b),profile,eliminati))
+  .filter(()=>stillCurrent())
   /* Ste: "cancello, spariscono e ricompaiono dopo 5 secondi".
      Metto una traccia: quante canzoni ho scartato e con che chiave, cosi'
      vedo dal computer se la chiave e' quella giusta. */
@@ -10998,6 +10998,7 @@ if (!sceltaCopia) updateProfileButton();
       if (await _ripristinaPreferitiDB(profile)) st = loadProfileState();
       await loadLocalLyrics();
       await loadAll();
+      await refreshCachedSongs();
       setTimeout(_mostraRecapAutomatico, 1500);
   /* niente: la finestra dei nascosti e' stata tolta */
       _segnaRigaAttiva();
@@ -16662,9 +16663,9 @@ $("fabMenu").addEventListener("click", (e) => {
     }
   }
 
-  let offlineLastRows = [];
+  let offlineLastRows = [],offlineLastRowsOwner="";
   function renderOfflineRows(rows) {
-    offlineLastRows = rows;
+    offlineLastRows = rows;offlineLastRowsOwner=profile;
     const box = $("offlineList");
     const fragment=document.createDocumentFragment();
     for (const r of rows) {
@@ -16691,15 +16692,20 @@ $("fabMenu").addEventListener("click", (e) => {
   }
 
   async function scanOffline() {
-    const cache = await appCache();
+    const owner=profile,readGeneration=++offlineCacheReadGeneration;
+    const cache = await appCache(owner);
+    if(owner!==profile)return [];
     if (!cache) {
-      $("offlineSub").textContent = "Non riesco a preparare le canzoni offline su questo browser";
-      return [];
+      if(readGeneration===offlineCacheReadGeneration)$("offlineSub").textContent = "Non riesco a preparare le canzoni offline su questo browser";
+      return null;
     }
     const rows = [];
-    cachedSongs = await _elencoOfflineDelProfilo();
+    const available=await _elencoOfflineDelProfilo(false,owner);
+    if(owner!==profile)return [];
     // A streaming cache copy is playable now, but not a manual offline save.
-    const savedOffline = await _elencoOfflineDelProfilo(true);
+    const savedOffline = await _elencoOfflineDelProfilo(true,owner);
+    if(owner!==profile)return [];
+    if(readGeneration===offlineCacheReadGeneration){cachedSongs=available;cachedSongsOwner=owner;}
   for (const t of tracks) {
     /* Ste: "diego aveva scaricato le canzoni ma non gliele faceva
        ascoltare senza connessione". Prima, per un brano che non era
@@ -16714,7 +16720,7 @@ $("fabMenu").addEventListener("click", (e) => {
         el: null, track: t });
       continue;
     }
-    const cached = isCached(t);
+    const cached = _branoInElencoOffline(available,t);
     const saved = _branoInElencoOffline(savedOffline,t);
     const failed = saved ? "" : _offlineMotivo(profile,t.url);
     rows.push({
@@ -16727,6 +16733,8 @@ $("fabMenu").addEventListener("click", (e) => {
       track: t
     });
   }
+    if(owner!==profile)return [];
+    if(readGeneration!==offlineCacheReadGeneration)return rows;
     renderOfflineRows(rows);
     const mancanti = rows.filter((r) => r.state === "todo").length;
     const nonPronti = rows.filter((r) => r.state === "pending" && r.track?.youtubeId).length;
@@ -17198,7 +17206,7 @@ $("fabMenu").addEventListener("click", (e) => {
       if(!offlineBackgroundOwner)$("btnOfflineAll").textContent="Scarica tutte";
     }
     if(offlineStopRequested)return;
-    if(owner!==profile)return;
+    if(owner!==profile||!Array.isArray(listed))return;
     const key=url=>_chiaveFileOffline(url)||url;
     const selectedKeys=chosen&&new Set([...chosen].map(key));
     const visibleKeys=new Set(listed.map(r=>_offlineQueueUrl(r.track?.url)).filter(Boolean).map(key));
@@ -17208,7 +17216,7 @@ $("fabMenu").addEventListener("click", (e) => {
     if (!rows.length) {
       // The imports may not be populated yet when the phone reconnects.
       // Keep that work queued instead of reporting it as already downloaded.
-      if(chosen)_persistPendingOffline(owner,[],unlisted);
+      _persistPendingOffline(owner,[],unlisted);
       if(!unlisted.length)toast("Le canzoni richieste sono già pronte offline");
       return;
     }
@@ -17286,12 +17294,12 @@ $("fabMenu").addEventListener("click", (e) => {
   function _copiaProblemiOffline() {
     if(offlineBusy){toast("Termina prima i download.");return;}
     const rows=offlineLastRows;
-    if(!rows.length){toast("Apri di nuovo il pannello per preparare il resoconto.");return;}
+    if(offlineLastRowsOwner!==profile||!rows.length){toast("Apri di nuovo il pannello per preparare il resoconto.");return;}
     const problematic=rows.filter(r=>r.motivo||r.state==="pending");
     const report=[
       "Music Box · problemi download",
       "Profilo: "+profile,
-      "Versione: 6.638",
+      "Versione: "+APP_VERSION,
       "Dispositivo: "+navigator.userAgent,
       "Connessione: "+(navigator.onLine?"online":"offline"),
       "Scaricate: "+rows.filter(r=>r.state==="ok").length,
@@ -17499,6 +17507,7 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
   }
 
   let cachedSongs = new Set();
+  let cachedSongsOwner="",offlineCacheReadGeneration=0;
   let cloudBusy = false;
 
   function absUrl(u) {
@@ -17527,12 +17536,12 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
         /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(u.searchParams.get("id") || "");
     } catch (_) { return false; }
   }
-  async function _elencoOfflineDelProfilo(soloSalvati = false) {
+  async function _elencoOfflineDelProfilo(soloSalvati = false,owner=profile) {
     const set = new Set();
     if (!("caches" in window)) return set;
     const allowed = soloSalvati
-      ? new Set([cacheBraniName(),CACHE_PREFIX + "-brani"])
-      : new Set([cacheBraniName(),cacheStreamName(),CACHE_PREFIX + "-brani"]);
+      ? new Set([cacheBraniName(owner),CACHE_PREFIX + "-brani"])
+      : new Set([cacheBraniName(owner),cacheStreamName(owner),CACHE_PREFIX + "-brani"]);
     for (const nome of await caches.keys()) {
       if (!allowed.has(nome)) continue;
       try {
@@ -17550,8 +17559,12 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
   }
 
   async function refreshCachedSongs() {
-    try { cachedSongs = await _elencoOfflineDelProfilo(); }
-    catch (e) { cachedSongs = new Set(); }
+    const owner=profile,readGeneration=++offlineCacheReadGeneration;
+    let available;
+    try { available=await _elencoOfflineDelProfilo(false,owner); }
+    catch (e) { available=new Set(); }
+    if(owner!==profile||readGeneration!==offlineCacheReadGeneration)return;
+    cachedSongs=available;cachedSongsOwner=owner;
     render();
   }
 
@@ -17561,7 +17574,7 @@ liberava davvero niente. Cancello solo i brani del profilo corrente: i file dell
     return set.has(url) || set.has(t.url) || (!!key && set.has(key));
   }
   function isCached(t) {
-    return _branoInElencoOffline(cachedSongs,t);
+    return cachedSongsOwner===profile&&_branoInElencoOffline(cachedSongs,t);
   }
   
   // A complete MP3 already in temporary streaming cache can be promoted to

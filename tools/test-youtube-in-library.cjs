@@ -44,13 +44,13 @@ const loadStart=src.indexOf('      const _nomeYT=String(profile||DEFAULT_PROFILE
 const loadEnd=src.indexOf('    } catch (_)',loadStart);
 assert.ok(loadStart>0&&loadEnd>loadStart,'Missing profile load adapter');
 const load=vm.runInNewContext('(async()=>{'+src.slice(loadStart,loadEnd)+'})',{
-  profile:'Ste',DEFAULT_PROFILE:'Ste',get localFirst(){return localFirst;},forceRemote:true,
+  profile:'Ste',DEFAULT_PROFILE:'Ste',get localFirst(){return localFirst;},forceRemote:true,stillCurrent:()=>valid,
   LS:{get:(key,fallback)=>{assert.equal(key,'mb.youtube.links.Ste');return ['cached'];}},
   _ytBraniDalCloud:async(owner,force)=>{events.push('cloud:'+owner+':'+force);return ['remote'];},
   _ytCopieDaAltriProfili:async(owner,force)=>events.push('copies:'+owner+':'+force),
   _ytAggiornaVociLibreria:(rows,owner,draw)=>events.push('apply:'+owner+':'+draw+':'+rows[0])
 });
-let localFirst=true;
+let localFirst=true,valid=true;
 const events=[];
 (async()=>{
   await load();
@@ -58,6 +58,8 @@ const events=[];
   localFirst=false; events.length=0;
   await load();
   assert.deepEqual(events,['cloud:Ste:true','copies:Ste:true','apply:Ste:false:remote']);
+  valid=false;events.length=0;await load();
+  assert.deepEqual(events,['cloud:Ste:true'],'an obsolete scope never queries other profiles or applies results');
 })().catch(err=>{console.error(err);process.exitCode=1;});
 assert(src.includes('_ytAggiornaVociLibreria(previous,selected,true)'));
 assert(src.includes('if (t.source==="youtube-link" && t.youtubeId)'));

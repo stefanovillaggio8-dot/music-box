@@ -8,7 +8,7 @@ function publishedCatalog(app,builtin,data){
  if(start<0||end<start||mergeStart<0||mergeEnd<mergeStart)throw Error('Missing application import rules');
  // Text repair affects display only; exact file/profile validation remains
  // the application code, including untrusted filename rejection.
- const validate=new Function('data','_riparaTestoMetadati','let _ytOnlineCache;'+app.slice(start,end)+'return _ytOnlineCache;');
+ const validate=new Function('data','_riparaTestoMetadati','let _ytOnlineCache,_ytOnlineFetchedAt;'+app.slice(start,end)+'return _ytOnlineCache;');
  const published=validate(data,x=>x);
  const expression=app.slice(mergeStart,mergeEnd).replace('const builtin = ','return ')
   .replace('(await _braniYouTubePubblicati(forceRemote))','published')

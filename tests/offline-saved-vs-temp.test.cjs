@@ -22,7 +22,8 @@ test("offline panel distinguishes manually saved from temporary stream MP3s",asy
  assert(manual.has("https://x.test/songs/track-5.mp3"));
  assert(!manual.has("https://x.test/songs/track-6.mp3"));
  const panel=excerpt(app,"  async function scanOffline() {","  /* Ste: \"nelle canzoni nuove");
- assert(panel.includes("const savedOffline = await _elencoOfflineDelProfilo(true)"));
+ assert(panel.includes("const savedOffline = await _elencoOfflineDelProfilo(true,owner)"));
+ assert(panel.includes("const available=await _elencoOfflineDelProfilo(false,owner)"));
  assert(panel.includes('state: saved ? "ok" : "todo"'));
 });
 test("move a complete temporary MP3 only after its byte-exact protected copy commits",async()=>{
