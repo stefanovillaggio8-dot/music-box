@@ -1502,6 +1502,7 @@
     { title: "CUORE IN OFF", file: "songs/track-1550.mp3", artist: "ANNA", profile: "Ari" },
     { title: "WHITE GIRL WASTED", file: "songs/track-1551.mp3", artist: "ANNA", profile: "Ari" },
     { title: "SAFARI (feat. Astro & Tony Boy)", file: "songs/track-1552.mp3", artist: "ANNA, Astro, Tony Boy", profile: "Ari" },
+    { title: "HONEY", file: "songs/track-1553.mp3", artist: "ANNA", profile: "Ari" },
 ];
 
   const PALETTE = [
