@@ -1395,6 +1395,7 @@
     { title: "Crash Test", file: "songs/track-1443.mp3", artist: "22simba, Timon, Mr. Monkey", profile: "Diego" },
     { title: "POSTO MIO", file: "songs/track-1444.mp3", artist: "tha Supreme, Mara Sattei", profile: "Diego" },
     { title: "Missili", file: "songs/track-1445.mp3", artist: "Frah Quintale, Giorgio Poi", profile: "Diego" },
+    { title: "Le cose sbagliate", file: "songs/track-1446.mp3", artist: "Frah Quintale", profile: "Diego" },
 ];
 
   const PALETTE = [
