@@ -512,7 +512,7 @@
     { title: "verdi nei viola", file: "songs/track-509.mp3", artist: "lazza", profile: "Ste" },
     { title: "Ne vale la pena (Version 1)", file: "songs/track-510.mp3", artist: "22simba", profile: "Diego" },
 
-    { title: "httpswww.youtube.comwatchv=ZgvSgtRtax4&list=RDZgvSgtRtax4&start radio=1", file: "songs/track-512.mp3", artist: "", profile: "Diego" },
+    { title: "Ne vale la pena (Version 1)", file: "songs/track-512.mp3", artist: "22simba", profile: "Diego" },
     { title: "mi manchi", file: "songs/track-513.mp3", artist: "paky", profile: "Ste" },
     { title: "Disfruto - Carla Morrison", file: "songs/track-514.mp3", artist: "Carla Morrison", profile: "Ste" },
     { title: "Jovanotti - A Te", file: "songs/track-515.mp3", artist: "le tasche piene di sassi", profile: "Ste" },
