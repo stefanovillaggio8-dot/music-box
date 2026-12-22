@@ -7260,6 +7260,50 @@ const playFromRow = () => {
     return playById(id,true,at);
   }
 
+  let _offlineNextWait = null;
+  // Offline advance is bounded by the current account and playlist. Missing
+  // manual queue items stay queued for reconnection instead of being consumed.
+  function _avanzaOffline(manuale=false) {
+    const disponibile=t=>!!t?.id&&!!t.url&&!t.youtubeId&&_mixPlayableNow(t);
+    const byId=id=>tracks.find(t=>t.id===id);
+    const play=id=>{_offlineNextWait=null;return _riproduciSenzaIntro(id)};
+    const qi=queue.findIndex(id=>disponibile(byId(id)));
+    if(qi>=0){
+      const id=queue.splice(qi,1)[0];persistQueue();renderQueueCount();return play(id);
+    }
+    const inPlaylist=_posizionePlaylist>=0&&_playlistSuona.length>0;
+    const available=(inPlaylist?_braniPlaylistInRiproduzione():_listaPerIlSeguito()).filter(disponibile);
+    const choices=available.filter(t=>t.id!==currentId);
+    let id="";
+    if(inPlaylist){
+      if(shuffle&&choices.length){const i=_prossimaCasuale(choices);id=choices[i]?.id||""}
+      else if(!shuffle)id=_playlistSuona.slice(_posizionePlaylist+1).find(x=>x!==currentId&&available.some(t=>t.id===x))||"";
+      if(id){_posizionePlaylist=_playlistSuona.indexOf(id);return play(id)}
+    }
+    if(!manuale&&repeat&&disponibile(byId(currentId))){
+      _offlineNextWait=null;_azzeraCronometroRipresa();audio.currentTime=0;return doPlay();
+    }
+    if(!inPlaylist&&choices.length){
+      if(shuffle){const i=_prossimaCasuale(choices);id=choices[i]?.id||""}
+      else{
+        const all=_listaPerIlSeguito(),i=all.findIndex(t=>t.id===currentId);
+        const ordered=i<0?all:[...all.slice(i+1),...all.slice(0,i)];
+        id=ordered.find(t=>t.id!==currentId&&disponibile(t))?.id||"";
+      }
+      if(id)return play(id);
+    }
+    if(!manuale&&_offlineNextWait?.player===audio&&_offlineNextWait.id===currentId&&_offlineNextWait.owner===profile)return;
+    if(!manuale)_offlineNextWait={player:audio,id:currentId,owner:profile};
+    toast("Nessun prossimo brano disponibile offline. I brani non scaricati restano nella tua libreria e coda.");
+  }
+  window.addEventListener("online",()=>{
+    const wait=_offlineNextWait;_offlineNextWait=null;
+    if(wait&&wait.player===audio&&wait.id===currentId&&wait.owner===profile&&
+       _vuoleSuonare&&!_pausaEsplicita&&(audio.ended||
+       (Number.isFinite(audio.duration)&&audio.duration>20&&audio.currentTime>=audio.duration-.4)))
+      handleEnded();
+  });
+
   function handleEnded() {
     // A decoder can report a millisecond-long "file" before reading its
     // MP3 timing metadata. It must not consume the real manual queue.
@@ -7271,8 +7315,13 @@ const playFromRow = () => {
     }
     // When the next MP3 is already buffered, adopt it at the natural end.
     // No guessed beat and no early fade; ordinary playback is the fallback.
-    if (window.MusicBoxMix?.naturalEndHandoff?.()) return;
+    try { if (window.MusicBoxMix?.naturalEndHandoff?.()) return; }
+    catch(mixError){
+      try{window.MusicBoxMix?.cancel?.()}catch(_){}
+      console.warn("Fine mix: ripiego normale",mixError);
+    }
     if (currentId) LS.set("mb.pos." + currentId, 0);
+    if(typeof navigator!=="undefined"&&navigator.onLine===false)return _avanzaOffline(false);
     /* La coda scelta manualmente ha precedenza anche dentro una playlist,
        esattamente come il tasto Avanti e come mostra il pannello Coda. */
     _cominciaBranoNuovo();
@@ -8288,6 +8337,7 @@ function rebuildAudio(autoplay) {
   function _controllaCheSuoni() {
     try {
       if (!_vuoleSuonare || !audio || !currentId) return;
+      _riparaMuteMixOrfano();
       /* Il brano e' finito ma l'evento non e' arrivato: lo recupero qui.
          Questo giro ogni 3 secondi SEMPRE, quindi copre anche il caso in cui
          il brano e' finito mentre l'app era in primo piano. */
@@ -10105,6 +10155,7 @@ function playNext() {
       if (window.MusicBoxRoom?.isActive()) {
         window.MusicBoxRoom.control("next");return;
       }
+      if(typeof navigator!=="undefined"&&navigator.onLine===false)return _avanzaOffline(true);
       if (queue.length) {
         const next = queue.shift();
         persistQueue();
@@ -23245,11 +23296,20 @@ for (const p of playlists) {
     }
   }
 
+  function _riparaMuteMixOrfano() {
+    // The muted native handoff is valid only while an actual composite
+    // owns audible output. Never change requested user mute or seek guard.
+    if(audio?._mbCommonMixMuted===true&&window.MusicBoxCompositeMix?.active?.()===false){
+      audio._mbCommonMixMuted=false;
+      audio.muted=Number(volumePct)<=0||(_ripresaAvvio?.armed===true&&_ripresaAvvio.muteUntilSeek!==false&&_ripresaAvvio.player===audio);
+    }
+  }
   function _applicaAudio() {
     /* Sempre e solo la strada diretta: l'elemento audio va dritto alle
        cuffie. La catena Web Audio (filtro bassi + amplificatore) su iPhone
        e' instabile: quando si attiva, l'audio sparisce e non torna. */
     try {
+      _riparaMuteMixOrfano();
       const v = Number(volumePct) || 0;
       if (audio) audio.volume = Math.min(1, Math.max(0, v / 100));
       if (audio) audio.muted=v<=0||audio._mbCommonMixMuted===true||(_ripresaAvvio?.armed===true&&_ripresaAvvio.muteUntilSeek!==false&&_ripresaAvvio.player===audio);
