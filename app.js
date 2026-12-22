@@ -1463,6 +1463,7 @@
     { title: "Tornare a te", file: "songs/track-1511.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Amare", file: "songs/track-1512.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "QUANDO DORME LA CITTÀ", file: "songs/track-1513.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "QUESTA INSENSATA VOGLIA DI TE", file: "songs/track-1514.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
