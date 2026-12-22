@@ -1440,6 +1440,7 @@
     { title: "Marika ꩜ (con Artie 5ive)", file: "songs/track-1488.mp3", artist: "MACE, Artie 5ive", profile: "Diego" },
     { title: "Angelo", file: "songs/track-1489.mp3", artist: "Franco126", profile: "Diego" },
     { title: "Non Moriremo Qui", file: "songs/track-1490.mp3", artist: "22simba", profile: "Diego" },
+    { title: "We Shine", file: "songs/track-1491.mp3", artist: "22simba", profile: "Diego" },
 ];
 
   const PALETTE = [
