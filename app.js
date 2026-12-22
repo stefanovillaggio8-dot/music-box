@@ -1484,6 +1484,7 @@
     { title: "Solo", file: "songs/track-1532.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Spari sul petto", file: "songs/track-1533.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Quei ragazzi", file: "songs/track-1534.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "Non sapere mai dove si va", file: "songs/track-1535.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
