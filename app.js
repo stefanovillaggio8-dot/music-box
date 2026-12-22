@@ -1556,6 +1556,7 @@
     { title: "NUOVO RANGE (con SFERA EBBASTA)", file: "songs/track-1604.mp3", artist: "Rkomi, Sfera Ebbasta, Junior K", profile: "Ari" },
     { title: "CANZONE D'AMORE", file: "songs/track-1605.mp3", artist: "Geolier", profile: "Ari" },
     { title: "uNa DiReZioNe giUsTa", file: "songs/track-1606.mp3", artist: "yungest Moonstar, Neffa, tha Supreme", profile: "Ari" },
+    { title: "Sorpresa (feat. nayt)", file: "songs/track-1607.mp3", artist: "CanovA, nayt", profile: "Ari" },
 ];
 
   const PALETTE = [
