@@ -1491,6 +1491,7 @@
     { title: "TI DEDICO IL SILENZIO - Live Stadi 2025", file: "songs/track-1539.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "NUVOLE IN TESTA - Live Stadi 2024", file: "songs/track-1540.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "TI VA DI STARE BENE - Live Stadi 2024", file: "songs/track-1541.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "L'ETERNITÀ (IL MIO QUARTIERE) - Live Tor Vergata", file: "songs/track-1542.mp3", artist: "Ultimo, Fabrizio Moro", profile: "Ari" },
 ];
 
   const PALETTE = [
