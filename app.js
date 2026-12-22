@@ -1441,6 +1441,7 @@
     { title: "Angelo", file: "songs/track-1489.mp3", artist: "Franco126", profile: "Diego" },
     { title: "Non Moriremo Qui", file: "songs/track-1490.mp3", artist: "22simba", profile: "Diego" },
     { title: "We Shine", file: "songs/track-1491.mp3", artist: "22simba", profile: "Diego" },
+    { title: "LA VITA CHE VIVO", file: "songs/track-1492.mp3", artist: "Promessa, IDUA", profile: "Diego" },
 ];
 
   const PALETTE = [
