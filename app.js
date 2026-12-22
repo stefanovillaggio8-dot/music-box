@@ -1509,6 +1509,7 @@
     { title: "BENIHANA", file: "songs/track-1557.mp3", artist: "ANNA", profile: "Ari" },
     { title: "UNA TIPA COME ME", file: "songs/track-1558.mp3", artist: "ANNA", profile: "Ari" },
     { title: "I GOT IT", file: "songs/track-1559.mp3", artist: "ANNA", profile: "Ari" },
+    { title: "MULAN (feat. Tony Effe)", file: "songs/track-1560.mp3", artist: "ANNA, Tony Effe", profile: "Ari" },
 ];
 
   const PALETTE = [
