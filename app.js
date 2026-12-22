@@ -1535,6 +1535,7 @@
     { title: "LENTIGGINI", file: "songs/track-1583.mp3", artist: "SETTEMBRE", profile: "Ari" },
     { title: "VERTEBRE", file: "songs/track-1584.mp3", artist: "SETTEMBRE", profile: "Ari" },
     { title: "10K Scale", file: "songs/track-1585.mp3", artist: "Tananai", profile: "Ari" },
+    { title: "Love Me Not", file: "songs/track-1586.mp3", artist: "Ravyn Lenae", profile: "Ari" },
 ];
 
   const PALETTE = [
