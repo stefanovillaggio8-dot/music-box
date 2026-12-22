@@ -1518,6 +1518,7 @@
     { title: "Eppure Sentire (un senso di te)", file: "songs/track-1566.mp3", artist: "Elisa", profile: "Ari" },
     { title: "Ti Vorrei Sollevare", file: "songs/track-1567.mp3", artist: "Elisa, Giuliano Sangiorgi", profile: "Ari" },
     { title: "L'universo tranne noi", file: "songs/track-1568.mp3", artist: "Max Pezzali", profile: "Ari" },
+    { title: "I miss you, I’m sorry", file: "songs/track-1569.mp3", artist: "Gracie Abrams", profile: "Ari" },
 ];
 
   const PALETTE = [
