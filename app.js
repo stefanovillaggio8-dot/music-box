@@ -1429,6 +1429,7 @@
     { title: "l%p (feat. Mara Sattei)", file: "songs/track-1477.mp3", artist: "tha Supreme, Mara Sattei", profile: "Diego" },
     { title: "1/1 feat. 18K", file: "songs/track-1478.mp3", artist: "22simba, 18K", profile: "Diego" },
     { title: "Registrando In Ecstasy", file: "songs/track-1479.mp3", artist: "Glocky", profile: "Diego" },
+    { title: "Moonlight (feat. Tony Boy)", file: "songs/track-1480.mp3", artist: "Sfera Ebbasta, Tony Boy", profile: "Diego" },
 ];
 
   const PALETTE = [
