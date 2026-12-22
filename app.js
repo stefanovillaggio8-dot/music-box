@@ -1403,6 +1403,7 @@
     { title: "Abercrombie", file: "songs/track-1451.mp3", artist: "22simba", profile: "Diego" },
     { title: "2 passi dal cielo non uno in più", file: "songs/track-1452.mp3", artist: "22simba", profile: "Diego" },
     { title: "Carusi do sud", file: "songs/track-1453.mp3", artist: "L'Elfo, Funkyman", profile: "Diego" },
+    { title: "Non farti rubare i Sogni", file: "songs/track-1454.mp3", artist: "Nerissima Serpe", profile: "Diego" },
 ];
 
   const PALETTE = [
