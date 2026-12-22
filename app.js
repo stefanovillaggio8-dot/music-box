@@ -1524,6 +1524,7 @@
     { title: "Therefore I Am", file: "songs/track-1572.mp3", artist: "Billie Eilish", profile: "Ari" },
     { title: "Happier Than Ever", file: "songs/track-1573.mp3", artist: "Billie Eilish", profile: "Ari" },
     { title: "Male Fantasy", file: "songs/track-1574.mp3", artist: "Billie Eilish", profile: "Ari" },
+    { title: "Dangerous Woman", file: "songs/track-1575.mp3", artist: "Ariana Grande", profile: "Ari" },
 ];
 
   const PALETTE = [
