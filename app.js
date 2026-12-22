@@ -1537,6 +1537,7 @@
     { title: "10K Scale", file: "songs/track-1585.mp3", artist: "Tananai", profile: "Ari" },
     { title: "Love Me Not", file: "songs/track-1586.mp3", artist: "Ravyn Lenae", profile: "Ari" },
     { title: "the cure", file: "songs/track-1587.mp3", artist: "Olivia Rodrigo", profile: "Ari" },
+    { title: "Sign of the Times", file: "songs/track-1588.mp3", artist: "Harry Styles", profile: "Ari" },
 ];
 
   const PALETTE = [
