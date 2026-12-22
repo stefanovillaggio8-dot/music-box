@@ -1380,6 +1380,7 @@
     { title: "Fiori Del Male (feat.Sfera Ebbasta)", file: "songs/track-1428.mp3", artist: "Dark Polo Gang, Sfera Ebbasta", profile: "Diego" },
     { title: "M' Manc (con Geolier & Sfera Ebbasta)", file: "songs/track-1429.mp3", artist: "Shablo, Geolier, Sfera Ebbasta", profile: "Diego" },
     { title: "Un giorno nero", file: "songs/track-1430.mp3", artist: "nayt, 3D", profile: "Diego" },
+    { title: "c!ao (feat. Rondodasosa)", file: "songs/track-1431.mp3", artist: "tha Supreme, Rondodasosa", profile: "Diego" },
 ];
 
   const PALETTE = [
