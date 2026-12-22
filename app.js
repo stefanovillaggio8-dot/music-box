@@ -1361,6 +1361,7 @@
     { title: "June 2023 - Instrumental", file: "songs/track-1409.mp3", artist: "Kontext", profile: "Ste" },
     { title: "Morning Blue", file: "songs/track-1410.mp3", artist: "Josh Woodward", profile: "Ste" },
     { title: "Warm Horizon", file: "songs/track-1411.mp3", artist: "Purrple Cat", profile: "Ste", album: "Mellow Skies", cover: "https://upload.wikimedia.org/wikipedia/commons/d/da/Purrple_Cat_-_Mellow_Skies_(album_cover).jpg", coverCredit: "Purrple Cat", coverLicense: "https://creativecommons.org/licenses/by/4.0/" },
+    { title: "La canzone dell'amore perduto (feat. Joan Thiele)", file: "songs/track-1412.mp3", artist: "nayt, Joan Thiele", profile: "Diego" },
 ];
 
   const PALETTE = [
