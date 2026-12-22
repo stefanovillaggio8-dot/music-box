@@ -1541,6 +1541,7 @@
     { title: "Una finestra tra le stelle", file: "songs/track-1589.mp3", artist: "Annalisa", profile: "Ari" },
     { title: "LABOUR - the cacophony", file: "songs/track-1590.mp3", artist: "Paris Paloma", profile: "Ari" },
     { title: "Die On This Hill", file: "songs/track-1591.mp3", artist: "SIENNA SPIRO", profile: "Ari" },
+    { title: "Sono solo parole", file: "songs/track-1592.mp3", artist: "Noemi", profile: "Ari" },
 ];
 
   const PALETTE = [
