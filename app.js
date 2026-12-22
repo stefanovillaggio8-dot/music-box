@@ -1489,6 +1489,7 @@
     { title: "NEVE AL SOLE", file: "songs/track-1537.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "OCCHI LUCIDI", file: "songs/track-1538.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "TI DEDICO IL SILENZIO - Live Stadi 2025", file: "songs/track-1539.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "NUVOLE IN TESTA - Live Stadi 2024", file: "songs/track-1540.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
