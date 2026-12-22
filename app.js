@@ -1378,6 +1378,7 @@
     { title: "Fuori Dai Radar", file: "songs/track-1426.mp3", artist: "MadMan", profile: "Diego" },
     { title: "Tutto il resto è noi", file: "songs/track-1427.mp3", artist: "nayt, 3D", profile: "Diego" },
     { title: "Fiori Del Male (feat.Sfera Ebbasta)", file: "songs/track-1428.mp3", artist: "Dark Polo Gang, Sfera Ebbasta", profile: "Diego" },
+    { title: "M' Manc (con Geolier & Sfera Ebbasta)", file: "songs/track-1429.mp3", artist: "Shablo, Geolier, Sfera Ebbasta", profile: "Diego" },
 ];
 
   const PALETTE = [
