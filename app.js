@@ -1455,6 +1455,7 @@
     { title: "Le mie note (feat. Ernia)", file: "songs/track-1503.mp3", artist: "Leon Faun, Duffy, Ernia", profile: "Diego" },
     { title: "4MEGA SHOO", file: "songs/track-1504.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
     { title: "2 GIORNI DI FILA (feat. Sfera Ebbasta, ANNA)", file: "songs/track-1505.mp3", artist: "Geolier, Sfera Ebbasta, ANNA", profile: "Diego" },
+    { title: "VITE SGRAMMATE", file: "songs/track-1506.mp3", artist: "Promessa, IDUA", profile: "Diego" },
 ];
 
   const PALETTE = [
