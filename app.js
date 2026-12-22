@@ -1401,6 +1401,7 @@
     { title: "Sostituite (outro)", file: "songs/track-1449.mp3", artist: "yungest Moonstar, tha Supreme", profile: "Diego" },
     { title: "SOTTOGONNA", file: "songs/track-1450.mp3", artist: "BLANCO", profile: "Diego" },
     { title: "Abercrombie", file: "songs/track-1451.mp3", artist: "22simba", profile: "Diego" },
+    { title: "2 passi dal cielo non uno in più", file: "songs/track-1452.mp3", artist: "22simba", profile: "Diego" },
 ];
 
   const PALETTE = [
