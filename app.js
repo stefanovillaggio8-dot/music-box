@@ -4732,6 +4732,8 @@ function _devoVedereBrano(eMio, b) {
   async function loadAll(forceRemote=false,localFirst=false) {
   const ownerAtStart=profile,loadGeneration=++_libraryLoadGeneration;
   const stillCurrent=()=>profile===ownerAtStart&&loadGeneration===_libraryLoadGeneration;
+  const entry={owner:ownerAtStart,promise:null};loadAll.latest=entry;
+  const run=async()=>{
   _diag("loadAll");
   _indiceCondiviso=null;
   /* Copertine che ho cercato io dal browser per questi brani (vedi
@@ -5005,6 +5007,19 @@ try { _pulisciFallitiRisolti(); } catch (e) { /* noop */ }
         ", playlist " + (_playlistAttiva || "nessuna"));
       render();
       _controllaNuoviBraniMix();
+  };
+  entry.promise=run();
+  try{await entry.promise}
+  catch(error){if(stillCurrent())throw error;}
+  // Existing callers await loadAll before restoring the selected track.
+  // If superseded in the SAME account, wait for the newer snapshot rather
+  // than returning as if the old (discarded) result had become ready.
+  while(profile===ownerAtStart&&loadAll.latest!==entry){
+    const latest=loadAll.latest;
+    if(latest?.owner!==ownerAtStart)return;
+    try{await latest.promise}catch(error){if(profile===ownerAtStart&&loadAll.latest===latest)throw error;}
+    if(loadAll.latest===latest)return;
+  }
   }
 
   /* L'indice pubblicato contiene solo gli ID LRCLIB (non testi).
@@ -22587,11 +22602,15 @@ async function _salvaPlaylistCondivise() {
   }
   if (Date.now() < _playlistInvioProssimo) return false;
   const job=(async()=>{
+    // A hung network must not permanently block later playlist saves.
+    // On uncertain receipt the existing backoff and local dirty flag stay
+    // authoritative; never launch a competing immediate POST.
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
     try {
       const r = await fetch(SERVIZIO_PUBBLICA + "/playlist", {
         method: "POST",
         headers: { "content-type": "application/json", "x-chiave": chiaveCorrente },
-        body: payload
+        signal:controller.signal,body: payload
       });
       if (r.ok) {
         _playlistInvioUltimo = payload;
@@ -22612,7 +22631,7 @@ async function _salvaPlaylistCondivise() {
     } catch (e) {
       _playlistInvioProssimo = Date.now() + 60000;
       console.warn("Music Box: Worker playlist irraggiungibile; dati locali conservati.");
-    }
+    }finally{clearTimeout(timeout)}
     return false;
   })();
   _playlistInvioInCorso=job;
