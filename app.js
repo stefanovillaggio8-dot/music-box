@@ -1548,6 +1548,7 @@
     { title: "Che Bella Vita (con Angelina Mango)", file: "songs/track-1596.mp3", artist: "ARIETE, Angelina Mango", profile: "Ari" },
     { title: "Be Alright", file: "songs/track-1597.mp3", artist: "Dean Lewis", profile: "Ari" },
     { title: "Paracetamolo", file: "songs/track-1598.mp3", artist: "Calcutta", profile: "Ari" },
+    { title: "Destri", file: "songs/track-1599.mp3", artist: "Gazzelle", profile: "Ari" },
 ];
 
   const PALETTE = [
