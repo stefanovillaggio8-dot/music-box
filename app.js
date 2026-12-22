@@ -1478,6 +1478,7 @@
     { title: "Racconterò di te", file: "songs/track-1526.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "L'unica forza che ho", file: "songs/track-1527.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "L'eleganza delle stelle", file: "songs/track-1528.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "Stasera", file: "songs/track-1529.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
