@@ -1499,6 +1499,7 @@
     { title: "MILLION DOLLAR BABE", file: "songs/track-1547.mp3", artist: "ANNA", profile: "Ari" },
     { title: "DON'T TELL NOBODY", file: "songs/track-1548.mp3", artist: "ANNA", profile: "Ari" },
     { title: "U LIKE ME", file: "songs/track-1549.mp3", artist: "ANNA", profile: "Ari" },
+    { title: "CUORE IN OFF", file: "songs/track-1550.mp3", artist: "ANNA", profile: "Ari" },
 ];
 
   const PALETTE = [
