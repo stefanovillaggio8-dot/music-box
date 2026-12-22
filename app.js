@@ -1419,6 +1419,7 @@
     { title: "DISOBBEDIRE! (feat. 18K)", file: "songs/track-1467.mp3", artist: "Kid Yugi, 18K", profile: "Diego" },
     { title: "Un po' depresso", file: "songs/track-1468.mp3", artist: "Mostro", profile: "Diego" },
     { title: "November Rain", file: "songs/track-1469.mp3", artist: "Guns N' Roses", profile: "Diego" },
+    { title: "Sparisci", file: "songs/track-1470.mp3", artist: "Tony Boy", profile: "Diego" },
 ];
 
   const PALETTE = [
