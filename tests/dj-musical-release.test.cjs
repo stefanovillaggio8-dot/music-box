@@ -407,12 +407,18 @@ test("release version is identical in player, metadata, HTML assets and service 
  assert.equal(match[1],meta.versione,
   "Player version must match the online metadata: no more stale version badges");
  const token=match[1].replace(/\./g,"");
- const appAsset=/app\.js\?v=([0-9]+)(?:&amp;words=[0-9]+)?"/.exec(html);
- assert.equal(appAsset?.[1],token,
-  "HTML must request the updated player script with its optional karaoke revision");
- const djAsset=/mix-intelligente\.js\?v=([0-9]+)(?:&amp;dj=[0-9]+)?"/.exec(html);
- assert.equal(djAsset?.[1],token,
-  "HTML must request the same release of DJ Mix, even with a cache-busting query");
+ // The application also has independent karaoke/room/DJ cache revisions.
+ // Parse the real script URLs, then require exactly one matching v and the
+ // exact requested revision in the worker's precached assets.
+ for(const filename of ["app.js","mix-intelligente.js"]){
+  const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)]
+   .map(m=>m[1].replace(/&amp;/g,"&"))
+   .filter(src=>src.split("?")[0]===filename);
+  assert.equal(scripts.length,1,"Exactly one script entry: "+filename);
+  const url=new URL(scripts[0],"https://musicbox.invalid/");
+  assert.deepEqual(url.searchParams.getAll("v"),[token],"Mismatched release: "+filename);
+  assert.ok(sw.includes(JSON.stringify("./"+scripts[0])),"Worker must cache exact requested revision: "+filename);
+ }
  assert.ok(sw.includes('spotifynonavraiimieisoldi-v'+token+'"'),
   "Offline worker version must match the player");
 });
