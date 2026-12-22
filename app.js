@@ -1545,6 +1545,7 @@
     { title: "Doubt", file: "songs/track-1593.mp3", artist: "Twenty One Pilots", profile: "Ari" },
     { title: "Treat You Better", file: "songs/track-1594.mp3", artist: "Shawn Mendes", profile: "Ari" },
     { title: "Vita da adulti", file: "songs/track-1595.mp3", artist: "Angelina Mango", profile: "Ari" },
+    { title: "Che Bella Vita (con Angelina Mango)", file: "songs/track-1596.mp3", artist: "ARIETE, Angelina Mango", profile: "Ari" },
 ];
 
   const PALETTE = [
