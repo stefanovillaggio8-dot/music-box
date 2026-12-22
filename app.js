@@ -1389,6 +1389,7 @@
     { title: "Indaco", file: "songs/track-1437.mp3", artist: "Drast", profile: "Diego" },
     { title: "Anche Se Ti Amo (con Frah Quintale, nayt & prima stanza a destra)", file: "songs/track-1438.mp3", artist: "Golden Years, Frah Quintale, nayt, prima stanza a destra", profile: "Diego" },
     { title: "TEMPESTA (feat. Lil Busso & PSICOLOGI)", file: "songs/track-1439.mp3", artist: "Tredici Pietro, Lil Busso, PSICOLOGI", profile: "Diego" },
+    { title: "Nei treni la notte (feat. Frah Quintale)", file: "songs/track-1440.mp3", artist: "Coez, Frah Quintale", profile: "Diego" },
 ];
 
   const PALETTE = [
