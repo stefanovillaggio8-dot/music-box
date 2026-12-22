@@ -1519,6 +1519,7 @@
     { title: "Ti Vorrei Sollevare", file: "songs/track-1567.mp3", artist: "Elisa, Giuliano Sangiorgi", profile: "Ari" },
     { title: "L'universo tranne noi", file: "songs/track-1568.mp3", artist: "Max Pezzali", profile: "Ari" },
     { title: "I miss you, I’m sorry", file: "songs/track-1569.mp3", artist: "Gracie Abrams", profile: "Ari" },
+    { title: "The 30th", file: "songs/track-1570.mp3", artist: "Billie Eilish", profile: "Ari" },
 ];
 
   const PALETTE = [
