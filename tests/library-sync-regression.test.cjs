@@ -8,6 +8,7 @@ const excerpt=(from,to)=>{
  assert.ok(i>=0&&j>i,"Missing "+from);
  return src.slice(i,j);
 };
+const identity=excerpt("function _normalizzaIdentita(s)", '/* "gigi perez - sailor song" -> "sailor song"');
 test("removing only from library does not send contradictory playlist markers",()=>{
  const body=excerpt("async function _eliminaBrano(", "/* Migrazione di sicurezza");
  const choose=body.slice(body.indexOf("if (!ancheDallePlaylist && nellePlaylist.length)"),
@@ -54,10 +55,12 @@ test("mobile phone library pages stay bounded, and all tracks remain searchable"
  assert.equal(make(list,"Ste|library",true).more,true);
  assert.equal(make(list,"Diego|playlist",true).rows.length,84);
  assert.equal(make(list,"Diego|playlist",false).rows.length,1450);
- assert.match(src,/displayed\.forEach\(\(t\) =>/);
+ assert.match(src,/const newRows=displayed\.slice\(firstNew\)/);
+ assert.match(src,/newRows\.forEach\(\(t,i\) =>/);
  assert.match(src,/new IntersectionObserver\(/);
  assert.match(src,/Carica altri brani/);
- assert.match(src,/list\.length-displayed\.length/);
+ assert.match(src,/const totalRows=list\.length/);
+ assert.match(src,/totalRows-displayed\.length/);
  assert.doesNotMatch(worker,/caches\.delete\(cacheBraniName\(\)\)/);
 });
 
@@ -157,7 +160,7 @@ test("stale local duplicate markers cannot hide unique shared tracks",()=>{
   "const profile='Ste',DEFAULT_PROFILE='Ste';"+
   "const _duplicatiLocali=()=>['b-track-7'];"+
   "const writeProfileState=(name,value)=>updates.push({name,value});"+
-  "const stessoBrano=(a,b)=>a.title===b.title&&a.artist===b.artist;"+
+  identity+
   "const _haRinomina=()=>false,_spostaRinomina=()=>{};"+
   "const segnalaErrore=()=>{};"+code+"return _unisciDuplicatiLocali;")(updates);
  const all=[
@@ -240,8 +243,8 @@ test("PWA copies absent on cloud are published once without restoring deleted so
 
 
 test("manual catalog synchronization re-requests fresh cloud audio and cloud copies",()=>{
- const load=excerpt("async function loadAll(forceRemote=false)", "/* L'indice pubblicato contiene solo gli ID LRCLIB");
- assert.match(load,/const ownLinks=await _ytBraniDalCloud\(_nomeYT,forceRemote\)/);
+ const load=excerpt("async function loadAll(forceRemote=false,localFirst=false)", "/* L'indice pubblicato contiene solo gli ID LRCLIB");
+ assert.match(load,/const ownLinks=localFirst\?\(Array\.isArray\(cachedLinks\)\?cachedLinks:\[\]\):await _ytBraniDalCloud\(_nomeYT,forceRemote\)/);
  assert.match(load,/await _ytCopieDaAltriProfili\(_nomeYT,forceRemote\)/);
  const copy=excerpt("async function _ytCopieDaAltriProfili(owner,force=false)", "function _ytFondiBozze");
  assert.match(copy,/await _ytBraniDalCloud\(name,force\)/);
@@ -310,7 +313,7 @@ test("cloud network errors keep the last complete playlist and permit immediate 
 });
 test("a failed cloud response cannot erase already loaded playable YouTube music",()=>{
  const update=excerpt("function _ytAggiornaVociLibreria(entries, owner, draw=false)",
-  "async function loadAll(forceRemote=false)");
+  "async function loadAll(forceRemote=false,localFirst=false)");
  const cloud={id:"yt-75qIYkMUGVE",source:"cloud-audio",profile:"Ste",
   file:"cloud/youtube-75qIYkMUGVE.mp3",url:"https://example.test/audio"};
  const main={id:"b-track-10",file:"songs/track-10.mp3",source:"published",profile:"Ste"};
@@ -358,7 +361,7 @@ test("catalog retains distinct published song IDs even with identical renamed ti
  const merge=new Function("profile",
    "const DEFAULT_PROFILE='Ste';"+
    "const _duplicatiLocali=()=>[],writeProfileState=()=>{},segnalaErrore=()=>{};"+
-   "const stessoBrano=(a,b)=>a.title===b.title&&a.artist===b.artist;"+
+   identity+
    "const _haRinomina=()=>false;"+
    reducer+"return _unisciDuplicatiLocali;")("Ste");
  const rows=[
