@@ -1448,6 +1448,7 @@
     { title: "VITTORIA > BUSINESS", file: "songs/track-1496.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
     { title: "Odio Questi Giorni", file: "songs/track-1497.mp3", artist: "Glocky", profile: "Diego" },
     { title: "Roccia", file: "songs/track-1498.mp3", artist: "22simba", profile: "Diego" },
+    { title: "GANGSTA LOVE", file: "songs/track-1499.mp3", artist: "RRARI DAL TACCO", profile: "Diego" },
 ];
 
   const PALETTE = [
