@@ -1382,6 +1382,7 @@
     { title: "Un giorno nero", file: "songs/track-1430.mp3", artist: "nayt, 3D", profile: "Diego" },
     { title: "c!ao (feat. Rondodasosa)", file: "songs/track-1431.mp3", artist: "tha Supreme, Rondodasosa", profile: "Diego" },
     { title: "Taciturnal", file: "songs/track-1432.mp3", artist: "Coez, Gemello", profile: "Diego" },
+    { title: "r!va (feat. Pinguini Tattici Nucleari)", file: "songs/track-1433.mp3", artist: "tha Supreme, Pinguini Tattici Nucleari", profile: "Diego" },
 ];
 
   const PALETTE = [
