@@ -1503,6 +1503,7 @@
     { title: "WHITE GIRL WASTED", file: "songs/track-1551.mp3", artist: "ANNA", profile: "Ari" },
     { title: "SAFARI (feat. Astro & Tony Boy)", file: "songs/track-1552.mp3", artist: "ANNA, Astro, Tony Boy", profile: "Ari" },
     { title: "HONEY", file: "songs/track-1553.mp3", artist: "ANNA", profile: "Ari" },
+    { title: "SCONTROSA (feat. G.Mineiro)", file: "songs/track-1554.mp3", artist: "ANNA, G.Mineiro", profile: "Ari" },
 ];
 
   const PALETTE = [
