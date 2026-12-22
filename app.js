@@ -1404,6 +1404,7 @@
     { title: "2 passi dal cielo non uno in più", file: "songs/track-1452.mp3", artist: "22simba", profile: "Diego" },
     { title: "Carusi do sud", file: "songs/track-1453.mp3", artist: "L'Elfo, Funkyman", profile: "Diego" },
     { title: "Non farti rubare i Sogni", file: "songs/track-1454.mp3", artist: "Nerissima Serpe", profile: "Diego" },
+    { title: "L'acqua der tevere", file: "songs/track-1455.mp3", artist: "Rancore", profile: "Diego" },
 ];
 
   const PALETTE = [
