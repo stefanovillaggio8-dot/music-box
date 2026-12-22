@@ -1409,6 +1409,7 @@
     { title: "Ciao Baby", file: "songs/track-1457.mp3", artist: "Gemitaiz", profile: "Diego" },
     { title: "give u the moon", file: "songs/track-1458.mp3", artist: "Lil Peep", profile: "Diego" },
     { title: "Outro In The Night", file: "songs/track-1459.mp3", artist: "Gemitaiz", profile: "Diego" },
+    { title: "Maledetto tempo", file: "songs/track-1460.mp3", artist: "Franco126", profile: "Diego" },
 ];
 
   const PALETTE = [
