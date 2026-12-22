@@ -1471,6 +1471,7 @@
     { title: "Aperitivo Grezzo", file: "songs/track-1519.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "La Stazione Dei Ricordi", file: "songs/track-1520.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Il ballo delle incertezze", file: "songs/track-1521.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "Peter Pan - Vuoi volare con me?", file: "songs/track-1522.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
