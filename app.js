@@ -1543,6 +1543,7 @@
     { title: "Die On This Hill", file: "songs/track-1591.mp3", artist: "SIENNA SPIRO", profile: "Ari" },
     { title: "Sono solo parole", file: "songs/track-1592.mp3", artist: "Noemi", profile: "Ari" },
     { title: "Doubt", file: "songs/track-1593.mp3", artist: "Twenty One Pilots", profile: "Ari" },
+    { title: "Treat You Better", file: "songs/track-1594.mp3", artist: "Shawn Mendes", profile: "Ari" },
 ];
 
   const PALETTE = [
