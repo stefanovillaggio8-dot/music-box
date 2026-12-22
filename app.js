@@ -1446,6 +1446,7 @@
     { title: "VAFFANCULO", file: "songs/track-1494.mp3", artist: "Latrelle, N'", profile: "Diego" },
     { title: "AMAMI X CHI SONO (feat. Glocky & Side Baby)", file: "songs/track-1495.mp3", artist: "Sick Luke, Glocky, Side Baby", profile: "Diego" },
     { title: "VITTORIA > BUSINESS", file: "songs/track-1496.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
+    { title: "Odio Questi Giorni", file: "songs/track-1497.mp3", artist: "Glocky", profile: "Diego" },
 ];
 
   const PALETTE = [
