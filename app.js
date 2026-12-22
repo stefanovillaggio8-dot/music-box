@@ -1416,6 +1416,7 @@
     { title: "Pianeti", file: "songs/track-1464.mp3", artist: "Ultimo", profile: "Diego" },
     { title: "Man Out of Me", file: "songs/track-1465.mp3", artist: "8lanco", profile: "Diego" },
     { title: "Every Little Thing", file: "songs/track-1466.mp3", artist: "8lanco", profile: "Diego" },
+    { title: "DISOBBEDIRE! (feat. 18K)", file: "songs/track-1467.mp3", artist: "Kid Yugi, 18K", profile: "Diego" },
 ];
 
   const PALETTE = [
