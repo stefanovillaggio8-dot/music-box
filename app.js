@@ -1369,6 +1369,7 @@
     { title: "Lulu - Acoustic Version", file: "songs/track-1417.mp3", artist: "nayt, 3D", profile: "Diego" },
     { title: "scuol4", file: "songs/track-1418.mp3", artist: "tha Supreme", profile: "Diego" },
     { title: "Babydoll", file: "songs/track-1419.mp3", artist: "Dominic Fike", profile: "Diego" },
+    { title: "Dimmi Che C'è (feat. Tedua)", file: "songs/track-1420.mp3", artist: "tha Supreme, Tedua", profile: "Diego" },
 ];
 
   const PALETTE = [
