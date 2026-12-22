@@ -1414,6 +1414,7 @@
     { title: "Lampo", file: "songs/track-1462.mp3", artist: "Frah Quintale", profile: "Diego" },
     { title: "Sweater Weather", file: "songs/track-1463.mp3", artist: "The Neighbourhood", profile: "Diego" },
     { title: "Pianeti", file: "songs/track-1464.mp3", artist: "Ultimo", profile: "Diego" },
+    { title: "Man Out of Me", file: "songs/track-1465.mp3", artist: "8lanco", profile: "Diego" },
 ];
 
   const PALETTE = [
