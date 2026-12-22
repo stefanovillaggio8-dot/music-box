@@ -1427,6 +1427,7 @@
     { title: "SOLTANTO SE (feat. Sayf)", file: "songs/track-1475.mp3", artist: "Promessa, Sayf, IDUA", profile: "Diego" },
     { title: "TR*P", file: "songs/track-1476.mp3", artist: "Sayf, Sgribaz", profile: "Diego" },
     { title: "l%p (feat. Mara Sattei)", file: "songs/track-1477.mp3", artist: "tha Supreme, Mara Sattei", profile: "Diego" },
+    { title: "1/1 feat. 18K", file: "songs/track-1478.mp3", artist: "22simba, 18K", profile: "Diego" },
 ];
 
   const PALETTE = [
