@@ -1526,6 +1526,7 @@
     { title: "Male Fantasy", file: "songs/track-1574.mp3", artist: "Billie Eilish", profile: "Ari" },
     { title: "Dangerous Woman", file: "songs/track-1575.mp3", artist: "Ariana Grande", profile: "Ari" },
     { title: "Greedy", file: "songs/track-1576.mp3", artist: "Ariana Grande", profile: "Ari" },
+    { title: "Touch It", file: "songs/track-1577.mp3", artist: "Ariana Grande", profile: "Ari" },
 ];
 
   const PALETTE = [
