@@ -1420,6 +1420,7 @@
     { title: "Un po' depresso", file: "songs/track-1468.mp3", artist: "Mostro", profile: "Diego" },
     { title: "November Rain", file: "songs/track-1469.mp3", artist: "Guns N' Roses", profile: "Diego" },
     { title: "Sparisci", file: "songs/track-1470.mp3", artist: "Tony Boy", profile: "Diego" },
+    { title: "Però", file: "songs/track-1471.mp3", artist: "Gazzelle", profile: "Diego" },
 ];
 
   const PALETTE = [
