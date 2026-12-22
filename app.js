@@ -1469,6 +1469,7 @@
     { title: "Ipocondria", file: "songs/track-1517.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Amati Sempre", file: "songs/track-1518.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Aperitivo Grezzo", file: "songs/track-1519.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "La Stazione Dei Ricordi", file: "songs/track-1520.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
