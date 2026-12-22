@@ -1450,6 +1450,7 @@
     { title: "Roccia", file: "songs/track-1498.mp3", artist: "22simba", profile: "Diego" },
     { title: "GANGSTA LOVE", file: "songs/track-1499.mp3", artist: "RRARI DAL TACCO", profile: "Diego" },
     { title: "GRANDE SALTO", file: "songs/track-1500.mp3", artist: "Promessa, IDUA", profile: "Diego" },
+    { title: "Primo Giorno D'Inverno", file: "songs/track-1501.mp3", artist: "Silent Bob, Sick Budd, 22simba", profile: "Diego" },
 ];
 
   const PALETTE = [
