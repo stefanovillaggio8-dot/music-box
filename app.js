@@ -1476,6 +1476,7 @@
     { title: "Chiave", file: "songs/track-1524.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Sabbia", file: "songs/track-1525.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Racconterò di te", file: "songs/track-1526.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "L'unica forza che ho", file: "songs/track-1527.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
