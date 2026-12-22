@@ -1367,6 +1367,7 @@
     { title: "Memorie di uno sconfitto, pt. 2", file: "songs/track-1415.mp3", artist: "Mostro", profile: "Diego" },
     { title: "Gli occhi della tigre", file: "songs/track-1416.mp3", artist: "nayt, 3D", profile: "Diego" },
     { title: "Lulu - Acoustic Version", file: "songs/track-1417.mp3", artist: "nayt, 3D", profile: "Diego" },
+    { title: "scuol4", file: "songs/track-1418.mp3", artist: "tha Supreme", profile: "Diego" },
 ];
 
   const PALETTE = [
