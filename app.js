@@ -1553,6 +1553,7 @@
     { title: "Mostro (feat. Tony Boy)", file: "songs/track-1601.mp3", artist: "Kid Yugi, Tony Boy", profile: "Ari" },
     { title: "Obsessed", file: "songs/track-1602.mp3", artist: "Shiva, ANNA", profile: "Ari" },
     { title: "MILANO TESTAROSSA (feat. Guè)", file: "songs/track-1603.mp3", artist: "Artie 5ive, Guè", profile: "Ari" },
+    { title: "NUOVO RANGE (con SFERA EBBASTA)", file: "songs/track-1604.mp3", artist: "Rkomi, Sfera Ebbasta, Junior K", profile: "Ari" },
 ];
 
   const PALETTE = [
