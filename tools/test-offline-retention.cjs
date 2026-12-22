@@ -10,20 +10,20 @@ assert(!refresh.includes("caches.delete(")&&!refresh.includes(".unregister(")&&
  !refresh.includes("indexedDB.deleteDatabase(")&&!refresh.includes('"SVUOTA-CANZONI"'),
  "Manual refresh must not delete downloaded audio, caches or databases");
 const auto=section(app,"  async function _scaricaDaSolaSeServe(brano) {","  let _avvisoTetto = false;");
-assert(auto.includes("const cache = await streamCache();"),"Automatic audio must be temporary");
+assert(auto.includes("const cache = await streamCache(owner);"),"Automatic audio must be temporary and owner-scoped");
 assert(!auto.includes("_liberaCanzoniVecchie("),"Auto may not remove manually saved MP3s");
 const space=section(app,"async function _tieniSpazioSottoIlTetto() {","let _playlistInvioUltimo");
 assert(!space.includes("miei.delete("),"Quota cleanup removed downloaded MP3s");
 const scan=section(app,"  async function scanOffline() {","  /* Ste: \"nelle canzoni nuove",);
-assert(scan.includes("cachedSongs = await _elencoOfflineDelProfilo()"),"Offline panel did not refresh cache list");
-assert(scan.includes("isCached(t)"),"Offline panel and library disagree");
+assert(scan.includes("const available=await _elencoOfflineDelProfilo(false,owner)")&&scan.includes("const savedOffline = await _elencoOfflineDelProfilo(true,owner)")&&scan.includes("cachedSongs=available;cachedSongsOwner=owner"),"Offline panel must refresh both scoped cache inventories");
+assert(scan.includes("_branoInElencoOffline(available,t)")&&app.includes("cachedSongsOwner===profile&&_branoInElencoOffline(cachedSongs,t)"),"Offline panel and library must use the same scoped cache match");
 const match=section(app,"  function _chiaveFileOffline(url) {","  async function fetchToCache(");
 const ctx={location:{href:"https://site.github.io/music-box/"},URL,Set};
 vm.runInNewContext(match+"\nthis.key=_chiaveFileOffline;",ctx);
 assert.equal(ctx.key("https://raw.githubusercontent.com/a/b/main/songs/track-99.mp3"),"musicbox:track-99.mp3");
 assert.equal(ctx.key("http://192.168.1.40:8788/app/songs/track-99.mp3"),"musicbox:track-99.mp3");
 assert.equal(ctx.key("http://a/songs/bassi/track-99.mp3"),"");
-assert(match.includes("cacheBraniName(),cacheStreamName()"),"Profile cache support missing");
+assert(match.includes("cacheBraniName(owner),cacheStreamName(owner)"),"Explicit profile cache support missing");
 assert(!match.includes("cachePrefetchName()"),"Do not mark ephemeral prefetch as downloaded");
 assert(sw.includes("oldSong[1].toLowerCase() === song[1].toLowerCase()"),"Worker lacks host-alias cache lookup");
 const media=section(app,"  function updateMediaSession() {","  function totalDuration()");

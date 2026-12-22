@@ -10969,7 +10969,7 @@ if (!sceltaCopia) updateProfileButton();
     try {
       // Stop the old profile's in-flight fetch, but keep its saved queue so
       // it can resume when that account is selected again.
-      if(offlineBusy&&offlineAbort)offlineAbort.abort();
+      if(offlineAbort)offlineAbort.abort();
       if(offlineBackgroundOwner)void _stopWorkerOfflineBatch();
       if(!$("recapPanel").hidden){$("recapPanel").hidden=true;$("recapPanel").classList.remove("recap-cinema");_recapStopClock();_recapAuto=false;_recapHold=false;_recapData=null;_recapFermaAudio(false);_recapAudioTrack=null;}
       _offlineStorageRun?.abort();
@@ -16777,13 +16777,15 @@ $("fabMenu").addEventListener("click", (e) => {
     return false;
   }
 
+  let autoOfflineReservation=null;
   async function _scaricaDaSolaSeServe(brano) {
+    let reservation=null;
     try {
       if (!brano || !brano.url || !("caches" in window)) return;
       // Avoid a full auto-download competing with active iPhone streaming.
       // Manual offline downloads and their caches remain untouched.
       if (_usaControlliNativiIos() && _vuoleSuonare) return;
-      if (offlineBusy || offlineAbort) return;
+      if (offlineBusy||offlineAbort||offlinePreparing||offlineBackgroundOwner||autoOfflineReservation||navigator.onLine===false) return;
       /* Ste: "ma cosi' non occupa spazio nel telefono?". Si', e per questo
          adesso si puo' spegnere del tutto, e comunque non si passa oltre un
          tetto: ogni canzone e' circa 4-5 MB, e con il tetto sotto si ferma
@@ -16797,13 +16799,16 @@ $("fabMenu").addEventListener("click", (e) => {
       if (suiDati) return;
       /* Automatico = cache temporanea. Non ricopiare file già accessibili offline. */
       const owner=profile;
+      reservation={};autoOfflineReservation=reservation;
+      const canStart=()=>profile===owner&&autoOfflineReservation===reservation&&
+        !offlineBusy&&!offlinePreparing&&!offlineBackgroundOwner&&!offlineAbort&&navigator.onLine!==false;
       if(await _copiaAudioEsatta(brano.url,[cacheBraniName(owner),CACHE_PREFIX+"-brani",
         cacheStreamName(owner),CACHE_PREFIX+"-prefetch-"+owner]))return;
-      if(profile!==owner)return;
-      const cache = await streamCache();
-      if (!cache) return;
+      if(!canStart())return;
+      const cache = await streamCache(owner);
+      if (!cache||!canStart()) return;
       /* Non supero il tetto di spazio. */
-      const tetto = Number(LS.get("mb.tettoScarica-" + profile, "500")) || 500;
+      const tetto = Number(LS.get("mb.tettoScarica-" + owner, "500")) || 500;
       try {
         if (navigator.storage && navigator.storage.estimate) {
           const stima = await navigator.storage.estimate();
@@ -16819,6 +16824,7 @@ $("fabMenu").addEventListener("click", (e) => {
           }
         }
       } catch (e) { /* il browser non dice: vado avanti */ }
+      if(!canStart())return;
       const mio = offlineAbort;
       const controller = new AbortController();
       offlineAbort = controller;
@@ -16827,9 +16833,10 @@ $("fabMenu").addEventListener("click", (e) => {
           cache, owner, { protectedSave: false });
         if(profile===owner)navigator.serviceWorker?.controller?.postMessage({type:"TEMP_AUDIO_TIDY"});
       } finally {
-        offlineAbort = mio;
+        if(offlineAbort===controller)offlineAbort=mio;
       }
     } catch (e) { /* se non si scarica, pazienza: la canzone suona lo stesso */ }
+    finally{if(reservation&&autoOfflineReservation===reservation)autoOfflineReservation=null}
   }
   let _avvisoTetto = false;
 
@@ -17187,6 +17194,7 @@ $("fabMenu").addEventListener("click", (e) => {
       $("btnOfflineAll").textContent="Scarica tutte";
       return;
     }
+    if(offlineAbort)offlineAbort.abort(); // manual saves take priority over temporary auto-cache
     const owner=profile;
     const chosen=Array.isArray(selectedUrls)?new Set(selectedUrls.map(_offlineQueueUrl).filter(Boolean)):null;
     offlineStopRequested=false;
