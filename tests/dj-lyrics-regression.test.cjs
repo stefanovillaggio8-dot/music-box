@@ -209,7 +209,7 @@ test("cross-device reference includes the shared cloud import records",()=>{
  assert.match(app,/_ytCloudFetchState\[owner\]=\{ok:true/);
  assert.match(app,/async function _ytRicaricaLibreriaCloud\(force=false\)/);
  assert.match(app,/setTimeout\(\(\)=>_ytRicaricaLibreriaCloud\(true\),1400\)/);
- assert.match(app,/const cloudRows=await _ytBraniDalCloud\(profile,true\)/);
+ assert.match(app,/const cloudRows=await _ytBraniDalCloud\(ownerAtStart,true\);\s*if\(profile!==ownerAtStart\)return;/);
  assert.match(app,/const refId=b=>b\._cloudReferenceId\|\|_idBranoStabile\(b\)/);
  assert.match(app,/referenceSource\+=" \+ cloud"/);
 });

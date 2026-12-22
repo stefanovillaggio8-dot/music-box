@@ -15291,12 +15291,15 @@ if(_btnSyncCatalogo)_btnSyncCatalogo.addEventListener("click",async()=>{
   if(_btnSyncCatalogo.disabled)return;
   _btnSyncCatalogo.disabled=true;
   _btnSyncCatalogo.textContent="Sincronizzo…";
+  const ownerAtStart=profile;
   const before=window.MusicBoxBridge?.librarySnapshot?.();
   const diff=$("mbCatalogDiff");
   if(diff){diff.hidden=false;diff.textContent="Sincronizzazione in corso: leggo Worker, playlist, copie e Libreria…";}
   try{
     const s=await _sincronizzaCatalogoDispositivi(true);
+    if(profile!==ownerAtStart)return;
     await _mbConfrontaCatalogoConWorker(true);
+    if(profile!==ownerAtStart)return;
     const changed=Number(s.visibleCount||0)-Number(before?.visibleCount||0);
     const status="Sincronizzazione completata · v"+APP_VERSION+
       "\n"+(before?.visibleCount??"?")+" → "+s.visibleCount+" brani in Libreria"+
@@ -15326,6 +15329,7 @@ if(_btnSyncCatalogo)_btnSyncCatalogo.addEventListener("click",async()=>{
       (changed===0?" (nessun cambiamento)":changed>0?" (+"+changed+")":" ("+changed+")")+
       " · "+s.remoteSource,7500);
   }catch(e){
+    if(profile!==ownerAtStart||e?.name==="AbortError")return;
     const message="Sincronizzazione non riuscita: "+String(e?.message||e).slice(0,160);
     if(diff){diff.hidden=false;diff.textContent=message;}
     toast(message,6500);
@@ -15424,6 +15428,7 @@ function _mbAggiornaBadgeCatalogo(){
 let _mbCatalogConfrontoTesto="";
 let _mbCatalogEsclusioniCondivisibili=[];
 async function _mbConfrontaCatalogoConWorker(silent=false){
+  const ownerAtStart=profile;
   const out=$("mbCatalogDiff"),button=$("btnCompareCatalogo");
   const share=$("btnShareCatalogExclusions");
   if(!out||!button)return;
@@ -15445,15 +15450,18 @@ async function _mbConfrontaCatalogoConWorker(silent=false){
     try{
       if(!SERVIZIO_PUBBLICA)throw new Error("Worker non configurato");
       [sr,pr]=await Promise.all([get("/stato"),get("/playlist")]);
+      if(profile!==ownerAtStart)return;
       if(!sr?.stato||!Array.isArray(pr?.playlist))
         throw new Error("Worker incompleto");
     }catch(_){
+      if(profile!==ownerAtStart)return;
       const [st,pl]=await Promise.all([
         fetch("./stato.json",{cache:"no-store"}),
         fetch("./playlist.json",{cache:"no-store"})]);
       if(!st.ok||!pl.ok)throw new Error("Né Worker né catalogo pubblicato disponibili");
       sr={stato:await st.json()};
       const list=await pl.json();
+      if(profile!==ownerAtStart)return;
       pr={playlist:Array.isArray(list)?list:list?.playlist};
       referenceSource="GitHub (fallback)";
     }
@@ -15461,6 +15469,7 @@ async function _mbConfrontaCatalogoConWorker(silent=false){
     if(!state||!Array.isArray(pls))throw new Error("Risposta incompleta del catalogo");
     const vr=await fetch("./versione.json",{cache:"no-store"});
     const published=vr.ok?await vr.json():{};
+    if(profile!==ownerAtStart)return;
     const copied=new Set(Array.isArray(state.miei?.[profile])?state.miei[profile]:[]);
     const deleted=new Set(Array.isArray(state.eliminati)?state.eliminati.map(String):[]);
     const remoteOnly=new Set(Array.isArray(state.soloInPlaylist)?state.soloInPlaylist.map(String):[]);
@@ -15475,6 +15484,7 @@ async function _mbConfrontaCatalogoConWorker(silent=false){
       const gymResponse=await fetch("./playlist.json",{cache:"no-store"});
       if(gymResponse.ok){
         const stored=await gymResponse.json();
+        if(profile!==ownerAtStart)return;
         const rows=Array.isArray(stored)?stored:stored?.playlist||[];
         const gym=rows.find(p=>String(p?.name||"").toLowerCase()==="gym"&&
           p.nascosta===true&&p.nascostaDa===profile);
@@ -15485,8 +15495,10 @@ async function _mbConfrontaCatalogoConWorker(silent=false){
         }
       }
     }catch(_){/* Keep the live Worker reference when static data is unavailable. */}
+    if(profile!==ownerAtStart)return;
     const expected=[];
     const publishedImports=await _braniYouTubePubblicati(true);
+    if(profile!==ownerAtStart)return;
     for(const b of BUILTIN.concat(publishedImports||[])){
       const id=_idBranoStabile(b);
       if((b.profile||DEFAULT_PROFILE)!==profile&&!copied.has(id))continue;
@@ -15498,7 +15510,8 @@ async function _mbConfrontaCatalogoConWorker(silent=false){
       expected.push(b);
     }
     // Include actual shared Supabase cloud entries, not just GitHub MP3s.
-    const cloudRows=await _ytBraniDalCloud(profile,true);
+    const cloudRows=await _ytBraniDalCloud(ownerAtStart,true);
+    if(profile!==ownerAtStart)return;
     const publishedVideos=new Set((publishedImports||[]).map(b=>
       /\/youtube-([A-Za-z0-9_-]{11})\.mp3$/i.exec(b.file||"")?.[1]).filter(Boolean));
     const seenVideos=new Map();
@@ -15615,7 +15628,7 @@ async function _mbConfrontaCatalogoConWorker(silent=false){
     _mbCatalogConfrontoTesto=lines.join("\n");
     if(!silent)out.textContent=_mbCatalogConfrontoTesto;
   }catch(e){
-    if(!silent)out.textContent="Confronto non riuscito: "+String(e?.message||e)+
+    if(!silent&&profile===ownerAtStart)out.textContent="Confronto non riuscito: "+String(e?.message||e)+
       ". Nessun dato o download e' stato modificato.";
   }finally{if(!silent){button.disabled=false;button.textContent="Confronta con il Worker"}}
 }
@@ -15639,6 +15652,7 @@ $("btnCopyCatalogDiff")?.addEventListener("click",async()=>{
   }
 });
 $("btnShareCatalogExclusions")?.addEventListener("click",()=>{
+  if(_mbCatalogReference?.profile!==profile){toast("Ripeti il confronto per questo profilo.",4500);return;}
   const items=_mbCatalogEsclusioniCondivisibili.filter(x=>
     x.category==="deleted-local"?_branoEliminato(x.id,profile):
       _soloInPlaylist.has(_chiaveSoloInPlaylist(x.id))||
@@ -21840,6 +21854,9 @@ rinomini: (function () {
     finally{clearTimeout(timer)}
   }
   async function _caricaStatoCondiviso() {
+    const owner=profile,generation=(_caricaStatoCondiviso.generation||0)+1;
+    _caricaStatoCondiviso.generation=generation;
+    const stillCurrent=()=>profile===owner&&_caricaStatoCondiviso.generation===generation;
     /* Ste: "da PC funziona ma da telefono no".
      Il nome da telefono arrivava gia' sul sito, ma al riavvio l'app rileggeva
      una copia VECCHIA di stato.json: il sito lo tiene in cache fino a dieci
@@ -21856,11 +21873,14 @@ rinomini: (function () {
 try {
   if (SERVIZIO_PUBBLICA) {
   const rw = await fetch(SERVIZIO_PUBBLICA + "/stato", { cache: "no-store" });
+  if(!stillCurrent())return;
   _diChe("worker /stato: " + (rw && rw.ok ? "risponde" : "non risponde"));
   if (rw.ok) {
   const jw = await rw.json();
+  if(!stillCurrent())return;
   if (jw && jw.stato && typeof jw.stato === "object") {
     await _applicaStatoCondiviso(jw.stato,true);
+    if(!stillCurrent())return;
     _mbUltimaLetturaWorker.source="Worker";
     _accodaEliminazioniLocaliNonCondivise(jw.stato);
     // A valid response is authoritative EVEN when it changed zero rows.
@@ -21875,12 +21895,14 @@ try {
   try { _diChe("worker /stato KO: " + String((e && e.message) || e).slice(0, 80)); } catch (x) {}
   }
 
+    if(!stillCurrent())return;
     try {
       const r = await fetch("./stato.json", { cache: "no-store" });
-      if (!r.ok) return;
+      if (!r.ok||!stillCurrent()) return;
 const j = await r.json();
+      if(!stillCurrent())return;
       await _applicaStatoCondiviso(j,false);
-      _mbUltimaLetturaWorker.source="fallback statico";
+      if(stillCurrent())_mbUltimaLetturaWorker.source="fallback statico";
     } catch (e) { /* nessuna rete: vedo quello che ho gia' */ }
   }
 
@@ -21888,31 +21910,33 @@ const j = await r.json();
   // Recupera soltanto ID di copie PUBBLICATE che un Worker in ritardo
   // non ha ancora ricevuto. Non ripristinare eliminazioni, playlist o
   // preferenze da un vecchio stato.json.
-  let _ultimaLetturaCopiePubblicate=0;
+  let _ultimaLetturaCopiePubblicate=Object.create(null);
   async function _recuperaCopiePubblicate(force=false) {
-    if(!force&&Date.now()-_ultimaLetturaCopiePubblicate<45000)return 0;
-    _ultimaLetturaCopiePubblicate=Date.now();
+    const owner=profile;
+    if(!force&&_ultimaLetturaCopiePubblicate[owner]&&Date.now()-_ultimaLetturaCopiePubblicate[owner]<45000)return 0;
     try {
       const response=await fetch("./stato.json",{cache:"no-store"});
       if(!response.ok)return 0;
       const snapshot=await response.json();
-      const ids=Array.isArray(snapshot?.miei?.[profile])?snapshot.miei[profile]:[];
+      if(profile!==owner||!snapshot||typeof snapshot!=="object")return 0;
+      _ultimaLetturaCopiePubblicate[owner]=Date.now();
+      const ids=Array.isArray(snapshot?.miei?.[owner])?snapshot.miei[owner]:[];
       if(!ids.length)return 0;
       const raw=LS.get(LS_MIEI,"{}");
       const old=typeof raw==="string"?JSON.parse(raw):raw;
       const saved=old&&typeof old==="object"&&!Array.isArray(old)?old:{};
-      const copies=new Set(Array.isArray(saved[profile])?saved[profile]:[]);
+      const copies=new Set(Array.isArray(saved[owner])?saved[owner]:[]);
       const catalogo=new Set(BUILTIN.map(_idBranoStabile));
       let restored=0;
       for(const item of ids){
         const id=String(item||"");
         if(!/^b-track-\d+$/.test(id)&&!/^b-youtube-[A-Za-z0-9_-]{11}$/.test(id))continue;
         if(!catalogo.has(id)&&!id.startsWith("b-youtube-"))continue;
-        if(_branoEliminato(id,profile)||copies.has(id))continue;
+        if(_branoEliminato(id,owner)||copies.has(id))continue;
         copies.add(id);restored++;
       }
       if(restored){
-        saved[profile]=[...copies].sort();
+        saved[owner]=[...copies].sort();
         LS.set(LS_MIEI,JSON.stringify(saved));
         _salvaStatoCondiviso();
       }
@@ -21922,26 +21946,33 @@ const j = await r.json();
 
   let _syncCatalogoInCorso=null;
   function _sincronizzaCatalogoDispositivi(force=false){
-    if(_syncCatalogoInCorso)return _syncCatalogoInCorso;
+    const owner=profile;
+    if(_syncCatalogoInCorso?.owner===owner)return _syncCatalogoInCorso.promise;
+    const entry={owner,promise:null};_syncCatalogoInCorso=entry;
+    const requireCurrent=()=>{
+      if(profile!==owner||_syncCatalogoInCorso!==entry){
+        const error=new Error("Profilo cambiato; sincronizzazione precedente annullata");
+        error.name="AbortError";throw error;
+      }
+    };
     const job=(async()=>{
       const before=window.MusicBoxBridge?.librarySnapshot?.();
       _mbUltimaLetturaWorker.source="non letto";
       _mbUltimaLetturaWorker.unsharedDeleted=[];
       // Leggi le playlist e lo stato centrale prima degli ID pubblicati.
       // Nessuna cancellazione di MP3, IndexedDB o download offline.
-      await _caricaPlaylistCondivise();
-      await _caricaStatoCondiviso();
-      const recuperate=await _recuperaCopiePubblicate(force);
-      await loadAll(force);
+      await _caricaPlaylistCondivise();requireCurrent();
+      await _caricaStatoCondiviso();requireCurrent();
+      const recuperate=await _recuperaCopiePubblicate(force);requireCurrent();
+      await loadAll(force);requireCurrent();
       // One transient CORS/WAF/network response can leave PC or Safari
       // behind the installed PWA. Retry a forced, user-initiated sync once
       // without deleting local metadata, cloud links or downloaded audio.
       if(force&&_ytCloudFetchState[profile]?.ok===false&&navigator.onLine!==false){
-        await new Promise(resolve=>setTimeout(resolve,750));
-        const owner=String(profile);
-        const refreshed=await _ytBraniDalCloud(owner,true);
+        await new Promise(resolve=>setTimeout(resolve,750));requireCurrent();
+        const refreshed=await _ytBraniDalCloud(owner,true);requireCurrent();
         if(owner===profile&&_ytCloudFetchState[owner]?.ok===true){
-          await _ytCopieDaAltriProfili(owner,true);
+          await _ytCopieDaAltriProfili(owner,true);requireCurrent();
           _ytAggiornaVociLibreria(refreshed,owner,false);
         }
       }
@@ -21965,15 +21996,16 @@ const j = await r.json();
       return {...after,recoveredCopies:recuperate,addedIds,removedIds,
         updatedIds,synchronizedAt:new Date().toISOString()};
     })();
-    _syncCatalogoInCorso=job;
-    job.then(()=>{if(_syncCatalogoInCorso===job)_syncCatalogoInCorso=null},
-      ()=>{if(_syncCatalogoInCorso===job)_syncCatalogoInCorso=null});
+    entry.promise=job;
+    job.then(()=>{if(_syncCatalogoInCorso===entry)_syncCatalogoInCorso=null},
+      ()=>{if(_syncCatalogoInCorso===entry)_syncCatalogoInCorso=null});
     return job;
   }
 
   /* Mette dentro quello che arriva dal Worker o dal sito. Ritorna true se
      ha fatto qualcosa, cosi' il chiamante sa che puo' fermarsi. */
   async function _applicaStatoCondiviso(j,fromWorker=false) {
+    const ownerAtStart=profile;
     /* La prima riga dice che siamo entrati. Prima la traccia veniva
        dopo il ciclo dei nascosti: se li' saltava qualcosa, il catch
        se lo mangiava in silenzio e io non vedevo niente. */
@@ -22229,6 +22261,7 @@ for (const k of Object.keys(j.rinomini)) {
     /* Ricarico davvero la libreria, non la ridisegno: le canzoni appena
        copiate devono comparire SUBITO, senza dover riaprire l'app. */
     try { await loadAll(); } catch (e) { /* noop */ }
+    if(profile!==ownerAtStart)return false;
     render();
     return true;
     }
@@ -22311,7 +22344,9 @@ function _unisciPlaylistCondivise(arrivate,daWorker=false) {
          regola "nascondila agli altri" non poteva scattare e la vedeva
          chiunque. */
       nascostaDa: String(p.nascostaDa || ""),
-      tracks: (Array.isArray(p.tracks) ? p.tracks : []).filter((t) => /^b-track-\d+$/.test(String(t)))
+      tracks: daWorker?[...new Set((Array.isArray(p.tracks)?p.tracks:[])
+        .filter(x=>typeof x==="string"&&x.length>0&&x.length<=160))]:
+        (Array.isArray(p.tracks) ? p.tracks : []).filter((t) => /^b-track-\d+$/.test(String(t)))
     });
     nuove++;
   }
@@ -22333,6 +22368,10 @@ function _unisciPlaylistCondivise(arrivate,daWorker=false) {
 }
 
 async function _caricaPlaylistCondivise() {
+  const retry=arguments[0]!==false; // internal retry is allowed only once
+  const owner=profile,generation=(_caricaPlaylistCondivise.generation||0)+1;
+  _caricaPlaylistCondivise.generation=generation;
+  const stillCurrent=()=>profile===owner&&_caricaPlaylistCondivise.generation===generation;
   let workerValido=false,gymCompletaSulWorker=false;
   /* Prima provo dal Worker, che e' chi le scrive e quindi ha le piu' fresche.
 
@@ -22345,9 +22384,11 @@ async function _caricaPlaylistCondivise() {
 if (SERVIZIO_PUBBLICA) {
   try {
     const r = await fetch(SERVIZIO_PUBBLICA + "/playlist", { cache: "no-store" });
+    if(!stillCurrent())return;
     if (r.ok) {
       const j = await r.json();
-      if (Array.isArray(j && j.playlist)&&j.playlist.length) {
+      if(!stillCurrent())return;
+      if (Array.isArray(j && j.playlist)) {
         workerValido=true;
         gymCompletaSulWorker=j.playlist.some(p=>
           String(p?.name||"").trim().toLowerCase()==="gym"&&
@@ -22361,6 +22402,7 @@ if (SERVIZIO_PUBBLICA) {
     }
   } catch (e) { /* senza rete uso il file sul sito */ }
   }
+  if(!stillCurrent())return;
   if(workerValido){
     // An installed PWA can have an isolated storage partition and a Worker
     // snapshot that predates Gym visibility metadata. Restore ONLY the
@@ -22373,8 +22415,10 @@ if (SERVIZIO_PUBBLICA) {
       // non-destructively; never overwrite an edit waiting to be uploaded.
       try{
         const r=await fetch("./playlist.json",{cache:"no-store"});
+        if(!stillCurrent())return;
         if(r.ok){
           const j=await r.json();
+          if(!stillCurrent())return;
           const list=Array.isArray(j)?j:Array.isArray(j?.playlist)?j.playlist:[];
           const gym=list.filter(p=>String(p?.name||"").trim().toLowerCase()==="gym"&&
             p.nascosta===true&&p.nascostaDa===DEFAULT_PROFILE);
@@ -22388,8 +22432,8 @@ if (SERVIZIO_PUBBLICA) {
     }
     // Never merge old static playlist.json over fresh Worker data.
     // Also prevent repeated startup fetches that lock up Safari.
-    if(_playlistDaSincronizzare)
-      setTimeout(()=>_salvaPlaylistCondivise().catch(()=>{}),1500);
+    if(stillCurrent()&&_playlistDaSincronizzare)
+      setTimeout(()=>{if(stillCurrent())_salvaPlaylistCondivise().catch(()=>{})},1500);
     return;
   }
   /* ATTENZIONE: qui NON si torna indietro. Prima, dopo aver letto il
@@ -22408,8 +22452,10 @@ if (SERVIZIO_PUBBLICA) {
      le playlist vivono davvero, quindi lo leggo sempre. */
   try {
     const r = await fetch("./playlist.json", { cache: "no-cache" });
+    if(!stillCurrent())return;
     if (r.ok) {
       const j = await r.json();
+      if(!stillCurrent())return;
       const elenco = Array.isArray(j) ? j : (Array.isArray(j && j.playlist) ? j.playlist : []);
       const arrivate = _unisciPlaylistCondivise(elenco);
       if (arrivate) segnalaErrore("playlist: " + playlists.length + " in tutto, " + arrivate + " lette dal sito");
@@ -22421,15 +22467,12 @@ if (SERVIZIO_PUBBLICA) {
      qualche secondo: la prima richiesta capita mentre il telefono sta ancora
      agganciando la rete, e senza riprovare la playlist non compariva e
      non c'era modo di ripararlo senza riaprire l'app. */
-  if (!playlists.length) {
-    setTimeout(() => {
-    _caricaPlaylistCondivise().then(function () {
-      /* Le playlist sono arrivate: ridisegno, cosi' i brani della gym
-         prendono il contrassegno "bassi" (se sono potenziati). */
-      try { render(); } catch (e) { }
-
-    });
-  }, 5000);
+  if (retry&&stillCurrent()&&!playlists.length&&navigator.onLine!==false) {
+    setTimeout(async()=>{
+      if(!stillCurrent()||navigator.onLine===false)return;
+      await _caricaPlaylistCondivise(false);
+      if(profile===owner)try{render()}catch(_){}
+    },5000);
   }
 }
 
