@@ -194,6 +194,7 @@ test("offline MP3s are fully validated before protected cache writes",async()=>{
 test("queued relative URLs survive reopening and a changed MP3 host",async()=>{
  const code=excerpt(app,"  function _offlineQueueKey(","  // The worker can keep going outside this page");
  const batch=excerpt(app,"  async function downloadAllOffline(","  function _copiaProblemiOffline(");
+ const reconnect=excerpt(app,'  let offlineReconnectOwner = "";', "  // Failure details survive");
  const identity=excerpt(app,"  function _chiaveFileOffline(","  /* La lista e' di un profilo");
  const invoke=new Function("db","data","calls",`
   const profile="Ste", document={baseURI:"https://site.test/app/"},
@@ -203,7 +204,7 @@ test("queued relative URLs survive reopening and a changed MP3 host",async()=>{
   const toast=()=>{},ui={}; const $=id=>ui[id]??={};
   const appCache=async()=>({}),scanOffline=async()=>data;
   const cacheTrack=async row=>{calls.push(row.track.url);row.state="ok"};
-  `+code+identity+batch+"return {_pendingOfflineUrls,downloadAllOffline};");
+  `+reconnect+code+identity+batch+"return {_pendingOfflineUrls,downloadAllOffline};");
  const db={
   "mb.codaOffline.v2.Ste":JSON.stringify({urls:["songs/track-1.mp3","https://site.test/app/songs/track-8.mp3"]}),
   "mb.codaOffline.v2.Diego":JSON.stringify({urls:["songs/track-200.mp3"]})

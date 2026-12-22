@@ -7,7 +7,9 @@ assert(a.includes('navigator.audioSession.type = "playback"'),"Categoria playbac
 assert(a.includes("if (a !== audio) return; /* evento di un vecchio lettore"),"Eventi audio obsoleti non protetti");
 const start=a.indexOf("  function _controllaCheSuoni() {"),end=a.indexOf("  /* Quando il brano e' finito",start);
 assert(start>=0&&end>start,"Watchdog assente");
-const code=a.slice(start,end);
+const muteStart=a.indexOf("  function _riparaMuteMixOrfano() {"),muteEnd=a.indexOf("  function _applicaAudio() {",muteStart);
+assert(muteStart>=0&&muteEnd>muteStart,"Ripristino mute residuo assente");
+const code=a.slice(muteStart,muteEnd)+a.slice(start,end);
 let rebuild=0,retries=0,started=0;
 const audio={paused:false,ended:false,readyState:4,currentTime:38,duration:180,play:()=>Promise.resolve()};
 const context={Date:{now:()=>20000},audio,currentId:"test",document:{hidden:true},
