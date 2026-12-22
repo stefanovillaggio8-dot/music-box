@@ -1496,6 +1496,7 @@
     { title: "SOGNI APPESI - Live Tor Vergata", file: "songs/track-1544.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "STASERA - Live Tor Vergata", file: "songs/track-1545.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "SOLO - Live Tor Vergata", file: "songs/track-1546.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "MILLION DOLLAR BABE", file: "songs/track-1547.mp3", artist: "ANNA", profile: "Ari" },
 ];
 
   const PALETTE = [
