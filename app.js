@@ -22559,43 +22559,65 @@ async function _tieniSpazioSottoIlTetto() {
 }
 
 let _playlistInvioUltimo = "";
+let _playlistInvioUltimoOwner = "";
+let _playlistInvioInCorso = null;
 let _playlistInvioProssimo = 0;
 let _playlistFallimenti = 0;
+function _playlistPayload(){
+  return JSON.stringify({playlist:playlists.filter(p=>!String(p.id||"").startsWith("pl-pc2-"))});
+}
 async function _salvaPlaylistCondivise() {
+  const owner=profile;
   _playlistDaSincronizzare=true;
   LS.set("mb.playlistDaSincronizzare",true);
+  // Serialize full playlist snapshots. An older response must never arrive
+  // after a newer POST and overwrite it. Re-read the current local snapshot
+  // after the prior job instead of retaining a stale payload.
+  while(_playlistInvioInCorso){
+    await _playlistInvioInCorso;
+    if(profile!==owner)return false;
+  }
   const chiaveCorrente = String(LS.get("mb.chiave", "") || "").trim();
-  if (!SERVIZIO_PUBBLICA || !chiaveCorrente) return false;
-  const payload = JSON.stringify({ playlist: playlists.filter(p=>!String(p.id||"").startsWith("pl-pc2-")) });
-  if (payload === _playlistInvioUltimo) {
+  if (!SERVIZIO_PUBBLICA || !chiaveCorrente||profile!==owner) return false;
+  const payload=_playlistPayload();
+  if (payload === _playlistInvioUltimo && owner===_playlistInvioUltimoOwner) {
     _playlistDaSincronizzare=false;
     LS.set("mb.playlistDaSincronizzare",false);
     return true;
   }
   if (Date.now() < _playlistInvioProssimo) return false;
-  try {
-    const r = await fetch(SERVIZIO_PUBBLICA + "/playlist", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-chiave": chiaveCorrente },
-      body: payload
-    });
-    if (r.ok) {
-      _playlistInvioUltimo = payload;
-      _playlistDaSincronizzare=false;
-      LS.set("mb.playlistDaSincronizzare",false);
-      _playlistFallimenti = 0;
-      _playlistInvioProssimo = 0;
-      return true;
+  const job=(async()=>{
+    try {
+      const r = await fetch(SERVIZIO_PUBBLICA + "/playlist", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-chiave": chiaveCorrente },
+        body: payload
+      });
+      if (r.ok) {
+        _playlistInvioUltimo = payload;
+        _playlistInvioUltimoOwner=owner;
+        _playlistFallimenti = 0;
+        _playlistInvioProssimo = 0;
+        // A receipt confirms only the sent snapshot, not edits made during
+        // the request and not a different selected account.
+        if(profile!==owner||_playlistPayload()!==payload)return false;
+        _playlistDaSincronizzare=false;
+        LS.set("mb.playlistDaSincronizzare",false);
+        return true;
+      }
+      _playlistFallimenti++;
+      _playlistInvioProssimo = Date.now() + Math.min(15 * 60000, 60000 * Math.pow(2, Math.min(4, _playlistFallimenti - 1)));
+      console.warn("Music Box: il Worker non ha salvato la playlist (HTTP " + r.status +
+        "); dati mantenuti nel browser. Controllare i log Cloudflare.");
+    } catch (e) {
+      _playlistInvioProssimo = Date.now() + 60000;
+      console.warn("Music Box: Worker playlist irraggiungibile; dati locali conservati.");
     }
-    _playlistFallimenti++;
-    _playlistInvioProssimo = Date.now() + Math.min(15 * 60000, 60000 * Math.pow(2, Math.min(4, _playlistFallimenti - 1)));
-    console.warn("Music Box: il Worker non ha salvato la playlist (HTTP " + r.status +
-      "); dati mantenuti nel browser. Controllare i log Cloudflare.");
-  } catch (e) {
-    _playlistInvioProssimo = Date.now() + 60000;
-    console.warn("Music Box: Worker playlist irraggiungibile; dati locali conservati.");
-  }
-  return false;
+    return false;
+  })();
+  _playlistInvioInCorso=job;
+  try{return await job}
+  finally{if(_playlistInvioInCorso===job)_playlistInvioInCorso=null}
 }
 
   /* ---------- Cosa togliere, quando il brano e' anche in una playlist ----------

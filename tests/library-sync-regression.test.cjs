@@ -95,7 +95,8 @@ test("worker playlist snapshots may shrink the gym without losing custom IDs",()
   "unsynced local changes must not be discarded by the remote GET");
 });
 test("local-only playlist changes persist across refresh without extra cloud writes",()=>{
- assert.match(src,/if \(payload === _playlistInvioUltimo\) \{\s*_playlistDaSincronizzare=false/);
+ assert.match(src,/if \(payload === _playlistInvioUltimo && owner===_playlistInvioUltimoOwner\) \{\s*_playlistDaSincronizzare=false/);
+ assert.match(src,/if\(profile!==owner\|\|_playlistPayload\(\)!==payload\)return false;\s*_playlistDaSincronizzare=false/);
  assert.match(src,/LS\.set\("mb\.playlistDaSincronizzare",false\)/);
  assert.match(src,/pl\.nascostaDa&&pl\.nascostaDa!==profile/);
  assert.match(src,/const libraryAll=visibleAll\.filter/);
