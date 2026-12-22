@@ -1462,6 +1462,7 @@
     { title: "TUTTO", file: "songs/track-1510.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Tornare a te", file: "songs/track-1511.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Amare", file: "songs/track-1512.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "QUANDO DORME LA CITTÀ", file: "songs/track-1513.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
