@@ -48,10 +48,10 @@ async function run(){
    localStorage.setItem("mb.suonava",JSON.stringify("no"));
    Object.defineProperty(navigator,"standalone",{value:true});
    const session=new EventTarget();
-   let type="auto";
+   let type="auto",lastTypeChange=0;
    const trace=[];
    session.state="inactive";
-   Object.defineProperty(session,"type",{get:()=>type,set:v=>{if(v!==type)trace.push(v);type=v}});
+   Object.defineProperty(session,"type",{get:()=>type,set:v=>{if(v!==type){trace.push(v);lastTypeChange=Date.now();}type=v}});
    Object.defineProperty(navigator,"audioSession",{value:session});
    let hidden=false,frozen=false,blockedTimers=0;
    Object.defineProperty(document,"hidden",{get:()=>hidden});
@@ -62,12 +62,16 @@ async function run(){
    };
    window.__iosAudio={trace,state:v=>{session.state=v;session.dispatchEvent(new Event("statechange"))},
     hide:v=>{hidden=v;document.dispatchEvent(new Event("visibilitychange"))},
-    freeze:v=>{frozen=v},type:()=>session.type,blockedTimers:()=>blockedTimers};
+    freeze:v=>{frozen=v},type:()=>session.type,stable:()=>type==="playback"&&Date.now()-lastTypeChange>=550,blockedTimers:()=>blockedTimers};
   },id);
   await page.goto(origin+"/index.html",{waitUntil:"domcontentloaded"});
   await page.waitForFunction(id=>window.MusicBoxBridge?.currentId()===id,id);
   await page.click("#btnPlay",{force:true});
   await page.waitForFunction(()=>{const a=MusicBoxBridge.audio();return !a.paused&&!a.muted&&a.currentTime>2.1});
+  // Initial Play may itself repair the category. The real app suppresses
+  // the resulting re-entrant route events for 500 ms. Inject an independent
+  // OS interruption only once that startup repair has actually settled.
+  await page.waitForFunction(()=>__iosAudio.stable()&&!MusicBoxBridge.audio().paused&&!MusicBoxBridge.audio().muted);
   await page.evaluate(()=>{
    const f=__iosAudio;f.trace.length=0;f.nativePlayer=MusicBoxBridge.audio();f.before=f.nativePlayer.currentTime;
    f.seeks=0;f.nativePlayer.addEventListener("seeking",()=>f.seeks++);
