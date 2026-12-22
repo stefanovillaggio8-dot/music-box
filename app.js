@@ -1481,6 +1481,7 @@
     { title: "Stasera", file: "songs/track-1529.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Niente", file: "songs/track-1530.mp3", artist: "Ultimo", profile: "Ari" },
     { title: "Sul finale", file: "songs/track-1531.mp3", artist: "Ultimo", profile: "Ari" },
+    { title: "Solo", file: "songs/track-1532.mp3", artist: "Ultimo", profile: "Ari" },
 ];
 
   const PALETTE = [
