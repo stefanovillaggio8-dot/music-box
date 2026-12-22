@@ -1551,6 +1551,7 @@
     { title: "Destri", file: "songs/track-1599.mp3", artist: "Gazzelle", profile: "Ari" },
     { title: "Sentire La Musica", file: "songs/track-1600.mp3", artist: "Kid Yugi", profile: "Ari" },
     { title: "Mostro (feat. Tony Boy)", file: "songs/track-1601.mp3", artist: "Kid Yugi, Tony Boy", profile: "Ari" },
+    { title: "Obsessed", file: "songs/track-1602.mp3", artist: "Shiva, ANNA", profile: "Ari" },
 ];
 
   const PALETTE = [
