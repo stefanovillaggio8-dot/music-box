@@ -1434,6 +1434,7 @@
     { title: "Satellite ◑ (con Gemitaiz, Venerus, Promessa, iako, Izi)", file: "songs/track-1482.mp3", artist: "MACE, Gemitaiz, Venerus, Promessa, iako, Izi", profile: "Diego" },
     { title: "Velluto nero ᯥ (con Gemitaiz, nayt, centomilacarie)", file: "songs/track-1483.mp3", artist: "MACE, Gemitaiz, nayt, centomilacarie", profile: "Diego" },
     { title: "Paranoia ༦ (con 22simba, nayt, prima stanza a destra)", file: "songs/track-1484.mp3", artist: "MACE, nayt, 22simba, prima stanza a destra", profile: "Diego" },
+    { title: "Tutto il resto ‡ (con Promessa, centomilacarie)", file: "songs/track-1485.mp3", artist: "MACE, Promessa, centomilacarie", profile: "Diego" },
 ];
 
   const PALETTE = [
