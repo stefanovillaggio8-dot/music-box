@@ -1529,6 +1529,7 @@
     { title: "Touch It", file: "songs/track-1577.mp3", artist: "Ariana Grande", profile: "Ari" },
     { title: "yes, and?", file: "songs/track-1578.mp3", artist: "Ariana Grande", profile: "Ari" },
     { title: "we can't be friends (wait for your love)", file: "songs/track-1579.mp3", artist: "Ariana Grande", profile: "Ari" },
+    { title: "UNETHICAL", file: "songs/track-1580.mp3", artist: "Faouzia", profile: "Ari" },
 ];
 
   const PALETTE = [
