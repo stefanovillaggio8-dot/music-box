@@ -1376,6 +1376,7 @@
     { title: "occh1 purpl3 - feat. Marracash", file: "songs/track-1424.mp3", artist: "tha Supreme, Marracash", profile: "Diego" },
     { title: "come fa1", file: "songs/track-1425.mp3", artist: "tha Supreme", profile: "Diego" },
     { title: "Fuori Dai Radar", file: "songs/track-1426.mp3", artist: "MadMan", profile: "Diego" },
+    { title: "Tutto il resto è noi", file: "songs/track-1427.mp3", artist: "nayt, 3D", profile: "Diego" },
 ];
 
   const PALETTE = [
