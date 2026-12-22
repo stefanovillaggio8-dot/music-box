@@ -1456,6 +1456,7 @@
     { title: "4MEGA SHOO", file: "songs/track-1504.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
     { title: "2 GIORNI DI FILA (feat. Sfera Ebbasta, ANNA)", file: "songs/track-1505.mp3", artist: "Geolier, Sfera Ebbasta, ANNA", profile: "Diego" },
     { title: "VITE SGRAMMATE", file: "songs/track-1506.mp3", artist: "Promessa, IDUA", profile: "Diego" },
+    { title: "Sul Ciglio", file: "songs/track-1507.mp3", artist: "Latrelle, N'", profile: "Diego" },
 ];
 
   const PALETTE = [
