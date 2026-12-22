@@ -1397,6 +1397,7 @@
     { title: "Missili", file: "songs/track-1445.mp3", artist: "Frah Quintale, Giorgio Poi", profile: "Diego" },
     { title: "Le cose sbagliate", file: "songs/track-1446.mp3", artist: "Frah Quintale", profile: "Diego" },
     { title: "Alta marea", file: "songs/track-1447.mp3", artist: "Coez, Frah Quintale", profile: "Diego" },
+    { title: "Gabbiani", file: "songs/track-1448.mp3", artist: "Frah Quintale", profile: "Diego" },
 ];
 
   const PALETTE = [
