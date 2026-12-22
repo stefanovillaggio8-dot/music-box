@@ -1383,6 +1383,7 @@
     { title: "c!ao (feat. Rondodasosa)", file: "songs/track-1431.mp3", artist: "tha Supreme, Rondodasosa", profile: "Diego" },
     { title: "Taciturnal", file: "songs/track-1432.mp3", artist: "Coez, Gemello", profile: "Diego" },
     { title: "r!va (feat. Pinguini Tattici Nucleari)", file: "songs/track-1433.mp3", artist: "tha Supreme, Pinguini Tattici Nucleari", profile: "Diego" },
+    { title: "HO SBAGLIATO ANCORA", file: "songs/track-1434.mp3", artist: "chiello", profile: "Diego" },
 ];
 
   const PALETTE = [
