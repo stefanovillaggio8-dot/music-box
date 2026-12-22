@@ -1371,6 +1371,7 @@
     { title: "Babydoll", file: "songs/track-1419.mp3", artist: "Dominic Fike", profile: "Diego" },
     { title: "Dimmi Che C'è (feat. Tedua)", file: "songs/track-1420.mp3", artist: "tha Supreme, Tedua", profile: "Diego" },
     { title: "mar+e", file: "songs/track-1421.mp3", artist: "tha Supreme", profile: "Diego" },
+    { title: "!ly (feat. Coez)", file: "songs/track-1422.mp3", artist: "tha Supreme, Coez", profile: "Diego" },
 ];
 
   const PALETTE = [
