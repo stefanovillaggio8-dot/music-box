@@ -4,14 +4,20 @@ const app=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
 const start=app.indexOf('    if (!_adottaDj && startAt > 0 && Number.isFinite(startAt)) {');
 const end=app.indexOf('    // Start play() from the original tap',start);
 assert.ok(start>0&&end>start);
+const clockStart=app.indexOf('  let _ultimoCronometro=null,_fermoCronometro=null;');
+const clockEnd=app.indexOf('  function _leggiCronometro(',clockStart);
+assert.ok(clockStart>0&&clockEnd>clockStart,'actual native display clock helper');
 function fixture(duration=.001,readyState=4){
  const listeners=new Map(),timers=new Map(),writes=[];let timerId=0;
  const player={duration,readyState,addEventListener:(name,fn)=>{if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn)},
   removeEventListener:(name,fn)=>listeners.get(name)?.delete(fn),get currentTime(){return writes.at(-1)||0},set currentTime(value){writes.push(value)}};
  const clock={setTimeout:fn=>{timers.set(++timerId,fn);return timerId},clearTimeout:id=>timers.delete(id)};
  const api=new Function('player','clock',`let audio=player,currentId='source';const id='source',startAt=110.626717314,_adottaDj=false;
-  const {setTimeout,clearTimeout}=clock;${app.slice(start,end)}
-  return {replace:(value,id)=>{audio=value;currentId=id}};`)(player,clock);
+  const {setTimeout,clearTimeout}=clock;
+  const autoplay=true,_usaControlliNativiIos=()=>true,totalDuration=()=>Number(audio.duration);
+  ${app.slice(clockStart,clockEnd)}
+  ${app.slice(start,end)}
+  return {replace:(value,id)=>{audio=value;currentId=id},held:()=>_fermoCronometro?.t};`)(player,clock);
  return {player,writes,timers,api,emit:name=>{for(const fn of [...(listeners.get(name)||[])])fn()},listeners:()=>[...listeners.values()].reduce((s,x)=>s+x.size,0)};
 }
 test('provisional WebKit millisecond duration cannot clamp an initial seek to false EOF',()=>{
@@ -20,6 +26,13 @@ test('provisional WebKit millisecond duration cannot clamp an initial seek to fa
  f.emit('canplay');f.emit('playing');assert.equal(f.writes.length,1);assert.equal(f.listeners(),0);assert.equal(f.timers.size,0);
 });
 
+test('native progress display holds requested position without a premature media seek',()=>{
+ const f=fixture();
+ assert.equal(f.api.held(),110.626717314);
+ assert.deepEqual(f.writes,[]);
+ f.emit('loadedmetadata');assert.deepEqual(f.writes,[]);
+ f.player.duration=126;f.emit('durationchange');assert.deepEqual(f.writes,[110.626717314]);
+});
 test('native duration can refine after playing without another metadata event',()=>{
  for(const event of ['progress','timeupdate']){
   const f=fixture();f.emit('loadedmetadata');f.emit('playing');assert.equal(f.writes.length,0);
