@@ -16441,6 +16441,23 @@ $("fabMenu").addEventListener("click", (e) => {
   let offlineAbort = null;
   let offlineStopRequested = false;
   let offlineResumeBusy = false;
+  let offlineReconnectOwner = "";
+  function _requestOfflineReconnect() {
+    // An online event may arrive while the prior download/abort settles.
+    // Remember it for that profile until all download locks are released.
+    if(_pendingOfflineUrls(profile).length)offlineReconnectOwner=profile;
+    _drainOfflineReconnect();
+  }
+  function _drainOfflineReconnect() {
+    if(!offlineReconnectOwner)return;
+    if(offlineReconnectOwner!==profile){offlineReconnectOwner="";return}
+    if(offlineBusy||offlinePreparing||offlineResumeBusy||
+      navigator.onLine===false||document.hidden)return;
+    const owner=offlineReconnectOwner;
+    offlineReconnectOwner="";
+    if(!_pendingOfflineUrls(owner).length)return;
+    void _resumeOfflineDownloads().catch(()=>{});
+  }
   // Failure details survive an offline-panel refresh, scoped to the profile.
   // A failed MP3 remains retryable and never becomes a fake "downloaded" one.
   const offlineLastFailures = new Map();
@@ -16503,6 +16520,7 @@ $("fabMenu").addEventListener("click", (e) => {
     } catch (e) {}
   }
   function _clearPendingOffline(p) {
+    if(offlineReconnectOwner===p)offlineReconnectOwner="";
     try { LS.set(_offlineQueueKey(p), ""); } catch (e) {}
   }
   // The worker can keep going outside this page for as long as iOS allows.
@@ -17062,6 +17080,10 @@ $("fabMenu").addEventListener("click", (e) => {
   }
 
   async function downloadAllOffline(selectedUrls) {
+    try{return await _downloadAllOffline(selectedUrls)}
+    finally{_drainOfflineReconnect()}
+  }
+  async function _downloadAllOffline(selectedUrls) {
     if(!Array.isArray(selectedUrls)) {
       // Best effort: ask the browser to retain offline data without
       // touching or purging any existing music caches.
@@ -17127,7 +17149,7 @@ $("fabMenu").addEventListener("click", (e) => {
       " · Se iOS sospende Music Box, i brani mancanti riprenderanno alla riapertura.";
     const worker=async()=>{
       for(;;){
-        if(offlineStopRequested || controller.signal.aborted || owner!==profile)return;
+        if(offlineStopRequested || controller.signal.aborted || owner!==profile || navigator.onLine===false)return;
         const i=idx++;
         if(i>=rows.length)return;
         await cacheTrack(rows[i],cache,owner);
@@ -17165,7 +17187,12 @@ $("fabMenu").addEventListener("click", (e) => {
       if(switched) {
         // The old profile will resume from its own queue, not the new one.
       } else if(cancelled)toast("Download interrotti. "+ok+" brani salvati.");
-      else if(errors.length) {
+      else if(navigator.onLine===false&&ok<rows.length){
+        $("offlineSub").textContent=ok+" brani salvati · Connessione persa; riprenderanno quando torna.";
+        toast("Connessione persa. I download mancanti restano in attesa.");
+      } else if(offlineReconnectOwner===owner&&ok<rows.length){
+        $("offlineSub").textContent="Connessione tornata · Riprendo i download mancanti.";
+      } else if(errors.length) {
         const missing=errors.length;
         const esempio=errors.slice(0,2).map(r=>r.title+": "+(r.motivo||r.label)).join(" · ");
         toast(ok+" brani scaricati. "+missing+" non riusciti. "+esempio+
@@ -17217,7 +17244,7 @@ $("fabMenu").addEventListener("click", (e) => {
       const urls=_pendingOfflineUrls(owner);
       if(urls.length)await downloadAllOffline(urls);
       else $("btnOfflineAll").textContent="Scarica tutte";
-    }finally{offlineResumeBusy=false}
+    }finally{offlineResumeBusy=false;_drainOfflineReconnect()}
   }
 
   function _mostraRiepilogoSpazio(owner,report){
@@ -18538,7 +18565,7 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
   });
   window.addEventListener("pagehide",()=>_workerOfflineBatch(profile));
   window.addEventListener("pageshow",()=>setTimeout(()=>_resumeOfflineDownloads().catch(()=>{}),1200));
-  window.addEventListener("online",()=>_resumeOfflineDownloads().catch(()=>{}));
+  window.addEventListener("online",()=>_requestOfflineReconnect());
   setTimeout(()=>_resumeOfflineDownloads().catch(()=>{}),3000);
   $("btnSeleziona").addEventListener("click", () => {
   if (_inSelezione) _chiudiSelezione();

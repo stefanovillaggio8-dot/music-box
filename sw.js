@@ -1620,8 +1620,17 @@ async function cachedMusicResponse(event) {
   // Fast path ONLY for recently confirmed cache misses. A new offline
   // download becomes eligible after 4 seconds, or immediately if the
   // network fails and we retry CacheStorage below.
+  let recentTransient=null;
   if(range&&_streamRangeMisses.get(memoKey)>Date.now()){
-    try{return await fetch(event.request)}catch(_){
+    try{
+      const response=await fetch(event.request);
+      // A connection can return HTTP 503 rather than throw while the last
+      // request is completing. Recheck the exact, current-profile cache.
+      // Never use this recovery path for authentication or authorization errors.
+      if(!profile||!(response.status===408||response.status===429||response.status>=500))return response;
+      recentTransient=response;
+      _streamRangeMisses.delete(memoKey);
+    }catch(_){
       _streamRangeMisses.delete(memoKey);
     }
   }
@@ -1648,6 +1657,9 @@ async function cachedMusicResponse(event) {
       return await rispostaDallaCache(gia, range, String(profile||"")+"|"+event.request.url);
     } catch (e) { /* se non riesco, vado in rete */ }
   }
+  // If the exact cache still has no audio, keep the transient response
+  // instead of making a second identical network request.
+  if(recentTransient)return recentTransient;
   if(range){
     _streamRangeMisses.set(memoKey,Date.now()+4000);
     if(_streamRangeMisses.size>40)
