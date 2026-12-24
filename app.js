@@ -1560,6 +1560,7 @@
     { title: "OCCHIALE + SWAG", file: "songs/track-1608.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
     { title: "CASA MIA (feat. 22simba, prima stanza a destra)", file: "songs/track-1609.mp3", artist: "Voga, 22simba, prima stanza a destra", profile: "Diego" },
     { title: "CHISSÀ CHI SEI", file: "songs/track-1610.mp3", artist: "Promessa, IDUA", profile: "Diego" },
+    { title: "V per Ventidue", file: "songs/track-1611.mp3", artist: "22simba", profile: "Diego" },
 ];
 
   const PALETTE = [
