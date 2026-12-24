@@ -3919,12 +3919,54 @@
     "source": "LRCLIB",
     "indexedAt": "2026-12-23"
   },
+  "b-track-1609": {
+    "lrclibId": 28848554,
+    "synced": true,
+    "duration": 213,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-24"
+  },
   "b-track-161": {
     "lrclibId": 9955614,
     "synced": true,
     "duration": 236,
     "source": "LRCLIB",
     "indexedAt": "2026-11-06"
+  },
+  "b-track-1610": {
+    "lrclibId": 17341716,
+    "synced": true,
+    "duration": 144,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-24"
+  },
+  "b-track-1611": {
+    "lrclibId": 29887621,
+    "synced": true,
+    "duration": 144,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-24"
+  },
+  "b-track-1612": {
+    "lrclibId": 18156246,
+    "synced": true,
+    "duration": 180.888,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-24"
+  },
+  "b-track-1613": {
+    "lrclibId": 29498599,
+    "synced": true,
+    "duration": 180,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-24"
+  },
+  "b-track-1614": {
+    "lrclibId": 41997246,
+    "synced": true,
+    "duration": 175,
+    "source": "LRCLIB",
+    "indexedAt": "2026-12-24"
   },
   "b-track-192": {
     "lrclibId": 31340570,
