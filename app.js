@@ -1562,6 +1562,7 @@
     { title: "CHISSÀ CHI SEI", file: "songs/track-1610.mp3", artist: "Promessa, IDUA", profile: "Diego" },
     { title: "V per Ventidue", file: "songs/track-1611.mp3", artist: "22simba", profile: "Diego" },
     { title: "Roccia", file: "songs/track-1612.mp3", artist: "22simba", profile: "Diego" },
+    { title: "Fanculo (feat. Marracash) - Live Room Version", file: "songs/track-1613.mp3", artist: "22simba, Marracash", profile: "Diego" },
 ];
 
   const PALETTE = [
