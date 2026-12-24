@@ -1563,6 +1563,7 @@
     { title: "V per Ventidue", file: "songs/track-1611.mp3", artist: "22simba", profile: "Diego" },
     { title: "Roccia", file: "songs/track-1612.mp3", artist: "22simba", profile: "Diego" },
     { title: "Fanculo (feat. Marracash) - Live Room Version", file: "songs/track-1613.mp3", artist: "22simba, Marracash", profile: "Diego" },
+    { title: "Fammi Un Sorriso", file: "songs/track-1614.mp3", artist: "22simba", profile: "Diego" },
 ];
 
   const PALETTE = [
