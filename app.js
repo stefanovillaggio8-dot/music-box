@@ -1557,6 +1557,7 @@
     { title: "CANZONE D'AMORE", file: "songs/track-1605.mp3", artist: "Geolier", profile: "Ari" },
     { title: "uNa DiReZioNe giUsTa", file: "songs/track-1606.mp3", artist: "yungest Moonstar, Neffa, tha Supreme", profile: "Ari" },
     { title: "Sorpresa (feat. nayt)", file: "songs/track-1607.mp3", artist: "CanovA, nayt", profile: "Ari" },
+    { title: "OCCHIALE + SWAG", file: "songs/track-1608.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
 ];
 
   const PALETTE = [
