@@ -1558,6 +1558,7 @@
     { title: "uNa DiReZioNe giUsTa", file: "songs/track-1606.mp3", artist: "yungest Moonstar, Neffa, tha Supreme", profile: "Ari" },
     { title: "Sorpresa (feat. nayt)", file: "songs/track-1607.mp3", artist: "CanovA, nayt", profile: "Ari" },
     { title: "OCCHIALE + SWAG", file: "songs/track-1608.mp3", artist: "Diss Gacha, Sala", profile: "Diego" },
+    { title: "CASA MIA (feat. 22simba, prima stanza a destra)", file: "songs/track-1609.mp3", artist: "Voga, 22simba, prima stanza a destra", profile: "Diego" },
 ];
 
   const PALETTE = [
