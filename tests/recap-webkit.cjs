@@ -40,6 +40,13 @@ async function run(){
     // The iOS lock screen is not available in desktop WebKit. Stub only the
     // system interface; the real app still controls the real audio elements.
     await page.addInitScript(()=>{
+      // Keep real elapsed time but pin the calendar to the annual Recap season.
+      const clock=Date, offset=new clock(2027,0,3,12).getTime()-clock.now();
+      window.Date=new Proxy(clock,{
+        construct(target,args){return Reflect.construct(target,args.length?args:[clock.now()+offset]);},
+        apply(){return new clock(clock.now()+offset).toString();},
+        get(target,prop,receiver){return prop==="now"?()=>clock.now()+offset:Reflect.get(target,prop,receiver);}
+      });
       window.__recapMediaActions=Object.create(null);
       Object.defineProperty(navigator,"mediaSession",{value:{
         metadata:null,playbackState:"none",
@@ -67,6 +74,15 @@ async function run(){
         const legacyKey=_chiaveMensile(_chiaveStats(tracks[2]),date);
         writeProfileState(profile,{stats:{[j]:{s:300,v:2,t:title,a:artist},[m]:{s:500,v:3,t:title,a:artist},
           [legacyKey]:{s:0,v:42,t:tracks[2].title,a:tracks[2].artist}}});
+        // The previous completed year drives Recap; current-year data remains
+        // separate for the existing listening/accounting regression assertions.
+        const priorDate=new Date(2026,0,2);
+        const priorJan=_chiaveMensile(k,priorDate);
+        priorDate.setMonth(5);
+        const priorJun=_chiaveMensile(k,priorDate);
+        writeProfileState(profile,{stats:{[j]:{s:300,v:2,t:title,a:artist},[m]:{s:500,v:3,t:title,a:artist},
+          [legacyKey]:{s:0,v:42,t:tracks[2].title,a:tracks[2].artist},
+          [priorJan]:{s:300,v:2,t:title,a:artist},[priorJun]:{s:500,v:3,t:title,a:artist}}});
         writeProfileState(profile,{last:null,time:0});
         for(const [id,fn] of [["testPlayMain",()=>playById("recap-test-b")],["testSkip",()=>playById("recap-test-c")],["testStats",apriStatistiche],["testRemotePlay",()=>window.__recapMediaActions.play()],
           ["testRemotePause",()=>window.__recapMediaActions.pause()],

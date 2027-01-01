@@ -1717,7 +1717,7 @@
     } catch (e) { /* mai bloccare l'app per una traccia */ }
   }
   const APP_NAME = "spotifynonavraiimieisoldi";
-  const APP_VERSION = "6.843";
+  const APP_VERSION = "6.844";
 
   let recovering = false;
   /* Questa "riparazione" non serve piu' e fa solo danni.
@@ -3650,7 +3650,14 @@ function _salvaStatistiche() {
     }
     return [...songs.values()];
   }
-  function _annoRecapDisponibile(oggi){return oggi.getFullYear()>2026?oggi.getFullYear()-1:null;}
+  // Seasonal reveal follows the device's local calendar, January 1–5 inclusive.
+  function _annoRecapDisponibile(oggi){
+    return oggi.getFullYear()>2026&&oggi.getMonth()===0&&oggi.getDate()<=5?oggi.getFullYear()-1:null;
+  }
+  function _recapAnniConsultabili(oggi){
+    const y=oggi.getFullYear();
+    return Array.from({length:Math.max(0,y-2026)},(_,i)=>y-1-i);
+  }
 
   function _riepilogoAnnoDaStats(stats, anno, nome, catalogo=_statCatalogo()) {
     const mesi = Array.from({length:12}, (_,i) =>
@@ -4260,8 +4267,8 @@ function _salvaStatistiche() {
   }
 
   function _renderRecap(anno) {
-    const annoAttuale = new Date().getFullYear();
-    const annoValido = Math.max(2026,Math.min(annoAttuale,Number(anno)||annoAttuale));
+    const oggi=new Date(),annoAttuale=oggi.getFullYear(),annoValido=Number(anno);
+    if(!_recapAnniConsultabili(oggi).includes(annoValido))return false;
     const locale = _recapStatsDelProfilo(profile,annoValido);
     const privato = annoValido===annoAttuale && $("recapPrivateView")?.checked ? _recapPrivateCurrent(profile,annoValido) : null;
     const d = privato || locale;
@@ -4339,14 +4346,14 @@ function _salvaStatistiche() {
       privateView.onchange=()=>_renderRecap(annoValido);
     }
     const sel = $("recapSelectYear");
-    if (sel) {sel.innerHTML = Array.from({length:annoAttuale-2026+1},(_,i)=>2026+i)
-      .reverse().map(y=>'<option value="'+y+'">'+y+'</option>').join("");
+    if (sel) {sel.innerHTML = _recapAnniConsultabili(oggi)
+      .map(y=>'<option value="'+y+'">'+y+'</option>').join("");
       sel.value = String(annoValido);}
   }
   function _apriRecap(anno) {
     const el=$("recapPanel");
     if (!el) return;
-    _renderRecap(anno);
+    if(_renderRecap(anno)===false)return;
     el.hidden=false;
     $("recapNotice").hidden=true;
     syncNoScroll();_recapStartClock();
@@ -4358,18 +4365,23 @@ function _salvaStatistiche() {
     cancelAnimationFrame(_recapAnimation);_recapFermaAudio(riprendi!==false);_recapAudioTrack=null;
     syncNoScroll();
   }
+  let _recapNoticeDismissed=new Set();
+  function _recapDismissNotice(owner,year){_recapNoticeDismissed.add(JSON.stringify([owner,year]));}
+  function _recapNoticeReset(){
+    _recapNoticeDismissed.clear();
+    const notice=$("recapNotice");if(notice)notice.hidden=true;
+  }
   function _mostraRecapAutomatico(){
     if(!document.hidden)_recapArchiviaAnni();
     const notice=$("recapNotice"),anno=_annoRecapDisponibile(new Date());
     if(!notice)return;
     if(!anno||document.hidden){notice.hidden=true;return;}
-    const key="mb.recap.avviso.v2."+profile+"."+anno;
-    if(LS.get(key,false)||!$("recapPanel").hidden){notice.hidden=true;return;}
+    if(_recapNoticeDismissed.has(JSON.stringify([profile,anno]))||!$("recapPanel").hidden){notice.hidden=true;return;}
     if(!notice.hidden&&notice.dataset.profile===profile&&Number(notice.dataset.year)===anno)return;
     const d=_recapStatsDelProfilo(profile,anno);
     if(!d.secondi&&!d.ascolti){notice.hidden=true;return;}
     notice.dataset.year=String(anno);notice.dataset.profile=profile;
-    $("recapNoticeTitle").textContent="Il tuo Recap "+anno+" è pronto!";
+    $("recapNoticeTitle").textContent="Recap "+anno+" disponibile!";
     notice.hidden=false;
   }
 
@@ -4423,24 +4435,94 @@ function _salvaStatistiche() {
       (nota ? ' <i>' + nota + "</i>" : "") + "</span></div>";
   }
 
+  function _statMesiCorrenti(stats,nome,oggi){
+    const y=oggi.getFullYear(),num=oggi.getMonth()+1;
+    const mesi=Array.from({length:num},(_,i)=>({numero:i+1,secondi:0,ascolti:0}));
+    // Filter before deduplication: no full-history metadata/ranking work.
+    const dated=Object.create(null);
+    for(const [k,r] of Object.entries(stats||{})){
+      const m=/^m:(\d{4})-(0[1-9]|1[0-2])\|(.+)$/.exec(k);
+      if(!m||Number(m[1])!==y||Number(m[2])>num||!r)continue;
+      if(nome==="Emanuele"?!m[3].startsWith(_EPOCH_EMANUELE):m[3].startsWith(_EPOCH_EMANUELE))continue;
+      if(!Number.isFinite(Number(r.s))||Number(r.s)<=0)continue;
+      dated[k]=r;
+    }
+    for(const [k,r] of _statSenzaCopieCodifica(dated)){
+      const m=mesi[Number(k.slice(7,9))-1];
+      if(!m)continue;
+      m.secondi+=Number(r.s);
+      const plays=Number(r.v);
+      if(Number.isFinite(plays)&&plays>0)m.ascolti+=plays;
+    }
+    return mesi;
+  }
+  function _statMesiHtml(mesi,anno){
+    const e=_sicuroRecap,total=mesi.reduce((n,m)=>n+m.secondi,0);
+    const max=Math.max(1,...mesi.map(m=>m.secondi));
+    return '<div class="stats-month-hero"><span class="stats-kicker">ASCOLTI '+anno+'</span><strong>'+e(_tempoTesto(total))+
+      '</strong><span>Tempo registrato quest’anno · '+mesi.reduce((n,m)=>n+m.ascolti,0).toLocaleString("it-IT")+' ascolti</span></div>'+
+      '<h4>Mese per mese</h4><div class="stats-month-list">'+mesi.slice().reverse().map(m=>
+        '<article class="stats-month-row"><div><strong>'+e(_RECAP_MESI[m.numero-1])+'</strong><span>'+
+        (m.secondi>0?e(_tempoTesto(m.secondi)):'Nessun dato registrato')+'</span></div>'+
+        '<div class="stats-month-meter" aria-hidden="true"><i style="width:'+Math.min(100,Math.round(m.secondi/max*100))+'%"></i></div>'+
+        '<small>'+m.ascolti.toLocaleString("it-IT")+' ascolti</small></article>').join("")+'</div>';
+  }
+  // Update only the affected rows, not the scrollable panel or open controls.
+  const _statRenderedHtml=new WeakMap();
+  function _statAggiornaHtml(el,html){
+    if(!el||_statRenderedHtml.get(el)===html)return false;
+    el.innerHTML=html;_statRenderedHtml.set(el,html);return true;
+  }
+  function _statArchivioHtml(anni,inEvidenza){
+    const archived=anni.filter(y=>y!==inEvidenza);
+    return '<h4>Recap degli anni precedenti</h4>'+
+      (archived.length?'<div class="stats-archive-list">'+archived.map(y=>'<button type="button" class="stats-archive-row" data-stat-recap="'+y+'"><span>✦ Recap '+y+'</span><span aria-hidden="true">→</span></button>').join("")+'</div>':
+        '<p class="step-hint">Nessun altro Recap annuale disponibile.</p>');
+  }
+  let _statLayoutKey="",_statGeneralLast=0,_statLastRefresh=0;
   function apriStatistiche() {
     const pannello = $("statsPanel");
     if (!pannello) return;
-    _ricostruisciStatistiche();
+    _statLayoutKey="";_statGeneralLast=0;_statLastRefresh=0;
+    _ricostruisciStatistiche(true);
     pannello.hidden = false;
     syncNoScroll();
   }
-
-  /* Costruisce i numeri dentro la finestra. Si richiama anche ogni 2 secondi
-     mentre la finestra e' aperta, cosi' il tempo ascoltato cresce davanti
-     agli occhi invece di restare fermo. */
-  function _ricostruisciStatistiche() {
-    const pannello = $("statsPanel");
-    if (!pannello) return;
-    const n = _numeriProfilo(profile);
-    $("statsSub").textContent = "Profilo " + profile;
-    const bRecap=$("btnApriRecap");
-    if(bRecap){const now=new Date(),last=_annoRecapDisponibile(now);bRecap.textContent="✦ Il mio Recap "+(last||now.getFullYear());}
+  function _ricostruisciStatistiche(force=false) {
+    const pannello=$("statsPanel"),corpo=$("statsCorpo");
+    if(!pannello||!corpo)return;
+    const now=new Date(),anno=now.getFullYear(),feature=_annoRecapDisponibile(now);
+    const key=profile+"|"+anno+"|"+(feature||"");
+    const fresh=_statLayoutKey!==key;
+    if(fresh){
+      _statLayoutKey=key;_statGeneralLast=0;
+      corpo.innerHTML='<section id="statMesi" aria-label="Ascolti mensili"></section>'+
+        '<details class="stats-fold" id="statGenerali"><summary>Statistiche generali</summary><div id="statGeneraliBody"></div></details>'+
+        '<details class="stats-fold" id="statDiagnostica"><summary>Diagnostica ascolti</summary><div id="statDiagnosticaBody"></div></details>'+
+        '<section id="statArchivio" class="stats-archive">'+_statArchivioHtml(_recapAnniConsultabili(now),feature)+'</section>';
+      const general=$("statGenerali"),diag=$("statDiagnostica");
+      for(const el of [general,diag])if(el)el.addEventListener("toggle",()=>{
+        if(el.open)_ricostruisciStatistiche(true);
+      });
+    }
+    if(fresh||force){
+      $("statsSub").textContent="Profilo "+profile;
+      const b=$("btnApriRecap");
+      if(b){b.hidden=!feature;if(feature)b.textContent="✦ Recap "+feature+" disponibile";}
+    }
+    const timer=Date.now();
+    // Two playback callbacks can arrive together; coalesce redraws.
+    if(!fresh&&!force&&timer-_statLastRefresh<1000)return;
+    _statLastRefresh=timer;
+    _statAggiornaHtml($("statMesi"),_statMesiHtml(_statMesiCorrenti(statisticheProfilo(profile),profile,now),anno));
+    if($("statGenerali")?.open&&(force||timer-_statGeneralLast>=10000)){
+      _statGeneralLast=timer;
+      _statAggiornaHtml($("statGeneraliBody"),_statisticheGeneraliHtml());
+    }
+    if($("statDiagnostica")?.open)_statAggiornaHtml($("statDiagnosticaBody"),_statisticheDiagnosticaHtml());
+  }
+  function _statisticheGeneraliHtml(){
+    const n=_numeriProfilo(profile);
     let html = "";
     html += '<div class="stat-griglia">';
     html += _rigaStat(n.brani, n.brani === 1 ? "brano" : "brani");
@@ -4479,6 +4561,10 @@ function _salvaStatistiche() {
     html += "</div>";
     html += '<p class="step-hint">I minuti ascoltati valgono su tutti i dispositivi e su tutti i link: vengono salvati insieme al resto.</p>';
 
+    return html;
+  }
+  function _statisticheDiagnosticaHtml(){
+    let html="";
     /* Diagnostica visibile: sul telefono non posso leggere cosa succede
        (il browser vieta al sito di scrivere sul computer), quindi qui dentro
        mostriamo quello che la pagina crede di sapere. Se i secondi non
@@ -4496,9 +4582,7 @@ html += "<h4>Come sta andando l'ascolto</h4>";
     html += '<div class="stat-item"><span>Versione della pagina</span><b>' + APP_VERSION + "</b></div>";
     html += "</div>";
 
-    $("statsCorpo").innerHTML = html;
-    pannello.hidden = false;
-    syncNoScroll();
+    return html;
   }
 
   function chiudiStatistiche() {
@@ -18808,13 +18892,19 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
     $("statsClose").addEventListener("click", chiudiStatistiche);
     $("btnApriRecap").addEventListener("click",()=>{
       const y=_annoRecapDisponibile(new Date());
-      _apriRecap(y||new Date().getFullYear());
+      if(!y)return;
+      _apriRecap(y);
     });
     function _recapRispondiAvviso(open){
       const n=$("recapNotice"),year=Number(n.dataset.year);
-      if(n.dataset.profile!==profile||!year){n.hidden=true;return;}
-      LS.set("mb.recap.avviso.v2."+profile+"."+year,true);n.hidden=true;if(open)_apriRecap(year);
+      if(n.dataset.profile!==profile||_annoRecapDisponibile(new Date())!==year){n.hidden=true;return;}
+      _recapDismissNotice(profile,year);n.hidden=true;if(open)_apriRecap(year);
     }
+    $("statsCorpo").addEventListener("click",e=>{
+      const b=e.target.closest("[data-stat-recap]");if(!b)return;
+      const year=Number(b.dataset.statRecap);
+      if(_recapAnniConsultabili(new Date()).includes(year))_apriRecap(year);
+    });
     $("recapNoticeOpen").addEventListener("click",()=>_recapRispondiAvviso(true));
     $("recapNoticeClose").addEventListener("click",()=>_recapRispondiAvviso(false));
     $("recapBody").addEventListener("click",e=>{
@@ -18837,7 +18927,7 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
     recapBody.addEventListener("pointerdown",e=>{if(e.target.closest("#recapStoryStage")&&!e.target.closest("button")){_recapHold=true;_recapStopClock();}});
     window.addEventListener("pointerup",()=>{if(_recapHold){_recapHold=false;_recapStartClock();}});
     window.addEventListener("pointercancel",()=>{if(_recapHold){_recapHold=false;_recapStartClock();}});
-    document.addEventListener("visibilitychange",()=>{if(document.hidden){_recapHold=false;_recapStopClock();}else{_mostraRecapAutomatico();_recapStartClock();}});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden){_recapNoticeReset();_recapHold=false;_recapStopClock();}else{_mostraRecapAutomatico();_recapStartClock();}});
     window.addEventListener("focus",_mostraRecapAutomatico);
     $("recapClose").addEventListener("click", _chiudiRecap);
     $("recapPanel").addEventListener("click", e => {if(e.target===$("recapPanel")) _chiudiRecap();});
