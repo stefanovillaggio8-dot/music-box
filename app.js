@@ -3864,12 +3864,57 @@ function _salvaStatistiche() {
     return {totale,fascia:rank[0].ascolti>rank[1].ascolti?rank[0]:null,
       record:giorni[0].ascolti>giorni[1].ascolti?giorni[0]:null};
   }
+  // Dated historical counters are a separate read-only Recap source.
+  // Never import undated lifetime totals, other profiles or current-year rows.
+  const _recapStorico=new Map();
+  function _recapStoricoKey(nome,anno){return "mb.recap.recovered.v1."+encodeURIComponent(nome)+"."+anno;}
+  function _recapIntegraStorico(nome,anno,snapshot,oggi=new Date()){
+    if(!Number.isInteger(anno)||anno<2026||anno>=oggi.getFullYear())return 0;
+    const source=snapshot?.statistiche;
+    if(!source||!Object.hasOwn(source,nome)||!source[nome]||typeof source[nome]!=="object")return 0;
+    const key=_recapStoricoKey(nome,anno),merged={...(_recapStorico.get(key)||LS.get(key,{})||{})};
+    let count=0;
+    for(const [k,r] of Object.entries(source[nome])){
+      const m=/^m:(\d{4})-(0[1-9]|1[0-2])\|(.+)$/.exec(k);
+      if(!m||Number(m[1])!==anno||!r||!Number.isFinite(r.s)||r.s<=0||
+        !Number.isSafeInteger(r.v)||r.v<0)continue;
+      if(nome==="Emanuele"?!m[3].startsWith(_EPOCH_EMANUELE):m[3].startsWith(_EPOCH_EMANUELE))continue;
+      const old=merged[k];
+      merged[k]={s:Math.max(old?.s||0,r.s),v:Math.max(old?.v||0,r.v),
+        t:old?.t||String(r.t||""),a:old?.a||String(r.a||"")};
+      count++;
+    }
+    if(count){if(LS.set(key,merged)===false)return 0;_recapStorico.set(key,merged);}
+    return count;
+  }
+  function _recapUnisciStorico(nome,anno){
+    const local=statisticheProfilo(nome),key=_recapStoricoKey(nome,anno),historical=_recapStorico.get(key)||LS.get(key,null);
+    if(!historical)return local;
+    const out={...local};
+    for(const [k,r] of Object.entries(historical)){
+      const old=out[k];
+      out[k]={s:Math.max(Number(old?.s)||0,r.s),v:Math.max(Number(old?.v)||0,r.v),
+        t:old?.t||r.t,a:old?.a||r.a};
+    }
+    return out;
+  }
+  function _recapCopertura(d){
+    const mesi=d.mesi.filter(m=>m.secondi>0).map(m=>_RECAP_MESI[m.numero-1]);
+    return mesi.length?"Mesi con dati registrati: "+mesi.join(", ")+".":"Dati mensili non disponibili.";
+  }
   function _recapStatsDelProfilo(nome,anno,oggi=new Date()){
     const key=_recapArchivioKey(nome,anno),saved=LS.get(key,null);
-    if(saved?.schema===1&&saved.data?.anno===anno&&saved.data.nome===nome)return saved.data;
-    const d=_riepilogoAnnoDaStats(statisticheProfilo(nome),anno,nome);
+    const previous=saved?.schema===1&&saved.data?.anno===anno&&saved.data.nome===nome?saved.data:null;
+    const d=_riepilogoAnnoDaStats(_recapUnisciStorico(nome,anno),anno,nome);
+    // Refresh an archive only when every recorded month is preserved.
+    // Do not combine truncated monthly top lists to invent an annual ranking.
+    if(previous&&(!Array.isArray(previous.mesi)||previous.mesi.length!==12||
+      !previous.mesi.every((m,i)=>m.numero===i+1&&d.mesi[i].secondi>=m.secondi&&d.mesi[i].ascolti>=m.ascolti)||
+      !(d.secondi>previous.secondi||d.ascolti>previous.ascolti)||
+      !(_recapStorico.has(_recapStoricoKey(nome,anno))||previous.mesi.some((m,i)=>!(m.secondi>0)&&d.mesi[i].secondi>0))))return previous;
     const ritmo=_recapRitmoLocale(nome,anno);
     if(ritmo)d.ritmoLocale=ritmo;
+    else if(previous?.ritmoLocale)d.ritmoLocale=previous.ritmoLocale;
     // Preserve monthly data and synchronization; never delete listening history.
     if(anno>=2026&&anno<=_recapAnnoDaArchiviare(oggi)&&(d.secondi||d.ascolti))
       LS.set(key,{schema:1,archivedAt:oggi.toISOString(),data:d});
@@ -4130,7 +4175,7 @@ function _salvaStatistiche() {
     const metrica=(value,label)=>'<div><b>'+e(value)+'</b><small>'+e(label)+'</small></div>';
     const card=(theme,tag,html)=>({theme,tag,html});
     const result=[
-      card("intro","MUSIC BOX / "+d.anno,'<div class="recap-big">'+d.anno+'</div><h2>'+e(d.nome)+', la tua musica. Il tuo anno.</h2><p>'+(preview?"Un’anteprima del tuo viaggio musicale.":"Il tuo anno musicale è arrivato.")+'</p>'),
+      card("intro","MUSIC BOX / "+d.anno,'<div class="recap-big">'+d.anno+'</div><h2>'+e(d.nome)+', la tua musica. Il tuo anno.</h2><p>'+(preview?"Un’anteprima del tuo viaggio musicale.":"Il tuo anno musicale è arrivato.")+'</p><p>'+e(_recapCopertura(d))+'</p>'),
       card("time","01 / IL TUO TEMPO",'<h2>Hai vissuto a ritmo di musica.</h2><div class="recap-big" data-recap-number="'+Math.round(d.secondi/60)+'">'+n(d.secondi/60)+'</div><p>minuti di ascolto registrati</p><div class="recap-mini-grid"><div><b>'+n(d.ascolti)+'</b><small>ascolti</small></div><div><b>'+n(d.braniDistinti)+'</b><small>brani</small></div><div><b>'+n(d.artistiDistinti)+'</b><small>artisti</small></div></div>')
     ];
     if(song)result.push(card("song","02 / LA TUA NUMERO UNO",_recapCover(song)+'<h2>'+e(song.titolo)+'</h2><p>'+e(song.artista)+'</p><div class="recap-highlight">'+_tempoTesto(song.secondi)+'</div><p>Il brano che hai ascoltato più a lungo.</p>'));
@@ -4145,7 +4190,7 @@ function _salvaStatistiche() {
     if(mesiAttivi){
       const streak=_recapMesiConsecutivi(d.mesi);
       const intervallo=streak.numero>1?_RECAP_MESI[streak.inizio-1]+" / "+_RECAP_MESI[streak.fine-1]:_RECAP_MESI[streak.inizio-1];
-      const mesiLabel=d.mesi.map(m=>_RECAP_MESI[m.numero-1]+": "+(m.secondi>0?"con ascolti":"nessun ascolto")).join(", ");
+      const mesiLabel=d.mesi.map(m=>_RECAP_MESI[m.numero-1]+": "+(m.secondi>0?"con ascolti registrati":"dati non disponibili")).join(", ");
       result.push(card("habit","IL TUO ANNO IN NUMERI",'<h2>'+mesiAttivi+(mesiAttivi===1?' mese con ascolti':' mesi con ascolti')+'</h2><div class="recap-month-dots" role="img" aria-label="'+e(mesiLabel)+'">'+d.mesi.map(m=>'<i aria-hidden="true" class="'+(m.secondi>0?'active':'')+(m.numero>=streak.inizio&&m.numero<=streak.fine?' streak':'')+'"></i>').join('')+'</div><div class="recap-mini-grid recap-2">'+metrica(_tempoTesto(d.secondi/mesiAttivi),'in media per mese attivo')+metrica(n(streak.numero),streak.numero===1?'mese di fila':'mesi di fila')+'</div><p class="recap-month-period">'+e(intervallo)+'</p>'));
     }
     const trend=_recapEvoluzione(d);
@@ -4237,8 +4282,9 @@ function _salvaStatistiche() {
       '<div class="recap-pills"><span>'+d.ascolti+' ascolti</span>'+
       '<span>'+d.braniDistinti+' brani diversi</span>'+
       '<span>'+d.artistiDistinti+' artisti</span></div></section>';
+    html += '<p class="recap-nota">'+_sicuroRecap(_recapCopertura(d))+'</p>';
     if (annoValido===2026)
-      html += '<p class="recap-nota">I dati divisi per mese iniziano con la versione di Music Box che introduce il recap (ottobre 2026). I mesi precedenti non sono misurabili retroattivamente.</p>';
+      html += '<p class="recap-nota">I dati divisi per mese iniziano con la versione di Music Box che introduce il recap (ottobre 2026). I mesi senza dati non significano zero ascolti.</p>';
     if (!d.secondi && !d.ascolti)
       html += '<p class="recap-nota">Non ci sono ancora ascolti mensili registrati per questo anno. L’app li raccoglierà da adesso in poi.</p>';
     html += '<div class="recap-box"><h3>La colonna sonora dell’anno</h3>'+
@@ -4265,6 +4311,25 @@ function _salvaStatistiche() {
     $("recapPanel")?.classList.remove("recap-cinema");
     _recapStories=_recapStoriesPer(cloud?{...d,ritmoCondiviso:cloud}:d,inCorso);_recapStep=0;
     corpo.innerHTML='<section class="recap-story-shell" aria-label="Storie del recap"><div class="recap-experience-tools"><button type="button" id="recapAutoToggle" data-recap-action="auto" aria-pressed="false">▶ Storie automatiche</button><button type="button" id="recapCinemaToggle" data-recap-action="cinema" aria-pressed="false">⛶ Schermo intero</button></div><div id="recapStoryProgress" class="recap-story-progress"></div><div id="recapStoryStage" class="recap-story-stage" aria-live="polite"></div><div class="recap-story-controls"><button type="button" id="recapPrev" data-recap-action="prev">← Indietro</button><span id="recapStoryCount"></span><button type="button" id="recapNext" data-recap-action="next">Avanti →</button></div><div class="recap-audio-dock"><div id="recapAudioLabel" class="recap-audio-label"></div><p id="recapAudioStatus" class="recap-audio-status" role="status" hidden></p><progress id="recapAudioProgress" max="100" value="0" aria-label="Progresso musica del Recap"></progress><div class="recap-audio-buttons"><button type="button" id="recapAudioToggle" data-recap-action="sound">▶ Ascolta</button><button type="button" id="recapAudioMute" data-recap-action="mute" aria-pressed="false">♪ Audio</button></div></div></section><details class="recap-details" id="recapDetails"><summary>Tutte le statistiche · '+annoValido+'</summary>'+html+'</details>';
+    if(!inCorso){
+      const box=document.createElement("section");box.className="recap-box";
+      const label=document.createElement("label");label.textContent="Recupera ascolti da un backup Music Box";
+      const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.id="recapRestoreFile";
+      label.htmlFor=input.id;
+      const status=document.createElement("p");status.className="recap-nota";status.setAttribute("role","status");
+      const owner=profile,year=annoValido;
+      input.onchange=async()=>{
+        const file=input.files?.[0];if(!file)return;
+        if(file.size>5*1024*1024){status.textContent="Backup troppo grande.";return;}
+        try{
+          const snapshot=JSON.parse(await file.text());
+          if(profile!==owner||$("recapPanel")?.hidden||$("recapSelectYear")?.value!==String(year)||!input.isConnected)return;
+          if(!_recapIntegraStorico(owner,year,snapshot)){status.textContent="Nessun dato recuperato: controlla profilo, anno e spazio disponibile.";return;}
+          _renderRecap(year);toast("Backup del Recap recuperato",2500);
+        }catch(_){status.textContent="Backup non valido. Nessun dato modificato.";}
+      };
+      box.append(label,input,status);$("recapDetails")?.append(box);
+    }
     _recapMostraStory(0);
     _recapCloudPaint();void _recapCloudRefresh();
     _recapPrivatePaint();void _recapPrivateRefresh();
@@ -18743,7 +18808,7 @@ $("btnDaYouTube").addEventListener("click", () => { _chiudiAltro(); _aggiungiDaY
     $("statsClose").addEventListener("click", chiudiStatistiche);
     $("btnApriRecap").addEventListener("click",()=>{
       const y=_annoRecapDisponibile(new Date());
-      _apriRecap(y&&_recapStatsDelProfilo(profile,y).secondi>0?y:new Date().getFullYear());
+      _apriRecap(y||new Date().getFullYear());
     });
     function _recapRispondiAvviso(open){
       const n=$("recapNotice"),year=Number(n.dataset.year);

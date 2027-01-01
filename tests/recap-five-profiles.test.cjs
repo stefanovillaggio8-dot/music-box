@@ -74,7 +74,7 @@ test("calendar highlights only the earliest longest continuous run inside the Re
   const habit=api.stories(base,false).find(card=>card.theme==="habit").html;
   assert.equal((habit.match(/active streak/g)||[]).length,3);
   assert.match(habit,/Marzo \/ Maggio/);
-  assert.match(habit,/role="img" aria-label="Gennaio: con ascolti, Febbraio: nessun ascolto/);
+  assert.match(habit,/role="img" aria-label="Gennaio: con ascolti registrati, Febbraio: dati non disponibili/);
   assert.match(habit,/<b>3<\/b><small>mesi di fila<\/small>/);
   assert.equal(api.stories({...base,secondi:0,mesi:sequence([])},false).some(card=>card.theme==="habit"),false);
 });
